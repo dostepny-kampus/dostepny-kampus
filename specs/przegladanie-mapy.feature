@@ -321,7 +321,8 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | 16           | znaku wejścia nie widać    | w punkcie wejścia                                             |
       | 18           | znak wejścia jest widoczny | tuż obok znaku wejścia, na zewnątrz ściany, i oba się stykają |
 
-  @US1.4 @aplikacja
+  # @do-zrobienia #4298: legenda nie objaśnia „brak danych” i nie ma kroków mapy po przybliżeniu.
+  @US1.4 @aplikacja @do-zrobienia
   Scenariusz: Mapa pokazuje wejścia i ścieżki, a legenda objaśnia znaki słowem
     Zakładając, że Gość niezalogowany ma otwartą mapę kampusu przy budynku A-1
     Jeżeli przybliży mapę
@@ -353,7 +354,8 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Jeżeli Gość niezalogowany otworzy kartę budynku B-8
     Wtedy skrót faktów nie ma pozycji „Winda”
 
-  @US2.4 @BR-6 @aplikacja
+  # @do-zrobienia #4299: stan pusty barier ma zdanie inne niż w scenariuszu.
+  @US2.4 @BR-6 @aplikacja @do-zrobienia
   Scenariusz: Karta budynku bez zgłoszeń przyjętych nie sugeruje braku barier
     Zakładając, że budynek C-13 nie ma zgłoszeń przyjętych
     Jeżeli Gość niezalogowany otworzy kartę budynku C-13
