@@ -28,7 +28,12 @@ private const val DATA_TIMEOUT = 5_000L
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
 class SharedOutlineCardTest : PwrMapFixture() {
-    /** Dotknięcie konturu T-18/T-22 otwiera niską kartę bez arkusza „Który budynek?”. Wymagania: US2, US3.2 */
+    /**
+     * Dotknięcie konturu T-18/T-22 otwiera niską kartę bez arkusza „Który budynek?”.
+     * Scenariusz: przegladanie-mapy.feature: Kontur wspólny bez planów otwiera jedną kartę z oboma symbolami
+     *
+     * Wymagania: US2, US3.2
+     */
     @Test
     fun opensSharedCardWithoutChoice() {
         showApp()
