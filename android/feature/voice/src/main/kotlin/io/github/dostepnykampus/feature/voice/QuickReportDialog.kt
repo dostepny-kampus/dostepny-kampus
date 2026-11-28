@@ -87,12 +87,12 @@ fun startQuickReport(text: String): QuickReportDialog = fill(frame = QuickReport
  * Cisza i szum nie są odpowiedzią.
  */
 fun QuickReportDialog.answer(text: String): QuickReportDialog {
-    if (isFinished() || isSilence(text)) return this
+    if (isFinished() || isSilenceOrNoise(text)) return this
     return when (recognizeSpeechCommand(text)) {
         SpeechCommand.CANCEL -> QuickReportDialog.Cancelled(frame)
         SpeechCommand.REPEAT -> this
         SpeechCommand.BACK -> back()
-        SpeechCommand.YES, SpeechCommand.NO, null -> step(text = text).countMiss(before = this)
+        SpeechCommand.YES, SpeechCommand.NO, null -> step(text = text).missOrProgress(before = this)
     }
 }
 
@@ -108,28 +108,6 @@ suspend fun QuickReportDialog.AwaitingPhoto.takePhoto(camera: DialogCamera): Qui
         else -> QuickReportDialog.PhotoMissing(frame)
     }
 }
-
-private fun QuickReportDialog.isFinished(): Boolean =
-    this is QuickReportDialog.Confirmed || this is QuickReportDialog.Cancelled || this is QuickReportDialog.ToForm
-
-/** Cisza albo szum: transkrypcja bez liter i cyfr. */
-private fun isSilence(text: String): Boolean = normalizeSpeechText(text).none { it.isLetterOrDigit() }
-
-/** Krok bez postępu (ten sam stan i ramka) to niezrozumiana odpowiedź; `before` to stan przed odpowiedzią. */
-private fun QuickReportDialog.countMiss(before: QuickReportDialog): QuickReportDialog {
-    if (this::class != before::class || frame != before.frame) return this
-    val misses = before.misses + 1
-    return if (misses >= MAX_MISSES) QuickReportDialog.ToForm(frame) else before.withMisses(misses)
-}
-
-private fun QuickReportDialog.withMisses(misses: Int): QuickReportDialog =
-    when (this) {
-        is QuickReportDialog.AskingBarrierGroup -> copy(misses = misses)
-        is QuickReportDialog.PhotoMissing -> copy(misses = misses)
-        is QuickReportDialog.Confirming -> copy(misses = misses)
-        is QuickReportDialog.AwaitingPhoto -> this
-        is QuickReportDialog.Confirmed, is QuickReportDialog.ToForm, is QuickReportDialog.Cancelled -> this
-    }
 
 private fun QuickReportDialog.step(text: String): QuickReportDialog =
     when (this) {
