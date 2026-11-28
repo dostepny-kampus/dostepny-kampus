@@ -694,11 +694,11 @@ internal fun Style.addMapImages(images: MapImages) {
 
 /**
  * Obrazy zależne od zaznaczenia [selection]: podpis zaznaczonego punktu. Numery sal planu dodaje
- * `showPlanData`. Wymagania: US3.3
+ * `showPlanData`. Wymagania: US3.3, US16.1
  */
 internal fun selectionImages(selection: MapSelection, images: MapImages): Map<String, Bitmap> =
     pointCaption(
-        label = selection.entrance?.label ?: selection.barrierCaption,
+        label = selection.entrance?.label ?: selection.planSign?.label ?: selection.barrierCaption,
         colors = images.colors,
         labelSize = images.labelSize,
     )

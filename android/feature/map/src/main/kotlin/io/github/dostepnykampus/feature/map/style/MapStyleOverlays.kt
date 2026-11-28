@@ -11,13 +11,13 @@ import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
 import io.github.dostepnykampus.core.map.style.property
 import io.github.dostepnykampus.core.map.style.symbolLayer
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.campus.BARRIER_BUILDING
 import io.github.dostepnykampus.feature.map.campus.BARRIER_FLOOR
 import io.github.dostepnykampus.feature.map.campus.BARRIER_ID
 import io.github.dostepnykampus.feature.map.campus.BARRIER_OFFSET
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
-import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.featureCollection
 import kotlinx.serialization.json.JsonArray
@@ -45,28 +45,42 @@ private const val ICON_OFFSET = "icon-offset"
 private const val LITERAL = "literal"
 internal const val BARRIER_CAPTION_OFFSET = "caption_offset"
 
-internal data class ChosenPoint(val data: JsonObject, val barrierCaptionOffset: Double? = null)
+private val PLAN_CAPTION_OFFSET_DP = PLAN_SIGN_DP / 2 + 2
 
-private fun entrancePoint(chosen: SelectedEntrance): JsonObject {
+internal data class ChosenPoint(
+    val data: JsonObject,
+    val barrierCaptionOffset: Double? = null,
+    val captionGap: Double = CAPTION_OFFSET_DP.toDouble(),
+)
+
+private fun labelledPoint(location: GeoPoint, label: String): JsonObject {
     val properties =
         buildJsonObject {
-            put(key = LABEL, value = chosen.label)
-            put(key = IMAGE, value = pointCaptionImage(chosen.label))
+            put(key = LABEL, value = label)
+            put(key = IMAGE, value = pointCaptionImage(label))
         }
-    val point = Point(chosen.location.toPosition())
+    val point = Point(location.toPosition())
     val features: List<Feature<Geometry, JsonObject?>> = listOf(Feature(point, properties))
     return featureCollection(features).points().single().jsonObject
 }
 
-/** Zaznaczony punkt z [selection] i odpowiadający mu podpis. Wymagania: US3.3, US1.5 */
+/**
+ * Zaznaczony punkt z [selection] i odpowiadający mu podpis: wejście, znak planu albo bariera. Podpis znaku planu
+ * stoi pod znakiem. Wymagania: US3.3, US1.5, US16.1
+ */
 internal fun CampusMapData.chosenPoint(selection: MapSelection): ChosenPoint {
-    val point = selection.entrance?.let { ChosenPoint(entrancePoint(it)) } ?: barrierPoint(selection)
+    val point =
+        selection.entrance?.let { ChosenPoint(labelledPoint(it.location, it.label)) }
+            ?: selection.planSign?.let { sign ->
+                ChosenPoint(labelledPoint(sign.location, sign.label), captionGap = PLAN_CAPTION_OFFSET_DP)
+            }
+            ?: barrierPoint(selection)
     val collection =
         buildJsonObject {
             put(key = "type", value = "FeatureCollection")
             put(FEATURES, JsonArray(listOfNotNull(point?.data)))
         }
-    return ChosenPoint(collection, point?.barrierCaptionOffset)
+    return point?.copy(data = collection) ?: ChosenPoint(collection)
 }
 
 private fun CampusMapData.barrierPoint(selection: MapSelection): ChosenPoint? {
@@ -138,4 +152,4 @@ internal fun pinOffset(look: SelectionLook): JsonElement =
 
 internal fun captionOffset(look: SelectionLook): JsonElement =
     look.chosenPoint.barrierCaptionOffset?.let(look.besideEntrance::captionOffset)
-        ?: expression(LITERAL, numbers(0.0, CAPTION_OFFSET_DP.toDouble()))
+        ?: expression(LITERAL, numbers(0.0, look.chosenPoint.captionGap))

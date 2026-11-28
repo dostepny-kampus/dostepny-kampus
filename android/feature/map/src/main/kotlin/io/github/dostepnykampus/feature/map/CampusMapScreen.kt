@@ -57,6 +57,7 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
+import io.github.dostepnykampus.feature.map.plan.chosenSign
 import io.github.dostepnykampus.feature.map.plan.mapPanel
 import io.github.dostepnykampus.feature.map.plan.roomAt
 import io.github.dostepnykampus.feature.map.plan.showsSign
@@ -391,7 +392,7 @@ private fun CampusMap(
                     },
                 modifier = Modifier.fillMaxSize(),
             )
-            pinned?.let { EntranceDescription(it) }
+            ChosenPointDescription(entrance = pinned, plan = plan.shown, sign = mark.planSign)
             CampusMapPanels(
                 state = state,
                 catalog = ui.catalog,
@@ -414,6 +415,7 @@ private fun CampusMap(
     }
 }
 
+@Composable
 private fun SignSheetState.overlay(
     base: MapSelection,
     plan: ShownPlan?,
@@ -424,7 +426,8 @@ private fun SignSheetState.overlay(
     val building = card?.run { found.building }
     val floor = plan?.takeIf { it.building == building }?.floor
     val markers = floor?.let { card?.markersOn(it) }.orEmpty()
-    return base.copy(entrance = pin, barrier = barrierId, plan = plan, roomSteps = markers)
+    val sign = plan.chosenSign(planSignId)
+    return base.copy(entrance = pin, barrier = barrierId, plan = plan, roomSteps = markers, planSign = sign)
 }
 
 private fun SignSheetState.signTouch(
