@@ -13,7 +13,6 @@ import io.github.dostepnykampus.core.data.photo.PhotoResult
 import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.feature.capture.photo.photoFile
 import io.github.dostepnykampus.feature.capture.photo.shrinkPhoto
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -63,15 +62,12 @@ internal class CameraPhotoCapture(
 
     override suspend fun capture(request: PhotoRequest): PhotoResult {
         val file = fileFor(request.photoId)
-        val result =
-            try {
-                resultOf(request = request, file = file)
-            } catch (cancelled: CancellationException) {
-                file.delete()
-                throw cancelled
-            }
-        if (result !is PhotoResult.Ready) file.delete()
-        return result
+        var isKept = false
+        try {
+            return resultOf(request = request, file = file).also { isKept = it is PhotoResult.Ready }
+        } finally {
+            if (!isKept) file.delete()
+        }
     }
 
     private suspend fun resultOf(request: PhotoRequest, file: File): PhotoResult =
