@@ -13,8 +13,6 @@ import io.github.dostepnykampus.core.model.submission.BarrierGroup
  * „Inne” wybiera grupę „inne” tylko jako cała odpowiedź; dłuższe wyrażenia wygrywają („schody przy wejściu”).
  *
  * Wymagania: US4.3
- *
- * TODO(#1487): podłączyć do ramki zgłoszenia szybkiego.
  */
 fun recognizeBarrierGroup(text: String): BarrierGroup? {
     val phrase = normalizeSpeechText(text)

@@ -6,13 +6,17 @@ Obsługa dialogu głosowego i normalizacja tekstu z rozpoznawania mowy.
 
 ## Pakiety
 
-- `feature.voice` — normalizacja tekstu, polecenia wspólne dla kroków, grupa barier z wypowiedzi i kontrakt rozpoznawania mowy.
+- `feature.voice` — normalizacja tekstu, polecenia wspólne dla kroków, grupa barier z wypowiedzi,
+  dialog zgłoszenia szybkiego i kontrakt rozpoznawania mowy.
 
 ## API
 
-Funkcje `normalizeSpeechText`, `recognizeSpeechCommand` i `recognizeBarrierGroup`, typ `SpeechCommand`, interfejs `SpeechToText` i jego wynik
-`SpeechResult` w pakiecie `feature.voice`.
+Funkcje `normalizeSpeechText`, `recognizeSpeechCommand` i `recognizeBarrierGroup`, typ `SpeechCommand`,
+dialog `QuickReportDialog` (`startQuickReport`, `answer`, `spokenText`) z ramką `QuickReportFrame`,
+interfejs `SpeechToText` i jego wynik `SpeechResult` w pakiecie `feature.voice`.
 Atrapa `FakeSpeechToText` jest w testach modułu.
+
+Teksty odpowiedzi dialogu są w zasobach modułu `odpowiedzi.properties`.
 
 ## Zależności
 
