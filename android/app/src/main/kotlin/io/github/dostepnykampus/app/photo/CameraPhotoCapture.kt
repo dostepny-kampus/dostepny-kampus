@@ -13,10 +13,10 @@ import io.github.dostepnykampus.core.data.photo.PhotoResult
 import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.feature.capture.photo.photoFile
 import io.github.dostepnykampus.feature.capture.photo.shrinkPhoto
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.coroutines.CancellationException
 import kotlin.coroutines.CoroutineContext
 
 /** Wynik aplikacji aparatu, która zapisuje zdjęcie do wskazanego pliku. */
