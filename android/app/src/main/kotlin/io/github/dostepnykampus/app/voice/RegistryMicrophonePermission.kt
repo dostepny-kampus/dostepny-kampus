@@ -22,8 +22,10 @@ import kotlinx.coroutines.CompletableDeferred
  * @param context kontekst do sprawdzenia uprawnienia
  * @param registry rejestr wyników aktywności
  */
-internal class RegistryMicrophonePermission(private val context: Context, registry: ActivityResultRegistry) :
-    MicrophonePermission {
+internal class RegistryMicrophonePermission(
+    private val context: Context,
+    registry: ActivityResultRegistry,
+) : MicrophonePermission {
     private var pending: CompletableDeferred<Boolean>? = null
 
     private val launcher =
