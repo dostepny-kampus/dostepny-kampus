@@ -38,11 +38,18 @@ class TonalButtonArchitectureTest {
     }
 
     private fun source(fixtures: File, name: String, body: String) {
-        File(fixtures, "$name.kt").writeText("package $BASE\n\n$body\n")
+        File(fixtures, "$name.kt").writeText(
+            """
+                |package $BASE
+                |
+                |$body
+                |
+            """.trimMargin(),
+        )
     }
 
     private fun violations(files: List<KoFileDeclaration>): List<String> =
-        files.filter { TONAL.containsMatchIn(it.text) }.map { it.name }.sorted()
+        files.mapNotNull { file -> file.name.takeIf { TONAL.containsMatchIn(file.text) } }.sorted()
 
     private companion object {
         const val BASE = "io.github.dostepnykampus"
