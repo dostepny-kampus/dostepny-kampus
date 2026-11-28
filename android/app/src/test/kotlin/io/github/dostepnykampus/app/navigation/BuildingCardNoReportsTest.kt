@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import io.github.dostepnykampus.app.AppShell
 import io.github.dostepnykampus.app.TestRoles
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
+import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -36,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 
 /**
  * Karta budynku bez zgłoszeń przyjętych otwarta z mapy V1, gdy telefon ma dane o barierach innych budynków:
@@ -98,7 +100,7 @@ class BuildingCardNoReportsTest {
                             mapModel = it
                         }
                     } else {
-                        TestOtherScreen(route = route, repo = repo, barriers = { listOf(BARRIER) })
+                        TestOtherScreen(route = route, repo = repo, barriers = SyncedBarriers)
                     }
                 }
             }
@@ -109,6 +111,13 @@ class BuildingCardNoReportsTest {
         }
         compose.runOnUiThread { onIdle?.invoke(CAMERA) }
         compose.waitForIdle()
+    }
+
+    /** Zgłoszenia przyjęte pobrane z serwera: bariera A-1, A-4 bez zgłoszeń. */
+    private object SyncedBarriers : AcceptedBarriers {
+        override suspend fun barriers(): List<AcceptedBarrier> = listOf(BARRIER)
+
+        override fun syncedAt(): Instant = Instant.EPOCH
     }
 
     private object NoPlans : FloorPlans {
