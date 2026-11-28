@@ -40,4 +40,9 @@ class PermissionsTest {
         assertTrue(Manifest.permission.ACCESS_COARSE_LOCATION in requested)
         assertFalse(Manifest.permission.ACCESS_BACKGROUND_LOCATION in requested)
     }
+
+    @Test
+    fun asksMicrophoneForVoice() {
+        assertTrue(Manifest.permission.RECORD_AUDIO in requested)
+    }
 }
