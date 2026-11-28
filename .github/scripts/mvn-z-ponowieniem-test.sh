@@ -14,7 +14,8 @@ cat > mvnw <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> attempts
 attempt=$(wc -l < attempts | tr -d " ")
-if [[ $CASE == transient && $attempt == 2 || $CASE == transient-wrapper && $attempt == 3 || $CASE == success ]]; then
+if [[ $CASE == transient && $attempt == 2 || $CASE == transient-wrapper && $attempt == 3 || $CASE == success ]] ||
+  [[ $CASE == transient-rate-limit && $attempt == 2 ]]; then
   exit 0
 fi
 if [[ $CASE == wrapper-then-test && $attempt == 2 ]]; then
@@ -24,6 +25,8 @@ fi
 case "$CASE" in
   compile) echo '[ERROR] Compilation failure' ;;
   *wrapper*) echo 'wget: Failed to fetch https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip' ;;
+  # Linia z zadania serwer w PR #3969 (#4004): limit zapytań Maven Central przy zależności wtyczki surefire.
+  *rate-limit) echo '[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project backend: Failed to collect dependencies at org.apache.maven.surefire:surefire-junit-platform:jar:3.6.1: Failed to read artifact descriptor for org.apache.maven.surefire:surefire-junit-platform:jar:3.6.1: The following artifacts could not be resolved: org.apache.maven.surefire:surefire-junit-platform:pom:3.6.1 (absent): Could not transfer artifact org.apache.maven.surefire:surefire-junit-platform:pom:3.6.1 from/to central (https://repo.maven.apache.org/maven2): HTTP Status: 429 -> [Help 1]' ;;
   *) echo '[FATAL] Could not find artifact org.example:parent:pom:1.0 in central (https://repo.maven.apache.org/maven2)' ;;
 esac
 exit 17
@@ -31,7 +34,7 @@ SH
 chmod +x mvnw bin/sleep
 
 run_case() {
-  local name="$1" expected="$2" count="$3" status=0
+  local name="$1" expected="$2" count="$3" delays="${4:-}" status=0
   rm -f attempts delays
   CASE="$name" PATH="$test_dir/bin:$PATH" bash "$script" -B verify > output 2>&1 || status=$?
   if [[ $status != "$expected" || $(wc -l < attempts | tr -d " ") != "$count" ]]; then
@@ -42,8 +45,8 @@ run_case() {
   if ((count > 1)); then
     tail -n 1 attempts | grep -qE '(^| )-U( |$)'
   fi
-  if ((count == 3)); then
-    diff -u <(printf '5\n20\n') delays
+  if [[ -n $delays ]]; then
+    diff -u <(tr ' ' '\n' <<< "$delays") delays
   fi
   if [[ $name == persistent* ]]; then
     grep -q '::error title=Maven Central::' output
@@ -52,9 +55,11 @@ run_case() {
 }
 
 run_case success 0 1
-run_case transient 0 2
-run_case transient-wrapper 0 3
-run_case persistent-wrapper 17 3
-run_case wrapper-then-test 17 2
-run_case persistent 17 2
+run_case transient 0 2 5
+run_case transient-wrapper 0 3 '5 20'
+run_case persistent-wrapper 17 3 '5 20'
+run_case wrapper-then-test 17 2 5
+run_case persistent 17 2 5
+run_case transient-rate-limit 0 2 60
+run_case persistent-rate-limit 17 3 '60 120'
 run_case compile 17 1

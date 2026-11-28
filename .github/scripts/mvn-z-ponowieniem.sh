@@ -5,13 +5,15 @@
 set -euo pipefail
 
 # Użycie: mvn-z-ponowieniem.sh <argumenty mvnw…>, z katalogu z ./mvnw (backend/). Błąd pobrania z Maven Central
-# ponawia z -U po 5 sekundach, a błąd pobrania dystrybucji wrappera dodatkowo po 20 sekundach. Błąd kompilacji,
+# ponawia z -U po 5 sekundach, a błąd pobrania dystrybucji wrappera dodatkowo po 20 sekundach. Limit zapytań
+# (HTTP 429) wydłuża przerwę do 60 sekund i daje trzecią próbę po 120 sekundach. Błąd kompilacji,
 # testu albo qulice kończy przebieg. Wyczerpanie prób pobrania zgłasza błąd Maven Central.
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 central_error='^\[(ERROR|FATAL)\].*(Could not (find|transfer) artifact|cached in the local repository).*(central \(|repo\.maven\.apache\.org)'
 central_error+='|^(wget|curl):.*repo\.maven\.apache\.org'
 wrapper_error='^(wget|curl):.*repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/'
+rate_limit='^\[(ERROR|FATAL)\].*HTTP Status: 429'
 
 run() {
   ./mvnw "$@" 2>&1 | tee "$log"
@@ -23,13 +25,17 @@ if ((status == 0)) || ! grep -qE "$central_error" "$log"; then
   exit "$status"
 fi
 
-echo "::warning title=Maven Central::Pobranie zależności nie powiodło się. Ponowienie za 5 sekund."
-sleep 5
+delay=5
+grep -qE "$rate_limit" "$log" && delay=60
+echo "::warning title=Maven Central::Pobranie zależności nie powiodło się. Ponowienie za $delay sekund."
+sleep "$delay"
 status=0
 run -U "$@" || status=$?
-if ((status != 0)) && grep -qE "$wrapper_error" "$log"; then
-  echo "::warning title=Maven Central::Pobranie dystrybucji Mavena nadal się nie powiodło. Ponowienie za 20 sekund."
-  sleep 20
+if ((status != 0)) && grep -qE "$wrapper_error|$rate_limit" "$log"; then
+  delay=20
+  grep -qE "$rate_limit" "$log" && delay=120
+  echo "::warning title=Maven Central::Pobranie z Maven Central nadal się nie powiodło. Ponowienie za $delay sekund."
+  sleep "$delay"
   status=0
   run -U "$@" || status=$?
 fi
