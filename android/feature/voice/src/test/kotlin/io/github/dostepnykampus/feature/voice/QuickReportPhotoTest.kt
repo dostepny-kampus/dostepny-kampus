@@ -21,11 +21,11 @@ class QuickReportPhotoTest {
             val dialog = startQuickReport("za wąskie drzwi") as QuickReportDialog.AwaitingPhoto
 
             assertEquals(
-                QuickReportDialog.PhotoTaken(
+                QuickReportDialog.Confirming(
                     QuickReportFrame(barrierGroup = BarrierGroup.ENTRANCE_AND_DOORS, photoId = "zdjecie-1"),
                 ),
                 dialog.takePhoto(camera),
-                "Zdjęcie z aparatu wypełnia ramkę",
+                "Zdjęcie z aparatu wypełnia ramkę i prowadzi do potwierdzenia",
             )
             assertEquals(1, camera.launches, "Aparat uruchomiony raz")
         }
@@ -46,7 +46,7 @@ class QuickReportPhotoTest {
             val retry = awaiting.takePhoto(camera).answer("tak") as QuickReportDialog.AwaitingPhoto
 
             assertEquals(
-                QuickReportDialog.PhotoTaken(awaiting.frame.copy(photoId = "zdjecie-2")),
+                QuickReportDialog.Confirming(awaiting.frame.copy(photoId = "zdjecie-2")),
                 retry.takePhoto(camera),
                 "Druga próba po zamknięciu aparatu daje zdjęcie",
             )
@@ -59,8 +59,8 @@ class QuickReportPhotoTest {
         listOf("", "nie wiem", "schody").forEach { answer ->
             assertEquals(missing, missing.answer(answer), "Bez „tak” dialog dalej proponuje zdjęcie: „$answer”")
         }
-        val taken = QuickReportDialog.PhotoTaken(awaiting.frame.copy(photoId = "p"))
-        assertEquals(taken, taken.answer("tak"), "Zrobione zdjęcie zostaje w ramce")
+        val confirming = QuickReportDialog.Confirming(awaiting.frame.copy(photoId = "p"))
+        assertEquals(confirming, confirming.answer("schody"), "Przy potwierdzeniu inna wypowiedź nic nie zmienia")
         assertEquals(awaiting, awaiting.answer("tak"), "W oczekiwaniu na aparat wypowiedź nic nie zmienia")
     }
 }

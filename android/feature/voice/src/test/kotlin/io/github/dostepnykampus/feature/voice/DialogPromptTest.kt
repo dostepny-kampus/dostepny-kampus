@@ -45,6 +45,12 @@ class DialogPromptTest {
             QuickReportDialog.PhotoMissing(frame).spokenText(),
             "Propozycja ponownego zdjęcia",
         )
-        assertEquals("Mam zdjęcie.", QuickReportDialog.PhotoTaken(frame).spokenText(), "Potwierdzenie zdjęcia")
+        assertEquals(
+            "Zgłaszam: toalety, ze zdjęciem. Wysłać? Powiedz tak albo nie.",
+            QuickReportDialog.Confirming(frame).spokenText(),
+            "Podsumowanie jednym zdaniem przed wysłaniem",
+        )
+        assertEquals("Wysyłam zgłoszenie.", QuickReportDialog.Confirmed(frame).spokenText(), "Po potwierdzeniu")
+        assertEquals("Zgłoszenie anulowane.", QuickReportDialog.Cancelled(frame).spokenText(), "Po anulowaniu")
     }
 }
