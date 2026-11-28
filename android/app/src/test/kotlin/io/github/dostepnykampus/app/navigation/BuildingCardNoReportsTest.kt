@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import io.github.dostepnykampus.app.AppShell
+import io.github.dostepnykampus.app.EXPAND_HANDLE
 import io.github.dostepnykampus.app.TestRoles
+import io.github.dostepnykampus.app.sheetHandle
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.data.room.FloorPlans
@@ -74,7 +77,11 @@ class BuildingCardNoReportsTest {
     fun saysNobodyReportedYet() {
         startApp()
         compose.runOnUiThread { onBuildings(listOf("A-4")) }
-        compose.waitUntil("karta budynku A-4", timeoutMillis = WAIT_MS) {
+        compose.waitUntil("niska karta budynku A-4", timeoutMillis = WAIT_MS) {
+            compose.onAllNodes(sheetHandle(isExpanded = false)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription(EXPAND_HANDLE).performClick()
+        compose.waitUntil("rozwinięta karta z grupą barier", timeoutMillis = WAIT_MS) {
             compose.onAllNodes(hasText(EMPTY_TITLE)).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Bariery w budynku").performScrollTo().assertExists("grupa barier na karcie")
