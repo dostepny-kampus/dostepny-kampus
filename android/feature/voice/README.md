@@ -17,6 +17,7 @@ interfejs `SpeechToText` i jego wynik `SpeechResult` w pakiecie `feature.voice`.
 Atrapa `FakeSpeechToText` jest w testach modułu.
 
 Teksty odpowiedzi dialogu są w zasobach modułu `odpowiedzi.properties`.
+Port `SpeechOutput` wypowiada je mową; adapter nad `TextToSpeech` jest w `app`.
 
 ## Zależności
 
