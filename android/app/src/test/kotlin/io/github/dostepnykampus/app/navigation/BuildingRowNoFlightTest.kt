@@ -192,11 +192,10 @@ class BuildingRowNoFlightTest {
     private fun startApp() {
         val plans = FakePlans()
         compose.setContent {
-            mapModel = remember { testMapModel(repo = repo, server = server) }
             DostepnyKampusTheme {
                 AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) { route ->
                     if (route is MapRoute) {
-                        TestMapScreen(route = route, mapModel = mapModel, repo = repo, plans = plans, mapView = fakeMap)
+                        TestMapScreen(route, repo, server, plans, mapView = fakeMap) { mapModel = it }
                     } else {
                         OtherScreen(route = route, repo = repo)
                     }
@@ -286,6 +285,7 @@ class BuildingRowNoFlightTest {
                 buildingSymbol = "A-1",
                 verifiedAt = null,
             )
+
         fun room(id: String, kind: RoomCategory, lon: Double, lat: Double, num: String? = null): Room =
             Room(
                 id = id,

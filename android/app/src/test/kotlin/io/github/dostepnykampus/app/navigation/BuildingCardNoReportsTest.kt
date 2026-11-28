@@ -7,7 +7,6 @@ package io.github.dostepnykampus.app.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -81,7 +80,8 @@ class BuildingCardNoReportsTest {
         compose.onNodeWithText(EMPTY_SENTENCE).performScrollTo().assertExists("zdanie: nikt jeszcze nie zgłosił")
         val noBarriers = listOf("nie ma barier", "Brak barier", "bez barier")
         noBarriers.forEach { phrase ->
-            val nodes = compose.onAllNodes(hasText(phrase, substring = true, ignoreCase = true)).fetchSemanticsNodes()
+            val matcher = hasText(phrase, substring = true, ignoreCase = true)
+            val nodes = compose.onAllNodes(matcher).fetchSemanticsNodes()
             assertTrue("karta nie mówi „$phrase”", nodes.isEmpty())
         }
     }
@@ -91,17 +91,10 @@ class BuildingCardNoReportsTest {
         val server =
             MapServer(barriers = { listOf(BARRIER) }, rooms = { ServerReply.Ok(emptyList()) }, paths = { emptyList() })
         compose.setContent {
-            mapModel = remember { testMapModel(repo = repo, server = server) }
             DostepnyKampusTheme {
                 AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) { route ->
                     if (route is MapRoute) {
-                        TestMapScreen(
-                            route = route,
-                            mapModel = mapModel,
-                            repo = repo,
-                            plans = NoPlans,
-                            mapView = fakeMap,
-                        )
+                        TestMapScreen(route, repo, server, NoPlans, mapView = fakeMap) { mapModel = it }
                     }
                 }
             }

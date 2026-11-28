@@ -5,30 +5,12 @@
  */
 package io.github.dostepnykampus.app.navigation
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import io.github.dostepnykampus.app.TestMapListChoice
-import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
-import io.github.dostepnykampus.core.data.building.ServerEntrances
-import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.data.server.ServerBuildings
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.building.Building
-import io.github.dostepnykampus.feature.map.CampusMapViewModel
-import io.github.dostepnykampus.feature.map.camera.CampusMapView
-import io.github.dostepnykampus.feature.map.campus.MapServer
-import io.github.dostepnykampus.feature.map.campus.campusMapData
-import io.github.dostepnykampus.feature.map.entrance.BuildingEntrancesViewModel
-import io.github.dostepnykampus.feature.map.entrance.EntranceLiftViewModel
-import io.github.dostepnykampus.feature.map.navigation.MapRoute
-import io.github.dostepnykampus.feature.map.plan.MapPlanViewModel
-import io.github.dostepnykampus.feature.map.room.RoomCardViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.coroutines.EmptyCoroutineContext
 
 /** Dwa sąsiednie budynki testowe: A-1 z planem pięter i wejściem z OpenStreetMap oraz A-4 bez planu. */
@@ -62,43 +44,4 @@ internal object TwoBuildings {
         val outline = GeoPolygon(listOf(pts.map { (lon, lat) -> GeoPoint(longitude = lon, latitude = lat) }))
         return Building(symbol = symbol, name = null, outline = outline)
     }
-}
-
-/** Model mapy V1 nad katalogiem [repo] i serwerem [server], z siecią włączoną i obliczeniami w wątku testu. */
-@OptIn(ExperimentalCoroutinesApi::class)
-internal fun testMapModel(repo: BuildingCatalogRepository, server: MapServer): CampusMapViewModel =
-    CampusMapViewModel(
-        repository = repo,
-        networkStatus = { flowOf(true) },
-        mapListChoice = TestMapListChoice(),
-        computeContext = UnconfinedTestDispatcher(),
-        geometry = ::campusMapData,
-        server = server,
-    )
-
-/** Ekran mapy V1 trasy [route] z modelem [mapModel], planami [plans] i widokiem mapy [mapView]; bez wejść z serwera. */
-@Composable
-internal fun TestMapScreen(
-    route: MapRoute,
-    mapModel: CampusMapViewModel,
-    repo: BuildingCatalogRepository,
-    plans: FloorPlans,
-    mapView: CampusMapView,
-) {
-    val entrances = remember { ServerEntrances { emptyList() } }
-    val barriers = remember { AcceptedBarriers { emptyList() } }
-    val planModel =
-        remember { MapPlanViewModel(repository = repo, plans = plans, entrances = entrances, barriers = barriers) }
-    val entrModel = remember { BuildingEntrancesViewModel(entrances) }
-    val liftModel = remember { EntranceLiftViewModel(plans) }
-    val roomModel = remember { RoomCardViewModel(plans = plans, entrances = entrances, barriers = barriers) }
-    HiltMapScreen(
-        focus = route.focus,
-        viewModel = mapModel,
-        planViewModel = planModel,
-        entrancesViewModel = entrModel,
-        liftViewModel = liftModel,
-        mapView = mapView,
-        roomViewModel = roomModel,
-    )
 }
