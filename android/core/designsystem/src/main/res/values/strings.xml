@@ -53,7 +53,7 @@
     <string name="miejsce_budynek">Budynek %1$s</string>
     <string name="miejsce_budynek_z_nazwa">%1$s %2$s</string>
     <string name="miejsce_parter">parter</string>
-    <string name="miejsce_pietro">piętro %1$d</string>
+    <string name="miejsce_pietro">%1$d piętro</string>
     <string name="miejsce_polpietro">półpiętro</string>
     <string name="pole_miejsce">Miejsce</string>
     <string name="pole_zdjecia">Zdjęcia</string>

@@ -5,14 +5,18 @@
  */
 package io.github.dostepnykampus.feature.capture.report.removed
 
-import android.graphics.Bitmap
-import android.graphics.Color
+import android.graphics.BitmapFactory
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onRoot
-import androidx.core.graphics.createBitmap
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
+import coil3.asImage
+import coil3.test.FakeImageLoaderEngine
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.submission.own.SendState
@@ -46,7 +50,7 @@ import java.time.Instant
 /** Ekrany zgłoszenia usunięcia bariery. Wymagania: US8.4, BR-19, NFR-20 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w390dp-h844dp-xhdpi")
+@Config(qualifiers = "w390dp-h1130dp-xhdpi")
 class C7MockupCaptureTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -59,7 +63,7 @@ class C7MockupCaptureTest {
     fun capturesEditingDark() = removed(RemovedStage.EDITING)
 
     @Test
-    @Config(qualifiers = "w390dp-h1360dp-mdpi")
+    @Config(qualifiers = "w390dp-h1500dp-mdpi")
     fun capturesEditingLarge() = large { removed(RemovedStage.EDITING) }
 
     @Test
@@ -70,25 +74,27 @@ class C7MockupCaptureTest {
     fun capturesValidationDark() = removed(RemovedStage.EDITING, isPhotoMissing = true)
 
     @Test
-    @Config(qualifiers = "w390dp-h1360dp-mdpi")
+    @Config(qualifiers = "w390dp-h1580dp-mdpi")
     fun capturesValidationLarge() = large { removed(RemovedStage.EDITING, isPhotoMissing = true) }
 
     @Test
+    @Config(qualifiers = "w390dp-h1370dp-xhdpi")
     fun capturesSaveFailedLight() = removed(RemovedStage.SAVE_FAILED)
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "w390dp-h1370dp-xhdpi-night")
     fun capturesSaveFailedDark() = removed(RemovedStage.SAVE_FAILED)
 
     @Test
-    @Config(qualifiers = "w390dp-h1360dp-mdpi")
+    @Config(qualifiers = "w390dp-h1920dp-mdpi")
     fun capturesSaveFailedLarge() = large { removed(RemovedStage.SAVE_FAILED) }
 
     @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
     fun capturesOfflineLight() = offline()
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "w390dp-h844dp-xhdpi-night")
     fun capturesOfflineDark() = offline()
 
     @Test
@@ -100,13 +106,22 @@ class C7MockupCaptureTest {
         draw()
     }
 
-    private fun capture(content: @Composable () -> Unit) {
+    private fun capture(acceptedPhoto: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { DostepnyKampusTheme { content() } }
         compose.waitForIdle()
+        if (acceptedPhoto) {
+            compose.waitUntil(5_000L) {
+                compose.onAllNodesWithContentDescription("Zdjęcie bariery: Niesprawna winda").fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         compose.onRoot().captureRoboImage()
     }
 
+    @OptIn(DelicateCoilApi::class)
     private fun removed(stage: RemovedStage, isPhotoMissing: Boolean = false) {
+        val previousImage = illustration("winda-zamknieta.png").use { BitmapFactory.decodeStream(it) }.asImage()
+        val engine = FakeImageLoaderEngine.Builder().intercept(PHOTO_URL, previousImage).build()
+        SingletonImageLoader.setUnsafe(ImageLoader.Builder(compose.activity).components { add(engine) }.build())
         val state =
             RemovedUiState(
                 previous = LIFT,
@@ -117,7 +132,7 @@ class C7MockupCaptureTest {
                 stage = stage,
             )
         val actions = RemovedActions(camera = PhotoCamera(onTake = {}), onSend = {}, onBack = {})
-        capture {
+        capture(acceptedPhoto = true) {
             CompositionLocalProvider(LocalPhotoDecodeContext provides Dispatchers.Unconfined) {
                 RemovedContent(state = state, actions = actions)
             }
@@ -143,17 +158,14 @@ class C7MockupCaptureTest {
 
     private fun photo(): PendingPhotoDraft {
         val file = File.createTempFile("podglad", ".png", compose.activity.cacheDir)
-        val bitmap = createBitmap(width = 64, height = 48)
-        try {
-            bitmap.eraseColor(Color.GRAY)
-            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        } finally {
-            bitmap.recycle()
-        }
+        illustration("winda-otwarta.png").use { input -> file.outputStream().use { input.copyTo(it) } }
         return PendingPhotoDraft(photoId = "photo", path = file.absolutePath)
     }
 
+    private fun illustration(name: String) = checkNotNull(javaClass.getResourceAsStream("/makiety-c7/$name"))
+
     private companion object {
+        const val PHOTO_URL = "https://serwer.test/submissions/tb9/photos/p1"
         val SITE = GeoPoint(longitude = 17.06209, latitude = 51.10785)
         val ENTRANCE =
             Entrance(
@@ -174,6 +186,7 @@ class C7MockupCaptureTest {
                 buildingSymbol = "A-1",
                 verifiedAt = Instant.parse("2026-10-07T10:00:00Z"),
                 floor = SubmissionFloor(number = 1),
+                photoUrl = PHOTO_URL,
             )
     }
 }
