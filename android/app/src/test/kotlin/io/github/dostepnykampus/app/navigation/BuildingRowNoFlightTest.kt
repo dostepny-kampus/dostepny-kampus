@@ -7,9 +7,6 @@ package io.github.dostepnykampus.app.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -20,25 +17,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.NavKey
 import io.github.dostepnykampus.app.AppShell
 import io.github.dostepnykampus.app.EXPAND_HANDLE
-import io.github.dostepnykampus.app.TestMapListChoice
 import io.github.dostepnykampus.app.TestRoles
 import io.github.dostepnykampus.app.sheetHandle
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
-import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
-import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
-import io.github.dostepnykampus.core.data.building.ServerEntrances
 import io.github.dostepnykampus.core.data.room.FloorPlans
-import io.github.dostepnykampus.core.data.server.ServerBuildings
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.core.model.GeoPolygon
-import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.room.FoundRoom
@@ -48,7 +36,6 @@ import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.CampusMapViewModel
-import io.github.dostepnykampus.feature.map.building.BuildingCardViewModel
 import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
@@ -57,16 +44,8 @@ import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.MapServer
-import io.github.dostepnykampus.feature.map.campus.campusMapData
-import io.github.dostepnykampus.feature.map.entrance.BuildingEntrancesViewModel
-import io.github.dostepnykampus.feature.map.entrance.EntranceLiftViewModel
-import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
-import io.github.dostepnykampus.feature.map.plan.MapPlanViewModel
-import io.github.dostepnykampus.feature.map.room.RoomCardViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -75,7 +54,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * Wiersz budynku w arkuszu znaku, wyboru budynku albo sali nad mapą V1 otwiera niską kartę V2 bez przelotu mapy.
@@ -106,12 +84,7 @@ class BuildingRowNoFlightTest {
             Box(modifier)
         }
 
-    private val repo =
-        BuildingCatalogRepository(
-            ioContext = EmptyCoroutineContext,
-            listBuildings = { ServerReply.Ok(SERVER_BUILDINGS) },
-            readGeoJson = { GEOJSON },
-        )
+    private val repo = TwoBuildings.repository()
     private val server =
         MapServer(
             barriers = { listOf(BARRIER) },
@@ -210,40 +183,14 @@ class BuildingRowNoFlightTest {
     private fun startApp() {
         val plans = FakePlans()
         compose.setContent {
-            mapModel =
-                remember {
-                    CampusMapViewModel(
-                        repository = repo,
-                        networkStatus = { flowOf(true) },
-                        mapListChoice = TestMapListChoice(),
-                        computeContext = UnconfinedTestDispatcher(),
-                        geometry = ::campusMapData,
-                        server = server,
-                    )
-                }
-            val entrances = remember { ServerEntrances { emptyList() } }
-            val barriers = remember { AcceptedBarriers { emptyList() } }
-            val planModel =
-                remember {
-                    MapPlanViewModel(repository = repo, plans = plans, entrances = entrances, barriers = barriers)
-                }
-            val entrModel = remember { BuildingEntrancesViewModel(entrances) }
-            val liftModel = remember { EntranceLiftViewModel(plans) }
-            val roomModel = remember { RoomCardViewModel(plans = plans, entrances = entrances, barriers = barriers) }
             DostepnyKampusTheme {
                 AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) { route ->
                     if (route is MapRoute) {
-                        HiltMapScreen(
-                            focus = route.focus,
-                            viewModel = mapModel,
-                            planViewModel = planModel,
-                            entrancesViewModel = entrModel,
-                            liftViewModel = liftModel,
-                            mapView = fakeMap,
-                            roomViewModel = roomModel,
-                        )
+                        TestMapScreen(route = route, repo = repo, server = server, plans = plans, mapView = fakeMap) {
+                            mapModel = it
+                        }
                     } else {
-                        OtherScreen(route = route, repo = repo)
+                        TestOtherScreen(route = route, repo = repo)
                     }
                 }
             }
@@ -312,7 +259,7 @@ class BuildingRowNoFlightTest {
 
     private companion object {
         const val WAIT_MS = 5_000L
-        const val SOURCE = "Politechnika Wrocławska"
+        const val SOURCE = TwoBuildings.SOURCE
         const val BUILDING_ROW = "Budynek A-1"
         val EMPTY_POLY = GeoMultiPolygon(emptyList())
         val OFF_CENTER = MapCamera(center = GeoPoint(longitude = 17.0621, latitude = 51.1075), zoom = 18.5)
@@ -331,26 +278,6 @@ class BuildingRowNoFlightTest {
                 buildingSymbol = "A-1",
                 verifiedAt = null,
             )
-        val A1 = building(symbol = "A-1", west = 17.0615, east = 17.0623)
-        val A4 = building(symbol = "A-4", west = 17.0625, east = 17.0629)
-        val SERVER_BUILDINGS = ServerBuildings(source = SOURCE, buildings = listOf(A1, A4), detailed = setOf("A-1"))
-        const val GEOJSON =
-            """{"type":"FeatureCollection","attribution":"© OSM","features":[""" +
-                """{"type":"Feature","properties":{"kind":"building","symbols":["A-1"],"osm_id":"way/a1"},""" +
-                """"geometry":{"type":"Polygon","coordinates":[[[17.0615,51.1073],[17.0623,51.1073],""" +
-                """[17.0623,51.1077],[17.0615,51.1077],[17.0615,51.1073]]]}},""" +
-                """{"type":"Feature","properties":{"kind":"building","symbols":["A-4"],"osm_id":"way/a4"},""" +
-                """"geometry":{"type":"Polygon","coordinates":[[[17.0625,51.1073],[17.0629,51.1073],""" +
-                """[17.0629,51.1077],[17.0625,51.1077],[17.0625,51.1073]]]}},""" +
-                """{"type":"Feature","properties":{"kind":"entrance","symbols":["A-1"],"osm_id":"node/1",""" +
-                """"entrance":"main","wheelchair":"yes"},"geometry":{"type":"Point",""" +
-                """"coordinates":[17.0619,51.1073]}}]}"""
-
-        fun building(symbol: String, west: Double, east: Double): Building {
-            val pts = listOf(west to 51.1073, east to 51.1073, east to 51.1077, west to 51.1077, west to 51.1073)
-            val outline = GeoPolygon(listOf(pts.map { (lon, lat) -> GeoPoint(longitude = lon, latitude = lat) }))
-            return Building(symbol = symbol, name = null, outline = outline)
-        }
 
         fun room(id: String, kind: RoomCategory, lon: Double, lat: Double, num: String? = null): Room =
             Room(
@@ -362,17 +289,5 @@ class BuildingRowNoFlightTest {
                 labelPoint = GeoPoint(longitude = lon, latitude = lat),
                 isLabelled = num != null,
             )
-    }
-}
-
-@Composable
-private fun AppNavigator.OtherScreen(route: NavKey, repo: BuildingCatalogRepository) {
-    if (route is BuildingRoute) {
-        val card = remember(route.symbol) { BuildingCardViewModel(route.symbol, repo, { flowOf(true) }) }
-        val state by card.uiState.collectAsStateWithLifecycle()
-        val isOnline by card.online.collectAsStateWithLifecycle()
-        BuildingCard(symbol = route.symbol, state = state, isOnline = isOnline, onRetry = card::retry)
-    } else {
-        AppScreen(route)
     }
 }
