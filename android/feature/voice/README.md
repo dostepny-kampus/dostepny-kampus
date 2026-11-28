@@ -22,6 +22,9 @@ Port `SpeechOutput` wypowiada je mową; adapter nad `TextToSpeech` jest w `app`.
 
 Dostęp do mikrofonu daje port `MicrophonePermission`, a `startVoice` wybiera słuchanie albo V4 bez głosu.
 
+Całą rozmowę prowadzi `VoiceDialogSession`: nagranie z portu `VoiceRecorder`, rozpoznanie, odpowiedź mową
+i zdjęcie, ze stanami ekranu `VoiceScreenState` dla modelu widoku.
+
 ## Zależności
 
 - `:core:model`
