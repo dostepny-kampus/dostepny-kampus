@@ -9,9 +9,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.PointF
 import android.graphics.RectF
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.PixelCopy
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
@@ -59,6 +62,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE
@@ -292,7 +296,7 @@ class CameraFlightDeviceTest {
         }
         tapMap(map, mark, dx = BARRIER_PIN_GAP_DP)
         composeRule.waitUntil(READY_TIMEOUT_MS) { hasRenderedPin(map, barrierId = barrier.id) }
-        placePinAboveSheet(map, mark)
+        placePinAboveSheet(map, mark, frame.isLarge)
         recordFullFrame("m-v1-mapa-bariera-${frame.suffix}")
     }
 
@@ -319,7 +323,7 @@ class CameraFlightDeviceTest {
             nodeExists(hasContentDescription("Zaznaczona toaleta", substring = true)) &&
                 hasRenderedPin(map, barrierId = null)
         }
-        placePinAboveSheet(map, mark)
+        placePinAboveSheet(map, mark, frame.isLarge)
         recordFullFrame("m-v1-mapa-plan-toaleta-${frame.suffix}")
     }
 
@@ -360,16 +364,23 @@ class CameraFlightDeviceTest {
         )
     }
 
-    private fun placePinAboveSheet(map: MapLibreMap, mark: LatLng) {
-        composeRule.runOnUiThread {
-            val root = composeRule.activity.findViewById<View>(android.R.id.content)
-            val view = requireNotNull(findAttachedMapView(root))
-            val point = map.projection.toScreenLocation(mark)
-            val center = map.projection.toScreenLocation(map.cameraPosition.target ?: mark)
-            val target = map.projection.fromScreenLocation(
-                PointF(center.x + point.x - view.width * 0.51f, center.y + point.y - view.height * 0.32f),
-            )
-            map.moveCamera(CameraUpdateFactory.newLatLng(target))
+    private fun placePinAboveSheet(map: MapLibreMap, mark: LatLng, isLarge: Boolean) {
+        repeat(if (isLarge) 3 else 1) {
+            composeRule.waitForIdle()
+            SystemClock.sleep(450)
+            composeRule.runOnUiThread {
+                val root = composeRule.activity.findViewById<View>(android.R.id.content)
+                val view = requireNotNull(findAttachedMapView(root))
+                val point = map.projection.toScreenLocation(mark)
+                val current = map.cameraPosition
+                val center = map.projection.toScreenLocation(current.target ?: mark)
+                val y = view.height * if (isLarge) 0.38f else 0.32f
+                val target = map.projection.fromScreenLocation(
+                    PointF(center.x + point.x - view.width * 0.51f, center.y + point.y - y),
+                )
+                val update = CameraPosition.Builder(current).target(target).build()
+                map.moveCamera(CameraUpdateFactory.newCameraPosition(update))
+            }
         }
         composeRule.waitForIdle()
     }
@@ -397,6 +408,19 @@ class CameraFlightDeviceTest {
     private fun recordFullFrame(label: String) {
         composeRule.waitForIdle()
         SystemClock.sleep(500)
+        val frame = AtomicReference<Bitmap>()
+        val copyStatus = AtomicInteger(-1)
+        composeRule.runOnUiThread {
+            val window = composeRule.activity.window
+            val decor = window.decorView
+            val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+            PixelCopy.request(window, bitmap, { status ->
+                if (status == PixelCopy.SUCCESS) frame.set(bitmap) else bitmap.recycle()
+                copyStatus.set(status)
+            }, Handler(Looper.getMainLooper()))
+        }
+        composeRule.waitUntil(READY_TIMEOUT_MS) { copyStatus.get() != -1 }
+        frame.get()?.let { DeviceEvidence.record("$label-window", it) }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val output = automation.executeShellCommand("screencap -p")
         val bitmap = ParcelFileDescriptor.AutoCloseInputStream(output).use { BitmapFactory.decodeStream(it) }
