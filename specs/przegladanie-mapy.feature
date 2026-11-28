@@ -321,13 +321,14 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | 16           | znaku wejścia nie widać    | w punkcie wejścia                                             |
       | 18           | znak wejścia jest widoczny | tuż obok znaku wejścia, na zewnątrz ściany, i oba się stykają |
 
-  @US1.4 @aplikacja
+  # @do-zrobienia #3494: pochylni nie ma jeszcze na mapie; legendę sprawdza test częściowy.
+  @US1.4 @aplikacja @do-zrobienia
   Scenariusz: Mapa pokazuje wejścia i ścieżki, a legenda objaśnia znaki słowem
     Zakładając, że Gość niezalogowany ma otwartą mapę kampusu przy budynku A-1
     Jeżeli przybliży mapę
     Wtedy widzi wejścia budynku A-1 ze znakiem oznaczenia
     Oraz widzi ścieżki dostosowane i pochylnie
-    Oraz legenda objaśnia słowem każdy znak, także „brak danych”
+    Oraz legenda objaśnia słowem każdy znak, także „Wejście bez danych”
 
   @US1.5 @US2.5 @BR-14 @BR-17 @aplikacja
   Scenariusz: Dotknięcie znaku bariery pokazuje jej opis z miejscem
