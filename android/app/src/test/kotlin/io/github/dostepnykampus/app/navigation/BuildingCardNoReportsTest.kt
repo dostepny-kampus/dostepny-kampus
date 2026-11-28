@@ -94,13 +94,18 @@ class BuildingCardNoReportsTest {
             DostepnyKampusTheme {
                 AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) { route ->
                     if (route is MapRoute) {
-                        TestMapScreen(route, repo, server, NoPlans, mapView = fakeMap) { mapModel = it }
+                        TestMapScreen(route = route, repo = repo, server = server, plans = NoPlans, mapView = fakeMap) {
+                            mapModel = it
+                        }
+                    } else {
+                        TestOtherScreen(route = route, repo = repo, barriers = { listOf(BARRIER) })
                     }
                 }
             }
         }
         compose.waitUntil("widok mapy i bariery gotowe", timeoutMillis = WAIT_MS) {
-            onIdle != null && mapModel.uiState.value.barriers.isNotEmpty()
+            val barriers = mapModel.uiState.value.barriers
+            onIdle != null && barriers.isNotEmpty()
         }
         compose.runOnUiThread { onIdle?.invoke(CAMERA) }
         compose.waitForIdle()

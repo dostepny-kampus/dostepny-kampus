@@ -6,18 +6,23 @@
 package io.github.dostepnykampus.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import io.github.dostepnykampus.app.TestMapListChoice
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.data.building.ServerEntrances
 import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.feature.map.CampusMapViewModel
+import io.github.dostepnykampus.feature.map.building.BuildingCardViewModel
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.campus.MapServer
 import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.entrance.BuildingEntrancesViewModel
 import io.github.dostepnykampus.feature.map.entrance.EntranceLiftViewModel
+import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import io.github.dostepnykampus.feature.map.plan.MapPlanViewModel
 import io.github.dostepnykampus.feature.map.room.RoomCardViewModel
@@ -66,4 +71,32 @@ internal fun AppNavigator.TestMapScreen(
         mapView = mapView,
         roomViewModel = roomModel,
     )
+}
+
+/**
+ * Ekran trasy innej niż mapa: karta budynku z katalogu [repo] i zgłoszeniami przyjętymi [barriers], a inne trasy
+ * jak w aplikacji.
+ */
+@Composable
+internal fun AppNavigator.TestOtherScreen(
+    route: NavKey,
+    repo: BuildingCatalogRepository,
+    barriers: AcceptedBarriers = AcceptedBarriers { emptyList() },
+) {
+    if (route is BuildingRoute) {
+        val card =
+            remember(route.symbol) {
+                BuildingCardViewModel(
+                    symbol = route.symbol,
+                    repository = repo,
+                    networkStatus = { flowOf(true) },
+                    acceptedBarriers = barriers,
+                )
+            }
+        val state by card.uiState.collectAsStateWithLifecycle()
+        val isOnline by card.online.collectAsStateWithLifecycle()
+        BuildingCard(symbol = route.symbol, state = state, isOnline = isOnline, onRetry = card::retry)
+    } else {
+        AppScreen(route)
+    }
 }
