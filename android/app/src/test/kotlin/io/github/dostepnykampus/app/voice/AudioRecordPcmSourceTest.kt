@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.app.voice
 
 import android.Manifest
-import android.annotation.SuppressLint
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +25,6 @@ class AudioRecordPcmSourceTest {
         source.stop()
     }
 
-    @SuppressLint("MissingPermission")
     @Test
     fun stopReleasesMicrophone() {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
