@@ -12,9 +12,10 @@ Obsługa dialogu głosowego i normalizacja tekstu z rozpoznawania mowy.
 ## API
 
 Funkcje `normalizeSpeechText`, `recognizeSpeechCommand` i `recognizeBarrierGroup`, typ `SpeechCommand`,
-dialog `QuickReportDialog` (`startQuickReport`, `answer`, `spokenText`) z ramką `QuickReportFrame`,
+dialog `QuickReportDialog` (`startQuickReport`, `answer`, `takePhoto`, `spokenText`) z ramką `QuickReportFrame`
+i portem aparatu `DialogCamera`,
 interfejs `SpeechToText` i jego wynik `SpeechResult` w pakiecie `feature.voice`.
-Atrapa `FakeSpeechToText` jest w testach modułu.
+Atrapy `FakeSpeechToText` i `FakeDialogCamera` są w testach modułu.
 
 Teksty odpowiedzi dialogu są w zasobach modułu `odpowiedzi.properties`.
 

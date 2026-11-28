@@ -17,8 +17,14 @@ enum class DialogPrompt(internal val key: String) {
     /** Pytanie o grupę barier. */
     ASK_BARRIER_GROUP("pytanie.grupa"),
 
-    /** Potwierdzenie wypełnionej grupy barier. */
-    BARRIER_GROUP_FILLED("potwierdzenie.grupa"),
+    /** Potwierdzenie grupy barier i prośba o zdjęcie. */
+    ASK_PHOTO("pytanie.zdjecie"),
+
+    /** Aparat zamknięty bez zdjęcia: propozycja ponownej próby. */
+    PHOTO_MISSING("brak.zdjecia"),
+
+    /** Zdjęcie jest zrobione. */
+    PHOTO_TAKEN("potwierdzenie.zdjecie"),
 }
 
 /** Tekst, który dialog wypowiada w tym stanie; nazwa grupy barier pochodzi z ramki. */

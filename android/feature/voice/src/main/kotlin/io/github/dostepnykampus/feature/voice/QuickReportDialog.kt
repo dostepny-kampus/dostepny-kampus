@@ -11,14 +11,15 @@ import io.github.dostepnykampus.core.model.submission.BarrierGroup
  * Ramka zgłoszenia szybkiego: sloty wypełniane z wypowiedzi osoby.
  * Pozycja przychodzi z V4 bez pytania, więc nie jest slotem dialogu.
  *
- * Wymagania: NFR-27
+ * Wymagania: NFR-27, BR-8
  *
  * @property barrierGroup grupa barier; `null`, dopóki osoba jej nie podała
+ * @property photoId identyfikator zrobionego zdjęcia; `null`, dopóki zdjęcia nie ma
  */
-data class QuickReportFrame(val barrierGroup: BarrierGroup? = null)
+data class QuickReportFrame(val barrierGroup: BarrierGroup? = null, val photoId: String? = null)
 
 /**
- * Stan dialogu zgłoszenia szybkiego. Przejścia są czystymi funkcjami: [startQuickReport] i [answer].
+ * Stan dialogu zgłoszenia szybkiego. Przejścia są czystymi funkcjami, a zdjęcie robi [DialogCamera].
  *
  * Wymagania: US4.3
  */
@@ -34,13 +35,23 @@ sealed interface QuickReportDialog {
         override val prompt: DialogPrompt get() = DialogPrompt.ASK_BARRIER_GROUP
     }
 
+    /** Grupa jest wypełniona; dialog czeka na zdjęcie z aparatu ([takePhoto]). */
+    data class AwaitingPhoto(override val frame: QuickReportFrame) : QuickReportDialog {
+        override val prompt: DialogPrompt get() = DialogPrompt.ASK_PHOTO
+    }
+
+    /** Aparat zamknięto bez zdjęcia; dialog proponuje zrobić je ponownie. */
+    data class PhotoMissing(override val frame: QuickReportFrame) : QuickReportDialog {
+        override val prompt: DialogPrompt get() = DialogPrompt.PHOTO_MISSING
+    }
+
     /**
-     * Grupa barier jest wypełniona.
+     * Grupa i zdjęcie są wypełnione.
      *
-     * TODO(#1523): następny krok to pytanie o zdjęcie.
+     * TODO(#1524): potwierdzenie przed wysłaniem.
      */
-    data class BarrierGroupFilled(override val frame: QuickReportFrame) : QuickReportDialog {
-        override val prompt: DialogPrompt get() = DialogPrompt.BARRIER_GROUP_FILLED
+    data class PhotoTaken(override val frame: QuickReportFrame) : QuickReportDialog {
+        override val prompt: DialogPrompt get() = DialogPrompt.PHOTO_TAKEN
     }
 }
 
@@ -48,21 +59,34 @@ sealed interface QuickReportDialog {
 fun startQuickReport(text: String): QuickReportDialog = fill(frame = QuickReportFrame(), text = text)
 
 /**
- * Przejście po odpowiedzi [text]. Odpowiedź bez jednej grupy zostawia pytanie o grupę.
+ * Przejście po odpowiedzi [text]. Bez jednej grupy dialog dalej pyta o grupę, a po zamknięciu aparatu
+ * „tak” wraca do zdjęcia. W oczekiwaniu na aparat wypowiedź niczego nie zmienia.
  *
  * TODO(#1525): pytanie innymi słowami i przejście do V4 po nieudanych próbach.
  */
 fun QuickReportDialog.answer(text: String): QuickReportDialog =
     when (this) {
         is QuickReportDialog.AskingBarrierGroup -> fill(frame = frame, text = text)
-        is QuickReportDialog.BarrierGroupFilled -> this
+        is QuickReportDialog.PhotoMissing ->
+            if (recognizeSpeechCommand(text) == SpeechCommand.YES) QuickReportDialog.AwaitingPhoto(frame) else this
+        is QuickReportDialog.AwaitingPhoto, is QuickReportDialog.PhotoTaken -> this
     }
+
+/** Uruchamia aparat i przechodzi do zrobionego zdjęcia albo, bez zdjęcia, z powrotem do dialogu. */
+suspend fun QuickReportDialog.AwaitingPhoto.takePhoto(camera: DialogCamera): QuickReportDialog {
+    val photoId = camera.takePhoto()
+    return if (photoId == null) {
+        QuickReportDialog.PhotoMissing(frame)
+    } else {
+        QuickReportDialog.PhotoTaken(frame.copy(photoId = photoId))
+    }
+}
 
 private fun fill(frame: QuickReportFrame, text: String): QuickReportDialog {
     val filled = frame.copy(barrierGroup = frame.barrierGroup ?: recognizeBarrierGroup(text))
     return if (filled.barrierGroup == null) {
         QuickReportDialog.AskingBarrierGroup(filled)
     } else {
-        QuickReportDialog.BarrierGroupFilled(filled)
+        QuickReportDialog.AwaitingPhoto(filled)
     }
 }

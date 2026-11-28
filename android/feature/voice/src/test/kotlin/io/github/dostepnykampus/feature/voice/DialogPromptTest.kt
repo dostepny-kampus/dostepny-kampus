@@ -24,13 +24,27 @@ class DialogPromptTest {
     @Test
     fun confirmsEveryGroupByName() {
         BarrierGroup.entries.forEach { group ->
-            val text = QuickReportDialog.BarrierGroupFilled(QuickReportFrame(group)).spokenText()
-            assertTrue(text.matches(Regex("""Rozumiem: \p{L}[^{}]+\.""")), "Potwierdzenie grupy $group: $text")
+            val text = QuickReportDialog.AwaitingPhoto(QuickReportFrame(group)).spokenText()
+            assertTrue(
+                text.matches(Regex("""Rozumiem: \p{L}[^{}]+\. Teraz zrób zdjęcie bariery\.""")),
+                "Potwierdzenie grupy $group: $text",
+            )
         }
         assertEquals(
-            "Rozumiem: wejście i drzwi.",
+            "Rozumiem: wejście i drzwi. Teraz zrób zdjęcie bariery.",
             startQuickReport("za wąskie drzwi").spokenText(),
             "Nazwa grupy z zasobów",
         )
+    }
+
+    @Test
+    fun photoStepTexts() {
+        val frame = QuickReportFrame(barrierGroup = BarrierGroup.TOILETS, photoId = "p1")
+        assertEquals(
+            "Zgłoszenie wymaga zdjęcia. Zrobić je teraz? Powiedz tak.",
+            QuickReportDialog.PhotoMissing(frame).spokenText(),
+            "Propozycja ponownego zdjęcia",
+        )
+        assertEquals("Mam zdjęcie.", QuickReportDialog.PhotoTaken(frame).spokenText(), "Potwierdzenie zdjęcia")
     }
 }
