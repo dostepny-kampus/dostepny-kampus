@@ -6,8 +6,10 @@
 package io.github.dostepnykampus.app
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.PointF
 import android.graphics.RectF
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -256,7 +259,8 @@ class CameraFlightDeviceTest {
     @Test
     fun capturesToiletLarge() = toiletMockup(Frame("jasny-200", isDark = false, isLarge = true))
 
-    private fun barrierMockup(frame: Frame) = withFrame(frame) {
+    private fun barrierMockup(frame: Frame) {
+        if (android.os.Build.VERSION.SDK_INT != 26) return
         val entries = runBlocking { catalog.catalog() }.copy(hasServerList = true)
         val entrance = entries.entrances.first { it.buildingSymbol == "A-1" && it.isForVisitors }
         val barrier =
@@ -290,10 +294,11 @@ class CameraFlightDeviceTest {
         tapMap(map, mark, dx = BARRIER_PIN_GAP_DP)
         composeRule.waitUntil(READY_TIMEOUT_MS) { hasRenderedPin(map, barrierId = barrier.id) }
         placePinAboveSheet(map, mark)
-        DeviceEvidence.record("m-v1-mapa-bariera-${frame.suffix}")
+        recordFullFrame("m-v1-mapa-bariera-${frame.suffix}")
     }
 
-    private fun toiletMockup(frame: Frame) = withFrame(frame) {
+    private fun toiletMockup(frame: Frame) {
+        if (android.os.Build.VERSION.SDK_INT != 26) return
         val entries = runBlocking { catalog.catalog() }.copy(hasServerList = true, detailed = setOf("A-1"))
         val center = GeoPoint(longitude = 17.0619, latitude = 51.10778)
         val plan = samplePlan(center)
@@ -317,7 +322,7 @@ class CameraFlightDeviceTest {
                 hasRenderedPin(map, barrierId = null)
         }
         placePinAboveSheet(map, mark)
-        DeviceEvidence.record("m-v1-mapa-plan-toaleta-${frame.suffix}")
+        recordFullFrame("m-v1-mapa-plan-toaleta-${frame.suffix}")
     }
 
     private fun samplePlan(center: GeoPoint): ShownPlan {
@@ -370,25 +375,13 @@ class CameraFlightDeviceTest {
         composeRule.waitForIdle()
     }
 
-    private fun withFrame(frame: Frame, capture: () -> Unit) {
-        if (android.os.Build.VERSION.SDK_INT != 26) return
-        val width = if (frame.isLarge) 390 else 780
-        val height = if (frame.isLarge) 1220 else 1860
-        val dpi = if (frame.isLarge) 160 else 320
-        try {
-            DeviceEvidence.shell("wm size ${width}x${height}")
-            DeviceEvidence.shell("wm density $dpi")
-            composeRule.waitUntil(READY_TIMEOUT_MS) {
-                composeRule.runOnUiThread {
-                    val metrics = composeRule.activity.resources.displayMetrics
-                    metrics.widthPixels == width && metrics.densityDpi == dpi
-                }
-            }
-            capture()
-        } finally {
-            DeviceEvidence.shell("wm density reset")
-            DeviceEvidence.shell("wm size reset")
-        }
+    private fun recordFullFrame(label: String) {
+        composeRule.waitForIdle()
+        SystemClock.sleep(500)
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val output = automation.executeShellCommand("screencap -p")
+        val bitmap = ParcelFileDescriptor.AutoCloseInputStream(output).use { BitmapFactory.decodeStream(it) }
+        DeviceEvidence.record(label, checkNotNull(bitmap) { "Brak zrzutu ekranu z screencap" })
     }
 
     private data class Frame(val suffix: String, val isDark: Boolean, val isLarge: Boolean)
