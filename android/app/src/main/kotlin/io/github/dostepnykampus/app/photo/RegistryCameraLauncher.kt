@@ -19,10 +19,8 @@ import java.io.File
  * @param registry rejestr wyników aktywności
  * @param uriFor adres pliku dla aplikacji aparatu
  */
-internal class RegistryCameraLauncher(
-    registry: ActivityResultRegistry,
-    private val uriFor: (File) -> Uri,
-) : CameraLauncher {
+internal class RegistryCameraLauncher(registry: ActivityResultRegistry, private val uriFor: (File) -> Uri) :
+    CameraLauncher {
     private var pending: CompletableDeferred<Boolean>? = null
 
     private val launcher =
