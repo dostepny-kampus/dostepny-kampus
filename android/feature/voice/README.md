@@ -20,6 +20,8 @@ Atrapy `FakeSpeechToText` i `FakeDialogCamera` są w testach modułu.
 Teksty odpowiedzi dialogu są w zasobach modułu `odpowiedzi.properties`.
 Port `SpeechOutput` wypowiada je mową; adapter nad `TextToSpeech` jest w `app`.
 
+Dostęp do mikrofonu daje port `MicrophonePermission`, a `startVoice` wybiera słuchanie albo V4 bez głosu.
+
 ## Zależności
 
 - `:core:model`
