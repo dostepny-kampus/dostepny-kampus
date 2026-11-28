@@ -87,7 +87,11 @@ class BuildingCardBarriersTest {
         var reports = 0
         show(barriers = emptyList(), onReport = { reports++ })
 
-        compose.onNodeWithText("Zgłoś barierę").performScrollTo().assertIsDisplayed().performClick()
+        compose
+            .onNodeWithText("Zgłoś barierę")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
         assertEquals("„Zgłoś barierę” w stanie pustym otwiera zgłoszenie karty budynku", 1, reports)
     }
 
@@ -170,9 +174,9 @@ class BuildingCardBarriersTest {
     private fun show(
         barriers: List<AcceptedBarrier>?,
         ownBarrierIds: Set<String> = emptySet(),
+        onReport: () -> Unit = {},
         onReplaceBarrier: ((String) -> Unit)? = null,
         onReportRemoval: ((String) -> Unit)? = null,
-        onReport: () -> Unit = {},
     ) {
         usePhotoLoader(compose.activity, photoAvailable())
         val entrances = orderedEntrances(listOf(ENTRANCE))
