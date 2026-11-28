@@ -355,7 +355,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
   Scenariusz: Karta budynku bez zgłoszeń przyjętych nie sugeruje braku barier
     Zakładając, że budynek C-13 nie ma zgłoszeń przyjętych
     Jeżeli Gość niezalogowany otworzy kartę budynku C-13
-    Wtedy widzi zdanie, że nikt jeszcze nie zgłosił tu sprawdzonej bariery
+    Wtedy w grupie „Bariery w budynku” widzi „Brak zgłoszonych barier” i zdanie „Bariera pojawi się tutaj, gdy ktoś ją zgłosi i zostanie sprawdzona.”
     Ale karta nie mówi, że w budynku nie ma barier
 
   @US2.7 @aplikacja
