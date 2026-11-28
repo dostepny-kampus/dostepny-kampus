@@ -9,7 +9,9 @@ import io.github.dostepnykampus.core.model.submission.BarrierGroup
 
 /**
  * Ramka zgłoszenia szybkiego: sloty wypełniane z wypowiedzi osoby.
- * Pozycja przychodzi z V4 bez pytania (NFR-27), więc nie jest slotem dialogu.
+ * Pozycja przychodzi z V4 bez pytania, więc nie jest slotem dialogu.
+ *
+ * Wymagania: NFR-27
  *
  * @property barrierGroup grupa barier; `null`, dopóki osoba jej nie podała
  */
