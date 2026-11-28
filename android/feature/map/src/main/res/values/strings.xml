@@ -105,6 +105,7 @@
     <string name="karta_bariery">Bariery w budynku</string>
     <string name="karta_popraw_zgloszenie">Popraw zgłoszenie</string>
     <string name="karta_bariery_brak">Brak zgłoszonych barier</string>
+    <string name="karta_bariery_zglos">Zgłoś barierę</string>
     <string name="karta_bariery_brak_opis">Bariera pojawi się tutaj, gdy ktoś ją zgłosi i zostanie sprawdzona.</string>
     <string name="karta_zalecane">Zalecane</string>
     <string name="karta_zmien_oznaczenie">Zmień oznaczenie</string>
