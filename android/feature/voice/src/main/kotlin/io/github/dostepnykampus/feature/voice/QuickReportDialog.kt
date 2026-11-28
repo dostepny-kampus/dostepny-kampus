@@ -81,7 +81,7 @@ fun QuickReportDialog.answer(text: String): QuickReportDialog {
         SpeechCommand.CANCEL -> QuickReportDialog.Cancelled(frame)
         SpeechCommand.REPEAT -> this
         SpeechCommand.BACK -> back()
-        else -> step(text = text)
+        SpeechCommand.YES, SpeechCommand.NO, null -> step(text = text)
     }
 }
 
@@ -118,7 +118,7 @@ private fun QuickReportDialog.Confirming.confirm(text: String): QuickReportDialo
     when (recognizeSpeechCommand(text)) {
         SpeechCommand.YES -> QuickReportDialog.Confirmed(frame)
         SpeechCommand.NO -> QuickReportDialog.AskingBarrierGroup(frame)
-        else -> this
+        SpeechCommand.CANCEL, SpeechCommand.REPEAT, SpeechCommand.BACK, null -> this
     }
 
 private fun fill(frame: QuickReportFrame, text: String): QuickReportDialog {
