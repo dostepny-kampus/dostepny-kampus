@@ -24,7 +24,8 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
  */
 @Composable
 internal fun ShownPlan?.chosenSign(id: String?): SelectedPlanSign? {
-    val room = id?.let { this?.rooms?.get(floor)?.rooms?.firstOrNull { it.id == id } }
+    val shown = this?.rooms?.get(floor)
+    val room = id?.let { shown?.rooms?.firstOrNull { it.id == id } }
     val title = room?.let { PLAN_SIGN_TITLES[it.category] }
     val label = title?.let { stringResource(it) }
     if (room == null || label == null) return null

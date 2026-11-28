@@ -40,8 +40,10 @@ class PlanSignPinStyleTest {
                 .jsonArray
                 .single()
                 .jsonObject
-        val tip = feature.getValue("geometry").jsonObject.getValue("coordinates").jsonArray
-        val label = feature.getValue("properties").jsonObject.getValue(LABEL).jsonPrimitive.content
+        val geometry = feature.getValue("geometry").jsonObject
+        val tip = geometry.getValue("coordinates").jsonArray
+        val properties = feature.getValue("properties").jsonObject
+        val label = properties.getValue(LABEL).jsonPrimitive.content
         assertEquals(listOf(17.1, 51.1), tip.map { it.jsonPrimitive.double }, "czubek pinezki w punkcie znaku")
         assertEquals("Schody", label, "podpis to nazwa znaku")
         assertEquals(expression("literal", numbers(0.0, 0.0)), pinOffset(look), "pinezka bez przesunięcia")
@@ -53,6 +55,8 @@ class PlanSignPinStyleTest {
     @Test
     fun dropsPinWithoutChosenSign() {
         val look = selectionLook(data, data.selection())
-        assertTrue(look.chosenPoint.data.getValue("features").jsonArray.isEmpty(), "bez pinezki")
+        val chosen = look.chosenPoint.data
+        val features = chosen.getValue("features").jsonArray
+        assertTrue(features.isEmpty(), "bez pinezki")
     }
 }
