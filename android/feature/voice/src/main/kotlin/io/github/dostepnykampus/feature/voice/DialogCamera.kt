@@ -10,7 +10,7 @@ package io.github.dostepnykampus.feature.voice
  *
  * Wymagania: BR-8
  *
- * TODO(#1520): adapter aparatu w `app`.
+ * TODO(#1536): adapter nad `PhotoCapture` z `app.photo` przy wiązaniu modułu głosu.
  */
 fun interface DialogCamera {
     /** Identyfikator zrobionego zdjęcia albo `null`, gdy osoba zamknęła aparat lub zdjęcie się nie udało. */
