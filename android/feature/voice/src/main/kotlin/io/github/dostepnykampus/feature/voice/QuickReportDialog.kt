@@ -67,10 +67,12 @@ fun startQuickReport(text: String): QuickReportDialog = fill(frame = QuickReport
 fun QuickReportDialog.answer(text: String): QuickReportDialog =
     when (this) {
         is QuickReportDialog.AskingBarrierGroup -> fill(frame = frame, text = text)
-        is QuickReportDialog.PhotoMissing ->
-            if (recognizeSpeechCommand(text) == SpeechCommand.YES) QuickReportDialog.AwaitingPhoto(frame) else this
+        is QuickReportDialog.PhotoMissing -> retryPhoto(text = text)
         is QuickReportDialog.AwaitingPhoto, is QuickReportDialog.PhotoTaken -> this
     }
+
+private fun QuickReportDialog.PhotoMissing.retryPhoto(text: String): QuickReportDialog =
+    if (recognizeSpeechCommand(text) == SpeechCommand.YES) QuickReportDialog.AwaitingPhoto(frame) else this
 
 /** Uruchamia aparat i przechodzi do zrobionego zdjęcia albo, bez zdjęcia, z powrotem do dialogu. */
 suspend fun QuickReportDialog.AwaitingPhoto.takePhoto(camera: DialogCamera): QuickReportDialog {
