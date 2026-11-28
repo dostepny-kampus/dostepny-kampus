@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.core.designsystem.marking
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
@@ -22,17 +23,24 @@ import io.github.dostepnykampus.core.model.submission.SubmissionFloor
  * @param name nazwa budynku z danych; `null`, gdy budynek jej nie ma
  * @param entrance nazwa wejścia; `null`, gdy zgłoszenie go nie wskazuje
  * @param floor piętro zgłoszenia; `null`, gdy zgłoszenie go nie wskazuje
+ * @param floorNumberFormat format zawierający numer piętra innego niż parter
  */
 @Composable
 @ReadOnlyComposable
-public fun barrierPlace(symbol: String?, name: String?, entrance: String?, floor: SubmissionFloor?): String {
+public fun barrierPlace(
+    symbol: String?,
+    name: String?,
+    entrance: String?,
+    floor: SubmissionFloor?,
+    @StringRes floorNumberFormat: Int = R.string.miejsce_pietro,
+): String {
     val where =
         when {
             symbol == null -> stringResource(R.string.miejsce_poza)
             name == null -> stringResource(R.string.miejsce_budynek, symbol)
             else -> stringResource(R.string.miejsce_budynek_z_nazwa, symbol, name)
         }
-    val inside = listOfNotNull(entrance, floor?.let { floorText(it) })
+    val inside = listOfNotNull(entrance, floor?.let { floorText(it, floorNumberFormat) })
     return if (inside.isEmpty()) where else where + " · " + inside.joinToString(separator = ", ")
 }
 
@@ -46,13 +54,20 @@ public fun barrierPlace(symbol: String?, name: String?, entrance: String?, floor
  */
 @Composable
 @ReadOnlyComposable
-public fun floorText(floor: SubmissionFloor): String? {
+public fun floorText(floor: SubmissionFloor): String? = floorText(floor, R.string.miejsce_pietro)
+
+@Composable
+@ReadOnlyComposable
+private fun floorText(
+    floor: SubmissionFloor,
+    @StringRes floorNumberFormat: Int,
+): String? {
     val number = floor.number
     val level =
         when (number) {
             null -> null
             0 -> stringResource(R.string.miejsce_parter)
-            else -> stringResource(R.string.miejsce_pietro, number)
+            else -> stringResource(floorNumberFormat, number)
         }
     val mezzanine = stringResource(R.string.miejsce_polpietro)
     return if (level != null && floor.isMezzanine == true) "$level, $mezzanine" else level

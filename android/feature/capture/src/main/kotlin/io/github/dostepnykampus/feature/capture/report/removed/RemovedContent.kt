@@ -98,6 +98,7 @@ private fun Accepted(barrier: AcceptedBarrier, state: RemovedUiState) {
                 name = state.buildingName,
                 entrance = state.entranceName,
                 floor = barrier.floor,
+                floorNumberFormat = R.string.zgloszenie_numer_pietra,
             )
         Text(place)
         state.nearest?.let { Text(nearEntrance(entrance = it.entrance, meters = it.meters)) }

@@ -84,5 +84,5 @@ internal fun basicFloorLabel(floor: Int): String =
     when (floor) {
         -1 -> stringResource(R.string.szybkie_piwnica)
         0 -> stringResource(R.string.szybkie_parter)
-        else -> stringResource(R.string.szybkie_pietro, floor)
+        else -> stringResource(R.string.zgloszenie_numer_pietra, floor)
     }
