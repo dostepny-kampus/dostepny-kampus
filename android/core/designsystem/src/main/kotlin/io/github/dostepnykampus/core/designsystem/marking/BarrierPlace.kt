@@ -58,7 +58,10 @@ public fun floorText(floor: SubmissionFloor): String? = floorText(floor, R.strin
 
 @Composable
 @ReadOnlyComposable
-private fun floorText(floor: SubmissionFloor, @StringRes floorNumberFormat: Int): String? {
+private fun floorText(
+    floor: SubmissionFloor,
+    @StringRes floorNumberFormat: Int,
+): String? {
     val number = floor.number
     val level =
         when (number) {
