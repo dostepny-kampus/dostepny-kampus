@@ -9,7 +9,7 @@ import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** Rozmowy dialogu zgłoszenia szybkiego do wypełnienia grupy barier. */
+/** Rozmowy dialogu zgłoszenia szybkiego: grupa barier. */
 class QuickReportDialogTest {
     @Test
     fun asksForGroupThenFillsIt() {
@@ -23,17 +23,17 @@ class QuickReportDialogTest {
 
         val filled = asking.answer("Schody")
         assertEquals(
-            QuickReportDialog.BarrierGroupFilled(QuickReportFrame(BarrierGroup.VERTICAL_CIRCULATION)),
+            QuickReportDialog.AwaitingPhoto(QuickReportFrame(BarrierGroup.VERTICAL_CIRCULATION)),
             filled,
-            "Odpowiedź wypełnia slot grupy",
+            "Odpowiedź wypełnia slot grupy i prowadzi do zdjęcia",
         )
-        assertEquals(DialogPrompt.BARRIER_GROUP_FILLED, filled.prompt, "Dialog potwierdza grupę")
+        assertEquals(DialogPrompt.ASK_PHOTO, filled.prompt, "Dialog potwierdza grupę i prosi o zdjęcie")
     }
 
     @Test
     fun groupInFirstSentence() {
         assertEquals(
-            QuickReportDialog.BarrierGroupFilled(QuickReportFrame(BarrierGroup.ENTRANCE_AND_DOORS)),
+            QuickReportDialog.AwaitingPhoto(QuickReportFrame(BarrierGroup.ENTRANCE_AND_DOORS)),
             startQuickReport("Zgłoś za wąskie drzwi"),
             "Grupa z pierwszego zdania pomija pytanie",
         )
@@ -50,6 +50,6 @@ class QuickReportDialogTest {
     @Test
     fun filledGroupStaysFilled() {
         val filled = startQuickReport("toaleta jest zamknięta")
-        assertEquals(filled, filled.answer("schody"), "Kolejna wypowiedź nie zmienia wypełnionej grupy")
+        assertEquals(filled, filled.answer("schody"), "W oczekiwaniu na aparat wypowiedź nie zmienia grupy")
     }
 }
