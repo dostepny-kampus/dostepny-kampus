@@ -359,9 +359,13 @@ class CameraFlightDeviceTest {
 
     private fun placePinAboveSheet(map: MapLibreMap, mark: LatLng) {
         composeRule.runOnUiThread {
-            val height = composeRule.activity.resources.displayMetrics.heightPixels
+            val metrics = composeRule.activity.resources.displayMetrics
             val point = map.projection.toScreenLocation(mark)
-            map.moveCamera(CameraUpdateFactory.scrollBy(0f, point.y - height * 0.32f))
+            val center = map.projection.toScreenLocation(map.cameraPosition.target ?: mark)
+            val target = map.projection.fromScreenLocation(
+                PointF(center.x + point.x - metrics.widthPixels * 0.52f, center.y + point.y - metrics.heightPixels * 0.32f),
+            )
+            map.moveCamera(CameraUpdateFactory.newLatLng(target))
         }
         composeRule.waitForIdle()
     }
