@@ -20,6 +20,9 @@ Obrazy jasne i ciemne mają 780 px szerokości, czyli ekran 390 dp w skali 2. Ob
 | Zespół w terenie | C1–C7 pomiar pozycji, formularze i przeglądy | poniższe sekcje (`C1–C7`) |
 | Weryfikacja i koordynacja | R1–R2 kolejka sprawdzenia, K1–K3 inwentaryzacja i eksport | poniższe sekcje (`R1–K3`) |
 
+Na mapie V1 podpis pinezki wskazuje typ wybranej bariery ([„Schody przy wejściu”](odwiedzajacy.md#v1-arkusz-bariery))
+albo nazwę wybranego obiektu na planie ([„Toaleta dostosowana”](odwiedzajacy.md#v1-toaleta-na-planie)).
+
 ## C1 Pomiar pozycji
 
 Wymagania: [C1 Pomiar pozycji](../wymagania-ekranow.md#c1-pomiar-pozycji). Nagłówek w aplikacji: „Zmierz i zgłoś barierę”.
