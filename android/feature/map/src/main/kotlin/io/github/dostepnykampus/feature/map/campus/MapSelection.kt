@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.campus
 
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoArea
+import io.github.dostepnykampus.core.model.GeoPoint
 
 /**
  * Zaznaczenie na mapie V1. Zmienia się przy każdym wyborze osoby, a dane katalogu [CampusMapData] zostają te same,
@@ -24,6 +25,7 @@ import io.github.dostepnykampus.core.model.GeoArea
  * @property plan plan piętra budynku przy środku mapy; `null`, gdy planu nie widać
  * @property roomSteps numery kroków na widocznym piętrze
  * @property barrierCaption podpis zaznaczonej bariery, albo `null` bez podpisu
+ * @property planSign znak planu z otwartym arkuszem, z pinezką i podpisem; `null` bez zaznaczenia
  */
 data class MapSelection(
     val building: String? = null,
@@ -34,7 +36,20 @@ data class MapSelection(
     val plan: ShownPlan? = null,
     val roomSteps: List<RoomStepMarker> = emptyList(),
     val barrierCaption: String? = null,
+    val planSign: SelectedPlanSign? = null,
 )
+
+/**
+ * Znak windy, toalety dostosowanej albo schodów zaznaczony na planie piętra pinezką z podpisem.
+ * Dwa znaki tego samego rodzaju mają ten sam podpis, a rozróżnia je położenie pinezki.
+ *
+ * Wymagania: US16.1, NFR-21
+ *
+ * @property id identyfikator pomieszczenia znaku
+ * @property location punkt znaku, w którym stoi czubek pinezki
+ * @property label podpis pinezki: nazwa znaku, np. „Winda”
+ */
+data class SelectedPlanSign(val id: String, val location: GeoPoint, val label: String)
 
 /**
  * Zaznaczenie budynku [building] i wejścia [entrance] na terenie o nazwie [area] wybranym przez osobę,

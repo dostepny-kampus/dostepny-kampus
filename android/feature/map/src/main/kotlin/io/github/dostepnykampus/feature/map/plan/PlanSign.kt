@@ -53,7 +53,8 @@ internal fun ShownPlan.signOf(id: String): PlanSign? {
     }
 }
 
-private val PLAN_SIGN_TITLES =
+/** Nazwa znaku planu dla grupy funkcji pomieszczenia: tytuł arkusza i podpis pinezki. Wymagania: US16.1 */
+internal val PLAN_SIGN_TITLES =
     mapOf(
         RoomCategory.ELEVATOR to R.string.karta_winda,
         RoomCategory.ACCESSIBLE_TOILET to R.string.karta_toaleta,
