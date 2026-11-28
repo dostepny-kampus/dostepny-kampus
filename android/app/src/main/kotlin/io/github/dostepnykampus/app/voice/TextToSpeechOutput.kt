@@ -18,19 +18,17 @@ import java.util.Locale
  *
  * @param createEngine tworzy silnik z podanym słuchaczem inicjalizacji
  */
-internal class TextToSpeechOutput(
-    createEngine: (TextToSpeech.OnInitListener) -> TextToSpeech,
-) : SpeechOutput {
+internal class TextToSpeechOutput(createEngine: (TextToSpeech.OnInitListener) -> TextToSpeech) : SpeechOutput {
     @Volatile
-    private var initialized = false
+    private var isInitialized = false
 
-    private val engine = createEngine { status -> initialized = status == TextToSpeech.SUCCESS }
+    private val engine = createEngine { status -> isInitialized = status == TextToSpeech.SUCCESS }
 
     /** Adapter z silnikiem systemu dla [context]. */
     constructor(context: Context) : this({ listener -> TextToSpeech(context.applicationContext, listener) })
 
     override fun speak(text: String): Boolean =
-        initialized &&
+        isInitialized &&
             engine.setLanguage(POLISH) >= TextToSpeech.LANG_AVAILABLE &&
             engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID) == TextToSpeech.SUCCESS
 
