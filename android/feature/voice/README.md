@@ -29,6 +29,7 @@ Dostęp do mikrofonu daje port `MicrophonePermission`, a `startVoice` wybiera s�
 ## Czego moduł nie robi
 
 Nie zapisuje zgłoszeń ani danych konta i nie wywołuje bezpośrednio sieci ani bazy.
+Nie zapisuje nagrań na dysk: `InMemoryRecording` trzyma nagranie ze źródła `PcmSource` tylko w pamięci.
 
 ## Kiedy dodawać tutaj
 
