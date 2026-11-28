@@ -57,7 +57,6 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
-import io.github.dostepnykampus.feature.map.plan.PlanSignDescription
 import io.github.dostepnykampus.feature.map.plan.chosenSign
 import io.github.dostepnykampus.feature.map.plan.mapPanel
 import io.github.dostepnykampus.feature.map.plan.roomAt
@@ -376,10 +375,9 @@ private fun CampusMap(
         if (state.scene != null && move != null && state.limits != null) {
             val pinned = sheet.signs.rememberPinnedEntrance(ui.catalog, state.scene.selection.entrance)
             val mark = sheet.signs.overlay(base = state.scene.selection, plan = plan.shown, room = room, pin = pinned)
-            val chosenSign = plan.shown.chosenSign(sheet.signs.planSignId)
             mapView.Show(
                 data = state.scene.data,
-                selection = mark.copy(barrierCaption = barriers.caption(sheet.signs.barrierId), planSign = chosenSign),
+                selection = mark.copy(barrierCaption = barriers.caption(sheet.signs.barrierId)),
                 move = move,
                 inset = state.inset,
                 frame = state.frame,
@@ -394,8 +392,7 @@ private fun CampusMap(
                     },
                 modifier = Modifier.fillMaxSize(),
             )
-            pinned?.let { EntranceDescription(it) }
-            plan.shown?.let { shown -> chosenSign?.let { PlanSignDescription(shown, it) } }
+            ChosenPointDescription(entrance = pinned, plan = plan.shown, sign = mark.planSign)
             CampusMapPanels(
                 state = state,
                 catalog = ui.catalog,
@@ -418,6 +415,7 @@ private fun CampusMap(
     }
 }
 
+@Composable
 private fun SignSheetState.overlay(
     base: MapSelection,
     plan: ShownPlan?,
@@ -428,7 +426,8 @@ private fun SignSheetState.overlay(
     val building = card?.run { found.building }
     val floor = plan?.takeIf { it.building == building }?.floor
     val markers = floor?.let { card?.markersOn(it) }.orEmpty()
-    return base.copy(entrance = pin, barrier = barrierId, plan = plan, roomSteps = markers)
+    val sign = plan.chosenSign(planSignId)
+    return base.copy(entrance = pin, barrier = barrierId, plan = plan, roomSteps = markers, planSign = sign)
 }
 
 private fun SignSheetState.signTouch(
