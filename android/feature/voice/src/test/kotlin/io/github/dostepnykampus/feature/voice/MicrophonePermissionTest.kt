@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test
 
 /** Pierwsze użycie głosu: przyznanie i odmowa dostępu do mikrofonu. */
 class MicrophonePermissionTest {
-    private class FakeMicrophone(private val isAllowed: Boolean, private val isGrantedOnRequest: Boolean) : MicrophonePermission {
+    private class FakeMicrophone(private val isAllowed: Boolean, private val isGrantedOnRequest: Boolean) :
+        MicrophonePermission {
         var requests = 0
             private set
 
