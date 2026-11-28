@@ -259,8 +259,7 @@ class CameraFlightDeviceTest {
     @Test
     fun capturesToiletLarge() = toiletMockup(Frame("jasny-200", isDark = false, isLarge = true))
 
-    private fun barrierMockup(frame: Frame) {
-        if (android.os.Build.VERSION.SDK_INT != 26) return
+    private fun barrierMockup(frame: Frame) = withCaptureViewport(frame) {
         val entries = runBlocking { catalog.catalog() }.copy(hasServerList = true)
         val entrance = entries.entrances.first { it.buildingSymbol == "A-1" && it.isForVisitors }
         val barrier =
@@ -297,8 +296,7 @@ class CameraFlightDeviceTest {
         recordFullFrame("m-v1-mapa-bariera-${frame.suffix}")
     }
 
-    private fun toiletMockup(frame: Frame) {
-        if (android.os.Build.VERSION.SDK_INT != 26) return
+    private fun toiletMockup(frame: Frame) = withCaptureViewport(frame) {
         val entries = runBlocking { catalog.catalog() }.copy(hasServerList = true, detailed = setOf("A-1"))
         val center = GeoPoint(longitude = 17.0619, latitude = 51.10778)
         val plan = samplePlan(center)
@@ -364,15 +362,36 @@ class CameraFlightDeviceTest {
 
     private fun placePinAboveSheet(map: MapLibreMap, mark: LatLng) {
         composeRule.runOnUiThread {
-            val metrics = composeRule.activity.resources.displayMetrics
+            val root = composeRule.activity.findViewById<View>(android.R.id.content)
+            val view = requireNotNull(findAttachedMapView(root))
             val point = map.projection.toScreenLocation(mark)
             val center = map.projection.toScreenLocation(map.cameraPosition.target ?: mark)
             val target = map.projection.fromScreenLocation(
-                PointF(center.x + point.x - metrics.widthPixels * 0.52f, center.y + point.y - metrics.heightPixels * 0.32f),
+                PointF(center.x + point.x - view.width * 0.51f, center.y + point.y - view.height * 0.32f),
             )
             map.moveCamera(CameraUpdateFactory.newLatLng(target))
         }
         composeRule.waitForIdle()
+    }
+
+    private fun withCaptureViewport(frame: Frame, capture: () -> Unit) {
+        if (android.os.Build.VERSION.SDK_INT != 26) return
+        val size = if (frame.isLarge) "460x1270" else "480x1130"
+        try {
+            DeviceEvidence.shell("wm size $size")
+            DeviceEvidence.shell("wm density 160")
+            val width = size.substringBefore('x').toInt()
+            composeRule.waitUntil(READY_TIMEOUT_MS) {
+                composeRule.runOnUiThread {
+                    val metrics = composeRule.activity.resources.displayMetrics
+                    metrics.widthPixels == width && metrics.densityDpi == 160
+                }
+            }
+            capture()
+        } finally {
+            DeviceEvidence.shell("wm density reset")
+            DeviceEvidence.shell("wm size reset")
+        }
     }
 
     private fun recordFullFrame(label: String) {
