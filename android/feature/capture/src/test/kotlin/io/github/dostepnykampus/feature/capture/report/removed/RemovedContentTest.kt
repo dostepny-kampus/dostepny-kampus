@@ -53,7 +53,7 @@ class RemovedContentTest {
         val state = RemovedUiState(previous = LIFT, buildingName = "Gmach Główny", entranceName = "Wejście Cesarskie")
         show(state.copy(stage = RemovedStage.EDITING))
 
-        compose.onNodeWithText("A-1 Gmach Główny · Wejście Cesarskie, piętro 1").assertIsDisplayed()
+        compose.onNodeWithText("A-1 Gmach Główny · Wejście Cesarskie, 1 piętro").assertIsDisplayed()
     }
 
     /** Wiersz: zgłoszenie przyjęte bez edycji, nowe zdjęcie i napis o mapie. Wymagania: US8.4, BR-19 */
@@ -64,7 +64,7 @@ class RemovedContentTest {
 
         compose.onNodeWithText("Zgłoś, że bariery nie ma").assertIsDisplayed()
         compose.onNodeWithText("Niesprawna winda").assertIsDisplayed()
-        compose.onNodeWithText("Budynek A-1 · piętro 1").assertIsDisplayed()
+        compose.onNodeWithText("Budynek A-1 · 1 piętro").assertIsDisplayed()
         compose.onNodeWithText("Sprawdzone 7.10.2026").assertIsDisplayed()
         compose.onNodeWithText("Bariera zostanie na mapie", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Wyślij do sprawdzenia").performClick()
