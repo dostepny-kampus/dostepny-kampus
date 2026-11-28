@@ -82,7 +82,7 @@ class C7MockupCaptureTest {
     fun capturesSaveFailedLight() = removed(RemovedStage.SAVE_FAILED)
 
     @Test
-    @Config(qualifiers = "w390dp-h1370dp-xhdpi-night")
+    @Config(qualifiers = "w390dp-h1370dp-night-xhdpi")
     fun capturesSaveFailedDark() = removed(RemovedStage.SAVE_FAILED)
 
     @Test
@@ -94,7 +94,7 @@ class C7MockupCaptureTest {
     fun capturesOfflineLight() = offline()
 
     @Test
-    @Config(qualifiers = "w390dp-h844dp-xhdpi-night")
+    @Config(qualifiers = "w390dp-h844dp-night-xhdpi")
     fun capturesOfflineDark() = offline()
 
     @Test
