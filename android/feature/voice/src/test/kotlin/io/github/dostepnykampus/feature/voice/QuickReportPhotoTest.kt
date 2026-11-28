@@ -57,10 +57,12 @@ class QuickReportPhotoTest {
     fun otherAnswersKeepState() {
         val missing = QuickReportDialog.PhotoMissing(awaiting.frame)
         listOf("", "nie wiem", "schody").forEach { answer ->
-            assertEquals(missing, missing.answer(answer), "Bez „tak” dialog dalej proponuje zdjęcie: „$answer”")
+            val expected = missing.copy(misses = if (answer.isEmpty()) 0 else 1)
+            assertEquals(expected, missing.answer(answer), "Bez „tak” dialog dalej proponuje zdjęcie: „$answer”")
         }
         val confirming = QuickReportDialog.Confirming(awaiting.frame.copy(photoId = "p"))
-        assertEquals(confirming, confirming.answer("schody"), "Przy potwierdzeniu inna wypowiedź nic nie zmienia")
+        val expected = confirming.copy(misses = 1)
+        assertEquals(expected, confirming.answer("schody"), "Przy potwierdzeniu inna wypowiedź to błąd rozpoznania")
         assertEquals(awaiting, awaiting.answer("tak"), "W oczekiwaniu na aparat wypowiedź nic nie zmienia")
     }
 }

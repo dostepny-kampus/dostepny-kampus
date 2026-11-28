@@ -17,14 +17,26 @@ enum class DialogPrompt(internal val key: String) {
     /** Pytanie o grupę barier. */
     ASK_BARRIER_GROUP("pytanie.grupa"),
 
+    /** Pytanie o grupę innymi słowami po niezrozumianej odpowiedzi. */
+    ASK_BARRIER_GROUP_AGAIN("pytanie.grupa.ponownie"),
+
     /** Potwierdzenie grupy barier i prośba o zdjęcie. */
     ASK_PHOTO("pytanie.zdjecie"),
 
     /** Aparat zamknięty bez zdjęcia: propozycja ponownej próby. */
     PHOTO_MISSING("brak.zdjecia"),
 
+    /** Propozycja zdjęcia innymi słowami po niezrozumianej odpowiedzi. */
+    PHOTO_MISSING_AGAIN("brak.zdjecia.ponownie"),
+
     /** Podsumowanie zgłoszenia jednym zdaniem i pytanie „tak/nie” przed wysłaniem. */
     CONFIRM("potwierdzenie"),
+
+    /** Pytanie o wysłanie innymi słowami po niezrozumianej odpowiedzi. */
+    CONFIRM_AGAIN("potwierdzenie.ponownie"),
+
+    /** Dwie niezrozumiane odpowiedzi: przejście do formularza V4 z wypełnionymi polami. */
+    TO_FORM("formularz"),
 
     /** Zgłoszenie potwierdzone. */
     CONFIRMED("potwierdzone"),

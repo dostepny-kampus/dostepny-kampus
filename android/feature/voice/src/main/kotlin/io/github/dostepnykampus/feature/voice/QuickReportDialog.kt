@@ -30,9 +30,14 @@ sealed interface QuickReportDialog {
     /** Odpowiedź, którą dialog wypowiada w tym stanie. */
     val prompt: DialogPrompt
 
+    /** Liczba kolejnych odpowiedzi, których dialog nie zrozumiał w tym kroku; po pierwszej pyta innymi słowami. */
+    val misses: Int get() = 0
+
     /** Dialog pyta o grupę barier, bo pierwsza wypowiedź jej nie zawierała. */
-    data class AskingBarrierGroup(override val frame: QuickReportFrame) : QuickReportDialog {
-        override val prompt: DialogPrompt get() = DialogPrompt.ASK_BARRIER_GROUP
+    data class AskingBarrierGroup(override val frame: QuickReportFrame, override val misses: Int = 0) :
+        QuickReportDialog {
+        override val prompt: DialogPrompt
+            get() = if (misses == 0) DialogPrompt.ASK_BARRIER_GROUP else DialogPrompt.ASK_BARRIER_GROUP_AGAIN
     }
 
     /** Grupa jest wypełniona; dialog czeka na zdjęcie z aparatu ([takePhoto]). */
@@ -41,13 +46,14 @@ sealed interface QuickReportDialog {
     }
 
     /** Aparat zamknięto bez zdjęcia; dialog proponuje zrobić je ponownie. */
-    data class PhotoMissing(override val frame: QuickReportFrame) : QuickReportDialog {
-        override val prompt: DialogPrompt get() = DialogPrompt.PHOTO_MISSING
+    data class PhotoMissing(override val frame: QuickReportFrame, override val misses: Int = 0) : QuickReportDialog {
+        override val prompt: DialogPrompt
+            get() = if (misses == 0) DialogPrompt.PHOTO_MISSING else DialogPrompt.PHOTO_MISSING_AGAIN
     }
 
     /** Grupa i zdjęcie są wypełnione; dialog streszcza zgłoszenie i pyta, czy je wysłać. */
-    data class Confirming(override val frame: QuickReportFrame) : QuickReportDialog {
-        override val prompt: DialogPrompt get() = DialogPrompt.CONFIRM
+    data class Confirming(override val frame: QuickReportFrame, override val misses: Int = 0) : QuickReportDialog {
+        override val prompt: DialogPrompt get() = if (misses == 0) DialogPrompt.CONFIRM else DialogPrompt.CONFIRM_AGAIN
     }
 
     /**
@@ -57,6 +63,11 @@ sealed interface QuickReportDialog {
      */
     data class Confirmed(override val frame: QuickReportFrame) : QuickReportDialog {
         override val prompt: DialogPrompt get() = DialogPrompt.CONFIRMED
+    }
+
+    /** Dialog dwa razy nie zrozumiał odpowiedzi; aplikacja otwiera formularz V4 z wypełnionymi slotami. */
+    data class ToForm(override val frame: QuickReportFrame) : QuickReportDialog {
+        override val prompt: DialogPrompt get() = DialogPrompt.TO_FORM
     }
 
     /** Osoba anulowała zgłoszenie. */
@@ -72,18 +83,21 @@ fun startQuickReport(text: String): QuickReportDialog = fill(frame = QuickReport
  * Przejście po odpowiedzi [text]; po każdym dialog wypowiada `prompt` nowego stanu. „Anuluj”, „powtórz”
  * i „wróć” działają w każdym stanie, a „wróć” cofa o krok bez utraty wypełnionych slotów. „Nie” przy
  * potwierdzeniu wraca do pytania o grupę; nowa grupa zastępuje poprzednią, a zdjęcie zostaje.
- *
- * TODO(#1525): pytanie innymi słowami i przejście do V4 po nieudanych próbach.
+ * Niezrozumiała odpowiedź daje pytanie innymi słowami, a druga z rzędu przejście do V4 ([MAX_MISSES]).
+ * Cisza i szum nie są odpowiedzią.
  */
 fun QuickReportDialog.answer(text: String): QuickReportDialog {
-    if (this is QuickReportDialog.Confirmed || this is QuickReportDialog.Cancelled) return this
+    if (isFinished() || isSilence(text)) return this
     return when (recognizeSpeechCommand(text)) {
         SpeechCommand.CANCEL -> QuickReportDialog.Cancelled(frame)
         SpeechCommand.REPEAT -> this
         SpeechCommand.BACK -> back()
-        SpeechCommand.YES, SpeechCommand.NO, null -> step(text = text)
+        SpeechCommand.YES, SpeechCommand.NO, null -> step(text = text).countMiss(before = this)
     }
 }
+
+/** Liczba niezrozumianych odpowiedzi z rzędu, po której dialog przechodzi do formularza V4. */
+const val MAX_MISSES = 2
 
 /** Uruchamia aparat; bez nowego zdjęcia wraca do dialogu, a wcześniejsze zdjęcie zostaje w ramce. */
 suspend fun QuickReportDialog.AwaitingPhoto.takePhoto(camera: DialogCamera): QuickReportDialog {
@@ -95,12 +109,35 @@ suspend fun QuickReportDialog.AwaitingPhoto.takePhoto(camera: DialogCamera): Qui
     }
 }
 
+private fun QuickReportDialog.isFinished(): Boolean =
+    this is QuickReportDialog.Confirmed || this is QuickReportDialog.Cancelled || this is QuickReportDialog.ToForm
+
+/** Cisza albo szum: transkrypcja bez liter i cyfr. */
+private fun isSilence(text: String): Boolean = normalizeSpeechText(text).none { it.isLetterOrDigit() }
+
+/** Krok bez postępu (ten sam stan i ramka) to niezrozumiana odpowiedź; `before` to stan przed odpowiedzią. */
+private fun QuickReportDialog.countMiss(before: QuickReportDialog): QuickReportDialog {
+    if (this::class != before::class || frame != before.frame) return this
+    val misses = before.misses + 1
+    return if (misses >= MAX_MISSES) QuickReportDialog.ToForm(frame) else before.withMisses(misses)
+}
+
+private fun QuickReportDialog.withMisses(misses: Int): QuickReportDialog =
+    when (this) {
+        is QuickReportDialog.AskingBarrierGroup -> copy(misses = misses)
+        is QuickReportDialog.PhotoMissing -> copy(misses = misses)
+        is QuickReportDialog.Confirming -> copy(misses = misses)
+        is QuickReportDialog.AwaitingPhoto -> this
+        is QuickReportDialog.Confirmed, is QuickReportDialog.ToForm, is QuickReportDialog.Cancelled -> this
+    }
+
 private fun QuickReportDialog.step(text: String): QuickReportDialog =
     when (this) {
         is QuickReportDialog.AskingBarrierGroup -> fill(frame = frame, text = text)
         is QuickReportDialog.PhotoMissing -> retryPhoto(text = text)
         is QuickReportDialog.Confirming -> confirm(text = text)
-        is QuickReportDialog.AwaitingPhoto, is QuickReportDialog.Confirmed, is QuickReportDialog.Cancelled -> this
+        is QuickReportDialog.AwaitingPhoto -> this
+        is QuickReportDialog.Confirmed, is QuickReportDialog.ToForm, is QuickReportDialog.Cancelled -> this
     }
 
 private fun QuickReportDialog.back(): QuickReportDialog =
@@ -108,7 +145,8 @@ private fun QuickReportDialog.back(): QuickReportDialog =
         is QuickReportDialog.AwaitingPhoto -> QuickReportDialog.AskingBarrierGroup(frame)
         is QuickReportDialog.PhotoMissing -> QuickReportDialog.AskingBarrierGroup(frame)
         is QuickReportDialog.Confirming -> QuickReportDialog.AwaitingPhoto(frame)
-        is QuickReportDialog.AskingBarrierGroup, is QuickReportDialog.Confirmed, is QuickReportDialog.Cancelled -> this
+        is QuickReportDialog.AskingBarrierGroup -> this
+        is QuickReportDialog.Confirmed, is QuickReportDialog.ToForm, is QuickReportDialog.Cancelled -> this
     }
 
 private fun QuickReportDialog.PhotoMissing.retryPhoto(text: String): QuickReportDialog =

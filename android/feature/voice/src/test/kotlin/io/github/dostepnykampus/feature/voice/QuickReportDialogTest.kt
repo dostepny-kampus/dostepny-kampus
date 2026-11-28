@@ -43,7 +43,9 @@ class QuickReportDialogTest {
     fun asksAgainWithoutGroup() {
         val asking = startQuickReport("zgłoś barierę")
         listOf("", "nie wiem", "drzwi i winda").forEach { answer ->
-            assertEquals(asking, asking.answer(answer), "Bez jednej grupy dialog dalej pyta: „$answer”")
+            val misses = if (answer.isEmpty()) 0 else 1
+            val expected = QuickReportDialog.AskingBarrierGroup(asking.frame, misses = misses)
+            assertEquals(expected, asking.answer(answer), "Bez jednej grupy dialog dalej pyta: „$answer”")
         }
     }
 
