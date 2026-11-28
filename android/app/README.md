@@ -13,6 +13,7 @@ Powłoka ogranicza szerokość tras treściowych wspólnym modyfikatorem; trasa 
 - `app.voice` — dialog głosowy: odpowiedzi mową przez systemowy `TextToSpeech` z polskim głosem telefonu
   i uprawnienie do mikrofonu `RECORD_AUDIO`.
 - `app.navigation` — nawigacja między ekranami mapy, zgłoszeń i logowania oraz arkusz, w którym ekrany się pokazują.
+- `app.photo` — aparat z `feature/capture` za kontraktem zdjęcia `PhotoCapture` dla modułów spoza capture.
 
 ## API
 

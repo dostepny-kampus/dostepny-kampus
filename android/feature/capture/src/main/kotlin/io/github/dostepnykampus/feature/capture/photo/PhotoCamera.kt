@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.feature.capture.photo
 
 import android.content.ActivityNotFoundException
+import android.content.Context
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -29,7 +31,11 @@ private const val PHOTO_AUTHORITY_SUFFIX = ".zdjecia"
 fun photoDir(filesDir: File): File = File(filesDir, PHOTO_DIR)
 
 /** Plik zdjęcia [id] w katalogu zdjęć zgłoszeń w [filesDir]; katalog powstaje przy pierwszym zdjęciu. */
-internal fun photoFile(filesDir: File, id: String): File = photoDir(filesDir).apply { mkdirs() }.resolve("$id.jpg")
+fun photoFile(filesDir: File, id: String): File = photoDir(filesDir).apply { mkdirs() }.resolve("$id.jpg")
+
+/** Adres [file] dla aplikacji aparatu przez dostawcę plików z `AndroidManifest.xml` modułu. */
+fun photoUri(context: Context, file: File): Uri =
+    FileProvider.getUriForFile(context, context.packageName + PHOTO_AUTHORITY_SUFFIX, file)
 
 /**
  * „Zrób zdjęcie” z wynikiem ostatniej próby.
@@ -82,7 +88,7 @@ internal fun rememberPhotoCamera(onPhoto: (PendingPhotoDraft) -> Unit, transcode
             pendingId = UUID.randomUUID().toString()
             val file = photoFile(filesDir = context.filesDir, id = pendingId)
             try {
-                camera.launch(FileProvider.getUriForFile(context, context.packageName + PHOTO_AUTHORITY_SUFFIX, file))
+                camera.launch(photoUri(context = context, file = file))
             } catch (_: ActivityNotFoundException) {
                 pendingId = ""
             }
