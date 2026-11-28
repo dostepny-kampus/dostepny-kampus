@@ -23,8 +23,14 @@ enum class DialogPrompt(internal val key: String) {
     /** Aparat zamknięty bez zdjęcia: propozycja ponownej próby. */
     PHOTO_MISSING("brak.zdjecia"),
 
-    /** Zdjęcie jest zrobione. */
-    PHOTO_TAKEN("potwierdzenie.zdjecie"),
+    /** Podsumowanie zgłoszenia jednym zdaniem i pytanie „tak/nie” przed wysłaniem. */
+    CONFIRM("potwierdzenie"),
+
+    /** Zgłoszenie potwierdzone. */
+    CONFIRMED("potwierdzone"),
+
+    /** Zgłoszenie anulowane. */
+    CANCELLED("anulowane"),
 }
 
 /** Tekst, który dialog wypowiada w tym stanie; nazwa grupy barier pochodzi z ramki. */
