@@ -155,7 +155,7 @@ class PinnedActionBarTest {
                         text = SHOW,
                         onClick = {},
                         modifier = Modifier.weight(2f),
-                        kind = PinnedButtonKind.Tonal,
+                        kind = PinnedButtonKind.Outlined,
                     )
                 }
             }

@@ -195,7 +195,7 @@ private fun Choices(
             else -> {
                 listOf(
                     Choice(R.string.logowanie_zaloguj, { onOpen(SignInEntry.SIGN_IN) }, PinnedButtonKind.Filled),
-                    Choice(R.string.logowanie_zaloz_konto, { onOpen(SignInEntry.REGISTER) }, PinnedButtonKind.Tonal),
+                    Choice(R.string.logowanie_zaloz_konto, { onOpen(SignInEntry.REGISTER) }, PinnedButtonKind.Outlined),
                     Choice(R.string.logowanie_nie_teraz, onLeave, PinnedButtonKind.Outlined),
                 )
             }

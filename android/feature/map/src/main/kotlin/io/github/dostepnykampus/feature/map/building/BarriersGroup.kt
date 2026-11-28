@@ -58,7 +58,7 @@ internal fun BarriersGroup(
                             text = stringResource(R.string.karta_popraw_zgloszenie),
                             onClick = { onReplaceBarrier(barrier.id) },
                             modifier = Modifier.fillMaxWidth(),
-                            kind = PinnedButtonKind.Tonal,
+                            kind = PinnedButtonKind.Outlined,
                         )
                     }
                     onReportRemoval?.let { report ->
@@ -66,7 +66,7 @@ internal fun BarriersGroup(
                             text = stringResource(R.string.karta_bariera_usunieta),
                             onClick = { report(barrier.id) },
                             modifier = Modifier.fillMaxWidth(),
-                            kind = PinnedButtonKind.Tonal,
+                            kind = PinnedButtonKind.Outlined,
                         )
                     }
                 }

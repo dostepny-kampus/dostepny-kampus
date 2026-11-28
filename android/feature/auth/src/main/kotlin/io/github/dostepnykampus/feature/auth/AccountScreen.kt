@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +59,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.account.nameRes
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.readableWidth
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
@@ -201,7 +201,7 @@ private fun AccountWithdrawConsent(onWithdraw: () -> Unit, onKeep: () -> Unit) {
             val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = Typografia.wyroznienieWaga)
             val choices = listOf(R.string.konto_wycofaj_zgode to onWithdraw, R.string.konto_zostaw_zgode to onKeep)
             for ((label, onClick) in choices) {
-                FilledTonalButton(onClick, buttonModifier, shape = MaterialTheme.shapes.extraLarge) {
+                OutlinedAction(onClick = onClick, modifier = buttonModifier) {
                     Text(text = stringResource(label), style = labelStyle, textAlign = TextAlign.Center)
                 }
             }
