@@ -456,8 +456,8 @@ karta_budynku:
 # Nie są to role Material 3: aplikacja wstawia je do stylu mapy, a nie do motywu.
 # W jasnym motywie kontur PWr ma barwę `primary`. Ciemny to wariant „żywy ciemny”: łupkowe tło
 # (nie czarne), drogi jaśniejsze od tła, wyraźna woda i zieleń, budynki PWr najjaśniejsze na mapie. Napisy: Noto Sans z obwódką.
-# Skrypt strony jeszcze nie sprawdza tej sekcji; pary niżej mają ten sam zapis
-# co `kontrast.pary`, a progi są te same (tekst 7:1, nietekst 3:1).
+# Skrypt strony sprawdza pary niżej (ten sam zapis co `kontrast.pary`) z progami `kontrast.progi`
+# (tekst 7:1, nietekst 3:1), w obu motywach i po symulacji daltonizmu. Każda barwa jest w parze albo w `bez_pary`.
 # ---------------------------------------------------------------------------
 mapa:
   napisy_sp: 16
@@ -541,11 +541,11 @@ mapa:
     napis_pwr: {jasny: "#00303B", ciemny: "#F0F6F8", uzycie: "symbol budynku, „Sala 329”, „Winda”, „Toaleta”"}
     napis_ulica: {jasny: "#3A4549", ciemny: "#A9B4B8", uzycie: "nazwy ulic od powiększenia 15 i numery sal"}
     napis_woda: {jasny: "#2B454D", ciemny: "#96B9CC", uzycie: nazwa rzeki}
-    napis_dzielnica: {jasny: "#4E5A5E", ciemny: "#A9B2B6", uzycie: "nazwy dzielnic wielkimi literami, z odstępem liter"}
+    napis_dzielnica: {jasny: "#4C585C", ciemny: "#A9B2B6", uzycie: "nazwy dzielnic wielkimi literami, z odstępem liter"}
     obwodka: {jasny: "#FFFFFF", ciemny: "#20272B", uzycie: obwódka napisów}
     # Ścieżka dostosowana: piaskowa wstęga z cienkimi turkusowymi brzegami. Piasku nie ma nigdzie indziej na mapie,
     # ale do lądu ma tylko ok. 1,1:1, więc ścieżkę wyznaczają brzegi (≥ 3:1 do lądu, zieleni, ulicy i piasku).
-    sciezka_brzeg: {jasny: "#3D7C88", ciemny: "#6E95A1", uzycie: brzegi ścieżki dostosowanej}
+    sciezka_brzeg: {jasny: "#3D7C88", ciemny: "#749BA7", uzycie: brzegi ścieżki dostosowanej}
     sciezka_wnetrze: {jasny: "#EFE2C4", ciemny: "#4A4334", uzycie: wnętrze ścieżki dostosowanej}
     tusz: {jasny: "#181C1D", ciemny: "#D5DADC", uzycie: "kontur znaków wejść i barier, znak „Niedostępne”, ikony pochylni i planu"}
     papier: {jasny: "#FFFFFF", ciemny: "#20272B", uzycie: "obwódka znaków wejść i barier, wnętrze znaczników"}
@@ -570,6 +570,9 @@ mapa:
     p_kontur: {jasny: "#6A7579", ciemny: "#828E94", uzycie: ściany pomieszczeń na planie piętra}
     p_wybrana: {jasny: "#8FD3EA", ciemny: "#2F5A68", uzycie: szukana sala}
     p_wybrana_kontur: {jasny: "#001F27", ciemny: "#D9E6EB", uzycie: kontur szukanej sali}
+  # Wypełnienia podkładu bez informacji dla osoby: nie są tłem napisu ani znaku, więc nie mają progu
+  # (WCAG 1.4.11 dotyczy tylko grafiki potrzebnej do zrozumienia treści).
+  bez_pary: [woda, droga_kontur, tory, chodnik, budynek_kontur]
   pary:
     - {kolor: napis_pwr, tlo: obwodka, rodzaj: tekst, gdzie: "symbol budynku, nazwy na planie"}
     - {kolor: napis_ulica, tlo: obwodka, rodzaj: tekst, gdzie: "nazwy ulic, numery sal"}
