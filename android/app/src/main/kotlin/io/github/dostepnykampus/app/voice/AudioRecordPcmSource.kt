@@ -27,7 +27,7 @@ internal class AudioRecordPcmSource : PcmSource {
         val minBuffer = AudioRecord.getMinBufferSize(SPEECH_SAMPLE_RATE, CHANNEL, ENCODING)
         record =
             AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SPEECH_SAMPLE_RATE, CHANNEL, ENCODING, minBuffer)
-                .also { it.startRecording() }
+                .apply { startRecording() }
     }
 
     override fun read(buffer: ShortArray): Int = record?.read(buffer, 0, buffer.size) ?: NOT_RECORDING
