@@ -25,7 +25,7 @@ sealed interface VoiceScreenState {
     /** Aparat jest otwarty; dialog czeka na zdjęcie. */
     data object TakingPhoto : VoiceScreenState
 
-    /** Dialog skończony: potwierdzony, anulowany albo przejście do V4 ([QuickReportDialog.ToForm]). */
+    /** Dialog [dialog] skończony: potwierdzony, anulowany albo przejście do V4 ([QuickReportDialog.ToForm]). */
     data class Finished(val dialog: QuickReportDialog) : VoiceScreenState
 
     /** Rozpoznawanie mowy niedostępne; aplikacja otwiera V4 z wypełnionymi slotami [frame]. */
