@@ -367,7 +367,6 @@ private fun CampusMap(
             sheet = sheet,
             size = size,
             top = cameraTop,
-            motion = motion,
             room = RoomScene(room = room, isOnMap = isRoomOnMap, plan = plan.shown, sign = sheet.signs.planSignId),
         )
     Box(modifier.consumeWindowInsets(topInset).onSizeChanged { size = it }) {
@@ -381,6 +380,7 @@ private fun CampusMap(
                 move = move,
                 inset = state.inset,
                 frame = state.frame,
+                motion = motion,
                 onCameraIdle = { view ->
                     areas.acknowledge()
                     plan.onView(view.also { state.keep(it) }.also(rooms::onIdle))
@@ -462,7 +462,6 @@ private fun rememberCampusScene(
     sheet: ScreenSheet,
     size: IntSize,
     top: Dp,
-    motion: MapMotion?,
     room: RoomScene,
 ): Pair<MapSceneState, RoomView> {
     val width = with(LocalDensity.current) { size.width.toDp() }
@@ -477,7 +476,6 @@ private fun rememberCampusScene(
             cover = sheet.layout.padding.calculateBottomPadding(),
             size = size,
             top = top,
-            motion = motion,
             notice = rememberNoticeHeight(shift = areas.selectionNotice, width = width),
             sheet = view.cover,
             roomCamera = view.roomCamera,

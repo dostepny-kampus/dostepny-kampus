@@ -31,7 +31,6 @@ import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
-import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.PickState
 import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.camera.ShownCamera
@@ -128,7 +127,7 @@ internal class MapSceneState(
  * o rozmiarze [size] zasłoniętej od dołu arkuszem V2 na [cover] albo innym arkuszem na [sheet] pikseli. Nad arkuszem
  * V2 budynek mieści się też nad napisem o zmianie terenu wysokim na [notice]. Widok kamery i lista budynków do wyboru
  * wracają po obrocie ekranu. Zamknięcie każdego arkusza zostawia obraz mapy bez ruchu: zapisany widok to widok
- * z chwili zamknięcia. Każdy ruch nad kartą do nowego budynku trafia do [motion].
+ * z chwili zamknięcia.
  *
  * Wymagania: US1.7, US1.8, US3.3, NFR-22, NFR-56
  */
@@ -141,7 +140,6 @@ internal fun rememberMapSceneState(
     cover: Dp,
     size: IntSize,
     top: Dp = 0.dp,
-    motion: MapMotion? = null,
     notice: Dp = 0.dp,
     sheet: Int = 0,
     roomCamera: MapCamera? = null,
@@ -182,7 +180,7 @@ internal fun rememberMapSceneState(
     val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
     val picked = picks.pick(building = selection?.building, view = shot, keepsZoom = isCoveredBefore, sight = sight)
     val pick = (picked as? PickState.Ready)?.move
-    motion.RecordPick(pick) {
+    LogPick(pick) {
         pickLine(building = selection?.building, area = area, limits = limits, free = fit, move = it)
     }
     val above = picks.move?.takeIf { isCovered }
@@ -274,12 +272,10 @@ internal fun cameraKeeper(
 internal fun rememberNoticeReserve(building: String?, notice: Dp): Dp = remember(building) { notice }
 
 @Composable
-private fun MapMotion?.RecordPick(pick: CameraTransition?, line: (CameraTransition) -> String) {
-    val motion = this
+private fun LogPick(pick: CameraTransition?, line: (CameraTransition) -> String) {
     val currentLine by rememberUpdatedState(line)
-    DisposableEffect(motion, pick) {
+    DisposableEffect(pick) {
         if (pick != null) Timber.d(currentLine(pick))
-        if (motion != null && pick != null) motion.record(pick)
         onDispose {}
     }
 }

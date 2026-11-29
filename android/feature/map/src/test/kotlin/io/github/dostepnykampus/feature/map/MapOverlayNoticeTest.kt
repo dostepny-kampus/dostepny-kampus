@@ -26,8 +26,6 @@ import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.area
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.twoAreas
 import io.github.dostepnykampus.feature.map.area.center
-import io.github.dostepnykampus.feature.map.camera.CameraMotion
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.START_ZOOM
@@ -116,26 +114,44 @@ class MapOverlayNoticeTest {
     }
 
     /**
-     * Wiersz: V1, napis o zmianie terenu pojawia się po przelocie: w czasie ruchu mapy go nie ma, po jego czasie
-     * przenika.
+     * Wiersz: V1, napis o zmianie terenu pojawia się po prawdziwym końcu przelotu: w czasie ruchu mapy go nie ma,
+     * także po czasie przelotu, dopóki kamera nie stanie; po spoczynku kamery przenika.
      *
      * Wymagania: US1.8, NFR-56
      */
     @Test
     fun showsNoticeAfterFlight() {
         val motion = MapMotion()
-        val flight =
-            CameraTransition(
-                camera = MapCamera(center = other.bounds.center, zoom = START_ZOOM),
-                motion = CameraMotion.FLIGHT,
-                durationMillis = FLIGHT_MILLIS,
-            )
         compose.mainClock.autoAdvance = false
         compose.setContent { Overlay(motion = motion) }
-        compose.runOnUiThread { motion.record(flight) }
+        compose.runOnUiThread { motion.start(FLIGHT_MILLIS) }
         compose.mainClock.advanceTimeBy(FLIGHT_MILLIS / 2)
         compose.onNodeWithText(NOTICE).assertDoesNotExist()
         compose.mainClock.advanceTimeBy(FLIGHT_MILLIS)
+        compose.onNodeWithText(NOTICE).assertDoesNotExist()
+        compose.runOnUiThread { motion.end() }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+        compose.onNodeWithText(NOTICE).assertExists()
+    }
+
+    /**
+     * Wiersz: V1, przelot przerwany bez udziału osoby wznawia się przesunięciem do celu; napis czeka do końca
+     * wznowionego ruchu.
+     *
+     * Wymagania: US1.8, NFR-56
+     */
+    @Test
+    fun waitsForResumedFlight() {
+        val motion = MapMotion()
+        compose.mainClock.autoAdvance = false
+        compose.setContent { Overlay(motion = motion) }
+        compose.runOnUiThread { motion.start(FLIGHT_MILLIS) }
+        compose.mainClock.advanceTimeBy(FLIGHT_MILLIS / 2)
+        compose.runOnUiThread { motion.start(RESUME_MILLIS) }
+        compose.mainClock.advanceTimeBy(FLIGHT_MILLIS / 2)
+        compose.onNodeWithText(NOTICE).assertDoesNotExist()
+        compose.runOnUiThread { motion.end() }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
         compose.onNodeWithText(NOTICE).assertExists()
     }
 
@@ -166,6 +182,8 @@ class MapOverlayNoticeTest {
 
     private companion object {
         const val FLIGHT_MILLIS = 1000L
+        const val RESUME_MILLIS = 300L
+        const val FADE_MILLIS = 300L
         const val NOTICE = "Pokazuję teren: Wittigowo · 2 km na wschód"
     }
 }

@@ -646,6 +646,7 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         val motion = MapMotion()
         compose.setContent { Screen(focus = "C-14", sheet = sheet, motion = motion) }
         compose.waitForIdle()
+        val before = motion.moves
         sheet = 400.dp
         compose.waitForIdle()
         val pick = moves.last()
@@ -655,7 +656,7 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
             assertEquals(pick, moves.last())
         }
         assertEquals(true, pick.motion != CameraMotion.NONE)
-        assertEquals("jeden zapis ruchu dla karty", 1, motion.moves)
+        assertEquals("jeden ruch dla karty", 1, motion.moves - before)
         assertEquals("karta dostaje czas ruchu mapy", pick.durationMillis, motion.durationMillis)
     }
 
@@ -731,7 +732,6 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         focus = "C-14"
         sheet = 400.dp
         compose.waitForIdle()
-        assertEquals("jeden zapis widoku budynku z listy", 1, motion.moves)
         assertEquals("z listy bez ruchu kamery: $moves", CameraMotion.NONE, moves.last().motion)
         assertEquals("karta wjeżdża w 300 ms", 300L, motion.durationMillis)
     }

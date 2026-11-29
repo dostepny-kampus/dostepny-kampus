@@ -47,6 +47,7 @@ import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
+import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.StyleArea
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.camera.styleAreaOf
@@ -135,6 +136,7 @@ object MapLibreMapView : CampusMapView {
         move: CameraTransition,
         inset: MapInset,
         frame: MapFrame,
+        motion: MapMotion?,
         onCameraIdle: (MapCamera) -> Unit,
         onBuildingsTouch: (List<String>) -> Unit,
         onSignTouch: (TouchSign, String) -> Unit,
@@ -157,7 +159,8 @@ object MapLibreMapView : CampusMapView {
         val areas = remember(tileAreas) { FlightArea(first = area, onTileAreas = tileAreas::update) }
         FollowScreenLifecycle(mapView, tileAreas)
         val reveal = remember { BasemapReveal() }
-        val ready = ReadyMap.rememberReady(mapView = mapView, areas = areas, move = move, inset = inset)
+        val ready =
+            ReadyMap.rememberReady(mapView = mapView, areas = areas, move = move, inset = inset, motion = motion)
         val map = ready?.map
         val currentData by rememberUpdatedState(data)
         val cameraIdle by rememberUpdatedState(onCameraIdle)
@@ -449,15 +452,23 @@ object MapLibreMapView : CampusMapView {
     private data class ReadyMap(val map: MapLibreMap, val controller: CameraController) {
         companion object {
             @Composable
-            fun rememberReady(mapView: MapView, areas: FlightArea, move: CameraTransition, inset: MapInset): ReadyMap? {
+            fun rememberReady(
+                mapView: MapView,
+                areas: FlightArea,
+                move: CameraTransition,
+                inset: MapInset,
+                motion: MapMotion?,
+            ): ReadyMap? {
                 var ready by remember(mapView) { mutableStateOf<ReadyMap?>(null) }
                 val currentMove by rememberUpdatedState(move)
                 val currentInset by rememberUpdatedState(inset)
+                val currentMotion by rememberUpdatedState(motion)
                 DisposableEffect(mapView) {
                     mapView.getMapAsync { map ->
                         map.prefetchZoomDelta = 0
+                        val port = MapLibreCamera(map = map, areas = areas, view = mapView)
                         val controller =
-                            CameraController(MapLibreCamera(map = map, areas = areas, view = mapView)).apply {
+                            CameraController(port = port, motion = currentMotion).apply {
                                 place(currentMove.camera, currentInset)
                             }
                         ready = ReadyMap(map, controller)
