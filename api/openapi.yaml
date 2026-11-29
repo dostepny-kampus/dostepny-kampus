@@ -383,6 +383,7 @@ paths:
       tags: [review]
       security: [{keycloak: [VERIFIER]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Zgłoszenia od najstarszego.
           content:
@@ -451,6 +452,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/SubmissionId'
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Podobne zgłoszenia od najbliższego.
           content:
@@ -515,6 +517,7 @@ paths:
           description: Wartość `cursor` z poprzedniego pobrania; brak oznacza pobranie wszystkiego.
           schema: {type: string, description: "Znacznik poprzedniego pobrania."}
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Zmiany od `since`.
           content:
@@ -550,6 +553,7 @@ paths:
       tags: [export]
       security: [{keycloak: [COORDINATOR]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Postęp według budynków.
           content:
@@ -567,6 +571,7 @@ paths:
       tags: [export]
       security: [{keycloak: [COORDINATOR]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Plik GeoJSON.
           content:
@@ -584,6 +589,7 @@ paths:
       tags: [export]
       security: [{keycloak: [COORDINATOR]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Plik CSV w UTF-8.
           content:
@@ -603,6 +609,7 @@ paths:
       tags: [identity]
       security: [{keycloak: []}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Profil.
           content:
@@ -718,8 +725,8 @@ components:
           schema: {$ref: '#/components/schemas/Problem'}
     TooManyRequests:
       description: >-
-        Limit żądań wyczerpany (NFR-34): bez logowania 60 na minutę z jednego adresu, zapisy zalogowanego konta
-        120 na minutę; nagłówek `Retry-After` podaje liczbę sekund do ponowienia.
+        Limit żądań wyczerpany (NFR-34): bez logowania 60 na minutę z jednego adresu, wszystkie żądania zalogowanego konta
+        120 na minutę, wspólnie dla odczytów i zapisów; nagłówek `Retry-After` podaje liczbę sekund do ponowienia.
       headers:
         Retry-After:
           description: Liczba sekund do ponowienia.

@@ -62,7 +62,7 @@ public final class ApiSecurity {
      *
      * @param http Budowa zabezpieczeń żądań
      * @param mapper Zapis odpowiedzi odmowy
-     * @param limit Limity żądań bez logowania i zapisów konta
+     * @param limit Limity żądań bez logowania i wszystkich żądań konta
      * @return Zbudowany łańcuch dla wszystkich żądań
      * @throws Exception Gdy konfiguracji nie da się zbudować
      */
@@ -77,10 +77,11 @@ public final class ApiSecurity {
             sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         );
         http.addFilterBefore(new RequestLog(), DisableEncodeUrlFilter.class);
+        final PublicRateLimit anonymous = new PublicRateLimit(limit, mapper);
         http.addFilterAfter(
-            new PublicRateLimit(limit, mapper), SecurityContextHolderAwareRequestFilter.class
+            anonymous, SecurityContextHolderAwareRequestFilter.class
         );
-        http.addFilterAfter(
+        http.addFilterBefore(
             new AccountRateLimit(limit.writesPerMinute(), mapper), AuthorizationFilter.class
         );
         http.authorizeHttpRequests(ApiSecurity::rules);
@@ -89,7 +90,11 @@ public final class ApiSecurity {
                 server.jwt(jwt -> jwt.jwtAuthenticationConverter(roles));
                 server.authenticationEntryPoint(
                     (request, response, error) ->
-                        ApiSecurity.reject(response, HttpStatus.UNAUTHORIZED, mapper)
+                        anonymous.doFilter(
+                            request, response,
+                            (incoming, outgoing) ->
+                                ApiSecurity.reject(response, HttpStatus.UNAUTHORIZED, mapper)
+                        )
                 );
                 server.accessDeniedHandler(
                     (request, response, error) ->
