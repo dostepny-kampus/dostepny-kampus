@@ -135,11 +135,11 @@ private fun MeasureBody(
             }
 
             MeasureUiState.LocationOff -> {
-                Notice(stringResource(R.string.pomiar_lokalizacja_wylaczona))
+                ProblemText(text = stringResource(R.string.pomiar_lokalizacja_wylaczona), isUrgent = false)
             }
 
             MeasureUiState.Failed -> {
-                Notice(stringResource(R.string.pomiar_blad))
+                ProblemText(text = stringResource(R.string.pomiar_blad), isUrgent = false)
             }
 
             is MeasureUiState.Measuring -> {
@@ -175,11 +175,6 @@ private fun MeasureActions(state: MeasureUiState, onRepeat: () -> Unit, onNext: 
             next?.let { PinnedButton(text = stringResource(R.string.pomiar_dalej), onClick = { onNext(it) }) }
         }
     }
-}
-
-@Composable
-private fun Notice(text: String) {
-    ProblemText(text = text, isUrgent = false)
 }
 
 @Composable

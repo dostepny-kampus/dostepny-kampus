@@ -60,19 +60,14 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
             }
 
             QuickLookup.Lost -> {
-                LookupProblem(stringResource(R.string.szybkie_brak_pozycji))
+                ProblemText(text = stringResource(R.string.szybkie_brak_pozycji), isUrgent = false)
             }
 
             QuickLookup.Outside -> {
-                LookupProblem(stringResource(R.string.szybkie_poza_terenem))
+                ProblemText(text = stringResource(R.string.szybkie_poza_terenem), isUrgent = false)
             }
         }
     }
-}
-
-@Composable
-private fun LookupProblem(text: String) {
-    ProblemText(text = text, isUrgent = false)
 }
 
 /**
