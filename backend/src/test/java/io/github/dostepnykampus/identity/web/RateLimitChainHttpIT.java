@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.identity.web;
 
 import io.github.dostepnykampus.IntegrationTest;
-import jakarta.servlet.Filter;
 import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -26,15 +25,14 @@ final class RateLimitChainHttpIT {
 
     @Test
     void limitsAccountBeforeCheckingPermissions(final FilterChainProxy security) {
-        final List<Filter> filters = security.getFilters("/me");
-        final Filter account = filters.stream().filter(AccountRateLimit.class::isInstance)
-            .findFirst().orElseThrow();
+        final List<?> types = security.getFilters("/me").stream().map(Object::getClass).toList();
         MatcherAssert.assertThat(
             "Odmowa uprawnień omija limit konta",
-            filters.indexOf(account), Matchers.lessThan(filters.indexOf(
-                filters.stream().filter(AuthorizationFilter.class::isInstance)
-                    .findFirst().orElseThrow()
-            ))
+            types.indexOf(AccountRateLimit.class),
+            Matchers.allOf(
+                Matchers.greaterThanOrEqualTo(0),
+                Matchers.lessThan(types.indexOf(AuthorizationFilter.class))
+            )
         );
     }
 }
