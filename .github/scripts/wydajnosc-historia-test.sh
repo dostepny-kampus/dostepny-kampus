@@ -71,6 +71,20 @@ else
   failures=$((failures + 1))
 fi
 
+echo '{"sha":"spoza-sprintu","start_ms":{"p50":900.0}}' >"$WPIS"
+bash "$script" >/dev/null
+echo '{"sha":"e","start_ms":{"p50":125.0}}' >"$WPIS"
+podsumowanie="$(POMIN_SHA=spoza-sprintu bash "$script")"
+historia="$(git -C "$workdir/zdalne.git" show dane-wydajnosci:wydajnosc.jsonl)"
+if grep -q 'spoza-sprintu' <<<"$historia" ||
+  ! grep -q '"sha":"e"' <<<"$historia" ||
+  ! grep -q 'Start p50 (ms) | 125.0 | 150.0 | -17%' <<<"$podsumowanie"; then
+  echo 'NIEUDANY: błędny wpis pozostał w historii albo w porównaniu'
+  failures=$((failures + 1))
+else
+  echo 'OK: zapis i trend pomijają oznaczony commit roboczy'
+fi
+
 if ((failures > 0)); then
   exit 1
 fi
