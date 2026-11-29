@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -53,13 +52,13 @@ import io.github.dostepnykampus.app.navigation.AppNavigator
 import io.github.dostepnykampus.app.navigation.AppScreen
 import io.github.dostepnykampus.app.navigation.SheetSceneStrategy
 import io.github.dostepnykampus.app.navigation.TopLevel
-import io.github.dostepnykampus.app.navigation.WIDE_WINDOW_DP
 import io.github.dostepnykampus.app.navigation.currentCardWindow
 import io.github.dostepnykampus.app.navigation.isCaptureRoute
 import io.github.dostepnykampus.app.navigation.sceneStrategies
 import io.github.dostepnykampus.app.navigation.selectedItem
 import io.github.dostepnykampus.app.navigation.startBackStack
 import io.github.dostepnykampus.core.data.account.RoleProvider
+import io.github.dostepnykampus.core.designsystem.WideWindowWidth
 import io.github.dostepnykampus.core.designsystem.bar.BottomBar
 import io.github.dostepnykampus.core.designsystem.bar.BottomBarItem
 import io.github.dostepnykampus.core.designsystem.bar.BottomBarItems
@@ -71,8 +70,6 @@ import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
 import io.github.dostepnykampus.feature.capture.report.ReportDraft
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
-
-private val WideWindow = WIDE_WINDOW_DP.dp
 
 private val RestartsSaver =
     listSaver<SnapshotStateList<Int>, Int>(save = { it.toList() }, restore = { it.toMutableStateList() })
@@ -129,7 +126,7 @@ fun AppShell(
                 listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
         )
     BoxWithConstraints(modifier = modifier) {
-        val isWide = maxWidth >= WideWindow
+        val isWide = maxWidth >= WideWindowWidth
         val selected = selectedItem(navigator.current)?.ordinal
         var bar by remember { mutableStateOf(IntSize.Zero) }
         NavigationSuiteScaffoldLayout(

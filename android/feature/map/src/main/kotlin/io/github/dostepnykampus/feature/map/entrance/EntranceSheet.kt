@@ -26,12 +26,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.WideWindowWidth
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
@@ -49,8 +49,6 @@ import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.spokenEntranceTitle
 import kotlin.math.ceil
 import io.github.dostepnykampus.core.designsystem.R as DesignR
-
-private val WIDE_WINDOW = 600.dp
 
 /**
  * Arkusz wejścia o identyfikatorze [id] z [catalog] po dotknięciu jego znaku na mapie V1; bez [id] i bez takiego
@@ -103,7 +101,7 @@ internal fun isFullEntranceSheet(id: String, focus: MapFocus?): Boolean {
     val window = LocalWindowInfo.current.containerSize
     val width = with(density) { window.width.toDp() }
     val isFromFullCard = (focus as? MapFocus.Entrance)?.let { it.isFullSheet && it.id == id } == true
-    return density.fontScale >= LARGE_FONT_SCALE || width >= WIDE_WINDOW || isFromFullCard
+    return density.fontScale >= LARGE_FONT_SCALE || width >= WideWindowWidth || isFromFullCard
 }
 
 /**

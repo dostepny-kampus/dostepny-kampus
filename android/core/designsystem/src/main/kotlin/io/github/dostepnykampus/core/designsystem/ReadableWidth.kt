@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 
-private val WideWindow = 600.dp
 private val ReadingColumn = 560.dp
 
 /**
@@ -21,7 +20,7 @@ private val ReadingColumn = 560.dp
 public fun Modifier.readableWidth(): Modifier =
     layout { measurable, constraints ->
         val column =
-            if (constraints.hasBoundedWidth && constraints.maxWidth >= WideWindow.roundToPx()) {
+            if (constraints.hasBoundedWidth && constraints.maxWidth >= WideWindowWidth.roundToPx()) {
                 ReadingColumn.roundToPx()
             } else {
                 constraints.maxWidth
