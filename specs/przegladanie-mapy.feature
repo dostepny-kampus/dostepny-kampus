@@ -516,22 +516,27 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy instrukcja nie pojawia się sama
     Ale po otwarciu pomocy może ją obejrzeć ponownie
 
-  # @do-zrobienia #4328: brak danych planów pięter PWr w repozytorium dla testów Androida.
-  @US16.1 @aplikacja @do-zrobienia
+  @US16.1 @aplikacja
   Szablon scenariusza: Plan piętra w budynku szczegółowym
-    Zakładając, że Odwiedzający otworzył kartę budynku <budynek>
-    Jeżeli przy piętrze wybierze „Pokaż na planie”
-    Wtedy mapa kampusu pokazuje plan tego piętra z windami, schodami, toaletami, wejściami i zgłoszeniami przyjętymi
-    Oraz przełącznik pięter nad planem ma <liczba> etykiet pięter z danych PWr
-    Oraz przy planie widnieje podpis „Źródło: Politechnika Wrocławska”
+    # Dane testowe, a nie stan faktyczny budynków: piętra i pomieszczenia planu podaje zestaw testowy.
+    Zakładając, że w danych testowych budynek <budynek> ma plan z piętrami <etykiety>
+    Oraz Odwiedzający otworzył kartę budynku <budynek>
+    Jeżeli przy piętrze „<piętro>” wybierze „Pokaż na planie”
+    Wtedy mapa kampusu pokazuje plan tego piętra z obiektami: <obiekty>
+    Oraz przełącznik pięter nad planem ma od góry etykiety <etykiety>
+    Oraz plan ma źródło „Politechnika Wrocławska”
 
     Przykłady:
-      | budynek | liczba |
-      | A-1     | 5      |
-      | B-1     | 7      |
-      | C-13    | 5      |
-      | D-1     | 5      |
-      | D-2     | 5      |
+      | budynek | piętro   | etykiety                  | obiekty             |
+      | A-1     | 1 piętro | 1 piętro, Parter, Piwnica | winda, schody       |
+      | B-1     | Parter   | Parter, Piwnica           | toaleta dostosowana |
+
+  # @do-zrobienia #4344: brak pełnego testu warstw wejść i zgłoszeń przy planie piętra.
+  @US16.1 @aplikacja @do-zrobienia
+  Scenariusz: Plan piętra pokazuje wejścia i zgłoszenia przyjęte tego piętra
+    Zakładając, że Odwiedzający widzi na mapie plan piętra budynku szczegółowego
+    Wtedy na planie widać wejścia i zgłoszenia przyjęte tego piętra
+    Ale nie widać zgłoszeń przyjętych z innych pięter
 
   @US16.1 @US2.8 @aplikacja
   Scenariusz: Otwarta karta budynku albo sali trzyma plan tego budynku
