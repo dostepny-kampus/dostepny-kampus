@@ -15,24 +15,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.security.Principal;
-import java.util.Set;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Limit zapisów (POST, PUT, PATCH, DELETE) jednego zalogowanego konta w oknie jednej minuty;
- * konto rozpoznaje identyfikator z tokenu. Zapis ponad limit dostaje 429 z nagłówkiem
- * Retry-After i nie idzie dalej. Odczyty i żądania bez logowania przechodzą bez liczenia.
+ * Wspólny limit wszystkich żądań jednego zalogowanego konta w oknie jednej minuty;
+ * konto rozpoznaje identyfikator z tokenu. Żądanie ponad limit dostaje 429 z nagłówkiem
+ * Retry-After i nie idzie dalej. Żądania bez logowania przechodzą bez liczenia.
  *
  * <p>Wymagania: NFR-34</p>
  *
  * @since 0.1.0
  */
 final class AccountRateLimit implements Filter {
-
-    /**
-     * Metody HTTP liczone jako zapis.
-     */
-    private static final Set<String> WRITES = Set.of("POST", "PUT", "PATCH", "DELETE");
 
     /**
      * Kubełki według konta.
@@ -59,7 +53,7 @@ final class AccountRateLimit implements Filter {
     ) throws IOException, ServletException {
         final HttpServletRequest http = (HttpServletRequest) request;
         final Principal account = http.getUserPrincipal();
-        if (account == null || !AccountRateLimit.WRITES.contains(http.getMethod())) {
+        if (account == null) {
             chain.doFilter(request, response);
         } else {
             final ConsumptionProbe probe = this.buckets.take(account.getName());
@@ -68,7 +62,7 @@ final class AccountRateLimit implements Filter {
             } else {
                 this.refusal.send(
                     (HttpServletResponse) response, probe,
-                    "Limit zapisów tego konta na minutę wyczerpany"
+                    "Limit żądań tego konta na minutę wyczerpany"
                 );
             }
         }

@@ -6,14 +6,12 @@
 package io.github.dostepnykampus.identity.web;
 
 import io.github.bucket4j.ConsumptionProbe;
-import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -24,7 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * @since 0.1.0
  */
-final class PublicRateLimit implements Filter {
+final class PublicRateLimit extends OncePerRequestFilter {
 
     /**
      * Ustawienia limitu z adresami bez limitu.
@@ -55,20 +53,19 @@ final class PublicRateLimit implements Filter {
     }
 
     @Override
-    public void doFilter(
-        final ServletRequest request, final ServletResponse response, final FilterChain chain
+    protected void doFilterInternal(
+        final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain
     ) throws IOException, ServletException {
-        final HttpServletRequest http = (HttpServletRequest) request;
-        if (http.getUserPrincipal() != null
-            || this.settings.exempt().contains(http.getRemoteAddr())) {
+        if (request.getUserPrincipal() != null
+            || this.settings.exempt().contains(request.getRemoteAddr())) {
             chain.doFilter(request, response);
         } else {
-            final ConsumptionProbe probe = this.buckets.take(http.getRemoteAddr());
+            final ConsumptionProbe probe = this.buckets.take(request.getRemoteAddr());
             if (probe.isConsumed()) {
                 chain.doFilter(request, response);
             } else {
                 this.refusal.send(
-                    (HttpServletResponse) response, probe,
+                    response, probe,
                     "Limit żądań bez logowania z tego adresu na minutę wyczerpany"
                 );
             }
