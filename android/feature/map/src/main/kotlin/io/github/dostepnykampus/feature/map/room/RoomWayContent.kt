@@ -47,11 +47,7 @@ import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
 /** Wiersze drogi [card] i odsyłacze do szczegółów. Wymagania: US18.2, US18.3 */
 @Composable
-internal fun RoomWayContent(
-    card: RoomCard,
-    onStep: ((Int) -> Unit)?,
-    onDetails: ((RoomStepDetail) -> Unit)?,
-) {
+internal fun RoomWayContent(card: RoomCard, onStep: ((Int) -> Unit)?, onDetails: ((RoomStepDetail) -> Unit)?) {
     when (val way = card.way) {
         null -> {
             Text(stringResource(R.string.mapa_sala_droga_ladowanie))

@@ -69,7 +69,7 @@ class RoomCardSheetTest {
 
     /** Ostatni krok drogi nazywa cel bez powtarzania nagłówka i zostawia odległość. Wymagania: US18.2 */
     @Test
-    fun namesDestinationWithoutRepeatingHeader() {
+    fun namesDestinationWithoutHeader() {
         show(VIA_LIFT)
 
         compose.onNodeWithText("Na miejscu").assertExists()
