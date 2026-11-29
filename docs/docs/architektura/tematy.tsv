@@ -46,6 +46,7 @@ search	temat	wyszukiwanie	Pole „Szukaj” i wyniki pod nim.
 server	temat	odpowiedź serwera	Wynik żądania do serwera bez typów klienta HTTP.
 start	temat	pierwsze uruchomienie	Pierwsze uruchomienie aplikacji i instrukcja otwierana wtedy sama.
 status	temat	stan	Stan pracy ekranu: brak sieci, błąd serwera, brak uprawnień.
+step	temat	krok	Wskaźnik kroków ścieżki z kilku kroków.
 style	temat	styl mapy	Warstwy, kolory i obrazy mapy.
 submission	temat	zgłoszenie	Zgłoszenie bariery i jego cykl życia.
 sync	temat	synchronizacja	Wysyłanie zgłoszeń i pobieranie wyników w tle.

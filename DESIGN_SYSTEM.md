@@ -53,6 +53,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Group with a title and a frame | `GroupContainer`, `GroupFrame` |
 | Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |
 | Loading state | `LoadingMessage` |
+| Step indicator "Krok N z M" with a segmented bar | `step/StepProgress` |
 | Shared staff states: offline, server error, no permission | `StaffProblemMessage` |
 | Offline line and pill | `OfflineLine`, `OfflinePill` |
 | Floor choice on V4 and C2 | `FloorPicker` |

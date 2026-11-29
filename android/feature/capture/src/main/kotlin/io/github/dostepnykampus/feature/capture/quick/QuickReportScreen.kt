@@ -38,6 +38,7 @@ import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionGate
@@ -46,6 +47,8 @@ import io.github.dostepnykampus.feature.capture.navigation.ReportStep
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import java.io.File
+
+private const val STEPS_BEFORE_SENDING = 3
 
 /**
  * V4 Zgłoszenie szybkie na kroku z [route]: zdjęcie, grupa barier z piętrem, wysłanie i potwierdzenie (`SENT`).
@@ -173,7 +176,8 @@ private fun QuickStep(
         return
     }
     SideEffect { where.start(route.entranceId, route.place) }
-    QuickStepProgress(step = route.step.ordinal + 1)
+    val step = route.step.ordinal + 1
+    StepProgress(step = step, count = STEPS_BEFORE_SENDING, label = stringResource(R.string.szybkie_krok, step))
     when (route.step) {
         ReportStep.PHOTO -> {
             QuickPositionWarmUp(where)

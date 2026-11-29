@@ -17,6 +17,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.layout` — próg szerokiego okna i kolumna czytania o ograniczonej szerokości.
 - `core.designsystem.status` — wspólne stany ekranów pracownika: brak sieci, błąd serwera i brak uprawnień z przyciskiem.
 - `core.designsystem.expand` — stan rozwinięcia przycisku, który rozwija treść pod sobą, dla TalkBack.
+- `core.designsystem.step` — wskaźnik kroków: napis „Krok N z M” i pasek odcinków z postępem dla TalkBack.
 
 ## API
 
