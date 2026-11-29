@@ -51,7 +51,7 @@ class AdaptiveScreenTest {
 
     @Test
     @Config(qualifiers = "w840dp-h360dp")
-    fun scrollsDecisionActionsAfterContentInShortWindow() {
+    fun putsDecisionActionsLast() {
         show(ScrollingActions.AFTER_CONTENT)
         compose.onNodeWithTag("actions").assertIsNotDisplayed()
         compose.onNodeWithTag("actions").performScrollTo()
@@ -72,7 +72,7 @@ class AdaptiveScreenTest {
 
     @Test
     @Config(qualifiers = "w840dp-h360dp")
-    fun scrollsActionsBeforeContentInShortWindow() {
+    fun putsScrollingActionsFirst() {
         show()
         compose.onNodeWithTag("actions").assertIsDisplayed()
         compose.onNodeWithTag("last").performScrollTo()

@@ -72,7 +72,7 @@ class RemovedScreenshotTest {
 
     @Test
     @Config(qualifiers = "w800dp-h360dp-xhdpi")
-    fun drawsUnpinnedEditingInLandscape() {
+    fun drawsUnpinnedC7InLandscape() {
         capture(RemovedUiState(previous = LIFT, stage = RemovedStage.EDITING))
     }
 

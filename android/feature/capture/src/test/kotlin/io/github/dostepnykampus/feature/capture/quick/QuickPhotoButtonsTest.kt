@@ -77,7 +77,7 @@ class QuickPhotoButtonsTest {
 
     /** Wiersz: czcionka 200 %, „Dalej” przed przewijaną treścią. Wymagania: NFR-52, NFR-20 */
     @Test
-    fun putsUnpinnedNextBeforeContentAtLargeFont() {
+    fun putsUnpinnedNextBeforeContent() {
         RuntimeEnvironment.setFontScale(2f)
         show(withPhoto())
         val notice = bounds("Nie fotografuj twarzy ani tablic rejestracyjnych.")

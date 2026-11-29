@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.core.designsystem.bar
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -29,7 +30,10 @@ private const val FIXED_HEIGHT_FRACTION = 0.25f
 
 /** Położenie czynności, które przewijają się z treścią. */
 public enum class ScrollingActions {
+    /** Bezpośrednio za nagłówkiem, przed pierwszą grupą. */
     BEFORE_CONTENT,
+
+    /** Za ostatnią grupą treści. */
     AFTER_CONTENT,
 }
 
@@ -73,15 +77,36 @@ public fun AdaptiveScreen(
         val outside = (windowHeight - constraints.maxHeight).coerceAtLeast(0)
         val budget = (windowHeight * FIXED_HEIGHT_FRACTION - outside).coerceAtLeast(0f)
         val isPinned = headerHeight > 0 && headerHeight + actionsHeight <= budget
-        Column {
-            if (isPinned) top()
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
-                if (!isPinned) top()
-                if (!isPinned && scrollingActions == ScrollingActions.BEFORE_CONTENT) bottom()
-                content()
-                if (!isPinned && scrollingActions == ScrollingActions.AFTER_CONTENT) bottom()
-            }
-            if (isPinned) bottom()
+        AdaptiveColumn(
+            header = top,
+            actions = bottom,
+            scroll = scroll,
+            isPinned = isPinned,
+            scrollingActions = scrollingActions,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun AdaptiveColumn(
+    header: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+    scroll: ScrollState,
+    isPinned: Boolean,
+    scrollingActions: ScrollingActions,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val beforeContent = !isPinned && scrollingActions == ScrollingActions.BEFORE_CONTENT
+    val afterContent = !isPinned && scrollingActions == ScrollingActions.AFTER_CONTENT
+    Column {
+        if (isPinned) header()
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
+            if (!isPinned) header()
+            if (beforeContent) actions()
+            content()
+            if (afterContent) actions()
         }
+        if (isPinned) actions()
     }
 }
