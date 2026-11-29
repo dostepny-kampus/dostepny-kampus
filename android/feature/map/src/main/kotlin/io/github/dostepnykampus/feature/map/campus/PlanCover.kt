@@ -17,7 +17,7 @@ import org.maplibre.spatialk.turf.booleans.contains
  * Wymagania: US16.1
  */
 internal fun CampusMapData.outlinesCoveredBy(plan: ShownPlan): List<List<String>> {
-    val wall = plan.rooms[plan.floor]?.floorOutline?.takeIf { it.allRings().isNotEmpty() } ?: return emptyList()
+    val wall = plan.rooms[plan.floor]?.run { floorOutline.takeIf { it.allRings().isNotEmpty() } } ?: return emptyList()
     val geometry = wall.toGeometry()
     val own = outlineOf(plan.building)
     return outlines.filter { symbols ->

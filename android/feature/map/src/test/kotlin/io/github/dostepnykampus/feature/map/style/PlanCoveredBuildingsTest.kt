@@ -46,9 +46,9 @@ class PlanCoveredBuildingsTest {
     fun hidesCoveredBuilding() {
         val look = look(wall = wall(C19_WEST, C20_WEST))
         assertEquals(listOf(true, true, false), look.underPlan, "Kontur pod planem nie zniknął")
-        assertFalse(passes(look.labelsFilter, label("C-19")), "Symbol budynku planu leży na planie")
-        assertFalse(passes(look.labelsFilter, label("C-20")), "Symbol C-20 leży na planie C-19")
-        assertTrue(passes(look.labelsFilter, label("A-3")), "Symbol budynku poza planem zniknął")
+        assertFalse(look.shows("C-19"), "Symbol budynku planu leży na planie")
+        assertFalse(look.shows("C-20"), "Symbol C-20 leży na planie C-19")
+        assertTrue(look.shows("A-3"), "Symbol budynku poza planem zniknął")
     }
 
     /** Budynek poza ścianą piętra zostaje: ani jego symbol, ani kontur nie znikają. */
@@ -56,7 +56,7 @@ class PlanCoveredBuildingsTest {
     fun keepsBuildingBesideWall() {
         val look = look(wall = wall(C19_WEST))
         assertEquals(listOf(true, false, false), look.underPlan, "Kontur poza planem zniknął")
-        assertTrue(passes(look.labelsFilter, label("C-20")), "Symbol poza ścianą piętra zniknął")
+        assertTrue(look.shows("C-20"), "Symbol poza ścianą piętra zniknął")
     }
 
     /** Piętro bez ściany niczego nie przykrywa. */
@@ -64,7 +64,7 @@ class PlanCoveredBuildingsTest {
     fun keepsAllWithoutWall() {
         val look = look(wall = GeoMultiPolygon(emptyList()))
         assertEquals(listOf(true, false, false), look.underPlan, "Piętro bez ściany przykryło kontur")
-        assertTrue(passes(look.labelsFilter, label("C-20")), "Piętro bez ściany ukryło symbol")
+        assertTrue(look.shows("C-20"), "Piętro bez ściany ukryło symbol")
     }
 
     private fun look(wall: GeoArea): SelectionLook {
@@ -76,12 +76,19 @@ class PlanCoveredBuildingsTest {
     private fun wall(vararg wests: Double): GeoArea =
         GeoMultiPolygon(
             wests.map { west ->
-                val ring = listOf(point(west - 0.1, -0.1), point(west + 0.6, -0.1), point(west + 0.6, 0.6))
-                GeoPolygon(listOf(ring + point(west - 0.1, 0.6) + ring.first()))
+                val east = west + 0.6
+                val ring =
+                    listOf(
+                        GeoPoint(longitude = west - 0.1, latitude = -0.1),
+                        GeoPoint(longitude = east, latitude = -0.1),
+                        GeoPoint(longitude = east, latitude = 0.6),
+                        GeoPoint(longitude = west - 0.1, latitude = 0.6),
+                    )
+                GeoPolygon(listOf(ring + ring.first()))
             },
         )
 
-    private fun point(longitude: Double, latitude: Double): GeoPoint = GeoPoint(longitude, latitude)
+    private fun SelectionLook.shows(symbol: String): Boolean = passes(filter = labelsFilter, properties = label(symbol))
 
     private fun label(text: String): JsonObject = buildJsonObject { put(LABEL, JsonPrimitive(text)) }
 }
