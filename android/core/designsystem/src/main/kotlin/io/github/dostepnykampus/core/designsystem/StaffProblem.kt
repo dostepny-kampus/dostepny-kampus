@@ -53,9 +53,9 @@ public enum class StaffProblem(
 @Composable
 public fun StaffProblemMessage(problem: StaffProblem, onAction: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        problem.headline?.let {
+        problem.headline?.let { headline ->
             Text(
-                text = stringResource(it),
+                text = stringResource(headline),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
