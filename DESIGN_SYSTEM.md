@@ -50,6 +50,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Text button | `card/TextAction` |
 | List item card | `card/ListItemCard` |
 | Information panel | `card/InfoPanel` |
+| Section title (a heading for TalkBack) | `SectionTitle` |
 | Group with a title and a frame | `GroupContainer`, `GroupFrame` |
 | Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |
 | Loading state | `LoadingMessage` |
@@ -66,6 +67,8 @@ A new shared element is added to this table in the same change that adds its com
 
 Preserve InfoPanel, GroupFrame, and ListItemCard with their generated spacing, shapes, and colors.
 Do not introduce another card style for wide windows.
+Section titles use SectionTitle (titleLarge, a heading for TalkBack); screens do not restyle a
+plain Text as a section title.
 
 ## 8. Icon system
 

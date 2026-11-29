@@ -30,6 +30,7 @@ import io.github.dostepnykampus.core.designsystem.GroupFrame
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
@@ -40,7 +41,6 @@ import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoPaths
 import io.github.dostepnykampus.feature.capture.report.form.PhotoSection
 import io.github.dostepnykampus.feature.capture.report.form.ReportFrame
-import io.github.dostepnykampus.feature.capture.report.form.SectionTitle
 import io.github.dostepnykampus.feature.capture.report.form.SendFailure
 
 private val Choices = listOf(EntranceMarking.ACCESSIBLE, EntranceMarking.INACCESSIBLE)

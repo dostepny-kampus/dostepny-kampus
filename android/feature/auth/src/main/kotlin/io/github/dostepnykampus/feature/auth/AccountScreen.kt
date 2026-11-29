@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.em
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.GroupContainer
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.account.nameRes
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
@@ -155,11 +156,7 @@ private fun AccountMenu(account: Account.SignedIn, actions: AccountActions, onOp
 private fun AccountPrivacyNotice() {
     val body = MaterialTheme.typography.bodyLarge
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        Text(
-            text = stringResource(R.string.konto_klauzula),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(stringResource(R.string.konto_klauzula))
         InfoPanel {
             Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
                 ClauseSection(R.string.konto_klauzula_administrator_naglowek) {

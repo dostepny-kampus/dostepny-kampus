@@ -23,11 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.model.submission.Severity
 
@@ -53,11 +52,7 @@ public fun SeverityChoice(
     isError: Boolean = false,
 ) {
     Column(modifier = modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Text(
-            text = stringResource(R.string.wybor_uciazliwosc),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(stringResource(R.string.wybor_uciazliwosc))
         Text(stringResource(R.string.wybor_uciazliwosc_podpowiedz))
         Severity.entries.forEach { option ->
             SeverityOption(option = option, isChosen = option == severity, isError = isError, onPick = onPick)

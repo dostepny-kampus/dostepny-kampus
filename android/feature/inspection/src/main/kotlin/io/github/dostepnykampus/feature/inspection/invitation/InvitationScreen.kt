@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.inspection.invitation
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,14 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
@@ -177,7 +175,7 @@ private fun Message(state: InvitationUiState) {
 @Composable
 private fun EmailField(email: String, isWrong: Boolean, onEdit: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        SectionTitle(R.string.zaproszenie_adres)
+        SectionTitle(stringResource(R.string.zaproszenie_adres))
         if (isWrong) ProblemText(stringResource(R.string.zaproszenie_adres_niepelny))
         OutlinedTextField(
             value = email,
@@ -193,23 +191,12 @@ private fun EmailField(email: String, isWrong: Boolean, onEdit: (String) -> Unit
 @Composable
 private fun Roles(chosen: StaffRole?, isMissing: Boolean, onChoose: (StaffRole) -> Unit) {
     Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        SectionTitle(R.string.zaproszenie_rola)
+        SectionTitle(stringResource(R.string.zaproszenie_rola))
         if (isMissing) ProblemText(stringResource(R.string.zaproszenie_wybierz_role))
         StaffRole.entries.forEach { role ->
             RoleOption(role = role, isChosen = role == chosen, isMissing = isMissing) { onChoose(role) }
         }
     }
-}
-
-@Composable
-private fun SectionTitle(
-    @StringRes text: Int,
-) {
-    Text(
-        text = stringResource(text),
-        modifier = Modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
-    )
 }
 
 @Composable
