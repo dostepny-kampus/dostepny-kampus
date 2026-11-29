@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.StaffProblem
 import io.github.dostepnykampus.core.designsystem.StaffProblemMessage
@@ -104,7 +105,7 @@ fun MarkersContent(state: MarkersUiState, actions: MarkerActions, onBack: () -> 
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackHeader(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack)
             when (state) {
-                MarkersUiState.Loading -> Loading()
+                MarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
                 MarkersUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
                 MarkersUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
                 is MarkersUiState.Ready -> MarkerList(state, actions)
