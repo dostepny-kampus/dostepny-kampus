@@ -338,16 +338,14 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Oraz może przejść do karty budynku A-1
     Oraz na karcie budynku i na liście budynków ta bariera też ma miejsce „wejście główne”
 
-  # @do-zrobienia #3681: karta budynku nie ma jeszcze skrótu faktów pod nazwą.
-  @US2.3 @aplikacja @do-zrobienia
+  @US2.3 @aplikacja
   Scenariusz: Karta budynku zaczyna się od skrótu faktów, potem wejścia i bariery
     Zakładając, że dane PWr potwierdzają w budynku A-1 wejście dostępne, windę i toaletę dostosowaną
     Jeżeli Gość niezalogowany otworzy kartę budynku A-1
     Wtedy pod nazwą widzi skrót „Wejście dostępne”, „Winda”, „Toaleta dostosowana”
     Oraz wejścia i bariery widzi przed opisami pięter
 
-  # @do-zrobienia #3681: skrót faktów nie istnieje, więc brak też testu braku faktu bez potwierdzenia.
-  @US2.3 @aplikacja @do-zrobienia
+  @US2.3 @aplikacja
   Scenariusz: Skrót nie pokazuje faktu bez potwierdzenia w danych
     # Dane testowe, a nie stan faktyczny budynku B-8.
     Zakładając, że dane budynku B-8 nie mówią nic o windzie
