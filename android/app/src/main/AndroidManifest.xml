@@ -32,6 +32,9 @@
             <meta-data
                 android:name="io.github.dostepnykampus.app.SubmissionSyncInitializer"
                 android:value="androidx.startup" />
+            <meta-data
+                android:name="io.github.dostepnykampus.app.FloorPlanImportInitializer"
+                android:value="androidx.startup" />
         </provider>
     </application>
 </manifest>

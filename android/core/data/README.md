@@ -20,7 +20,7 @@ Wysyłka obejmuje wpisy bieżącego konta. Pierwsze zalogowanie po migracji przy
 - `core.data.path` — ścieżki dostosowane z serwera z kopią w telefonie.
 - `core.data.photo` — wykonanie zdjęcia zgłoszenia, jego wynik i wolne miejsce w telefonie na zdjęcia.
 - `core.data.review` — sprawdzanie zgłoszeń przez Weryfikatora: kolejka, wzięcie, decyzja, podobne zgłoszenia.
-- `core.data.room` — plany pięter budynków z serwera z kopią w telefonie.
+- `core.data.room` — import planów budynków w tle, kopia planów w telefonie i trwałe oznaczenia uszkodzonych planów.
 - `core.data.server` — wynik żądania do serwera bez typów klienta HTTP.
 - `core.data.start` — pierwsze uruchomienie aplikacji.
 - `core.data.submission.conflict` — dwie wersje zgłoszenia po odmowie 409 i wybór jednej z nich.

@@ -12,6 +12,8 @@ import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
@@ -55,7 +57,6 @@ public interface FloorPlans {
     /**
      * Pobiera plany budynków [symbols] jeden po drugim; błąd jednego budynku nie zatrzymuje pozostałych. Każdy
      * nieudany budynek trafia do raportu i do dziennika.
-     * TODO(#4331): wywołanie w aplikacji po wczytaniu katalogu.
      *
      * Wymagania: BR-G3, NFR-48
      *
@@ -69,7 +70,7 @@ public interface FloorPlans {
     }
 
     /** Czy ostatnie pobranie planów budynku [symbol] zwróciło nieczytelne dane; wtedy budynek działa jak podstawowy. */
-    public fun isDamaged(symbol: String): Boolean = false
+    public suspend fun isDamaged(symbol: String): Boolean = false
 
     /** Piętra budynku [symbol] z kopii od najniższego; `null`, gdy kopia nie ma jego pięter. */
     public suspend fun floors(symbol: String): FloorList?
@@ -99,6 +100,7 @@ public interface FloorPlans {
  * Pomieszczenia piętra odczytane raz zostają w pamięci do następnego pobrania planu budynku.
  *
  * @param dao tabele kopii planów
+ * @param damage trwałe oznaczenia nieczytelnych planów
  * @param fetchFloors piętra budynku z serwera
  * @param fetchRooms pomieszczenia piętra budynku z serwera
  * @param ioContext kontekst zapisu i odczytu bazy
@@ -106,34 +108,31 @@ public interface FloorPlans {
  */
 internal class FloorPlanCopy(
     private val dao: FloorPlanDao,
+    private val damage: FloorPlanDamage,
     private val fetchFloors: suspend (String) -> ServerReply<FloorList>,
     private val fetchRooms: suspend (String, String) -> ServerReply<RoomList>,
     private val ioContext: CoroutineContext = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
 ) : FloorPlans {
     private val read = ConcurrentHashMap<Pair<String, String>, RoomList>()
-    private val damaged = ConcurrentHashMap.newKeySet<String>()
+    private val locks = ConcurrentHashMap<String, Mutex>()
 
-    override suspend fun download(symbol: String): Boolean =
-        when (val fetched = fetchPlans(symbol)) {
-            PlanFetch.Failed -> {
-                false
-            }
-
-            PlanFetch.Damaged -> {
-                store(symbol = symbol, plans = emptyList())
-                damaged += symbol
-                false
-            }
-
-            is PlanFetch.Plans -> {
-                store(symbol = symbol, plans = fetched.floors)
-                damaged -= symbol
-                true
-            }
+    override suspend fun download(symbol: String): Boolean {
+        val fetched = fetchPlans(symbol)
+        if (fetched is PlanFetch.Failed) return false
+        val isDamaged = fetched is PlanFetch.Damaged
+        val plans = (fetched as? PlanFetch.Plans)?.floors.orEmpty()
+        return lockFor(symbol).withLock {
+            if (isDamaged) damage.set(symbol, isDamaged = true)
+            store(symbol = symbol, plans = plans)
+            if (!isDamaged) damage.set(symbol, isDamaged = false)
+            !isDamaged
         }
+    }
 
-    override fun isDamaged(symbol: String): Boolean = symbol in damaged
+    override suspend fun isDamaged(symbol: String): Boolean = damage.contains(symbol)
+
+    private fun lockFor(symbol: String): Mutex = locks.getOrPut(symbol) { Mutex() }
 
     private suspend fun store(symbol: String, plans: List<Pair<Floor, RoomList>>) {
         val syncedAt = now()
@@ -177,22 +176,27 @@ internal class FloorPlanCopy(
         return stop ?: PlanFetch.Plans(plans)
     }
 
-    override suspend fun floors(symbol: String): FloorList? =
+    override suspend fun floors(symbol: String): FloorList? = lockFor(symbol).withLock {
+        if (isDamaged(symbol)) return@withLock null
         withContext(ioContext) { dao.floors(symbol) }.takeIf { it.isNotEmpty() }?.let { rows ->
             FloorList(
                 source = rows.first().source,
                 floors = rows.map { Floor(id = it.floor, label = it.label, order = it.order) },
             )
         }
+    }
 
-    override suspend fun rooms(symbol: String, floor: String): RoomList? =
+    override suspend fun rooms(symbol: String, floor: String): RoomList? = lockFor(symbol).withLock {
+        if (isDamaged(symbol)) return@withLock null
         read[symbol to floor] ?: withContext(ioContext) {
             dao.plan(building = symbol, floor = floor)?.toRoomList(dao.rooms(building = symbol, floor = floor))
         }?.also { read[symbol to floor] = it }
+    }
 
-    override suspend fun roomFacts(symbol: String): Map<String, List<RoomSummary>> {
+    override suspend fun roomFacts(symbol: String): Map<String, List<RoomSummary>> = lockFor(symbol).withLock {
+        if (isDamaged(symbol)) return@withLock emptyMap()
         val rows = withContext(ioContext) { dao.roomFacts(symbol) }
-        return rows
+        rows
             .groupBy { it.floor }
             .mapNotNull { (floor, floorRows) -> floorRows.toRoomSummaries()?.let { floor to it } }
             .toMap()

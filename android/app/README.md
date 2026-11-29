@@ -2,7 +2,7 @@
 
 ## Zadanie
 
-Aplikacja: start, nawigacja między ekranami funkcji, powłoka z paskiem nawigacji i wysyłka zgłoszeń po starcie.
+Aplikacja: start, nawigacja między ekranami funkcji, powłoka z paskiem nawigacji oraz planowanie wysyłki zgłoszeń i importu planów po starcie.
 
 Powłoka ogranicza szerokość tras treściowych wspólnym modyfikatorem; trasa mapy zachowuje pełny obszar.
 
