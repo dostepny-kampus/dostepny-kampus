@@ -16,6 +16,7 @@ import io.github.dostepnykampus.feature.map.campus.BUILDING_DETAILED
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.outlineOf
+import io.github.dostepnykampus.feature.map.campus.outlinesCoveredBy
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -84,11 +85,12 @@ internal fun selectedLayer(filter: JsonElement, colors: MapStyleColors): JsonObj
  *
  * @property dimmed stan [DIMMED_STATE] konturów źródła [BUILDINGS_SOURCE] po numerze konturu: wszystkie poza
  *   zaznaczonym budynkiem bez wejścia i budynkiem z widocznym planem, gdy któryś z nich jest
- * @property underPlan stan [UNDER_PLAN_STATE] konturów po numerze konturu: tylko budynek z widocznym planem
+ * @property underPlan stan [UNDER_PLAN_STATE] konturów po numerze konturu: budynek z widocznym planem i budynki,
+ *   które przykrywa ściana widocznego piętra
  * @property selectedFilter filtr warstwy [SELECTED_LAYER]; nie przepuszcza budynku z widocznym planem
  * @property selectedPlanFilter filtr warstwy [SELECTED_PLAN_LAYER]: ściana piętra, gdy zaznaczony budynek ma
  *   widoczny plan
- * @property labelsFilter filtr warstwy [LABELS_LAYER]: bez symbolu budynku z widocznym planem
+ * @property labelsFilter filtr warstwy [LABELS_LAYER]: bez symboli budynków z [underPlan]
  * @property entrancesFilter filtr warstwy [ENTRANCES_LAYER]
  * @property entrancesMinZoom najmniejsze powiększenie, przy którym rysuje się warstwa [ENTRANCES_LAYER]
  * @property chosenPoint dane punktu zaznaczonego pinezką w źródle [CHOSEN_SOURCE]
@@ -129,16 +131,17 @@ internal fun selectionLook(data: CampusMapData, selection: MapSelection): Select
     val chosen = data.outlineOf(selection.building)
     val alone = chosen.takeIf { selection.entrance == null }
     val planned = selection.plan?.let { data.outlineOf(it.building) }
+    val covered = selection.plan?.let(data::outlinesCoveredBy).orEmpty()
     val kept = listOfNotNull(alone, planned)
     val entrancesZoom = if (alone == null) MARKS_MIN_ZOOM else ANY_ZOOM
     return SelectionLook(
         dimmed = data.outlines.map { kept.isNotEmpty() && it !in kept },
-        underPlan = data.outlines.map { it == planned },
+        underPlan = data.outlines.map { it == planned || it in covered },
         selectedFilter = chosen?.takeIf { it != planned }?.let(::ofBuildings) ?: NO_FEATURES,
         selectedPlanFilter =
             selection.plan?.takeIf { chosen != null && chosen == planned }?.let { planOutlineFilter(it.floor) }
                 ?: NO_FEATURES,
-        labelsFilter = planned?.let(::withoutLabel) ?: ALL_FEATURES,
+        labelsFilter = planned?.let { withoutLabels(listOf(it) + covered) } ?: ALL_FEATURES,
         entrancesFilter = alone?.let(::ofBuildings) ?: ALL_FEATURES,
         entrancesMinZoom = entrancesZoom,
         chosenPoint = data.chosenPoint(selection),
