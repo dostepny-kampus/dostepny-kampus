@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -209,29 +210,28 @@ fun CampusMapScreen(
     val search = rememberSearchFocus()
     sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
         val isList = if (room == null) state.isListSaved ?: isLarge else false
-        if (!isList || isCovered) {
-            states.SaveableStateProvider(MAP_STATE) {
-                MapArea(state = state, sheet = sheet, search = search, planBuilding = plan?.building) { shown ->
-                    CampusMap(
-                        ui = state,
-                        barriers = shown,
-                        focus = sheet.layout.focus,
-                        areas = areas,
-                        top = mapTop(isCovered = isCovered, bar = barHeight),
-                        cameraTop = mapTop(isCovered = isCovered, bar = headerHeight) ?: 0.dp,
-                        sheet = sheet.copy(cover = sheetCover),
-                        mapView = remember(mapView, search) { mapView.closingSearchFirst(search) },
-                        motion = motion,
-                        plan = PlanLink(shown = plan, onView = onCamera, onFloor = onFloorChoose, onHide = onMapHide),
-                        onBuildingClick = onBuildingClick,
-                        onEmptyMap = onEmptyMapClick,
-                        onRoomClick = onRoomClick,
-                        entrance = entranceActions,
-                        room = room,
-                        isRoomFull = isLarge,
-                        modifier = Modifier.fillMaxSize().background(DostepnyKampusTheme.mapColors.lad),
-                    )
-                }
+        val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
+        states.SaveableStateProvider(MAP_STATE) {
+            MapArea(state = state, sheet = sheet, search = search, plan = plan?.building, hidden = hidden) { shown ->
+                CampusMap(
+                    ui = state,
+                    barriers = shown,
+                    focus = sheet.layout.focus,
+                    areas = areas,
+                    top = mapTop(isCovered = isCovered, bar = barHeight),
+                    cameraTop = mapTop(isCovered = isCovered, bar = headerHeight) ?: 0.dp,
+                    sheet = sheet.copy(cover = sheetCover),
+                    mapView = remember(mapView, search) { mapView.closingSearchFirst(search) },
+                    motion = motion,
+                    plan = PlanLink(shown = plan, onView = onCamera, onFloor = onFloorChoose, onHide = onMapHide),
+                    onBuildingClick = onBuildingClick,
+                    onEmptyMap = onEmptyMapClick,
+                    onRoomClick = onRoomClick,
+                    entrance = entranceActions,
+                    room = room,
+                    hidden = hidden,
+                    modifier = Modifier.fillMaxSize().background(DostepnyKampusTheme.mapColors.lad),
+                )
             }
         }
         if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = sheet.isEntranceFull)) {
@@ -320,7 +320,8 @@ private fun MapArea(
     state: CampusMapUiState,
     sheet: ScreenSheet,
     search: SearchFocus,
-    planBuilding: String?,
+    plan: String?,
+    hidden: MapHidden,
     content: @Composable (ShownBarriers) -> Unit,
 ) {
     val shown = ShownBarriers(state.barriers.takeUnless { sheet.isCardOpen }.orEmpty())
@@ -328,10 +329,11 @@ private fun MapArea(
         Modifier
             .fillMaxSize()
             .releasesSearchOnTouch(search)
-            .then(if (sheet.isEntranceFull) Modifier.clearAndSetSemantics {} else Modifier)
+            .then(if (sheet.isEntranceFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
+            .alpha(if (hidden.isUnderList) 0f else 1f)
     Box(modifier) {
         content(shown)
-        BarrierDescriptions(barriers = shown, planBuilding = planBuilding, selected = sheet.signs.barrierId)
+        BarrierDescriptions(barriers = shown, planBuilding = plan, selected = sheet.signs.barrierId)
     }
 }
 
@@ -352,13 +354,12 @@ private fun CampusMap(
     onRoomClick: (FoundRoom) -> Unit,
     entrance: EntranceActions,
     room: OpenRoom?,
-    isRoomFull: Boolean,
+    hidden: MapHidden,
     modifier: Modifier = Modifier,
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     val topInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val isRoomOnMap = room != null && !isRoomFull
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
@@ -367,7 +368,8 @@ private fun CampusMap(
             sheet = sheet,
             size = size,
             top = cameraTop,
-            room = RoomScene(room = room, isOnMap = isRoomOnMap, plan = plan.shown, sign = sheet.signs.planSignId),
+            room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
+            isHidden = hidden.isUnderList,
         )
     Box(modifier.consumeWindowInsets(topInset).onSizeChanged { size = it }) {
         val move = state.move
@@ -402,9 +404,9 @@ private fun CampusMap(
                 isKeyboardOpen = isKeyboardOpen,
                 motion = motion,
                 roomCover = rooms.mapCover,
-                plan = plan,
+                plan = plan.copy(isHidden = hidden.isUnderList),
             ) {
-                val shown = room.takeIf { isRoomOnMap && !isKeyboardOpen }
+                val shown = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
                 val open =
                     OpenSign(sheet = sheet, barriers = barriers, catalog = ui.catalog, plan = plan.shown, room = shown)
                 MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance) {
@@ -463,6 +465,7 @@ private fun rememberCampusScene(
     size: IntSize,
     top: Dp,
     room: RoomScene,
+    isHidden: Boolean,
 ): Pair<MapSceneState, RoomView> {
     val width = with(LocalDensity.current) { size.width.toDp() }
     val view =
@@ -482,6 +485,7 @@ private fun rememberCampusScene(
             signCamera = view.signCamera,
             isRoomJump = view.isJump,
             heldInset = view.heldInset,
+            isHidden = isHidden,
         )
     SideEffect { state.shown?.run { view.onShown(view = move.camera, inset = inset) } }
     return state to view
@@ -489,13 +493,14 @@ private fun rememberCampusScene(
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
- * mapy z ekranu.
+ * mapy z ekranu albo pod listę budynków ([isHidden]).
  */
 internal data class PlanLink(
     val shown: ShownPlan?,
     val onView: (MapCamera) -> Unit,
     val onFloor: (String, String) -> Unit,
     val onHide: () -> Unit,
+    val isHidden: Boolean = false,
 )
 
 @Composable

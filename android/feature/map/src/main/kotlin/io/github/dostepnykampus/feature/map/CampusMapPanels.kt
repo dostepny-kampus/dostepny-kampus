@@ -64,7 +64,9 @@ internal fun CampusMapPanels(
     val hasMissingPlan = hasPanels && sheet.panel.building == null && isBasic
     val shownPlan = plan.shown.takeUnless { hasMissingPlan }
     Box(Modifier.fillMaxSize()) {
-        FollowCamera(camera = camera, limits = limits, area = areas.current?.name, plan = plan)
+        FollowCamera(camera = camera, limits = limits, area = areas.current?.name, plan = plan) {
+            if (state.isCovered) moved else camera()
+        }
         val barTop = top?.takeUnless { state.isCovered }
         MapStatusBar(topInset, isShown = barTop == null)
         val underBar = barTop?.let { PaddingValues(top = it) } ?: topInset.asPaddingValues()
@@ -99,12 +101,24 @@ private fun Modifier.overlayArea(underBar: PaddingValues, sheet: ScreenSheet): M
 }
 
 @Composable
-private fun FollowCamera(camera: () -> MapCamera, limits: MapLimits, area: String?, plan: PlanLink) {
+private fun FollowCamera(
+    camera: () -> MapCamera,
+    limits: MapLimits,
+    area: String?,
+    plan: PlanLink,
+    shownView: () -> MapCamera,
+) {
     val view = camera()
     val report by rememberUpdatedState(plan.onView)
     val hide by rememberUpdatedState(plan.onHide)
+    val shown by rememberUpdatedState(shownView)
+    val isHidden by rememberUpdatedState(plan.isHidden)
     DisposableEffect(view) {
-        report(view)
+        if (!isHidden) report(view)
+        onDispose {}
+    }
+    DisposableEffect(plan.isHidden) {
+        if (plan.isHidden) hide() else report(shown())
         onDispose {}
     }
     DisposableEffect(Unit) { onDispose { hide() } }

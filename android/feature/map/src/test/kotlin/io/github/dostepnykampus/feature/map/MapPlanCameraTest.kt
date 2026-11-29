@@ -135,6 +135,41 @@ class MapPlanCameraTest {
         }
     }
 
+    /**
+     * Wiersz: R2, osoba przechodzi na „Lista budynków”, a potem wraca na mapę bez wyboru budynku → plan traci
+     *   widok pod listą i dostaje z powrotem widok, w którym stoi mapa, bez ruchu kamery.
+     *
+     * Wymagania: US16.1
+     */
+    @Test
+    fun reportsViewAgainAfterList() {
+        var isList by mutableStateOf(false)
+        var hidden = 0
+        compose.setContent {
+            val state by viewModel.uiState.collectAsState()
+            DostepnyKampusTheme {
+                CampusMapScreen(
+                    state = state.copy(isListSaved = isList),
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = {},
+                    mapView = fakeMap,
+                    onCamera = { reported += it },
+                    onMapHide = { hidden++ },
+                )
+            }
+        }
+        compose.waitUntil { moves.isNotEmpty() && reported.isNotEmpty() }
+        val view = reported.last()
+        isList = true
+        compose.waitForIdle()
+        assertEquals("plan nie stracił widoku pod listą", 1, hidden)
+        reported.clear()
+        isList = false
+        compose.waitForIdle()
+        assertEquals("plan nie dostał widoku po powrocie z listy", listOf(view), reported)
+    }
+
     /** Bez planu legenda na ekranie nie ma części „Plan piętra”, a z planem ją pokazuje. Wymagania: US1.4, US16.1 */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)

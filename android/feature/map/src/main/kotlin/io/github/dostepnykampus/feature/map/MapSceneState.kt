@@ -135,9 +135,9 @@ internal class MapSceneState(
  * o rozmiarze [size] zasłoniętej od dołu arkuszem V2 na [cover] albo innym arkuszem na [sheet] pikseli. Nad arkuszem
  * V2 budynek mieści się też nad napisem o zmianie terenu wysokim na [notice]. Widok kamery i lista budynków do wyboru
  * wracają po obrocie ekranu. Zamknięcie każdego arkusza zostawia obraz mapy bez ruchu: zapisany widok to widok
- * z chwili zamknięcia.
+ * z chwili zamknięcia. Wybór budynku na mapie ukrytej przed chwilą pod listą ([isHidden]) staje bez ruchu.
  *
- * Wymagania: US1.7, US1.8, US3.3, NFR-22, NFR-56
+ * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-56
  */
 @Composable
 internal fun rememberMapSceneState(
@@ -154,6 +154,7 @@ internal fun rememberMapSceneState(
     signCamera: MapCamera? = null,
     isRoomJump: Boolean = false,
     heldInset: MapInset? = null,
+    isHidden: Boolean = false,
 ): MapSceneState {
     val scene = rememberMapScene(layers = layers, catalog = catalog, focus = focus, area = area)
     val selection = scene?.selection
@@ -186,6 +187,7 @@ internal fun rememberMapSceneState(
     SideEffect { picks.follow(selection?.building) }
     val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, under = cover + reserve, free = fit)
     val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
+    picks.hidden(isHidden)
     val picked = picks.pick(building = selection?.building, view = shot, keepsZoom = isCoveredBefore, sight = sight)
     val pick = (picked as? PickState.Ready)?.move
     LogPick(pick) {

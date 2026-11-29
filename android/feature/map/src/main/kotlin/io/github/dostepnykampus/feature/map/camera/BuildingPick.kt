@@ -25,6 +25,8 @@ internal class BuildingPick(isUnderCard: Boolean) {
         private set
 
     private var isPlacing = isUnderCard
+    private var isHiddenBefore = false
+    private var isJustShown = false
     private var tapped: String? = null
     private var selected: String? = null
     private var moved: Pair<String, MapCamera>? = null
@@ -48,6 +50,15 @@ internal class BuildingPick(isUnderCard: Boolean) {
     fun follow(building: String?) {
         if (building == null && selected != null) tapped = null
         selected = building
+    }
+
+    /**
+     * Mapa niewidoczna ([isHidden], np. pod listą budynków) w tej klatce. Wybór w klatce, w której mapa się
+     * pokazuje (wybór z listy), staje bez ruchu, jak na mapie powstałej pod kartą; późniejszy rusza się zwykle.
+     */
+    fun hidden(isHidden: Boolean) {
+        isJustShown = isHiddenBefore && !isHidden
+        isHiddenBefore = isHidden
     }
 
     /**
@@ -76,7 +87,7 @@ internal class BuildingPick(isUnderCard: Boolean) {
     private fun PickView.transition(building: String, keepsZoom: Boolean, sight: TapSight): CameraTransition {
         val move = if (building == tapped) tapped(sight) else searched(keepsZoom)
         val bounded = move.within(limits, free = free)
-        val taken = if (isPlacing) bounded.placed(animationScale = scale) else bounded
+        val taken = if (isPlacing || isJustShown) bounded.placed(animationScale = scale) else bounded
         isPlacing = false
         return taken
     }

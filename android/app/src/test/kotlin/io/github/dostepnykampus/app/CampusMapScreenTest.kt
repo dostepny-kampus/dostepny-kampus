@@ -715,8 +715,23 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
     }
 
     /**
-     * Wiersz: budynek wybrany na liście budynków → mapa powstaje razem z małą kartą i od razu stoi na budynku, bez
-     * ruchu kamery i bez awarii przed pomiarem mapy; karta wjeżdża w 300 ms.
+     * Wiersz: lista budynków → mapa czeka pod listą gotowa do wyboru, ale bez przycisków mapy dla czytnika ekranu.
+     *
+     * Wymagania: US2.5, NFR-19
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp")
+    fun keepsMapReadyUnderList() {
+        choice.savedChoice.value = true
+        compose.setContent { Screen() }
+        compose.waitForIdle()
+        assertTrue("mapa pod listą już ma widok: $cameras", cameras.isNotEmpty())
+        compose.onNodeWithContentDescription("Powiększ").assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: budynek wybrany na liście budynków → mapa spod listy pokazuje się z małą kartą i od razu stoi
+     * na budynku, bez ruchu kamery i bez awarii przed pomiarem mapy; karta wjeżdża w 300 ms.
      *
      * Wymagania: US2.8, NFR-19, NFR-56
      */

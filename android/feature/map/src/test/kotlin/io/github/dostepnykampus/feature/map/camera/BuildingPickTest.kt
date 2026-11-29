@@ -59,6 +59,32 @@ class BuildingPickTest {
         assertEquals(CameraMotion.NONE, pick.move?.motion, "bez ruchu na ekranie")
     }
 
+    /** Wiersz: V1, wybór z listy budynków nad mapą czekającą pod listą → bez ruchu na ekranie. Wymagania: NFR-19 */
+    @Test
+    fun hiddenMapPickStandsStill() {
+        val pick = BuildingPick(isUnderCard = false)
+        pick.hidden(isHidden = true)
+        pick.hidden(isHidden = false)
+        pick.pick(building = "A-5", view = view, keepsZoom = false, sight = sight)
+        assertEquals(CameraMotion.NONE, pick.move?.motion, "bez ruchu na ekranie")
+    }
+
+    /** Wiersz: V1, „Pokaż mapę” z listy bez wyboru, potem wyszukanie → ruch jak zwykle. Wymagania: US2.8, NFR-56 */
+    @Test
+    fun shownMapPickMoves() {
+        val pick = BuildingPick(isUnderCard = false)
+        pick.hidden(isHidden = true)
+        pick.hidden(isHidden = false)
+        pick.pick(building = null, view = view, keepsZoom = false, sight = sight)
+        pick.hidden(isHidden = false)
+        pick.pick(building = "A-1", view = view, keepsZoom = true, sight = sight)
+        assertEquals(
+            cameraTransition(from = from, outline = outline, free = free, animationScale = 1f, keepsZoom = true),
+            pick.move,
+            "ruch według reguły wyszukiwania",
+        )
+    }
+
     /** Przed pomiarem mapy wybór czeka bez ruchu, a ruch liczy się raz po pomiarze. Wymagania: US2.8, NFR-56 */
     @Test
     fun waitsForMeasuredMap() {
