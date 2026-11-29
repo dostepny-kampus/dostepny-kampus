@@ -5,22 +5,37 @@
  */
 package io.github.dostepnykampus.feature.map.building
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.GroupContainer
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
+import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
+
+internal const val FACT_ICON_TAG = "ikona-faktu"
+
+private val FactIconSize = 18.dp
 
 /**
  * Grupa „Winda i toaleta” z faktów o piętrach [facts]; bez windy i toalety dostosowanej w planach grupy nie ma.
@@ -73,7 +88,26 @@ internal fun FactsShortcut(facts: FloorFacts?, target: BringIntoViewRequester) {
         modifier = Modifier.padding(top = Odstepy.s),
         horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        if (facts.elevator != null) AssistChip(onClick = show, label = { Text(stringResource(R.string.karta_winda)) })
-        if (facts.toilet != null) AssistChip(onClick = show, label = { Text(stringResource(R.string.karta_toaleta)) })
+        if (facts.elevator != null) FactChip(stringResource(R.string.karta_winda), RoomCategory.ELEVATOR, show)
+        if (facts.toilet != null) FactChip(stringResource(R.string.karta_toaleta), RoomCategory.ACCESSIBLE_TOILET, show)
     }
+}
+
+@Composable
+private fun FactChip(label: String, category: RoomCategory, onClick: () -> Unit) {
+    AssistChip(onClick = onClick, label = { Text(label) }, leadingIcon = { FactIcon(category) })
+}
+
+@Composable
+private fun FactIcon(category: RoomCategory) {
+    val colors = DostepnyKampusTheme.mapColors
+    val density = LocalDensity.current.density
+    val sizePx = ceil(FactIconSize.value * density).toInt()
+    val image =
+        remember(category, colors, sizePx) { mapPlanSignImage(category = category, sizePx = sizePx, colors = colors) }
+    Image(
+        bitmap = image.asImageBitmap(),
+        contentDescription = null,
+        modifier = Modifier.size(FactIconSize).testTag(FACT_ICON_TAG),
+    )
 }

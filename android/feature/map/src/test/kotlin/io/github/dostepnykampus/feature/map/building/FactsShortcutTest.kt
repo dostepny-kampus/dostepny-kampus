@@ -6,9 +6,14 @@
 package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -24,10 +29,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Skrót faktów pod nazwą budynku na karcie V2. Wymagania: US2.3, US2.8 */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FactsShortcutTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -78,6 +85,19 @@ class FactsShortcutTest {
         compose.onNode(chip("Toaleta dostosowana")).assertDoesNotExist()
         compose.onNode(chip("Winda")).assertDoesNotExist()
         compose.onNodeWithText("Wejście dostępne").assertExists()
+    }
+
+    /** Chip ma ozdobną ikonę znaku planu, a czytnik czyta tylko napis chipu. */
+    @Test
+    fun showsDecorativeIconBesideLabel() {
+        show(facts = facts(elevator = presence(), toilet = presence()))
+        val icons = compose.onAllNodes(hasTestTag(FACT_ICON_TAG), useUnmergedTree = true)
+        icons.assertCountEquals(2)
+        listOf("Winda", "Toaleta dostosowana").forEach { label ->
+            val node = compose.onNode(chip(label))
+            node.assertTextEquals(label)
+            node.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        }
     }
 
     private fun chip(label: String) = hasText(label) and hasClickAction()
