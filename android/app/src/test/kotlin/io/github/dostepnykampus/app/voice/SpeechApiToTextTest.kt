@@ -31,7 +31,7 @@ class SpeechApiToTextTest {
     }
 
     @Test
-    fun unavailableServiceIsUnavailable() {
+    fun serviceDownIsUnavailable() {
         assertEquals("usługa niedostępna", SpeechResult.Unavailable, recognize(ApiResult.ServerError(503)))
     }
 
