@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.lineLayer
 import io.github.dostepnykampus.core.map.style.property
 import io.github.dostepnykampus.feature.map.campus.LABEL_SEPARATOR
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,9 +30,18 @@ internal fun selectedPlanLayer(filter: JsonElement, colors: MapStyleColors): Jso
         filter = filter,
     )
 
-/** Filtr warstwy symboli bez symbolu konturu budynków [symbols], np. pod jego planem piętra. Wymagania: US16.1 */
-internal fun withoutLabel(symbols: List<String>): JsonElement =
-    expression("!=", property(LABEL), JsonPrimitive(symbols.joinToString(separator = LABEL_SEPARATOR)))
+/**
+ * Filtr warstwy symboli bez symbolu żadnego z konturów [outlines], np. pod widocznym planem piętra.
+ *
+ * Wymagania: US16.1
+ */
+internal fun withoutLabels(outlines: List<List<String>>): JsonElement =
+    JsonArray(
+        listOf(JsonPrimitive("all")) +
+            outlines.map { symbols ->
+                expression("!=", property(LABEL), JsonPrimitive(symbols.joinToString(separator = LABEL_SEPARATOR)))
+            },
+    )
 
 /** Filtr ściany piętra [floor] z danych planu; bez piętra nie przepuszcza niczego. Wymagania: US16.1 */
 internal fun planOutlineFilter(floor: String?): JsonElement = planFilter(floor = floor, kind = "outline")
