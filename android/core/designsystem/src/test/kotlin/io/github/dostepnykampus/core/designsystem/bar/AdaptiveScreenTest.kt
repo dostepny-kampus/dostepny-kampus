@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -61,9 +62,11 @@ class AdaptiveScreenTest {
 
     @Test
     @Config(qualifiers = "w840dp-h360dp")
-    fun scrollsControlsInShortWindow() {
+    fun scrollsActionsBeforeContentInShortWindow() {
         show()
-        compose.onNodeWithTag("actions").performScrollTo()
+        compose.onNodeWithTag("actions").assertIsDisplayed()
+        compose.onNodeWithTag("last").performScrollTo()
+        compose.onNodeWithTag("actions").assertIsNotDisplayed()
         compose.onNodeWithTag("header").assertIsNotDisplayed()
         compose.onNodeWithTag("header").performScrollTo()
         assertEquals(
