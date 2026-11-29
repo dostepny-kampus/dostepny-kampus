@@ -404,7 +404,7 @@ private fun CampusMap(
                 isKeyboardOpen = isKeyboardOpen,
                 motion = motion,
                 roomCover = rooms.mapCover,
-                plan = plan,
+                plan = plan.copy(isHidden = hidden.isUnderList),
             ) {
                 val shown = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
                 val open =
@@ -493,13 +493,14 @@ private fun rememberCampusScene(
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
- * mapy z ekranu.
+ * mapy z ekranu albo pod listę budynków ([isHidden]).
  */
 internal data class PlanLink(
     val shown: ShownPlan?,
     val onView: (MapCamera) -> Unit,
     val onFloor: (String, String) -> Unit,
     val onHide: () -> Unit,
+    val isHidden: Boolean = false,
 )
 
 @Composable
