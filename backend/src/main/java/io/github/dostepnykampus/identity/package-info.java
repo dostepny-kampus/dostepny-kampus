@@ -7,8 +7,7 @@
 /**
  * Moduł identity: profil zalogowanej osoby, zabezpieczenie API i konta w Usłudze logowania.
  *
- * <p>Zadanie: role z tokenu Keycloak, dostęp do API według ról, limity żądań
- * i nadawanie ról kontom.</p>
+ * <p>Zadanie: role Keycloak, dostęp do API, limity żądań i nadawanie ról kontom.</p>
  *
  * <p>API: identyfikator konta z pseudonimem; operacje HTTP {@code /me} i {@code /invitations}.</p>
  *

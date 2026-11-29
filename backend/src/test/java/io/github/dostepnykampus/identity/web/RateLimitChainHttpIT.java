@@ -12,6 +12,7 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.web.FilterChainProxy;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.web.context.WebApplicationContext;
 
 /**
  * Limit konta obejmuje także żądania odrzucane z powodu braku uprawnień.
@@ -24,8 +25,9 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 final class RateLimitChainHttpIT {
 
     @Test
-    void limitsAccountBeforeCheckingPermissions(final FilterChainProxy security) {
-        final List<?> types = security.getFilters("/me").stream().map(Object::getClass).toList();
+    void limitsAccountBeforeCheckingPermissions(final WebApplicationContext context) {
+        final List<?> types = context.getBean(FilterChainProxy.class).getFilters("/me").stream()
+            .map(Object::getClass).toList();
         MatcherAssert.assertThat(
             "Odmowa uprawnień omija limit konta",
             types.indexOf(AccountRateLimit.class),
