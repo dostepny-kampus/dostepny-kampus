@@ -8,6 +8,7 @@ package io.github.dostepnykampus.building.room.persistence;
 import io.github.dostepnykampus.building.room.PlanEntrance;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -15,8 +16,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 /**
  * Wpisy warstwy wejść PWr z piętrem planu w tabelach entrances i evacuation_exits. Wejście
  * z OpenStreetMap dostaje w kolumnach pwr_name, pwr_marking, approach i door_width_cm dane
- * najbliższego wpisu w promieniu 15 m, a wpis bez nazwy w uwagach nie zasłania nazwy z OSM;
- * każdy inny wpis staje się wejściem {@code pwr/<geohash>}, nie ruszając name i marking z OSM.
+ * najbliższego wpisu w promieniu 15 m, a wpis bez nazwy w uwagach nie zasłania nazwy z OSM.
+ * Wpis z opisem wejścia nie łączy się z wejściem typu emergency, exit ani garage z OSM; każdy
+ * niepołączony wpis staje się wejściem {@code pwr/<geohash>}, nie ruszając name i marking z OSM.
  * Data oznaczenia z PWr to dzień edycji warstwy. Dane PWr i wyjścia ewakuacyjne są zastępowane.
  *
  * <p>Wymagania: BR-24, BR-27, US2.6, US17.1, US17.3, BR-25</p>
@@ -31,8 +33,8 @@ final class PostgisPwrEntrances {
     private static final String RECORDS = """
         unnest(CAST(:floors AS TEXT[]), CAST(:points AS TEXT[]), CAST(:markings AS TEXT[]),
             CAST(:names AS TEXT[]), CAST(:approaches AS TEXT[]), CAST(:widths AS INTEGER[]),
-            CAST(:exits AS BOOLEAN[])) WITH ORDINALITY
-            AS pwr (floor, point, marking, name, approach, width, exit, ord),
+            CAST(:exits AS BOOLEAN[]), CAST(:described AS BOOLEAN[])) WITH ORDINALITY
+            AS pwr (floor, point, marking, name, approach, width, exit, described, ord),
         LATERAL (SELECT ST_SetSRID(ST_GeomFromGeoJSON(pwr.point), 4326) AS spot) AS place
         """;
 
@@ -51,6 +53,10 @@ final class PostgisPwrEntrances {
         """
             WHERE osm.building_symbol = :building AND osm.id NOT LIKE 'pwr/%'
                 AND NOT pwr.exit AND pwr.floor = ANY(:known)
+                AND (
+                    COALESCE(osm.type, '') NOT IN ('emergency', 'exit', 'garage')
+                    OR NOT pwr.described
+                )
                 AND ST_DWithin(place.spot::geography, osm.location::geography, 15)
             ORDER BY osm.id, ST_Distance(place.spot::geography, osm.location::geography),
                 pwr.ord
@@ -190,6 +196,7 @@ final class PostgisPwrEntrances {
             .param("approaches", PostgisPwrEntrances.approaches(entrances))
             .param("widths", PostgisPwrEntrances.widths(entrances))
             .param("exits", PostgisPwrEntrances.flags(entrances))
+            .param("described", PostgisPwrEntrances.described(entrances))
             .param("edited", this.edited);
     }
 
@@ -203,5 +210,27 @@ final class PostgisPwrEntrances {
 
     private static Boolean[] flags(final List<PlanEntrance> entrances) {
         return entrances.stream().map(PlanEntrance::evacuationExit).toArray(Boolean[]::new);
+    }
+
+    private static Boolean[] described(final List<PlanEntrance> entrances) {
+        return entrances.stream().map(PostgisPwrEntrances::describesEntrance)
+            .toArray(Boolean[]::new);
+    }
+
+    private static boolean describesEntrance(final PlanEntrance entrance) {
+        final boolean result;
+        final @Nullable String name = entrance.name();
+        final @Nullable String approach = entrance.approach();
+        if (entrance.evacuationExit()) {
+            result = false;
+        } else if (name != null && !name.isBlank()) {
+            result = true;
+        } else if (approach == null || approach.isBlank()) {
+            result = false;
+        } else {
+            final String text = approach.toLowerCase(Locale.ROOT);
+            result = text.contains("wejści") || !text.contains("wyjści");
+        }
+        return result;
     }
 }
