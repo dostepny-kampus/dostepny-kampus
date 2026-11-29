@@ -93,7 +93,7 @@ private fun NoticeAndAttribution(
  *
  * Wymagania: NFR-53, US1.6, US1.7, NFR-37, US1.8, US2.8
  *
- * @param camera widok kamery, od którego liczą się przyciski mapy
+ * @param camera widok kamery, od którego liczą się przyciski mapy; czytany dopiero przy dotknięciu przycisku
  * @param hasControls czy mapa ma przyciski powiększania i przesuwania; nie ma ich przy otwartej klawiaturze
  *  ani nad arkuszem V2, gdy wolnej mapy jest mniej niż 300 dp
  * @param dataDay dzień danych pokazany w legendzie pod „ⓘ”
@@ -113,7 +113,7 @@ private fun NoticeAndAttribution(
  */
 @Composable
 internal fun MapOverlay(
-    camera: MapCamera,
+    camera: () -> MapCamera,
     hasControls: Boolean,
     dataDay: LocalDate?,
     onCameraChange: (MapCamera) -> Unit,

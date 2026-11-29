@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.camera
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,7 +18,8 @@ import androidx.compose.ui.platform.LocalDensity
 
 /**
  * Ostatni widok podany mapie i zasłonięty wtedy dół mapy: początek ruchu do następnego wybranego budynku, a dla
- * [rememberSeen] obraz mapy w chwili zamknięcia karty V2 albo innego arkusza nad mapą. Nie jest stanem kompozycji.
+ * [rememberSeen] obraz mapy w chwili zamknięcia karty V2 albo innego arkusza nad mapą. Nie jest stanem kompozycji;
+ * stanem jest tylko [view], który czytają elementy zależne od widoku.
  *
  * Wymagania: US2.8, NFR-56
  */
@@ -31,6 +33,10 @@ internal class ShownCamera {
         private set
 
     private var origin: MapCamera? = null
+    private val latest = mutableStateOf<MapCamera?>(null)
+
+    /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
+    val view: State<MapCamera?> get() = latest
 
     /** Ostatni widok albo [fallback], gdy mapa jeszcze nic nie pokazała. */
     fun startOr(fallback: MapCamera?): MapCamera? = camera ?: fallback
@@ -49,6 +55,7 @@ internal class ShownCamera {
     fun keep(shown: MapCamera?, inset: MapInset) {
         if (shown != camera) origin = camera
         camera = shown
+        latest.value = shown
         this.inset = inset
     }
 }

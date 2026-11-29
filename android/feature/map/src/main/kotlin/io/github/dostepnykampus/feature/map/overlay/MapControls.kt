@@ -98,13 +98,13 @@ internal fun MapTogglePill(
  * Wymagania: NFR-53, NFR-17, NFR-18
  */
 @Composable
-internal fun MapControls(camera: MapCamera, onCameraChange: (MapCamera) -> Unit, modifier: Modifier = Modifier) {
-    val move = { direction: PanDirection -> onCameraChange(camera.moved(direction)) }
+internal fun MapControls(camera: () -> MapCamera, onCameraChange: (MapCamera) -> Unit, modifier: Modifier = Modifier) {
+    val move = { direction: PanDirection -> onCameraChange(camera().moved(direction)) }
     Column(modifier.padding(Odstepy.s)) {
         Row {
             Spacer(Modifier.size(MapControlTouchSize))
             MapButton(R.string.mapa_przesun_w_gore, MapControlIcons.Up) { move(PanDirection.UP) }
-            MapButton(R.string.mapa_powieksz, MapControlIcons.Plus) { onCameraChange(camera.zoomedIn()) }
+            MapButton(R.string.mapa_powieksz, MapControlIcons.Plus) { onCameraChange(camera().zoomedIn()) }
         }
         Row {
             MapButton(R.string.mapa_przesun_w_lewo, MapControlIcons.Left) { move(PanDirection.LEFT) }
@@ -114,7 +114,7 @@ internal fun MapControls(camera: MapCamera, onCameraChange: (MapCamera) -> Unit,
         Row {
             Spacer(Modifier.size(MapControlTouchSize))
             MapButton(R.string.mapa_przesun_w_dol, MapControlIcons.Down) { move(PanDirection.DOWN) }
-            MapButton(R.string.mapa_pomniejsz, MapControlIcons.Minus) { onCameraChange(camera.zoomedOut()) }
+            MapButton(R.string.mapa_pomniejsz, MapControlIcons.Minus) { onCameraChange(camera().zoomedOut()) }
         }
     }
 }

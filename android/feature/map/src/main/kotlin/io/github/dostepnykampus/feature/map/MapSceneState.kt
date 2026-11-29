@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.camera.BuildingPick
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.feature.map.camera.CameraView
 import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
@@ -79,6 +81,12 @@ internal class MapSceneState(
     val taps: MapPicking,
     private val onCamera: CameraKeeper,
 ) {
+    /**
+     * Widok, w którym stoi mapa, także po geście osoby; czyta go tylko to, co od widoku zależy, bo jego zmiana
+     * nie przebudowuje ekranu.
+     */
+    val latest: State<MapCamera?> get() = onCamera.latest
+
     /** Granice kamery dla terenu i rozmiaru mapy z [frame]; `null` bez terenu. */
     val limits: MapLimits? get() = frame.limits
 
@@ -97,7 +105,7 @@ internal class MapSceneState(
     /** Mapa ma miejsce na przyciski powiększania i przesuwania. Wymagania: NFR-53 */
     val hasControls: Boolean get() = cover != MapCover.SHEET_WITHOUT_CONTROLS
 
-    /** Zapisuje widok [idle] po geście osoby. */
+    /** Zapisuje widok [idle] po geście osoby, bez przebudowy ekranu. */
     fun keep(idle: MapCamera) {
         onCamera.keep(idle)
     }
@@ -118,7 +126,7 @@ internal class MapSceneState(
 
     /** Przesuwa kamerę przyciskiem na [next], w granicach terenu, także nad arkuszem V2. Wymagania: NFR-53, BR-G5 */
     fun move(next: MapCamera) {
-        limits?.run { keep(clamp(next)) }
+        limits?.run { onCamera.move(clamp(next)) }
     }
 }
 
@@ -198,9 +206,21 @@ internal fun rememberMapSceneState(
         frame = frame,
         cover = mapCover(isCovered, hasControls = free.hasRoomForControls),
         taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
-        onCamera = cameraKeeper(isCovered = isCovered, onMap = view.keep, onCard = picks::keep, onLand = view.land),
+        onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last),
     )
 }
+
+private fun keeperOf(isCovered: Boolean, view: CameraView, picks: BuildingPick, last: ShownCamera): CameraKeeper =
+    cameraKeeper(
+        isCovered = isCovered,
+        onMap = { idle ->
+            view.keep(idle)
+            last.keep(shown = idle, inset = last.inset)
+        },
+        onCard = picks::keep,
+        onLand = view.land,
+        onMove = view.move,
+    ).copy(latest = last.view)
 
 /**
  * Ruch mapy V1 do pokazania.
@@ -238,21 +258,29 @@ internal fun mapCover(isCovered: Boolean, hasControls: Boolean): MapCover =
     }
 
 /**
- * Zapis widoku kamery: [keep] po ruchu osoby albo przycisku mapy, [land] po wyborze terenu.
+ * Zapis widoku kamery: [keep] po geście osoby, [move] po przycisku mapy, [land] po wyborze terenu. [latest] to
+ * widok, w którym stoi mapa.
  *
  * Wymagania: US1.7, US2.8
  */
-internal data class CameraKeeper(val keep: (MapCamera) -> Unit, val land: (MapCamera) -> Unit)
+internal data class CameraKeeper(
+    val keep: (MapCamera) -> Unit,
+    val land: (MapCamera) -> Unit,
+    val move: (MapCamera) -> Unit = keep,
+    val latest: State<MapCamera?> = mutableStateOf(null),
+)
 
 /**
  * Zapis widoku kamery. Po ruchu osoby nad arkuszem V2 ([isCovered]) widok trafia do [onCard], więc kamera nie
- * ustawia już budynku na nowo, a każdy widok trafia też do [onMap]. Widok wybranego terenu trafia do [onLand].
+ * ustawia już budynku na nowo, a każdy widok trafia też do [onMap]. Widok wybranego terenu trafia do [onLand],
+ * a widok po przycisku mapy do [onMove] po tych samych zapisach co po geście.
  */
 internal fun cameraKeeper(
     isCovered: Boolean,
     onMap: (MapCamera) -> Unit,
     onCard: (MapCamera) -> Unit,
     onLand: (MapCamera) -> Unit = onMap,
+    onMove: (MapCamera) -> Unit = onMap,
 ): CameraKeeper =
     CameraKeeper(
         keep = { idle ->
@@ -260,6 +288,10 @@ internal fun cameraKeeper(
             onMap(idle)
         },
         land = onLand,
+        move = { next ->
+            if (isCovered) onCard(next)
+            onMove(next)
+        },
     )
 
 /**

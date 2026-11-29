@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,14 +51,15 @@ internal fun CampusMapPanels(
     plan: PlanLink,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val camera = state.move?.camera ?: return
+    val moved = state.move?.camera ?: return
+    val camera: () -> MapCamera = { state.latest.value ?: moved }
     val topInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     val limits = state.limits ?: return
     val hasPanels = !state.isCovered && !isKeyboardOpen
     val data = state.scene?.data
-    val isBasic =
-        remember(camera, catalog, data) {
-            hasBasicBuildingInCenter(camera = camera, catalog = catalog, data = data)
+    val isBasic by
+        remember(moved, catalog, data) {
+            derivedStateOf { hasBasicBuildingInCenter(camera = camera(), catalog = catalog, data = data) }
         }
     val hasMissingPlan = hasPanels && sheet.panel.building == null && isBasic
     val shownPlan = plan.shown.takeUnless { hasMissingPlan }
@@ -97,13 +99,14 @@ private fun Modifier.overlayArea(underBar: PaddingValues, sheet: ScreenSheet): M
 }
 
 @Composable
-private fun FollowCamera(camera: MapCamera, limits: MapLimits, area: String?, plan: PlanLink) {
+private fun FollowCamera(camera: () -> MapCamera, limits: MapLimits, area: String?, plan: PlanLink) {
+    val view = camera()
     val report by rememberUpdatedState(plan.onView)
     val hide by rememberUpdatedState(plan.onHide)
-    DisposableEffect(camera) {
-        report(camera)
+    DisposableEffect(view) {
+        report(view)
         onDispose {}
     }
     DisposableEffect(Unit) { onDispose { hide() } }
-    AreaEdgeAnnouncement(camera = camera, limits = limits, area = area)
+    AreaEdgeAnnouncement(camera = view, limits = limits, area = area)
 }

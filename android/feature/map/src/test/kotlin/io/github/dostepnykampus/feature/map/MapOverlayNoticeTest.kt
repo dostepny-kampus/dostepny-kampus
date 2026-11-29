@@ -165,7 +165,7 @@ class MapOverlayNoticeTest {
     private fun Overlay(hasPanels: Boolean = true, motion: MapMotion? = null) {
         DostepnyKampusTheme {
             MapOverlay(
-                camera = MapCamera(center = other.bounds.center, zoom = START_ZOOM),
+                camera = { MapCamera(center = other.bounds.center, zoom = START_ZOOM) },
                 hasControls = true,
                 dataDay = null,
                 onCameraChange = {},
