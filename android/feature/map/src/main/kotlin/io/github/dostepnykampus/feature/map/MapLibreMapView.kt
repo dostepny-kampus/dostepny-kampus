@@ -35,22 +35,21 @@ import io.github.dostepnykampus.core.map.rememberNativeMap
 import io.github.dostepnykampus.core.map.tiles.MapTileHttp
 import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
 import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.feature.map.area.MapStyleOwner
+import io.github.dostepnykampus.feature.map.area.StyleArea
+import io.github.dostepnykampus.feature.map.area.styleAreaOf
 import io.github.dostepnykampus.feature.map.barrier.barrierImages
-import io.github.dostepnykampus.feature.map.camera.BasemapReveal
 import io.github.dostepnykampus.feature.map.camera.CameraController
 import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.camera.CameraPort
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
-import io.github.dostepnykampus.feature.map.camera.FlightArea
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.MapMotion
-import io.github.dostepnykampus.feature.map.camera.StyleArea
 import io.github.dostepnykampus.feature.map.camera.TouchSign
-import io.github.dostepnykampus.feature.map.camera.styleAreaOf
 import io.github.dostepnykampus.feature.map.camera.styleColors
 import io.github.dostepnykampus.feature.map.camera.toCamera
 import io.github.dostepnykampus.feature.map.camera.toPosition
@@ -78,12 +77,9 @@ import io.github.dostepnykampus.feature.map.style.ROOM_STEP_OFFSET
 import io.github.dostepnykampus.feature.map.style.SelectionLook
 import io.github.dostepnykampus.feature.map.style.asStyleText
 import io.github.dostepnykampus.feature.map.style.campusMapShell
-import io.github.dostepnykampus.feature.map.style.hideBasemap
 import io.github.dostepnykampus.feature.map.style.rememberMapImages
-import io.github.dostepnykampus.feature.map.style.revealBasemap
 import io.github.dostepnykampus.feature.map.style.roomStepImages
 import io.github.dostepnykampus.feature.map.style.selectionLook
-import io.github.dostepnykampus.feature.map.style.showBasemap
 import io.github.dostepnykampus.feature.map.style.showData
 import io.github.dostepnykampus.feature.map.style.showPlanData
 import io.github.dostepnykampus.feature.map.style.showSelection
@@ -156,11 +152,10 @@ object MapLibreMapView : CampusMapView {
         val mapView = rememberMapView(context, background = colors.lad.toArgb(), tiles = tiles)
         val tileAreas = remember(tiles) { tiles.newView() }
         val area = styleAreaOf(selection = selection, basemap = frame.basemap)
-        val areas = remember(tileAreas) { FlightArea(first = area, onTileAreas = tileAreas::update) }
+        val owner = remember(tileAreas) { MapStyleOwner(first = area, onTileAreas = tileAreas::update) }
         FollowScreenLifecycle(mapView, tileAreas)
-        val reveal = remember { BasemapReveal() }
         val ready =
-            ReadyMap.rememberReady(mapView = mapView, areas = areas, move = move, inset = inset, motion = motion)
+            ReadyMap.rememberReady(mapView = mapView, owner = owner, move = move, inset = inset, motion = motion)
         val map = ready?.map
         val currentData by rememberUpdatedState(data)
         val cameraIdle by rememberUpdatedState(onCameraIdle)
@@ -183,17 +178,16 @@ object MapLibreMapView : CampusMapView {
             selection = selection,
             images = images,
             colors = styleColors,
-            areas = areas,
-            reveal = reveal,
+            owner = owner,
         )
-        map.FollowBasemapReveal(mapView = mapView, reveal = reveal, area = areas.shown)
+        map.FollowBasemapReveal(mapView = mapView, owner = owner)
         map.FollowEachMoveOnce(
             controller = ready?.controller,
             move = move,
             inset = inset,
             limits = frame.restLimits(),
             area = area,
-            areas = areas,
+            owner = owner,
         )
         AndroidView(factory = { mapView }, modifier = modifier)
     }
@@ -205,7 +199,7 @@ object MapLibreMapView : CampusMapView {
         inset: MapInset,
         limits: MapLimits?,
         area: StyleArea,
-        areas: FlightArea,
+        owner: MapStyleOwner,
     ) {
         val map = this
         val currentMove by rememberUpdatedState(move)
@@ -227,7 +221,7 @@ object MapLibreMapView : CampusMapView {
             onDispose {}
         }
         DisposableEffect(area) {
-            MapTrace.areaChange { areas.area(area) }
+            MapTrace.areaChange { owner.area(next = area, zoom = map?.run { cameraPosition.zoom } ?: 0.0) }
             onDispose {}
         }
         DisposableEffect(controller, inset) {
@@ -243,11 +237,10 @@ object MapLibreMapView : CampusMapView {
         selection: MapSelection,
         images: MapImages,
         colors: MapStyleColors,
-        areas: FlightArea,
-        reveal: BasemapReveal,
+        owner: MapStyleOwner,
     ) {
         val map = this
-        val area = areas.shown
+        val area = owner.shown
         val style = rememberMapStyle(selection = area.area, colors = colors, basemap = area.basemap)
         var loaded by remember { mutableStateOf<Style?>(null) }
         val currentLook by rememberUpdatedState(look)
@@ -269,8 +262,7 @@ object MapLibreMapView : CampusMapView {
                     MapTrace.section(name = MapTrace.SELECTION_SECTION) {
                         StyleTarget(ready).showSelection(currentLook, selectionImages(currentSelection, images), sent)
                     }
-                    StyleTarget(ready).hideBasemap()
-                    reveal.hide()
+                    owner.loaded(StyleTarget(ready))
                     shown = built
                     loaded = ready
                 }
@@ -296,34 +288,23 @@ object MapLibreMapView : CampusMapView {
         }
         DisposableEffect(loaded, area) {
             loaded?.takeIf { area != shown }?.let { ready ->
-                ready.showStyleArea(area = area, isKept = areas.isBasemapKept, reveal = reveal)
+                owner.show(target = StyleTarget(ready), area = area)
                 shown = area
             }
             onDispose {}
         }
     }
 
-    private fun Style.showStyleArea(area: StyleArea, isKept: Boolean, reveal: BasemapReveal) {
-        StyleTarget(this).showBasemap(basemap = area.basemap)
-        if (!isKept) {
-            StyleTarget(this).hideBasemap()
-            reveal.hide()
-        }
-    }
-
     @Composable
-    private fun MapLibreMap?.FollowBasemapReveal(mapView: MapView, reveal: BasemapReveal, area: StyleArea) {
+    private fun MapLibreMap?.FollowBasemapReveal(mapView: MapView, owner: MapStyleOwner) {
         val map = this
         val fadeMillis = (BASEMAP_FADE_MILLIS * rememberAnimatorScale()).roundToLong()
-        val currentArea by rememberUpdatedState(area)
         DisposableEffect(mapView, map) {
             val listener =
                 MapView.OnDidFinishRenderingFrameListener { isFull, _, _ ->
-                    val style: Style? = map?.style
+                    val loaded = map?.style?.takeIf { it.isFullyLoaded }?.let(::StyleTarget)
                     val zoom = map?.run { cameraPosition.zoom } ?: 0.0
-                    val isDue = reveal.frame(isFull = isFull, zoom = zoom, minZoom = currentArea.hiddenBelow)
-                    val isLoaded = style != null && style.isFullyLoaded
-                    if (isLoaded && isDue) StyleTarget(style).revealBasemap(millis = fadeMillis)
+                    owner.frame(target = loaded, isFull = isFull, zoom = zoom, fadeMillis = fadeMillis)
                 }
             mapView.addOnDidFinishRenderingFrameListener(listener)
             onDispose { mapView.removeOnDidFinishRenderingFrameListener(listener) }
@@ -454,7 +435,7 @@ object MapLibreMapView : CampusMapView {
             @Composable
             fun rememberReady(
                 mapView: MapView,
-                areas: FlightArea,
+                owner: MapStyleOwner,
                 move: CameraTransition,
                 inset: MapInset,
                 motion: MapMotion?,
@@ -466,9 +447,9 @@ object MapLibreMapView : CampusMapView {
                 DisposableEffect(mapView) {
                     mapView.getMapAsync { map ->
                         map.prefetchZoomDelta = 0
-                        val port = MapLibreCamera(map = map, areas = areas, view = mapView)
+                        val port = MapLibreCamera(map = map, view = mapView)
                         val controller =
-                            CameraController(port = port, motion = currentMotion).apply {
+                            CameraController(port = port, motion = currentMotion, events = owner).apply {
                                 place(currentMove.camera, currentInset)
                             }
                         ready = ReadyMap(map, controller)
@@ -482,11 +463,10 @@ object MapLibreMapView : CampusMapView {
 
     /**
      * Kamera MapLibre [map] dla [CameraController]. Granica środka przy bieżącym powiększeniu i dopełnieniu idzie do
-     * mapy przy każdym ruchu gestem, więc odkryta część nie wychodzi poza teren. Przelot zgłasza start
-     * i koniec do [areas].
+     * mapy przy każdym ruchu gestem, więc odkryta część nie wychodzi poza teren. Styl mapy zmienia tylko
+     * [MapStyleOwner], nie ten port.
      */
-    private class MapLibreCamera(private val map: MapLibreMap, private val areas: FlightArea, private val view: View) :
-        CameraPort {
+    private class MapLibreCamera(private val map: MapLibreMap, private val view: View) : CameraPort {
         private var area: MapLimits? = null
         private var centerBox: CampusBounds? = null
         private var moves = 0
@@ -494,7 +474,6 @@ object MapLibreMapView : CampusMapView {
         init {
             map.addOnCameraMoveListener {
                 val position = map.cameraPosition
-                areas.zoom(position.zoom)
                 position.target?.let { at ->
                     MapTrace.frame(zoom = position.zoom, latitude = at.latitude, longitude = at.longitude)
                 }
@@ -524,7 +503,6 @@ object MapLibreMapView : CampusMapView {
                         end()
                     }
                 }
-            areas.start(motion)
             when (motion) {
                 CameraMotion.NONE -> map.moveCamera(update, callback)
                 CameraMotion.EASE -> map.easeCamera(update, millis.toInt(), callback)
@@ -532,10 +510,7 @@ object MapLibreMapView : CampusMapView {
             }
         }
 
-        override fun rest(limits: MapLimits?) {
-            areas.endFlight()
-            limitTo(limits)
-        }
+        override fun rest(limits: MapLimits?) = limitTo(limits)
 
         override fun post(block: () -> Unit) {
             view.post(block)

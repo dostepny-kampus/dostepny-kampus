@@ -24,7 +24,8 @@ class CameraControllerTest {
     private val card = MapInset(bottom = 1160.0)
     private val map = FakeCamera(start)
     private val motion = MapMotion()
-    private val controller = CameraController(port = map, motion = motion)
+    private val events = mutableListOf<String>()
+    private val controller = CameraController(port = map, motion = motion, events = RecordedEvents())
 
     /** Pierwszy skok i ruch do tego samego widoku nie czekają na callback ani następny obieg. Wymagania: NFR-56 */
     @Test
@@ -109,6 +110,20 @@ class CameraControllerTest {
         assertFalse(motion.isMoving, "kamera stoi po wznowionym ruchu")
     }
 
+    /**
+     * Wiersz: V1, zmiana terenu: styl dostaje start przelotu i spoczynek kamery od sterownika, także spoczynek
+     * z nowymi granicami bez ruchu; port kamery stylu nie zmienia.
+     *
+     * Wymagania: US1.8, NFR-39
+     */
+    @Test
+    fun tellsStyleAboutFlight() {
+        controller.move(flight(far), card)
+        map.end(reached = true)
+        controller.limit(other)
+        assertEquals(listOf("start FLIGHT", "spoczynek", "spoczynek"), events, "zdarzenia dla stylu")
+    }
+
     /** Wiersz: V1, gest osoby przerywa ruch: kamera stoi od razu, bez wznowienia. Wymagania: NFR-56 */
     @Test
     fun reportsPersonStop() {
@@ -186,6 +201,16 @@ class CameraControllerTest {
         CameraTransition(camera = to, motion = CameraMotion.FLIGHT, durationMillis = 1000L)
 
     private fun ease(to: MapCamera) = CameraTransition(camera = to, motion = CameraMotion.EASE, durationMillis = 400L)
+
+    private inner class RecordedEvents : CameraEvents {
+        override fun started(motion: CameraMotion, zoom: Double) {
+            events += "start $motion"
+        }
+
+        override fun rested(zoom: Double) {
+            events += "spoczynek"
+        }
+    }
 
     private inner class FakeCamera(override var camera: MapCamera, private val drift: Double = 0.0) : CameraPort {
         override var inset = MapInset()
