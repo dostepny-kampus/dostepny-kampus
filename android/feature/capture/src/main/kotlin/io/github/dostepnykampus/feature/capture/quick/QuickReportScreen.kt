@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
@@ -70,22 +69,25 @@ fun QuickReportScreen(
     models: QuickReportModels = QuickReportModels(),
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
-            var isLeaving by rememberSaveable { mutableStateOf(false) }
-            BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
-            val back: () -> Unit = {
-                if (isPhotoTaken) {
-                    isLeaving = true
-                } else {
-                    actions.onBack()
-                }
+        val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
+        var isLeaving by rememberSaveable { mutableStateOf(false) }
+        BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
+        val back: () -> Unit = {
+            if (isPhotoTaken) {
+                isLeaving = true
+            } else {
+                actions.onBack()
             }
-            BackHeader(title = stringResource(R.string.szybkie_naglowek), onBack = back)
+        }
+        val slot = remember { QuickPinnedSlot() }
+        AdaptiveScreen(
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+            header = { BackHeader(title = stringResource(R.string.szybkie_naglowek), onBack = back) },
+            actions = { slot.content?.let { PinnedActionBar(content = it) } },
+        ) {
             if (route.step == ReportStep.SENT && route.isSavedOffline) QuickOfflineLine(models.offline)
-            val slot = remember { QuickPinnedSlot() }
             Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
+                modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
                 verticalArrangement = Arrangement.spacedBy(Odstepy.m),
             ) {
                 when {
@@ -109,7 +111,6 @@ fun QuickReportScreen(
                     }
                 }
             }
-            slot.content?.let { PinnedActionBar(content = it) }
         }
     }
 }
