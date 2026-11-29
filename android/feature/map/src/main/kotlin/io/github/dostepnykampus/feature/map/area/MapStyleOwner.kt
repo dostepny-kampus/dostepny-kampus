@@ -3,9 +3,11 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.feature.map.area
 
 import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.feature.map.camera.CameraEvents
+import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.style.MapStyleTarget
 import io.github.dostepnykampus.feature.map.style.hideBasemap
 import io.github.dostepnykampus.feature.map.style.revealBasemap

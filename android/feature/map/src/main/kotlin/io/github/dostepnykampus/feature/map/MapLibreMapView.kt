@@ -35,6 +35,9 @@ import io.github.dostepnykampus.core.map.rememberNativeMap
 import io.github.dostepnykampus.core.map.tiles.MapTileHttp
 import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
 import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.feature.map.area.MapStyleOwner
+import io.github.dostepnykampus.feature.map.area.StyleArea
+import io.github.dostepnykampus.feature.map.area.styleAreaOf
 import io.github.dostepnykampus.feature.map.barrier.barrierImages
 import io.github.dostepnykampus.feature.map.camera.CameraController
 import io.github.dostepnykampus.feature.map.camera.CameraMotion
@@ -46,10 +49,7 @@ import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.MapMotion
-import io.github.dostepnykampus.feature.map.camera.MapStyleOwner
-import io.github.dostepnykampus.feature.map.camera.StyleArea
 import io.github.dostepnykampus.feature.map.camera.TouchSign
-import io.github.dostepnykampus.feature.map.camera.styleAreaOf
 import io.github.dostepnykampus.feature.map.camera.styleColors
 import io.github.dostepnykampus.feature.map.camera.toCamera
 import io.github.dostepnykampus.feature.map.camera.toPosition

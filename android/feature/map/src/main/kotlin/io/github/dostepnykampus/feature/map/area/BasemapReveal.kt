@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.feature.map.area
 
 /**
  * Chwila odsłonięcia podkładu nowego terenu. Po wczytaniu stylu albo zmianie terenu podkład jest ukryty, a odsłania
