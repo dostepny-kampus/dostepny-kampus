@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -51,7 +52,6 @@ import io.github.dostepnykampus.feature.map.camera.uncoveredMove
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
-import io.github.dostepnykampus.feature.map.overlay.MapControlTouchSize
 import timber.log.Timber
 
 private const val CONTROLS_COLUMNS = 3
@@ -357,7 +357,7 @@ internal fun Density.besideFloorColumn(
 internal fun Density.freeMap(size: IntSize, cover: Dp): FreeMap {
     val width = size.width.toDp()
     val height = size.height.toDp() - cover
-    val controls = MapControlTouchSize * CONTROLS_COLUMNS + Odstepy.s * 2
+    val controls = CeleDotyku.minimum * CONTROLS_COLUMNS + Odstepy.s * 2
     val hasControls = cover == 0.dp || height >= ControlsMinFreeMap
     return FreeMap(
         widthDp = width.value.toDouble(),

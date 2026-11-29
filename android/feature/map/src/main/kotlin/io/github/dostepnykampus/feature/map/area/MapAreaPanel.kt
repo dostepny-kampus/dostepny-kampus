@@ -38,7 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
@@ -47,7 +47,6 @@ import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
 import io.github.dostepnykampus.feature.map.overlay.mapControlBorder
 
-private val AreaRowHeight = 56.dp
 private const val TEN = 10
 private const val HUNDRED = 100
 private val FEW = 2..4
@@ -148,7 +147,7 @@ private fun AreaRow(choice: AreaChoice, onClick: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = AreaRowHeight)
+                .heightIn(min = CeleDotyku.przycisk)
                 .clip(RoundedCornerShape(Zaokraglenia.srednie))
                 .background(if (isShown) scheme.primaryContainer else scheme.surfaceContainerLowest)
                 .clickable(role = Role.Button, onClick = onClick)

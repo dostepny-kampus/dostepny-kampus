@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasureScope
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 
 /**
@@ -30,7 +31,7 @@ internal fun MapControlsLayout(
         modifier = modifier,
     ) { (buttons, area, floors), bounds ->
         val loose = bounds.copy(minWidth = 0, minHeight = 0)
-        val footer = if (reserveFooter) (MapControlTouchSize + Odstepy.s).roundToPx() else 0
+        val footer = if (reserveFooter) (CeleDotyku.minimum + Odstepy.s).roundToPx() else 0
         val contentHeight = (loose.maxHeight - footer).coerceAtLeast(0)
         val switch = area.singleOrNull()?.measure(loose.copy(maxHeight = contentHeight))
         val floorsTop = switch?.height ?: 0
@@ -54,7 +55,7 @@ internal fun MapControlsLayout(
 
 private fun MeasureScope.controlsTop(start: Int, switchEnd: Int, switchBottom: Int): Int {
     val inset = Odstepy.s.roundToPx()
-    val cell = MapControlTouchSize.roundToPx()
+    val cell = CeleDotyku.minimum.roundToPx()
     val emptyCell = if (switchBottom <= inset + cell) cell else 0
     return if (switchEnd <= start + inset + emptyCell) 0 else switchBottom
 }
