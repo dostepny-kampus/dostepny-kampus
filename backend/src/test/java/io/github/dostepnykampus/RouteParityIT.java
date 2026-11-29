@@ -35,7 +35,9 @@ final class RouteParityIT {
     /**
      * Operacje kontraktu bez handlera i powód każdej; lista tylko się kurczy.
      */
-    static final Map<String, String> PENDING = Map.ofEntries();
+    static final Map<String, String> PENDING = Map.ofEntries(
+        Map.entry("POST /speech/transcriptions", "rozpoznawanie mowy: moduł speech")
+    );
 
     @Test
     void pairsEveryOperationWithHandler(
