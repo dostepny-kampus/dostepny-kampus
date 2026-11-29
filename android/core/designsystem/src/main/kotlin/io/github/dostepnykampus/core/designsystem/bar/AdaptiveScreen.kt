@@ -27,11 +27,18 @@ import androidx.compose.ui.platform.LocalWindowInfo
 
 private const val FIXED_HEIGHT_FRACTION = 0.25f
 
+/** Położenie czynności, które przewijają się z treścią. */
+public enum class ScrollingActions {
+    BEFORE_CONTENT,
+    AFTER_CONTENT,
+}
+
 /**
  * Mierzy [header] i [actions] i pozostawia je poza przewijaniem, gdy razem mieszczą się w 25% wysokości bieżącego
  * okna po odjęciu miejsca zajętego poza układem, przy każdej skali czcionki. Inaczej przewija je razem z [content].
  * Treść nie może mieć własnego przewijania pionowego. [modifier] powinien uwzględniać wcięcia systemowe. Zmiana
- * [contentKey] rozpoczyna przewijanie nowej treści od początku.
+ * [contentKey] rozpoczyna przewijanie nowej treści od początku. [scrollingActions] określa położenie
+ * czynności w przewijanej kolumnie, zawsze za nagłówkiem.
  *
  * Wymagania: NFR-52
  */
@@ -41,6 +48,7 @@ public fun AdaptiveScreen(
     modifier: Modifier = Modifier,
     actions: (@Composable () -> Unit)? = null,
     contentKey: Any? = Unit,
+    scrollingActions: ScrollingActions = ScrollingActions.BEFORE_CONTENT,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val windowHeight = LocalWindowInfo.current.containerSize.height
@@ -69,8 +77,9 @@ public fun AdaptiveScreen(
             if (isPinned) top()
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
                 if (!isPinned) top()
+                if (!isPinned && scrollingActions == ScrollingActions.BEFORE_CONTENT) bottom()
                 content()
-                if (!isPinned) bottom()
+                if (!isPinned && scrollingActions == ScrollingActions.AFTER_CONTENT) bottom()
             }
             if (isPinned) bottom()
         }

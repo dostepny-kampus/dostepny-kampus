@@ -63,6 +63,19 @@ class RemovedScreenshotTest {
         capture(RemovedUiState(previous = LIFT, stage = RemovedStage.EDITING))
     }
 
+    @Test
+    @Config(qualifiers = "w360dp-h560dp-xhdpi")
+    fun drawsUnpinnedEditingAtFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture(RemovedUiState(previous = LIFT, stage = RemovedStage.EDITING))
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi")
+    fun drawsUnpinnedEditingInLandscape() {
+        capture(RemovedUiState(previous = LIFT, stage = RemovedStage.EDITING))
+    }
+
     /** Wysłanie bez zdjęcia: komunikat walidacji przy sekcji zdjęcia. Wymagania: BR-19 */
     @Test
     fun drawsLightPhotoMissing() {

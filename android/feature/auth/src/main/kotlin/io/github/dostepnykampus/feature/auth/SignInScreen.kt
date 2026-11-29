@@ -35,6 +35,7 @@ import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.readableWidth
 
@@ -93,6 +94,7 @@ fun SignInContent(
             modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing),
             header = { BackHeader(title = stringResource(R.string.logowanie_naglowek), onBack = actions.onBack) },
             actions = choices,
+            scrollingActions = ScrollingActions.AFTER_CONTENT,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
