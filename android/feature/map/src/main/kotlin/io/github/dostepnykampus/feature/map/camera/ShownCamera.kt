@@ -33,6 +33,7 @@ internal class ShownCamera {
         private set
 
     private var origin: MapCamera? = null
+    private var rested: MapCamera? = null
     private val latest = mutableStateOf<MapCamera?>(null)
 
     /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
@@ -45,11 +46,22 @@ internal class ShownCamera {
     fun originOf(target: MapCamera): MapCamera? = if (target == camera) origin else camera
 
     /**
-     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] skok bez ruchu
-     * na ekranie, jak do obrazu z chwili zamknięcia [closed]. `null` bez celu.
+     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] albo gdy mapa
+     * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed].
+     * `null` bez celu.
      */
     fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? =
-        target?.uncoveredMove(closed = target.takeIf { isJump } ?: closed, from = originOf(target), free = free)
+        target?.uncoveredMove(
+            closed = target.takeIf { isJump || it == rested } ?: closed,
+            from = originOf(target),
+            free = free,
+        )
+
+    /** Mapa stanęła po geście osoby w widoku [view], z dotychczasowym dopełnieniem; nie rusza się do niego. */
+    fun rest(view: MapCamera) {
+        rested = view
+        keep(shown = view, inset = inset)
+    }
 
     /** Zapisuje widok [shown] podany mapie z dopełnieniem kamery [inset]. */
     fun keep(shown: MapCamera?, inset: MapInset) {

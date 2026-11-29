@@ -71,6 +71,7 @@ class BuildingRowNoFlightTest {
     private val moves = mutableListOf<Pair<CameraTransition, MapInset>>()
     private val selections = mutableListOf<MapSelection>()
     private var onIdle: ((MapCamera) -> Unit)? = null
+    private var lastIdle: MapCamera? = null
     private var onBuildings: (List<String>) -> Unit = {}
     private var onSign: (TouchSign, String) -> Unit = { _, _ -> }
     private lateinit var mapModel: CampusMapViewModel
@@ -203,6 +204,7 @@ class BuildingRowNoFlightTest {
     }
 
     private fun moveTo(camera: MapCamera) {
+        lastIdle = camera
         compose.runOnUiThread { onIdle?.invoke(camera) }
         compose.waitForIdle()
     }
@@ -210,7 +212,7 @@ class BuildingRowNoFlightTest {
     private fun assertCardWithoutFlight(sheetHeader: String) {
         val before = moves.size
         val beforeMove = moves.last().first
-        val beforeCamera = beforeMove.camera
+        val beforeCamera = lastIdle ?: beforeMove.camera
         compose.onNodeWithContentDescription(BUILDING_ROW).performClick()
         compose.waitUntil("niska karta budynku A-1", timeoutMillis = WAIT_MS) {
             compose.onAllNodes(sheetHandle(isExpanded = false)).fetchSemanticsNodes().isNotEmpty()

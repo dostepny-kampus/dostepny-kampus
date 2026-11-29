@@ -215,7 +215,7 @@ private fun keeperOf(isCovered: Boolean, view: CameraView, picks: BuildingPick, 
         isCovered = isCovered,
         onMap = { idle ->
             view.keep(idle)
-            last.keep(shown = idle, inset = last.inset)
+            last.rest(idle)
         },
         onCard = picks::keep,
         onLand = view.land,
