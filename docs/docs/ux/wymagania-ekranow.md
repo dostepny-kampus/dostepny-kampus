@@ -74,6 +74,19 @@ Dotyczą każdego ekranu. Przy ekranach podajemy tylko to, co do nich dochodzi.
 
 Układ ekranów w szerokim oknie z NFR-51 nie ma jeszcze makiet i zostanie zaprojektowany osobno. Do tego czasu obowiązuje sama miara NFR-51, a ekrany przewijają się jak w pionie. Wyjątek to pasek nawigacji z boku ekranu (decyzja 69). Nie ma osobnych makiet, a jego wygląd sprawdzimy na zrzucie ekranu przy czcionce 200%.
 
+### Typy ekranów {#typy-ekranow}
+
+Każdy ekran należy do jednego typu. Ekrany jednego typu mają ten sam układ i te same elementy wspólne, więc osoba, która zna jeden z nich, wie, gdzie szukać czynności na pozostałych. Nowy ekran wybiera typ z tej tabeli; gdy żaden nie pasuje, najpierw zmienia się ta tabela.
+
+| Typ | Kiedy | Układ czynności i dlaczego | Ekrany | Odwołanie |
+| --- | --- | --- | --- | --- |
+| Formularz albo krok | osoba wykonuje jedną czynność i kończy ją czynnością główną | pas czynności przypięty na dole, czynność główna w stałym miejscu pod kciukiem; ponad budżet 25% czynności stoją na początku treści (reguła 10) | V4, C1, C2, C6, C7, K2, K3, zasłanianie zdjęcia na R2 | NFR-52, NFR-21 |
+| Ekran decyzji | osoba wybiera jedną z dróg po przeczytaniu tekstu, np. „Zaloguj się” albo „Nie teraz” | ponad budżet 25% czynności stoją na końcu treści, po tekście potrzebnym do decyzji (reguła 10) | V5, L1, C4 (wybór wersji), R2 | NFR-52, NFR-20 |
+| Lista | osoba przegląda pozycje i działa na jednej z nich | bez pasa czynności i bez czynności głównej; czynność stoi w karcie pozycji listy jako kompaktowy przycisk obrysowany | L2, C3, C4 (kolejka synchronizacji), C5, R1, K1 | NFR-21, US8.1 |
+| Mapa z arkuszami | osoba ogląda teren i szczegół miejsca bez utraty mapy | szczegół w arkuszu nad mapą z „Zamknij” w nagłówku; ta sama informacja na liście (NFR-19) | V1 | NFR-19, NFR-53 |
+| Karta budynku | opis jednego budynku na wysokościach arkusza | własne zasady V2, bez pasa czynności przy każdej czcionce (reguła 10) | V2 | US2, NFR-52 |
+| Okno dialogowe | pytanie przed czynnością, po której wpisane dane przepadają | przerywa pracę tylko wtedy, gdy osoba straciłaby dane | wyjście z C2 bez zapisu | US7.4 |
+
 ### Zaznaczenie na mapie {#zaznaczenie-na-mapie}
 
 Wybrany budynek albo salę na planie wskazuje grubszy kontur. Na V1 wybrane wejście, barierę, windę, toaletę dostosowaną albo schody wskazuje pinezka, gdy arkusz tego punktu jest otwarty.
