@@ -531,8 +531,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | A-1     | 1 piętro | 1 piętro, Parter, Piwnica | winda, schody       |
       | B-1     | Parter   | Parter, Piwnica           | toaleta dostosowana |
 
-  # @do-zrobienia #4344: brak pełnego testu warstw wejść i zgłoszeń przy planie piętra.
-  @US16.1 @aplikacja @do-zrobienia
+  @US16.1 @aplikacja
   Scenariusz: Plan piętra pokazuje wejścia i zgłoszenia przyjęte tego piętra
     Zakładając, że Odwiedzający widzi na mapie plan piętra budynku szczegółowego
     Wtedy na planie widać wejścia i zgłoszenia przyjęte tego piętra
