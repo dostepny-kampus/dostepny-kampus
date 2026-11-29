@@ -14,6 +14,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.card` — karta pozycji listy, jej czynność, panel informacyjny, wynik czynności pracownika w panelu i przycisk obrysowany w treści ekranu.
 - `core.designsystem.submission` — zgłoszenie: słowa, ikony i wiersz statusów oraz nazwy pól treści.
 - `core.designsystem.marking` — oznaczenie wejścia i bariery: etykieta, obraz, dzień i źródło oznaczenia, znak uciążliwości ze słowem, wybór uciążliwości, nazwy, wybór typu, zdjęcie i miejsce bariery słowami.
+- `core.designsystem.layout` — próg szerokiego okna i kolumna czytania o ograniczonej szerokości.
 
 ## API
 
