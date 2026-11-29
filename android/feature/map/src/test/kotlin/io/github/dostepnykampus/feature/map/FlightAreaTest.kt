@@ -49,13 +49,11 @@ class FlightAreaTest {
      */
     @Test
     fun limitsTilesToBothAreasInFlight() {
-        val tiles = mutableListOf<List<CampusBounds>>()
-        val flight = FlightArea(first = main, onTileAreas = { tiles += it })
-        flight.start(CameraMotion.FLIGHT)
-        flight.area(other)
-        assertEquals(listOf(main.area.bounds, other.area.bounds), tiles.last(), "w przelocie oba tereny")
-        flight.endFlight()
-        assertEquals(listOf(other.area.bounds), tiles.last(), "po przelocie nowy teren")
+        areas.start(CameraMotion.FLIGHT)
+        areas.area(other)
+        assertEquals(listOf(main.area.bounds, other.area.bounds), areas.tileAreas, "w przelocie oba tereny")
+        areas.endFlight()
+        assertEquals(listOf(other.area.bounds), areas.tileAreas, "po przelocie nowy teren")
     }
 
     /** Wiersz: V1, bez przelotu nowy teren i podkład są w stylu od razu, a po spoczynku mapy zostaje sam nowy teren. */
@@ -76,15 +74,13 @@ class FlightAreaTest {
      */
     @Test
     fun keepsBasemapOnEarlyChange() {
-        val tiles = mutableListOf<List<CampusBounds>>()
-        val flight = FlightArea(first = main, onTileAreas = { tiles += it })
-        flight.zoom(14.6)
-        flight.area(other)
-        assertTrue(flight.isBasemapKept, "podkład starego terenu przy bieżącym powiększeniu")
-        assertEquals(14.5, flight.shown.hiddenBelow, "podkład od mniejszego powiększenia")
-        flight.start(CameraMotion.FLIGHT)
-        assertTrue(flight.isBasemapKept, "start przelotu nie chowa podkładu")
-        assertEquals(listOf(main.area.bounds, other.area.bounds), tiles.last(), "w przelocie oba tereny")
+        areas.zoom(14.6)
+        areas.area(other)
+        assertTrue(areas.isBasemapKept, "podkład starego terenu przy bieżącym powiększeniu")
+        assertEquals(14.5, areas.shown.hiddenBelow, "podkład od mniejszego powiększenia")
+        areas.start(CameraMotion.FLIGHT)
+        assertTrue(areas.isBasemapKept, "start przelotu nie chowa podkładu")
+        assertEquals(listOf(main.area.bounds, other.area.bounds), areas.tileAreas, "w przelocie oba tereny")
     }
 
     /** Wiersz: V1, przelot przerwany przed oddaleniem mapy kończy się terenem wybranym jako ostatni. */

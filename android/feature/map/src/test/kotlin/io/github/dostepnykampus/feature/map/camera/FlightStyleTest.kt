@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.feature.map.camera
@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Styl mapy wczytywany przy zmianie motywu, a nie terenu: teren z [FlightArea] idzie do stylu przez źródła. */
+/** Styl mapy wczytywany przy zmianie motywu, a nie terenu: teren z [MapStyleOwner] idzie do stylu przez źródła. */
 @RunWith(RobolectricTestRunner::class)
 class FlightStyleTest {
     @get:Rule
@@ -31,21 +31,20 @@ class FlightStyleTest {
     private val other = areaOf(CampusBounds(west = 0.03, south = 0.0, east = 0.04, north = 0.01), minZoom = 15.0)
     private val night =
         MapStyleColors(land = "#20272B", building = "#BFE0EC", buildingOutline = "#004E5E", selectedOutline = "#001F27")
-    private val areas = FlightArea(main)
+    private val owner = MapStyleOwner(main)
     private val builds = mutableListOf<String>()
     private val styles = mutableListOf<String?>()
     private val shown = mutableListOf<StyleArea>()
 
-    /** Przelot na inny teren zmienia pokazany teren, ale nie buduje stylu drugi raz, więc go nie wczytuje. */
+    /** Przelot na inny teren ze zdarzeń sterownika kamery zmienia teren, ale nie wczytuje stylu od nowa. */
     @Test
     fun keepsStyleThroughAreaFlight() {
         show(night)
         compose.runOnIdle {
-            areas.start(CameraMotion.FLIGHT)
-            areas.area(other)
-            areas.zoom(12.0)
+            owner.started(motion = CameraMotion.FLIGHT, zoom = 16.0)
+            owner.area(next = other, zoom = 16.0)
         }
-        compose.runOnIdle { areas.endFlight() }
+        compose.runOnIdle { owner.rested(zoom = 12.0) }
         compose.runOnIdle {
             assertEquals("pokazany teren po przelocie", other, shown.last())
             assertEquals("styl zbudowany raz", 1, builds.size)
@@ -57,9 +56,9 @@ class FlightStyleTest {
     @Test
     fun keepsStyleOnPlainAreaChange() {
         show(night)
-        compose.runOnIdle { areas.area(other) }
-        compose.runOnIdle { areas.area(areaOf(other.area.bounds, minZoom = 0.0)) }
-        compose.runOnIdle { areas.endFlight() }
+        compose.runOnIdle { owner.area(next = other, zoom = 16.0) }
+        compose.runOnIdle { owner.area(next = areaOf(other.area.bounds, minZoom = 0.0), zoom = 16.0) }
+        compose.runOnIdle { owner.rested(zoom = 16.0) }
         compose.runOnIdle {
             assertNotEquals("teren się zmienił", main, shown.last())
             assertEquals("styl zbudowany raz", 1, builds.size)
@@ -68,7 +67,7 @@ class FlightStyleTest {
 
     private fun show(colors: MapStyleColors) {
         compose.setContent {
-            val area = areas.shown
+            val area = owner.shown
             val style =
                 rememberMapStyle(selection = area.area, colors = colors, basemap = area.basemap) { box, palette, map ->
                     campusMapShell(selection = box, colors = palette, basemap = map).also(builds::add)

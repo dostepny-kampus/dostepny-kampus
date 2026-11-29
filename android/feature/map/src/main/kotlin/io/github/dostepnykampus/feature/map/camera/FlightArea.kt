@@ -29,15 +29,14 @@ internal fun styleAreaOf(selection: MapSelection, basemap: Basemap?): StyleArea 
 /**
  * Teren pokazany w stylu przy zmianie terenu. Do końca ruchu kamery, który po niej następuje, podkład jest rysowany
  * od mniejszego z powiększeń podkładu starego i nowego terenu, a w przelocie przy każdym powiększeniu. Kafelki
- * podkładu wolno wtedy pobierać w prostokątach obu terenów. Koniec przelotu, inny ruch kamery i spoczynek mapy, także
- * po przelocie przerwanym gestem, pokazują sam najnowszy teren.
+ * podkładu wolno wtedy pobierać w prostokątach obu terenów ([tileAreas]). Koniec przelotu, inny ruch kamery
+ * i spoczynek mapy, także po przelocie przerwanym gestem, pokazują sam najnowszy teren.
  *
  * Wymagania: US1.8, NFR-39, NFR-56
  *
  * @param first teren na starcie mapy
- * @param onTileAreas prostokąty terenów, w których wolno pobierać kafelki podkładu, po każdej ich zmianie
  */
-internal class FlightArea(first: StyleArea, private val onTileAreas: (List<CampusBounds>) -> Unit = {}) {
+internal class FlightArea(first: StyleArea) {
     /** Teren pokazany w stylu; zmiana rekomponuje widok mapy. */
     var shown: StyleArea by mutableStateOf(first)
         private set
@@ -55,16 +54,14 @@ internal class FlightArea(first: StyleArea, private val onTileAreas: (List<Campu
     private var isJump = false
     private var zoomNow = 0.0
 
-    init {
-        tiles()
-    }
+    /** Prostokąty terenów, w których wolno teraz pobierać kafelki podkładu. */
+    val tileAreas: List<CampusBounds>
+        get() = listOfNotNull(origin, latest).mapNotNull { it.area.bounds }.distinct()
 
     /** Nowy teren [next]; poza przelotem w stylu od razu, z podkładem starego terenu do końca następnego ruchu. */
     fun area(next: StyleArea) {
         latest = next
-        if (isFlying) {
-            tiles()
-        } else {
+        if (!isFlying) {
             origin = origin ?: shown
             show(StyleArea(area = next.area, basemap = lower(old = origin?.basemap, new = next.basemap)))
         }
@@ -104,11 +101,6 @@ internal class FlightArea(first: StyleArea, private val onTileAreas: (List<Campu
             isBasemapKept = !isJump && zoomNow >= maxOf(a = shown.hiddenBelow, b = next.hiddenBelow)
             shown = next
         }
-        tiles()
-    }
-
-    private fun tiles() {
-        onTileAreas(listOfNotNull(origin, latest).mapNotNull { it.area.bounds }.distinct())
     }
 
     private fun lower(old: Basemap?, new: Basemap?): Basemap? =
