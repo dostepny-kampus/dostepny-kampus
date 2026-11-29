@@ -37,6 +37,30 @@ Help resets scroll position when its step changes.
 Reuse `core:designsystem`: BackHeader, PinnedActionBar, PinnedButton, and the shared card actions.
 Screen code owns navigation and state; shared components own presentation and layout.
 
+Each element described in `docs/docs/ux/wymagania-ekranow.md` has one component, so a change of its look
+happens in one place. Screen types are listed in the section "Typy ekranów" of that document.
+
+| Element in the requirements | Component |
+| --- | --- |
+| Header with "Wstecz" | `bar/BackHeader` |
+| Form or step frame, pinned elements within 25% of the window (rule 10) | `bar/AdaptiveScreen` |
+| Pinned action bar and its buttons | `bar/PinnedActionBar`, `PinnedButton` |
+| Compact outlined button in content | `card/OutlinedAction` |
+| Action in a list item card | `card/CardAction` |
+| Text button | `card/TextAction` |
+| List item card | `card/ListItemCard` |
+| Information panel | `card/InfoPanel` |
+| Group with a title and a frame | `GroupContainer`, `GroupFrame` |
+| Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |
+| Loading state | `LoadingMessage` |
+| Shared staff states: offline, server error, no permission | `StaffProblemMessage` |
+| Offline line and pill | `OfflineLine`, `OfflinePill` |
+| Floor choice on V4 and C2 | `FloorPicker` |
+| Severity choice and barrier type field | `marking/SeverityChoice`, `marking/BarrierTypeField` |
+| Sheet over the map | `MapSheet` in `feature:map` |
+
+A new shared element is added to this table in the same change that adds its component.
+
 ## 7. Card and section style
 
 Preserve InfoPanel, GroupFrame, and ListItemCard with their generated spacing, shapes, and colors.
