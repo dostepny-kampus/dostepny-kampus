@@ -44,7 +44,7 @@ Dotyczą każdego ekranu. Przy ekranach podajemy tylko to, co do nich dochodzi.
 | Pasek dolny na V1, V2, V5 i L2: „Mapa” (V1), „Zgłoś barierę” (V4), „Pomoc” (V5), „Konto” (L1 albo L2). Osoba z co najmniej jedną rolą pracowniczą widzi na czwartej pozycji, w tym samym miejscu, napis „Konto i praca” (PW-1). Pozycja prowadzi do L2. L1 nie ma paska, także otwarty z paska: to ekran decyzji, a „Nie teraz” wraca do mapy. Na formularzach i krokach zgłoszenia paska nie ma. | US1, US4, US5.1, US14, US14.1; [mapa nawigacji](mapa-nawigacji.md), P1 |
 | Pasek dolny nigdy się nie chowa, także przy przewijaniu. Przy przewijaniu w dół może się schować tylko górny pasek, w którym jest „Wstecz”. | NFR-52 |
 | W oknie o szerokości co najmniej 600 dp, np. w telefonie w poziomie, pasek nawigacji stoi z boku ekranu: te same cztery pozycje, napisy i kolejność co w pasku dolnym. Obowiązuje przy każdej czcionce. Pasek z boku też nigdy się nie chowa i nie zabiera wysokości okna, więc nie wlicza się do 25% elementów przypiętych. Węższe okno ma pasek dolny. | NFR-22, NFR-51, NFR-52; decyzja 69 |
-| Przy dużej czcionce elementy przypięte razem zajmują najwyżej 25% wysokości okna w bieżącej orientacji (próg zespołu). Czynności, które by się nie zmieściły, stoją w treści według reguły 10 sekcji [Duża czcionka](#duza-czcionka). | NFR-52, NFR-20 |
+| Przy każdej czcionce elementy przypięte razem zajmują najwyżej 25% wysokości okna w bieżącej orientacji (próg zespołu), np. także w telefonie w poziomie przy 100%. Czynności, które by się nie zmieściły, stoją w treści według reguły 10 sekcji [Duża czcionka](#duza-czcionka). | NFR-52, NFR-20 |
 | Arkusze bariery, wejścia, toalety i schodów, karta sali i arkusz „Który budynek?” na V1 zamyka obrysowany przycisk ze słowem „Zamknij” w nagłówku, bez znaku „×”. Tak samo zamyka się arkusz „Legenda” spod „ⓘ” oraz karta V2 na każdej wysokości. Górnego paska z „Wstecz” karta V2 nie ma. | NFR-53, NFR-17, NFR-18, US2.8; PW-11; decyzje 53, 115 |
 | Komunikat ostrzegawczy przed czynnością: obrysowane koło ze znakiem „!”, pogrubione słowo „Ważne”, wymaganie i jedno zdanie z powodem. Ramka, koło i słowo mają kolor roli `error` z [tokenów](tokeny.md#zasady), ale znaczenie niosą kształt i słowo. Trójkąt jest zarezerwowany dla uciążliwości „Utrudnienie”, więc komunikat go nie używa. | NFR-16, NFR-21; PW-13; decyzja 54 |
 | Jedna czynność główna na ekranie: pierwsza w kolejności czytania wśród czynności ekranu i jedyna wypełniona, nigdy wyróżniona samym kolorem. Czynność powtarzana w każdej pozycji listy (R1, C5, K1) i wybór jednego z dwóch równorzędnych wariantów (C4) nie mają przycisku wypełnionego; wyróżnia je położenie. | NFR-21, zasada dla osób starszych |
@@ -92,7 +92,7 @@ Znaczniki kroków do sali pozostają kółkami z numerami i nie otwierają arkus
 
 ### Duża czcionka {#duza-czcionka}
 
-Reguły włączają się, gdy skala czcionki w telefonie wynosi co najmniej 1,5. Reguły 1 i 9 obowiązują przy każdej czcionce. Android 14 powiększa duży tekst mniej niż mały, więc zrzuty do kontroli NFR-20 robimy z tym samym skalowaniem [8].
+Reguły włączają się, gdy skala czcionki w telefonie wynosi co najmniej 1,5. Reguły 1, 9 i 10 obowiązują przy każdej czcionce. Android 14 powiększa duży tekst mniej niż mały, więc zrzuty do kontroli NFR-20 robimy z tym samym skalowaniem [8].
 
 | Nr | Reguła | Odwołanie |
 | --- | --- | --- |

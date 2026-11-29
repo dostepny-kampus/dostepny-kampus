@@ -29,7 +29,7 @@ Standard content padding remains 16 dp. The app shell applies the column to non-
 map lists, search, and sheets apply it separately. Maps and floor plans retain the viewport.
 
 AdaptiveScreen measures the header and actions against 25% of the current window height.
-When they exceed the remaining budget, or at large font sizes, they scroll with the content.
+When they exceed the remaining budget, at any font size, they scroll with the content.
 Help resets scroll position when its step changes.
 
 ## 6. Component system

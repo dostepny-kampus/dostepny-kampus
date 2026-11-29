@@ -23,15 +23,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 
 private const val FIXED_HEIGHT_FRACTION = 0.25f
 
 /**
- * Mierzy [header] i [actions] i pozostawia je poza przewijaniem tylko w budżecie 25% wysokości bieżącego okna, po
- * odjęciu miejsca zajętego poza układem. Przy dużej czcionce albo przekroczeniu budżetu przewija je razem z [content].
+ * Mierzy [header] i [actions] i pozostawia je poza przewijaniem, gdy razem mieszczą się w 25% wysokości bieżącego
+ * okna po odjęciu miejsca zajętego poza układem, przy każdej skali czcionki. Inaczej przewija je razem z [content].
  * Treść nie może mieć własnego przewijania pionowego. [modifier] powinien uwzględniać wcięcia systemowe. Zmiana
  * [contentKey] rozpoczyna przewijanie nowej treści od początku.
  *
@@ -46,7 +44,6 @@ public fun AdaptiveScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val windowHeight = LocalWindowInfo.current.containerSize.height
-    val isLarge = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
     var headerHeight by remember { mutableIntStateOf(0) }
     var actionsHeight by remember { mutableIntStateOf(0) }
     val scroll = key(contentKey) { rememberScrollState() }
@@ -67,7 +64,7 @@ public fun AdaptiveScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val outside = (windowHeight - constraints.maxHeight).coerceAtLeast(0)
         val budget = (windowHeight * FIXED_HEIGHT_FRACTION - outside).coerceAtLeast(0f)
-        val isPinned = !isLarge && headerHeight > 0 && headerHeight + actionsHeight <= budget
+        val isPinned = headerHeight > 0 && headerHeight + actionsHeight <= budget
         Column {
             if (isPinned) top()
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {

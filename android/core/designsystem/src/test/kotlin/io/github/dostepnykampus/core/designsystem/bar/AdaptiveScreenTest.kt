@@ -79,9 +79,14 @@ class AdaptiveScreenTest {
 
     @Test
     @Config(fontScale = 2f)
-    fun scrollsControlsAtLargeFont() {
+    fun keepsActionsAtLargeFont() {
         show()
-        compose.onNodeWithTag("actions").performScrollTo()
-        compose.onNodeWithTag("header").assertIsNotDisplayed()
+        val before = compose.onNodeWithTag("actions").getUnclippedBoundsInRoot()
+        compose.onNodeWithTag("last").performScrollTo()
+        assertEquals(
+            "Actions stay fixed within the height budget at large font",
+            before,
+            compose.onNodeWithTag("actions").getUnclippedBoundsInRoot(),
+        )
     }
 }
