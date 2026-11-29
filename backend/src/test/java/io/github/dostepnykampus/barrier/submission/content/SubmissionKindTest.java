@@ -232,8 +232,8 @@ final class SubmissionKindTest {
     void rejectsTypeOutsideOfClassificationAndSeverityAboveThree() {
         Assertions.assertAll(
             () -> SubmissionKindTest.rejected(
-                "Typ bariery spoza TB-1…TB-29", "Typ TB-30 przeszedł",
-                () -> new BarrierType("TB-30")
+                "Typ bariery spoza TB-1…TB-30", "Typ TB-31 przeszedł",
+                () -> new BarrierType("TB-31")
             ),
             () -> SubmissionKindTest.rejected(
                 "Uciążliwość spoza zakresu 1–3", "Uciążliwość 4 przeszła",

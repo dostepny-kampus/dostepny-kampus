@@ -76,4 +76,5 @@ private val TYPE_NAMES: Map<BarrierType, Int> =
         BarrierType.NO_EVACUATION_MEANS to R.string.typ_bariery_27,
         BarrierType.INACCESSIBLE_SERVICE_POINT to R.string.typ_bariery_28,
         BarrierType.OTHER_BARRIER to R.string.typ_bariery_29,
+        BarrierType.CLOSED_ENTRANCE to R.string.typ_bariery_30,
     )

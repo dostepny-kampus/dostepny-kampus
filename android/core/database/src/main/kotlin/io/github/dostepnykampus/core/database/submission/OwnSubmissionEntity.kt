@@ -34,7 +34,7 @@ public enum class OwnSubmissionState {
  * @property buildingSymbol budynek; `null` to „poza budynkiem”
  * @property floorNumber numer piętra budynku podstawowego
  * @property floorId piętro budynku szczegółowego
- * @property barrierType typ bariery TB-1…TB-29
+ * @property barrierType typ bariery TB-1…TB-30
  * @property severity uciążliwość 1–3
  * @property state stan wysyłki
  * @property serverVersion wersja z serwera po wysłaniu; baza dla poprawki z C3

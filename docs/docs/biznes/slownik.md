@@ -67,7 +67,7 @@ Jedno pojęcie ma jedną nazwę. Kod i dokumenty używają tylko nazw z kolumny 
 | synchronizacja | Wymiana danych między telefonem a serwerem: wysłanie zgłoszeń zapisanych w telefonie i pobranie zmian z serwera. | Nie mylić z: eksport. Zakazane: upload, odświeżanie, sync. |
 | teren | Grupa budynków PWr leżących blisko siebie razem z obszarami uczelni, które się z nimi stykają, i zapasem 30 m (BR-G5). Mapa kampusu pokazuje jeden teren naraz. Tereny: „Kampus główny”, „Wittigowo”, „Bartoszowice”, „Długa”, „T-9 Atol”. | Nie mylić z: poziom terenu (grunt przy wejściu), budynek. Zakazane: strefa, obszar kampusu, kampus (jako nazwa terenu innego niż „Kampus główny”). |
 | tryb offline | Praca aplikacji bez internetu, w której zgłoszenia zapisują się w telefonie i czekają na synchronizację. | Dopuszczalne jako warunek testu: tryb samolotowy. Zakazane: tryb lokalny, tryb bez sieci. |
-| typ bariery | Pozycja z klasyfikacji barier (TB-1…TB-29) wybierana w zgłoszeniu. | Nie mylić z: grupa barier. Zakazane: kategoria, rodzaj, klasa. |
+| typ bariery | Pozycja z klasyfikacji barier (TB-1…TB-30) wybierana w zgłoszeniu. | Nie mylić z: grupa barier. Zakazane: kategoria, rodzaj, klasa. |
 | uciążliwość bariery | Stopień w skali 1–3, jak bardzo bariera utrudnia skorzystanie z miejsca, gdzie 3 oznacza blokadę. | Nie mylić z: poziom szczegółowości. Zakazane: ocena, waga, priorytet, ważność, severity. |
 | Usługa logowania | System zewnętrzny, który przechowuje hasła i adresy e-mail, prowadzi logowanie i rejestrację oraz zakłada konta z zaproszenia; jedyny zewnętrzny aktor w przypadkach użycia. | Nie mylić z: serwer aplikacji. Zakazane: dostawca tożsamości, serwer logowania, nazwa produktu zamiast nazwy roli w systemie. |
 | uśrednianie pozycji | Zbieranie przez 30 sekund odczytów położenia z GNSS i wyznaczenie z nich jednego, dokładniejszego punktu. | Nie mylić z: dokładność pozycji. Zakazane: kalibracja, uśrednianie GPS, fix. |
@@ -126,6 +126,7 @@ Terminy są w mianowniku liczby pojedynczej. Nazwy ról piszemy wielką literą.
 | TB-27 | inne | brak środków ewakuacji | brak krzesła ewakuacyjnego, miejsca oczekiwania albo informacji, gdzie są | ustawa z 19 lipca 2019 r., art. 6 pkt 1 lit. e; Standard PWr 7 |
 | TB-28 | inne | niedostępne miejsce obsługi | brak obniżonej części lady albo miejsca dla wózka w sali | Standard PWr 4.5, 5.6 |
 | TB-29 | inne | inna bariera | żaden typ nie pasuje; opis jest wtedy obowiązkowy | — |
+| TB-30 | wejście i drzwi | wejście zamknięte | wejście dostępne jest zamknięte na klucz, zastawione albo nieczynne | — |
 
 Wartości liczbowe pochodzą ze Standardu PWr dla budynków nowych i remontowanych. W starszych budynkach służą jako punkt odniesienia, nie wyrok. W zgłoszeniu szybkim Odwiedzający wybiera tylko grupę barier (6 dużych przycisków). Typ bariery i uciążliwość ustala wtedy Weryfikator, a przy pomiarze precyzyjnym wybiera je Zbierający.
 

@@ -53,7 +53,7 @@ public enum class RefusalReason {
  *
  * @property id identyfikator zgłoszenia
  * @property savedAt chwila ostatniego zapisu w telefonie
- * @property barrierType kod typu bariery TB-1…TB-29
+ * @property barrierType kod typu bariery TB-1…TB-30
  * @property buildingSymbol budynek; `null` to „poza budynkiem”
  * @property floorNumber numer piętra budynku podstawowego
  * @property state stan wysyłki

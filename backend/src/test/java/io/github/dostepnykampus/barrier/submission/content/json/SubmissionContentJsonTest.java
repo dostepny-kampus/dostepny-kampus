@@ -359,7 +359,7 @@ final class SubmissionContentJsonTest {
     @Test
     void mapsCodeBothWays() {
         Assertions.assertAll(
-            Stream.of(1, 17, 29).map(
+            Stream.of(1, 17, 29, 30).map(
                 number -> () -> {
                     final ObjectNode body = JsonBodies.with(
                         node -> node.put("barrierType", String.format("TB-%d", number))

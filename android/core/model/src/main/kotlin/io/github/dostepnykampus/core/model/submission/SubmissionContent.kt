@@ -22,7 +22,7 @@ import io.github.dostepnykampus.core.model.building.EntranceMarking
  * @property buildingSymbol budynek; `null` to „poza budynkiem”. W zgłoszeniu szybkim ustala go serwer
  * @property floor piętro zgłoszenia
  * @property barrierGroup grupa barier w zgłoszeniu szybkim
- * @property barrierType typ bariery TB-1…TB-29
+ * @property barrierType typ bariery TB-1…TB-30
  * @property severity uciążliwość 1–3; 3 to blokada
  * @property description opis; obowiązkowy przy TB-29 „inna bariera”
  * @property replacesSubmissionId zgłoszenie przyjęte, które ta zmiana zastąpi

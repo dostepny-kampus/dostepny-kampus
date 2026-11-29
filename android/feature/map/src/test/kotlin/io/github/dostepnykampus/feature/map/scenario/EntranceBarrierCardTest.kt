@@ -47,7 +47,7 @@ private const val YARD = "Wejście od dziedzińca"
 private const val SHOW_ENTRANCE = "Pokaż wejście na mapie"
 private const val THRESHOLD_LINE = "Utrudnienie: próg"
 private const val HEAVY_DOOR_LINE = "Tylko z pomocą: ciężkie drzwi"
-private const val BLOCKED_LINE = "Blokada: schody przy wejściu"
+private const val BLOCKED_LINE = "Blokada: wejście zamknięte"
 
 /**
  * Wejście zalecane i kolejność wejść na karcie budynku C-13 przy barierach przyjętych przy wejściach.
@@ -146,13 +146,13 @@ class EntranceBarrierCardTest {
     /**
      * Przy blokadzie zalecane jest inne wejście dostępne.
      *
-     * Scenariusz (częściowo, przykład: jest inne): przegladanie-mapy.feature:
+     * Scenariusz (przykład: jest inne): przegladanie-mapy.feature:
      *   Wejście z blokadą nie jest zalecane, a jego oznaczenie zostaje
      */
     @Test
     fun recommendsOtherIfBlocked() {
         val entrances = listOf(sampleEntrance("b"), sampleEntrance("c"))
-        val barriers = listOf(entranceBarrier("b", Severity.BLOCKING, BarrierType.STAIRS_AT_ENTRANCE))
+        val barriers = listOf(entranceBarrier("b", Severity.BLOCKING, BarrierType.CLOSED_ENTRANCE))
         openCard(entrances, barriers)
 
         compose.onNodeWithText("Wejście dostępne").assertExists("Wiersz o wejściach mówi „Wejście dostępne”")
@@ -171,13 +171,13 @@ class EntranceBarrierCardTest {
     /**
      * Jedyne wejście dostępne z blokadą nie jest zalecane.
      *
-     * Scenariusz (częściowo, przykład: nie ma): przegladanie-mapy.feature:
+     * Scenariusz (przykład: nie ma): przegladanie-mapy.feature:
      *   Wejście z blokadą nie jest zalecane, a jego oznaczenie zostaje
      */
     @Test
     fun showsBlockedOnlyAccessible() {
         val entrances = listOf(sampleEntrance("b"), sampleEntrance("c").copy(marking = EntranceMarking.INACCESSIBLE))
-        val barriers = listOf(entranceBarrier("b", Severity.BLOCKING, BarrierType.STAIRS_AT_ENTRANCE))
+        val barriers = listOf(entranceBarrier("b", Severity.BLOCKING, BarrierType.CLOSED_ENTRANCE))
         openCard(entrances, barriers)
 
         compose

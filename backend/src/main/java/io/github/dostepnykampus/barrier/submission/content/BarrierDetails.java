@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Wymagania: US7, US7.3, BR-19</p>
  *
  * @param group Grupa bariery albo null, gdy nie podano
- * @param type Typ bariery TB-1…TB-29 albo null, gdy nie podano
+ * @param type Typ bariery TB-1…TB-30 albo null, gdy nie podano
  * @param severity Uciążliwość od 1 do 3 albo null, gdy nie podano
  * @param description Opis bariery albo null, gdy nie podano
  * @param removed Czy zgłoszenie dotyczy usuniętej bariery

@@ -37,6 +37,7 @@
     <string name="typ_bariery_27">Brak środków ewakuacji</string>
     <string name="typ_bariery_28">Niedostępne miejsce obsługi</string>
     <string name="typ_bariery_29">Inna bariera</string>
+    <string name="typ_bariery_30">Wejście zamknięte</string>
     <string name="grupa_barier_wejscie">Wejście i drzwi</string>
     <string name="grupa_barier_pionowa">Komunikacja pionowa</string>
     <string name="grupa_barier_pozioma">Komunikacja pozioma</string>
