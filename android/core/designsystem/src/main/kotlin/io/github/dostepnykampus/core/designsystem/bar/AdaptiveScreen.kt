@@ -61,25 +61,27 @@ public fun AdaptiveScreen(
     val scroll = key(contentKey) { rememberScrollState() }
     val currentHeader by rememberUpdatedState(header)
     val currentActions by rememberUpdatedState(actions)
-    val top =
+    val controls =
         remember {
-            movableContentOf {
-                Box(Modifier.fillMaxWidth().onSizeChanged { headerHeight = it.height }) { currentHeader() }
-            }
-        }
-    val bottom =
-        remember {
-            movableContentOf {
-                Box(Modifier.fillMaxWidth().onSizeChanged { actionsHeight = it.height }) { currentActions?.invoke() }
-            }
+            MovableControls(
+                header = {
+                    Box(Modifier.fillMaxWidth().onSizeChanged { headerHeight = it.height }) {
+                        currentHeader()
+                    }
+                },
+                actions = {
+                    Box(Modifier.fillMaxWidth().onSizeChanged { actionsHeight = it.height }) {
+                        currentActions?.invoke()
+                    }
+                },
+            )
         }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val outside = (windowHeight - constraints.maxHeight).coerceAtLeast(0)
         val budget = (windowHeight * FIXED_HEIGHT_FRACTION - outside).coerceAtLeast(0f)
         val isPinned = headerHeight > 0 && headerHeight + actionsHeight <= budget
         AdaptiveColumn(
-            header = top,
-            actions = bottom,
+            controls = controls,
             scroll = scroll,
             isPinned = isPinned,
             scrollingActions = scrollingActions,
@@ -88,25 +90,29 @@ public fun AdaptiveScreen(
     }
 }
 
+private class MovableControls(header: @Composable () -> Unit, actions: @Composable () -> Unit) {
+    val header = movableContentOf(header)
+    val actions = movableContentOf(actions)
+}
+
 @Composable
 private fun AdaptiveColumn(
-    header: @Composable () -> Unit,
-    actions: @Composable () -> Unit,
+    controls: MovableControls,
     scroll: ScrollState,
     isPinned: Boolean,
     scrollingActions: ScrollingActions,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val beforeContent = !isPinned && scrollingActions == ScrollingActions.BEFORE_CONTENT
-    val afterContent = !isPinned && scrollingActions == ScrollingActions.AFTER_CONTENT
+    val isBeforeContent = !isPinned && scrollingActions == ScrollingActions.BEFORE_CONTENT
+    val isAfterContent = !isPinned && scrollingActions == ScrollingActions.AFTER_CONTENT
     Column {
-        if (isPinned) header()
+        if (isPinned) controls.header()
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
-            if (!isPinned) header()
-            if (beforeContent) actions()
+            if (!isPinned) controls.header()
+            if (isBeforeContent) controls.actions()
             content()
-            if (afterContent) actions()
+            if (isAfterContent) controls.actions()
         }
-        if (isPinned) actions()
+        if (isPinned) controls.actions()
     }
 }
