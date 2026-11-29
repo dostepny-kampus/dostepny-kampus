@@ -16,6 +16,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.marking` — oznaczenie wejścia i bariery: etykieta, obraz, dzień i źródło oznaczenia, znak uciążliwości ze słowem, wybór uciążliwości, nazwy, wybór typu, zdjęcie i miejsce bariery słowami.
 - `core.designsystem.layout` — próg szerokiego okna i kolumna czytania o ograniczonej szerokości.
 - `core.designsystem.status` — wspólne stany ekranów pracownika: brak sieci, błąd serwera i brak uprawnień z przyciskiem.
+- `core.designsystem.expand` — stan rozwinięcia przycisku, który rozwija treść pod sobą, dla TalkBack.
 
 ## API
 

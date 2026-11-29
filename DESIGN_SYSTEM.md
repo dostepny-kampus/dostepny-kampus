@@ -57,6 +57,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Offline line and pill | `OfflineLine`, `OfflinePill` |
 | Floor choice on V4 and C2 | `FloorPicker` |
 | Severity choice and barrier type field | `marking/SeverityChoice`, `marking/BarrierTypeField` |
+| Expanded or collapsed state of a button that reveals content, for TalkBack | `expand/expandStateDescription` |
 | Sheet over the map | `MapSheet` in `feature:map` |
 
 A new shared element is added to this table in the same change that adds its component.

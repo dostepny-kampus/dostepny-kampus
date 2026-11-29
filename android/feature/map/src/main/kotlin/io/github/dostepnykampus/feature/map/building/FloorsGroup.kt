@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.stateDescription
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
@@ -73,7 +74,7 @@ private fun FloorRow(described: FloorDescription, onShowPlan: () -> Unit) {
     val label = described.floor.label
     var isExpanded by rememberSaveable(described.floor.id) { mutableStateOf(false) }
     val isExpandable = described.functions.isNotEmpty()
-    val state = stringResource(if (isExpanded) R.string.karta_rozwiniete else R.string.karta_zwiniete)
+    val state = expandStateDescription(isExpanded)
     val header = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)
     Column {
         Row(
