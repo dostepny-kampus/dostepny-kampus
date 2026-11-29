@@ -380,7 +380,7 @@ final class SubmissionContentJsonTest {
     @Test
     void rejectsCodeOutsideRange() {
         Assertions.assertAll(
-            Stream.of("TB-30", "TB-0", "TB-01", "3").map(
+            Stream.of("TB-31", "TB-0", "TB-01", "3").map(
                 code -> () -> Assertions.assertThrows(
                     InvalidSubmission.class,
                     () -> JsonBodies.bind(
