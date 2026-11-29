@@ -25,7 +25,11 @@ import androidx.compose.ui.Modifier
 @Composable
 public fun GroupContainer(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier = modifier.padding(top = Odstepy.l)) {
-        SectionTitle(text = title, modifier = Modifier.padding(bottom = Odstepy.s))
+        SectionTitle(
+            text = title,
+            modifier = Modifier.padding(bottom = Odstepy.s),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         GroupFrame(content = content)
     }
 }
