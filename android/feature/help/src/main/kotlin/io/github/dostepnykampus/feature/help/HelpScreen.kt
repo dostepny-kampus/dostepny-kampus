@@ -7,22 +7,17 @@ package io.github.dostepnykampus.feature.help
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,7 +38,6 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
@@ -53,6 +47,7 @@ import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
+import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 
 /**
@@ -94,27 +89,13 @@ fun HelpScreen(isFirstLaunch: Boolean, onOpenMap: () -> Unit, onLeave: () -> Uni
                     modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
                     verticalArrangement = Arrangement.spacedBy(Odstepy.m),
                 ) {
-                    StepNumberAndBar(step = step)
+                    StepProgress(
+                        step = step + 1,
+                        count = HelpSteps.size,
+                        label = stringResource(R.string.pomoc_krok, step + 1, HelpSteps.size),
+                    )
                     StepTitleTextAndImage(HelpSteps[step])
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StepNumberAndBar(step: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Text(
-            text = stringResource(R.string.pomoc_krok, step + 1, HelpSteps.size),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = Typografia.wyroznienieWaga,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-            HelpSteps.indices.forEach { index ->
-                val color = if (index <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                val segment = Modifier.weight(1f).height(Odstepy.s).border(Obramowania.pole, color, CircleShape)
-                Spacer(modifier = if (index <= step) segment.background(color, CircleShape) else segment)
             }
         }
     }
