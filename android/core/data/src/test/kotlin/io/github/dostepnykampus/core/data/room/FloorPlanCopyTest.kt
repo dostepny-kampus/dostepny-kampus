@@ -112,6 +112,39 @@ class FloorPlanCopyTest {
             assertEquals(expected, dao.copy().roomFacts(C13), "Zepsute piętro powinno zostać pominięte")
         }
 
+    @Test
+    fun dropsCopyOfDamagedBuilding() =
+        runBlocking {
+            val dao = FakeFloorPlanDao()
+            dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) }).download(C13)
+            val damaged = dao.copy(rooms = { _, floor -> damagedFloor(floor) })
+            assertEquals(false, damaged.download(C13), "Uszkodzony plan zgłosił sukces")
+            val left = listOf(damaged.floors(C13), damaged.rooms(symbol = C13, floor = "P0"))
+            assertEquals(listOf(null, null), left, "Kopia budynku z uszkodzonym planem została")
+            assertEquals(true, damaged.isDamaged(C13), "Budynek z uszkodzonym planem nie jest oznaczony")
+            val repaired = dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) })
+            assertEquals(true, repaired.download(C13), "Poprawny plan nie dał sukcesu")
+            assertEquals(false, repaired.isDamaged(C13), "Poprawny plan zostawił oznaczenie uszkodzenia")
+        }
+
+    @Test
+    fun reportsDamagedBuilding() =
+        runBlocking {
+            val dao = FakeFloorPlanDao()
+            val copy =
+                dao.copy(
+                    floors = { symbol -> if (symbol == "B-1") ServerReply.Fault(200) else ServerReply.Ok(FLOORS) },
+                    rooms = { _, floor -> ServerReply.Ok(plan(floor)) },
+                )
+            val report = copy.importAll(BUILDINGS)
+            val hasPlans = BUILDINGS.map { copy.floors(it) != null }
+            assertEquals(listOf("B-1"), report.failed, "Raport importu nie wskazuje uszkodzonego budynku")
+            assertEquals(listOf(true, false, true, true, true), hasPlans, "Plany pozostałych budynków")
+        }
+
+    private fun damagedFloor(floor: String): ServerReply<RoomList> =
+        if (floor == "P1") ServerReply.Fault(200) else ServerReply.Ok(plan(floor))
+
     private fun floorSummaries(): List<RoomSummary> =
         listOf(
             RoomSummary(RoomCategory.ELEVATOR, "elevator"),
@@ -149,6 +182,7 @@ class FloorPlanCopyTest {
     private companion object {
         const val SOURCE = "Politechnika Wrocławska"
         const val C13 = "C-13"
+        val BUILDINGS = listOf("A-1", "B-1", C13, "D-1", "D-2")
         val FLOORS = FloorList(source = SOURCE, floors = listOf(floor(0, "Parter"), floor(1, "1 piętro")))
         val EMPTY = RoomList(SOURCE, GeoMultiPolygon(emptyList()), emptyList())
         val AREA =

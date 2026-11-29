@@ -65,8 +65,8 @@ sealed interface BuildingCardUiState {
      * @property barriers zgłoszenia przyjęte tego budynku; pusta lista, gdy dane o barierach są, a budynek nie ma
      *   zgłoszeń; `null`, gdy telefon nie ma danych o barierach
      * @property floors fakty o piętrach z planów PWr; `null`, gdy budynek nie ma planu w telefonie
-     * @property isBasic czy serwer podał budynek jako podstawowy, bez planu pięter; fałsz także wtedy, gdy telefon
-     *   nie ma jeszcze listy budynków z serwera
+     * @property isBasic czy serwer podał budynek jako podstawowy, bez planu pięter, albo jego plany są uszkodzone;
+     *   fałsz, gdy telefon nie ma jeszcze listy budynków z serwera
      * @property evacuationExits wyjścia ewakuacyjne z planów PWr; pusta lista, gdy dane ich nie podają
      * @property ownBarrierIds identyfikatory własnych zgłoszeń zalogowanego konta
      * @property symbols wszystkie symbole karty w kolejności katalogu; kilka przy konturze wspólnym bez planów
@@ -123,7 +123,7 @@ class BuildingCardViewModel
 
         private val barriers = MutableStateFlow(sources.acceptedBarriers.known())
 
-        private val floors = MutableStateFlow<FloorFacts?>(null)
+        private val floors = MutableStateFlow(StoredFloors(facts = null))
 
         private val ownIds = sources.ownSubmissions.observe().map { rows -> rows.mapTo(mutableSetOf()) { it.id } }
 
@@ -135,7 +135,7 @@ class BuildingCardViewModel
                     catalog = catalog,
                     card = serverCard.value,
                     accepted = barriers.value,
-                    facts = null,
+                    floors = StoredFloors(facts = null),
                     own = emptySet(),
                 )
             } ?: BuildingCardUiState.Loading
@@ -147,8 +147,8 @@ class BuildingCardViewModel
                 flow3 = barriers,
                 flow4 = floors,
                 flow5 = ownIds,
-            ) { catalog, card, accepted, facts, own ->
-                cardState(catalog = catalog, card = card, accepted = accepted, facts = facts, own = own)
+            ) { catalog, card, accepted, stored, own ->
+                cardState(catalog = catalog, card = card, accepted = accepted, floors = stored, own = own)
             }
 
         /** Bieżący stan karty. */
@@ -170,8 +170,10 @@ class BuildingCardViewModel
 
         init {
             viewModelScope.launch {
-                floors.value = storedFloorFacts(sources.plans, symbol)
-                if (sources.plans.download(symbol)) floors.value = storedFloorFacts(sources.plans, symbol)
+                floors.value = storedFloors(sources.plans, symbol)
+                if (sources.plans.download(symbol) || sources.plans.isDamaged(symbol)) {
+                    floors.value = storedFloors(sources.plans, symbol)
+                }
             }
             viewModelScope.launch {
                 val own = sources.serverEntrances.cardEntrances(symbol)
@@ -223,7 +225,7 @@ class BuildingCardViewModel
             catalog: BuildingCatalog,
             card: CardEntrances,
             accepted: List<AcceptedBarrier>?,
-            facts: FloorFacts?,
+            floors: StoredFloors,
             own: Set<String>,
         ): BuildingCardUiState =
             MapTrace.section(name = MapTrace.CARD_STATE_SECTION) {
@@ -242,8 +244,8 @@ class BuildingCardViewModel
                         name = group.firstNotNullOfOrNull(Building::name),
                         entrances = orderedEntrancesFor(raw = raw, accepted = buildingBarriers),
                         barriers = buildingBarriers,
-                        floors = facts,
-                        isBasic = catalog.hasServerList && symbols.none { it in catalog.detailed },
+                        floors = floors.facts,
+                        isBasic = floors.isDamaged || isListedBasic(catalog, symbols),
                         evacuationExits = card.evacuationExits,
                         ownBarrierIds = own,
                         symbols = symbols,
@@ -278,6 +280,14 @@ private data class CachedEntrances(
     val barriers: List<AcceptedBarrier>,
     val ordered: List<OrderedEntrance>,
 )
+
+internal fun isListedBasic(catalog: BuildingCatalog, symbols: List<String>): Boolean =
+    catalog.hasServerList && symbols.none { it in catalog.detailed }
+
+internal data class StoredFloors(val facts: FloorFacts?, val isDamaged: Boolean = false)
+
+internal suspend fun storedFloors(plans: FloorPlans, symbol: String): StoredFloors =
+    StoredFloors(facts = storedFloorFacts(plans, symbol), isDamaged = plans.isDamaged(symbol))
 
 /** Fakty o piętrach budynku [symbol] z kopii planu w [plans], bez pobierania; `null`, gdy kopii nie ma. */
 internal suspend fun storedFloorFacts(plans: FloorPlans, symbol: String): FloorFacts? {
