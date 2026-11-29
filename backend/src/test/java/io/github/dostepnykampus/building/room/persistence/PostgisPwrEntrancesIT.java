@@ -216,7 +216,7 @@ final class PostgisPwrEntrancesIT {
                 List.of(
                     PostgisPwrEntrancesIT.pwr(
                         "P0", 17.000_05, 51.0, "ACCESSIBLE", null,
-                        "Przy wejściu znajduje się platforma.", 120
+                        "Przy wejściu jest podnośnik.", 120
                     ),
                     PostgisPwrEntrancesIT.pwr(
                         "P0", 17.000_55, 51.0, "ACCESSIBLE", "Wejście boczne", null, 100
@@ -245,7 +245,7 @@ final class PostgisPwrEntrancesIT {
                 "o2|exit|-|-|-",
                 "o3|garage|-|-|-",
                 "pwr|-|-|INACCESSIBLE|Do wejścia prowadzą schody.",
-                "pwr|-|-|ACCESSIBLE|Przy wejściu znajduje się platforma.",
+                "pwr|-|-|ACCESSIBLE|Przy wejściu jest podnośnik.",
                 "pwr|-|Wejście boczne|ACCESSIBLE|-"
             )
         );
