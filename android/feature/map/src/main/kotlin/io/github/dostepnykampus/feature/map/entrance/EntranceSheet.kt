@@ -31,9 +31,9 @@ import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.WideWindowWidth
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.layout.WideWindowWidth
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
