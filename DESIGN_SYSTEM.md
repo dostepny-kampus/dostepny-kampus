@@ -50,6 +50,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Text button | `card/TextAction` |
 | List item card | `card/ListItemCard` |
 | Information panel | `card/InfoPanel` |
+| Section title (a heading for TalkBack) | `SectionTitle` |
 | Group with a title and a frame | `GroupContainer`, `GroupFrame` |
 | Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |
 | Loading state | `LoadingMessage` |
