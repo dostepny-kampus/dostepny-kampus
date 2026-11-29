@@ -14,6 +14,8 @@ import io.github.dostepnykampus.core.network.building.ApiBuilding
 import io.github.dostepnykampus.core.network.building.BuildingList
 import io.github.dostepnykampus.core.network.building.DetailLevel
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -204,6 +206,45 @@ class ServerBuildingCatalogTest {
                 listOf("A-2", "N-1"),
                 repository.catalog().buildings.map { it.symbol },
                 "budynki po zakończeniu pobierania",
+            )
+        }
+    }
+
+    /**
+     * Wiersz: katalog już w pamięci, a `refresh()` czeka na serwer → `catalog()` wraca od razu z pamięcią.
+     *
+     * Wymagania: NFR-10, NFR-11
+     */
+    @Test
+    fun returnsCachedDuringRefresh() {
+        val gate = CompletableDeferred<Unit>()
+        val server: suspend () -> ServerReply<BuildingList> = {
+            val call = serverCalls.incrementAndGet()
+            if (call == 2) gate.await()
+            if (call == 1) listed("S-1") else listed("S-2")
+        }
+        val repository =
+            BuildingCatalogRepository(
+                serverCopy = null,
+                ioContext = EmptyCoroutineContext,
+                listBuildings = server,
+            ) { assetJson() }
+        runBlocking {
+            repository.catalog()
+            val refresh = async(start = CoroutineStart.UNDISPATCHED) { repository.refresh() }
+            try {
+                assertEquals(
+                    listOf("S-1"),
+                    repository.catalog().buildings.map { it.symbol },
+                    "catalog() zwraca zapamiętany katalog mimo trwającego refresh()",
+                )
+            } finally {
+                gate.complete(Unit)
+            }
+            assertEquals(
+                listOf("S-2"),
+                refresh.await().buildings.map { it.symbol },
+                "refresh() zwraca nowy katalog po odpowiedzi serwera",
             )
         }
     }
