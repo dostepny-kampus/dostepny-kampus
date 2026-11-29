@@ -297,7 +297,7 @@ class ReportScreenTest {
         assertEquals(2, compose.onAllNodes(hasText(text)).fetchSemanticsNodes().size)
         val signAtText = hasTestTag(IMPORTANT_SIGN_TAG) and hasParent(hasAnyChild(hasText(text)))
         val signs = compose.onAllNodes(signAtText, useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals("znak „!” przy polu", 1, signs.size)
+        assertEquals("znak „!” nad formularzem i przy polu", 2, signs.size)
     }
 
     @Test
