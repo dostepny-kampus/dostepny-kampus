@@ -14,6 +14,7 @@ Klient HTTP serwera: budynki, zgłoszenia, ich sprawdzanie, zmiany znaczników p
 - `core.network.inspection` — klienty znaczników piętra obejrzanego i wysyłki ich zmian.
 - `core.network.invitation` — klient zaproszeń Koordynatora.
 - `core.network.review` — klient sprawdzania zgłoszeń przez Weryfikatora: kolejka, wzięcie, decyzja, podobne zgłoszenia.
+- `core.network.speech` — klient rozpoznawania mowy z nagrania (`POST /speech/transcriptions`).
 - `core.network.submission` — klient zgłoszeń i zdjęć.
 - `core.network.sync` — klient pobrania zmian z serwera (`GET /sync/pull`), na razie ze znacznikami pięter.
 

@@ -37,7 +37,7 @@ class SpeechApiTest {
         val bytes = served(code = 200, body = TEXT_BODY, samples = shortArrayOf(1, -2, 3)).second.body.readByteArray()
         val header = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         assertEquals(WAV_HEADER_BYTES + 6, bytes.size, "rozmiar: nagłówek i trzy próbki po dwa bajty")
-        assertEquals("RIFF", String(bytes, 0, 4, Charsets.US_ASCII), "nagłówek RIFF")
+        assertEquals("RIFF", bytes.decodeToString(endIndex = 4), "nagłówek RIFF")
         assertEquals(16_000, header.getInt(24), "częstotliwość próbkowania 16 kHz")
         assertEquals(1, header.getShort(22).toInt(), "jeden kanał")
         assertEquals(listOf<Short>(1, -2, 3), List(3) { header.getShort(WAV_HEADER_BYTES + 2 * it) }, "próbki PCM")
@@ -56,7 +56,7 @@ class SpeechApiTest {
     }
 
     @Test
-    fun unavailableServiceIsServerError() {
+    fun unavailableIsServerError() {
         val result = served(code = 503, body = PROBLEM_BODY, samples = shortArrayOf(0)).first
         assertEquals(ApiResult.ServerError(503), result, "usługa mowy niedostępna")
     }
@@ -69,10 +69,10 @@ class SpeechApiTest {
 
     @Test
     fun closedServerIsNetworkError() {
-        val server = MockWebServer()
-        server.start()
-        val url = server.url("/").toString()
-        server.shutdown()
+        val url = MockWebServer().use { server ->
+            server.start()
+            server.url("/").toString()
+        }
         val result = runBlocking { SpeechApi(OkHttpClient(), NetworkModule.json(), url).transcribe(shortArrayOf(0)) }
         assertTrue(result is ApiResult.NetworkError, "brak połączenia z serwerem")
     }

@@ -42,6 +42,7 @@ review	temat	weryfikacja	Kolejka weryfikacji, wzięcie zgłoszenia do sprawdzeni
 room	temat	pomieszczenie	Pomieszczenie piętra: numer sali, funkcja, kontur.
 search	temat	wyszukiwanie	Pole „Szukaj” i wyniki pod nim.
 server	temat	odpowiedź serwera	Wynik żądania do serwera bez typów klienta HTTP.
+speech	temat	rozpoznawanie mowy	Rozpoznawanie mowy z nagrania przez serwer.
 start	temat	pierwsze uruchomienie	Pierwsze uruchomienie aplikacji i instrukcja otwierana wtedy sama.
 style	temat	styl mapy	Warstwy, kolory i obrazy mapy.
 submission	temat	zgłoszenie	Zgłoszenie bariery i jego cykl życia.

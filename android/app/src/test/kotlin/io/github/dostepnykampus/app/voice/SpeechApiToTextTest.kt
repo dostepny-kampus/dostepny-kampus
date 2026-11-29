@@ -16,11 +16,8 @@ import java.io.IOException
 class SpeechApiToTextTest {
     @Test
     fun recognizedTextIsSentToDialog() {
-        assertEquals(
-            "rozpoznany tekst",
-            SpeechResult.Recognized("dzień dobry"),
-            recognize(ApiResult.Success("dzień dobry")),
-        )
+        val result = recognize(ApiResult.Success("dzień dobry"))
+        assertEquals("rozpoznany tekst", SpeechResult.Recognized("dzień dobry"), result)
     }
 
     @Test
@@ -45,9 +42,13 @@ class SpeechApiToTextTest {
     }
 
     @Test
-    fun emptyRecordingIsNoSpeechWithoutRequest() {
+    fun emptyRecordingIsNoSpeech() {
         val sent = mutableListOf<ShortArray>()
-        val adapter = SpeechApiToText { samples -> sent += samples; ApiResult.Success(null) }
+        val adapter =
+            SpeechApiToText { samples ->
+                sent += samples
+                ApiResult.Success(null)
+            }
         val result = runBlocking { adapter.recognize(ShortArray(0)) }
         assertEquals("pusty bufor bez mowy", SpeechResult.NoSpeech, result)
         assertEquals("pusty bufor nie idzie do serwera", 0, sent.size)
@@ -56,7 +57,11 @@ class SpeechApiToTextTest {
     @Test
     fun samplesAreSentUnchanged() {
         val sent = mutableListOf<ShortArray>()
-        val adapter = SpeechApiToText { samples -> sent += samples; ApiResult.Success("winda") }
+        val adapter =
+            SpeechApiToText { samples ->
+                sent += samples
+                ApiResult.Success("winda")
+            }
         runBlocking { adapter.recognize(shortArrayOf(1, -2)) }
         assertEquals("próbki przekazane do serwera", listOf(1, -2), sent.single().toList().map { it.toInt() })
     }

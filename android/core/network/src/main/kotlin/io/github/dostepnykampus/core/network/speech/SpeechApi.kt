@@ -36,7 +36,7 @@ import java.util.concurrent.TimeUnit
  * @param json parser JSON kontraktu
  * @param baseUrl adres serwera
  */
-public class SpeechApi(private val http: OkHttpClient, private val json: Json, baseUrl: String) {
+public class SpeechApi(http: OkHttpClient, private val json: Json, baseUrl: String) {
     private val base = baseUrl.toHttpUrl()
     private val speechHttp = http.newBuilder().callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
 
@@ -49,7 +49,13 @@ public class SpeechApi(private val http: OkHttpClient, private val json: Json, b
         val request =
             Request
                 .Builder()
-                .url(base.newBuilder().addPathSegment("speech").addPathSegment("transcriptions").build())
+                .url(
+                    base
+                        .newBuilder()
+                        .addPathSegment("speech")
+                        .addPathSegment("transcriptions")
+                        .build(),
+                )
                 .header(name = "Accept", value = "application/json, application/problem+json")
                 .post(wav(samples).toRequestBody(WAV))
                 .build()
@@ -66,11 +72,18 @@ public class SpeechApi(private val http: OkHttpClient, private val json: Json, b
     private fun wav(samples: ShortArray): ByteArray {
         val dataBytes = samples.size * BYTES_PER_SAMPLE
         val buffer = ByteBuffer.allocate(HEADER_BYTES + dataBytes).order(ByteOrder.LITTLE_ENDIAN)
-        buffer.put("RIFF".toByteArray()).putInt(HEADER_BYTES - RIFF_PREFIX_BYTES + dataBytes)
-        buffer.put("WAVEfmt ".toByteArray()).putInt(FMT_CHUNK_BYTES)
-        buffer.putShort(PCM_FORMAT).putShort(MONO).putInt(SAMPLE_RATE_HZ)
-        buffer.putInt(SAMPLE_RATE_HZ * BYTES_PER_SAMPLE).putShort(BYTES_PER_SAMPLE.toShort()).putShort(BITS_PER_SAMPLE)
-        buffer.put("data".toByteArray()).putInt(dataBytes)
+        buffer.put("RIFF".toByteArray())
+        buffer.putInt(HEADER_BYTES - RIFF_PREFIX_BYTES + dataBytes)
+        buffer.put("WAVEfmt ".toByteArray())
+        buffer.putInt(FMT_CHUNK_BYTES)
+        buffer.putShort(PCM_FORMAT)
+        buffer.putShort(MONO)
+        buffer.putInt(SAMPLE_RATE_HZ)
+        buffer.putInt(SAMPLE_RATE_HZ * BYTES_PER_SAMPLE)
+        buffer.putShort(BYTES_PER_SAMPLE.toShort())
+        buffer.putShort(BITS_PER_SAMPLE)
+        buffer.put("data".toByteArray())
+        buffer.putInt(dataBytes)
         buffer.asShortBuffer().put(samples)
         return buffer.array()
     }
