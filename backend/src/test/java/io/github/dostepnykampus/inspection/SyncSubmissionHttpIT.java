@@ -74,20 +74,21 @@ final class SyncSubmissionHttpIT {
         throws Exception {
         final UUID id = UUID.randomUUID();
         final UUID edit = UUID.randomUUID();
-        SyncSubmissionHttpIT.send(context, "COLLECTOR.sync-owner",
-            SyncSubmissionHttpIT.create(UUID.randomUUID(), id));
+        SyncSubmissionHttpIT.send(
+            context, "COLLECTOR.sync-owner", SyncSubmissionHttpIT.create(UUID.randomUUID(), id)
+        );
         final JsonNode results = SyncSubmissionHttpIT.send(
             context, "COLLECTOR.sync-other", SyncSubmissionHttpIT.edit(edit, id),
             SyncSubmissionHttpIT.create(UUID.randomUUID(), UUID.randomUUID())
-        );
-        final JsonNode owner = SyncSubmissionHttpIT.send(
-            context, "COLLECTOR.sync-owner", SyncSubmissionHttpIT.edit(edit, id)
         );
         MatcherAssert.assertThat(
             "Cudza edycja przeszła, zatrzymała paczkę albo zajęła identyfikator autora",
             List.of(
                 results.path(0).path("problem").path("status").asInt(),
-                results.path(1).path("outcome").asString(), owner.path(0).path("outcome").asString()
+                results.path(1).path("outcome").asString(),
+                SyncSubmissionHttpIT.send(
+                    context, "COLLECTOR.sync-owner", SyncSubmissionHttpIT.edit(edit, id)
+                ).path(0).path("outcome").asString()
             ),
             Matchers.contains(403, "APPLIED", "APPLIED")
         );
