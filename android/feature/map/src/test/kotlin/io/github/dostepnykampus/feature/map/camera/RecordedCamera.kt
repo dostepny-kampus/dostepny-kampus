@@ -44,9 +44,9 @@ internal class RecordedCamera {
         private set
 
     val view =
-        CampusMapView { _: CampusMapData, _, move, inset, frame, _, onBuildingsTouch, _, modifier: Modifier ->
+        CampusMapView { _: CampusMapData, _, move, inset, frame, motion, _, onBuildingsTouch, _, modifier: Modifier ->
             touch = onBuildingsTouch
-            Follow(move = move, inset = inset, frame = frame, modifier = modifier)
+            Follow(move = move, inset = inset, frame = frame, motion = motion, modifier = modifier)
         }
 
     /** Zapomina zapisane ruchy i granice, np. po ustaleniu się widoku startowego. */
@@ -56,9 +56,16 @@ internal class RecordedCamera {
     }
 
     @Composable
-    private fun Follow(move: CameraTransition, inset: MapInset, frame: MapFrame, modifier: Modifier = Modifier) {
+    private fun Follow(
+        move: CameraTransition,
+        inset: MapInset,
+        frame: MapFrame,
+        motion: MapMotion?,
+        modifier: Modifier = Modifier,
+    ) {
         val density = LocalDensity.current
-        val controller = remember { CameraController(Port(move.camera, inset, density.density)) }
+        val port = remember { Port(move.camera, inset, density.density) }
+        val controller = remember { CameraController(port = port, motion = motion) }
         val currentMove by rememberUpdatedState(move)
         val currentInset by rememberUpdatedState(inset)
         DisposableEffect(controller, move.action) {

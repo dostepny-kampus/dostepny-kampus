@@ -62,11 +62,12 @@ internal sealed interface CameraMoveState {
  * Jedyne miejsce, które zmienia kamerę mapy [port]. Nowy cel przerywa trwający ruch („ostatni wygrywa”), granice
  * terenu idą do mapy tylko w spoczynku, a dopełnienie zmienione w trakcie ruchu dosuwa się po jego końcu. Koniec
  * ruchu jest obsługiwany w następnym obiegu wątku, nie w wywołaniu MapLibre. Ruch przerwany nie przez osobę ani
- * nowy cel (np. skokiem kamery w MapLibre) kończy się raz jeszcze przesunięciem do celu.
+ * nowy cel (np. skokiem kamery w MapLibre) kończy się raz jeszcze przesunięciem do celu. Start każdego ruchu
+ * i spoczynek kamery idą do [motion].
  *
  * Wymagania: US1.8, US2.8, NFR-56, BR-G5
  */
-internal class CameraController(private val port: CameraPort) {
+internal class CameraController(private val port: CameraPort, private val motion: MapMotion? = null) {
     /** Ruch kamery w tej chwili; zmiana rekomponuje czytających. */
     var state: CameraMoveState by mutableStateOf(CameraMoveState.Idle)
         private set
@@ -85,12 +86,17 @@ internal class CameraController(private val port: CameraPort) {
         port.move(camera = camera, inset = inset, motion = CameraMotion.NONE, millis = 0L) {}
     }
 
-    /** Ruch [move] z dopełnieniem [inset]; kamera już w celu przy tym samym dopełnieniu stoi. */
+    /**
+     * Ruch [move] z dopełnieniem [inset]; kamera już w celu przy tym samym dopełnieniu stoi, a do [motion] idzie
+     * start i koniec z czasem ruchu, więc karta wjeżdża w czasie czynności także bez ruchu mapy.
+     */
     fun move(move: CameraTransition, inset: MapInset) {
         isByPerson = false
         isResumed = false
         if (state == CameraMoveState.Idle && move.camera.isSameView(port.camera) && inset.isSameInset(port.inset)) {
             Timber.d(stayLine(port.camera))
+            motion?.start(move.durationMillis)
+            motion?.end()
             return
         }
         start(move = move, inset = inset)
@@ -119,6 +125,7 @@ internal class CameraController(private val port: CameraPort) {
         goalInset = inset
         if (state == CameraMoveState.Idle) port.lift()
         state = CameraMoveState.Moving(number = number, motion = move.motion, durationMillis = move.durationMillis)
+        motion?.start(move.durationMillis)
         Timber.d(startLine(move, inset))
         port.move(camera = move.camera, inset = inset, motion = move.motion, millis = move.durationMillis) {
             port.post { settle(number) }
@@ -138,6 +145,7 @@ internal class CameraController(private val port: CameraPort) {
             return
         }
         state = CameraMoveState.Idle
+        motion?.end()
         port.rest(limits)
         if (!goalInset.isSameInset(port.inset)) padNow(goalInset)
     }

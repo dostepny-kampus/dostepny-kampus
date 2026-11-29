@@ -15,6 +15,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.MotionDurationScale
@@ -24,25 +25,37 @@ import kotlinx.coroutines.withContext
 const val MOVE_WAIT_MILLIS: Long = 150L
 
 /**
- * Ruchy mapy V1 do wybranego budynku nad kartą V2: liczba ruchów [moves] i czas ostatniego [durationMillis].
- * Karta V2 i górny pasek ruszają się w tym samym czasie i po krzywej [Easing], co mapa.
+ * Prawdziwy ruch kamery mapy, który zgłasza [CameraController]: liczba ruchów [moves], czas ostatniego
+ * [durationMillis] i czy kamera jest w ruchu [isMoving]. Ruch wznowiony albo dosunięcie dopełnienia to kolejny ruch,
+ * a kamera stoi dopiero po ostatnim. Karta V2, górny pasek i napis o terenie ruszają się w tym samym czasie i po
+ * krzywej [Easing], co mapa.
  *
  * Wymagania: NFR-56, US2.8
  */
 @Stable
 class MapMotion {
-    /** Liczba ruchów mapy do budynku od utworzenia; rośnie o 1 przy każdym nowym ruchu. */
+    /** Liczba ruchów kamery od utworzenia; rośnie o 1 przy każdym starcie ruchu. */
     var moves: Int by mutableIntStateOf(0)
         private set
 
-    /** Czas ostatniego ruchu do budynku w ms, już ze skalą animacji systemu; 0 to od razu stan końcowy. */
+    /** Czas ostatniego ruchu w ms, już ze skalą animacji systemu; 0 to od razu stan końcowy. */
     var durationMillis: Long by mutableLongStateOf(0L)
         private set
 
-    /** Zapis nowego ruchu mapy do budynku [move]; zapisuje go mapa przy każdym wyborze budynku nad kartą. */
-    fun record(move: CameraTransition) {
-        durationMillis = move.durationMillis
+    /** Czy kamera jest w ruchu: od startu ruchu do spoczynku, także po wznowieniu przerwanego ruchu. */
+    var isMoving: Boolean by mutableStateOf(false)
+        private set
+
+    /** Start ruchu kamery trwającego [durationMillis] ms; zgłasza go sterownik kamery. */
+    fun start(durationMillis: Long) {
+        this.durationMillis = durationMillis
         moves += 1
+        isMoving = true
+    }
+
+    /** Kamera stoi: ruch doszedł do celu albo przerwała go osoba; zgłasza to sterownik kamery. */
+    fun end() {
+        isMoving = false
     }
 
     /**
@@ -57,8 +70,8 @@ class MapMotion {
         after: Int,
         fallback: AnimationSpec<Float>,
     ) {
-        val isMoving = moves > after || awaitMove(after)
-        if (!isMoving) {
+        val hasMove = moves > after || awaitMove(after)
+        if (!hasMove) {
             value.animateTo(targetValue = target, animationSpec = fallback)
         } else if (durationMillis == 0L) {
             value.snapTo(target)
@@ -69,15 +82,13 @@ class MapMotion {
     }
 
     /**
-     * Czeka do końca pierwszego ruchu mapy po ruchu numer [after] (wartość [moves] z chwili, gdy element czeka);
-     * bez ruchu w ciągu [MOVE_WAIT_MILLIS] zegara klatek kończy od razu.
+     * Czeka do spoczynku kamery po pierwszym ruchu po ruchu numer [after] (wartość [moves] z chwili, gdy element
+     * czeka), także po wznowieniu przerwanego ruchu; bez ruchu w ciągu [MOVE_WAIT_MILLIS] zegara klatek kończy
+     * od razu.
      */
     suspend fun awaitEnd(after: Int) {
         if (moves > after || awaitMove(after)) {
-            val end = withFrameMillis { it } + durationMillis
-            do {
-                val now = withFrameMillis { it }
-            } while (now < end)
+            while (isMoving) withFrameMillis {}
         }
     }
 

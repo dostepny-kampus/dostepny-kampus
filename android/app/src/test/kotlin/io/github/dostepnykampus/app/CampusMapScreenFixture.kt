@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.hasClickAction
@@ -32,6 +33,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * Przygotowanie ekranu V1 do testów: widok zastępczy zamiast MapLibre i katalog „Budynek testowy” (nie dane PWr).
+ * Widok zastępczy zgłasza start i koniec każdego ruchu od razu, jak mapa, która skacze do celu.
  *
  * `KEYBOARD_HEIGHT`: Wysokość klawiatury w pikselach: przy gęstości zrzutów 2× to 300 dp, jak na telefonie.
  *
@@ -50,7 +52,12 @@ open class CampusMapScreenFixture {
     protected var emptyTaps = 0
     protected var touch: (List<String>) -> Unit = {}
     protected val fakeMap =
-        CampusMapView { _: CampusMapData, selection, move, inset, _, _, onBuildingsTouch, _, _: Modifier ->
+        CampusMapView { _: CampusMapData, selection, move, inset, _, motion, _, onBuildingsTouch, _, _: Modifier ->
+            DisposableEffect(move.action) {
+                motion?.start(move.durationMillis)
+                motion?.end()
+                onDispose {}
+            }
             cameras += move.camera
             moves += move
             insets += inset.bottom

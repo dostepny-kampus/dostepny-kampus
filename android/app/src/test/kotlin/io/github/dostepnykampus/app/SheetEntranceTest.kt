@@ -20,10 +20,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import io.github.dostepnykampus.app.navigation.SheetSceneStrategy
 import io.github.dostepnykampus.app.navigation.sceneStrategies
-import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.camera.CameraMotion
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
-import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
@@ -63,7 +59,7 @@ class SheetEntranceTest {
         }
         advanceUntilCardComposed()
         compose.runOnUiThread {
-            motion.record(move(durationMillis = MOVE_MILLIS))
+            motion.start(durationMillis = MOVE_MILLIS)
             Snapshot.sendApplyNotifications()
         }
         compose.mainClock.advanceTimeByFrame()
@@ -120,7 +116,7 @@ class SheetEntranceTest {
         }
         advanceUntilCardComposed()
         compose.runOnUiThread {
-            motion.record(move(durationMillis = 0L))
+            motion.start(durationMillis = 0L)
             Snapshot.sendApplyNotifications()
         }
         compose.mainClock.advanceTimeByFrame()
@@ -152,11 +148,6 @@ class SheetEntranceTest {
         val root = compose.onRoot().getUnclippedBoundsInRoot().bottom
         val top = compose.onNodeWithText("${BuildingRoute(symbol = symbol)}").getUnclippedBoundsInRoot().top
         return top.coerceAtMost(root)
-    }
-
-    private fun move(durationMillis: Long): CameraTransition {
-        val camera = MapCamera(center = GeoPoint(longitude = 17.06, latitude = 51.11), zoom = 17.0)
-        return CameraTransition(camera = camera, motion = CameraMotion.EASE, durationMillis = durationMillis)
     }
 
     private companion object {
