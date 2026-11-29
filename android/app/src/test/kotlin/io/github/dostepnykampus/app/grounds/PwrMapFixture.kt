@@ -58,16 +58,20 @@ open class PwrMapFixture {
         shadowOf(connectivity).setNetworkCapabilities(connectivity.activeNetwork, capabilities)
     }
 
-    protected fun showApp() {
+    protected fun showApp(firstLaunch: Boolean = false, onFirstHelpLeft: () -> Unit = {}) {
         val mapModel = compose.activity.appMapViewModel()
         compose.setContent {
             DostepnyKampusTheme {
-                AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) {
+                AppShell(firstLaunch = firstLaunch, roles = TestRoles(), onFirstHelpLeft = onFirstHelpLeft) {
                     TestAppScreen(route = it, mapViewModel = mapModel, mapView = fakeMap)
                 }
             }
         }
-        compose.waitUntil(timeoutMillis = DATA_TIMEOUT) { data != null }
+        if (!firstLaunch) waitForMapData()
+    }
+
+    protected fun waitForMapData() {
+        compose.waitUntil("dane mapy kampusu", timeoutMillis = DATA_TIMEOUT) { data != null }
         compose.waitForIdle()
     }
 
