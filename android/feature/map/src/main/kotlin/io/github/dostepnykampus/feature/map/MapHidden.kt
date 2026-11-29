@@ -1,0 +1,26 @@
+/*
+ * Dostępny Kampus
+ * Author: Vladyslav Yevkov
+ * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
+ */
+package io.github.dostepnykampus.feature.map
+
+import io.github.dostepnykampus.feature.map.campus.ShownPlan
+import io.github.dostepnykampus.feature.map.room.OpenRoom
+import io.github.dostepnykampus.feature.map.room.RoomScene
+
+/**
+ * Co zasłania mapę V1 w całości: karta sali na całym ekranie ([isRoomFull]) albo lista budynków ([isUnderList]).
+ * Pod listą mapa zostaje gotowa do wyboru, ale niewidoczna i poza czytnikiem ekranu, więc po wyborze z listy kontur
+ * budynku stoi razem z kartą zamiast po wczytaniu mapy od zera.
+ *
+ * Wymagania: US2.5, US18.1, NFR-19
+ */
+internal class MapHidden(val isRoomFull: Boolean, val isUnderList: Boolean) {
+    /** Czy otwarta sala [room] ma kartę nad mapą, a nie na całym ekranie. */
+    fun isRoomOnMap(room: OpenRoom?): Boolean = room != null && !isRoomFull
+
+    /** Sala [room] dla kamery mapy: karta nad mapą albo na całym ekranie, z planem [plan] i znakiem planu [sign]. */
+    fun room(room: OpenRoom?, plan: ShownPlan?, sign: String?): RoomScene =
+        RoomScene(room = room, isOnMap = isRoomOnMap(room), plan = plan, sign = sign)
+}
