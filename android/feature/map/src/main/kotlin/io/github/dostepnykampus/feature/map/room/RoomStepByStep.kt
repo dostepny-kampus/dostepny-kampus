@@ -40,13 +40,13 @@ import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
 /**
  * Tryb po kolei karty [room]: „Krok N z M” z powrotem do listy, pasek postępu, sam bieżący krok drogi do sali
- * [roomTitle] z odsyłaczem szczegółów [onDetails]. Czynność przejścia dalej jest pierwsza; przy dużej czcionce
- * czynności zajmują osobne wiersze. Przejście poza brzeg drogi jest niedostępne.
+ * z odsyłaczem szczegółów [onDetails]. Czynność przejścia dalej jest pierwsza; przy dużej czcionce czynności
+ * zajmują osobne wiersze. Przejście poza brzeg drogi jest niedostępne.
  *
  * Wymagania: US18.2, NFR-17, NFR-18, NFR-20, NFR-21
  */
 @Composable
-internal fun RoomStepByStep(room: OpenRoom, roomTitle: String, onDetails: ((RoomStepDetail) -> Unit)?) {
+internal fun RoomStepByStep(room: OpenRoom, onDetails: ((RoomStepDetail) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         val card = room.card
         val index = card.step ?: 0
@@ -65,7 +65,7 @@ internal fun RoomStepByStep(room: OpenRoom, roomTitle: String, onDetails: ((Room
             }
         }
         StepProgress(done = index + 1, count = card.stepCount)
-        RoomWayStep(card = card, roomTitle = roomTitle, onDetails = onDetails)
+        RoomWayStep(card = card, onDetails = onDetails)
         val spacing = Arrangement.spacedBy(CeleDotyku.odstep)
         val maxActions = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 1 else 2
         FlowRow(
@@ -88,8 +88,8 @@ internal fun RoomStepByStep(room: OpenRoom, roomTitle: String, onDetails: ((Room
 }
 
 @Composable
-private fun RoomWayStep(card: RoomCard, roomTitle: String, onDetails: ((RoomStepDetail) -> Unit)?) {
-    val steps = (card.way as? RoomWay.Steps)?.wayRows(floor = card.floorText, roomTitle = roomTitle).orEmpty()
+private fun RoomWayStep(card: RoomCard, onDetails: ((RoomStepDetail) -> Unit)?) {
+    val steps = (card.way as? RoomWay.Steps)?.wayRows(floor = card.floorText).orEmpty()
     val index = card.step ?: 0
     steps.getOrNull(index)?.let { step ->
         StepRow(number = index + 1, step = step, selected = true, isLink = false, modifier = Modifier.fillMaxWidth())

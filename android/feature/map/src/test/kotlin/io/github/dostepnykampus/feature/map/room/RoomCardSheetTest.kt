@@ -67,6 +67,20 @@ class RoomCardSheetTest {
         assertEquals("Otwarto inny budynek", listOf("A-1"), opened)
     }
 
+    /** Ostatni krok drogi nazywa cel bez powtarzania nagłówka i zostawia odległość. Wymagania: US18.2 */
+    @Test
+    fun namesDestinationWithoutHeader() {
+        show(VIA_LIFT)
+
+        compose.onNodeWithText("Na miejscu").assertExists()
+        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertExists()
+        assertEquals(
+            "Nazwa sali pojawia się tylko w nagłówku",
+            1,
+            compose.onAllNodes(hasText("329", substring = true)).fetchSemanticsNodes().size,
+        )
+    }
+
     /**
      * Wiersz: bez windy z piętra wejścia na piętro sali karta mówi to zdaniem i ma wiersz budynku.
      * Scenariusz (przykład: żadna winda w A-1 nie łączy piętra wejścia z piętrem sali 329): szukanie-sali.feature:
@@ -272,6 +286,8 @@ class RoomCardSheetTest {
 
         compose.onNodeWithText("Krok 2 z 3").assertExists()
         compose.onNodeWithText("Dalej").performClick()
+        compose.onNodeWithText("Krok 3 z 3").assertExists()
+        compose.onNodeWithText("Na miejscu").assertExists()
         compose.onNodeWithText("Dalej").assertIsNotEnabled()
         compose.onNodeWithText("Wszystkie kroki").performClick()
         compose.onNodeWithText("Pokaż po kolei").assertExists()
