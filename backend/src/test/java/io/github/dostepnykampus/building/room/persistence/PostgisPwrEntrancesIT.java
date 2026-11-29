@@ -193,6 +193,108 @@ final class PostgisPwrEntrancesIT {
         );
     }
 
+    @Test
+    void turnsEntranceNoteNearHiddenOsmEntranceIntoOwnEntrance(
+        final ApplicationContext context
+    ) {
+        final JdbcClient jdbc = context.getBean(JdbcClient.class);
+        new SampleBuilding("G-958", "Budynek z wejściem z platformą przy emergency", "DETAILED")
+            .wkt(jdbc, "POLYGON((17 51,17.002 51,17.002 51.002,17 51.002,17 51))");
+        jdbc.sql(
+            """
+            INSERT INTO entrances (id, building_symbol, name, type, main, location, marking,
+                marking_date, marking_source)
+            SELECT id, 'G-958', NULL, kind, FALSE, ST_SetSRID(ST_MakePoint(lon, 51.0), 4326),
+                'NO_DATA', DATE '2026-11-01', 'IMPORT'
+            FROM (VALUES ('o1', 'emergency', 17.0), ('o2', 'exit', 17.0005),
+                ('o3', 'garage', 17.001)) AS entrance (id, kind, lon)
+            """
+        ).update();
+        context.getBean(FloorPlans.class).save(
+            new BuildingPlan(
+                "G-958", List.of(new PlanFloor("P0", "Parter", 0)), List.of(),
+                List.of(
+                    PostgisPwrEntrancesIT.pwr(
+                        "P0", 17.000_05, 51.0, "ACCESSIBLE", null,
+                        "Przy wejściu znajduje się platforma.", 120
+                    ),
+                    PostgisPwrEntrancesIT.pwr(
+                        "P0", 17.000_55, 51.0, "ACCESSIBLE", "Wejście boczne", null, 100
+                    ),
+                    PostgisPwrEntrancesIT.pwr(
+                        "P0", 17.001_05, 51.0, "INACCESSIBLE", null,
+                        "Do wejścia prowadzą schody.", 90
+                    )
+                )
+            )
+        );
+        MatcherAssert.assertThat(
+            "Wpis PWr z opisem wejścia połączył się z ukrytym wejściem z OpenStreetMap",
+            jdbc.sql(
+                """
+                SELECT CASE WHEN id LIKE 'pwr/%' THEN 'pwr' ELSE id END || '|'
+                    || COALESCE(type, '-') || '|' || COALESCE(pwr_name, '-') || '|'
+                    || COALESCE(pwr_marking, '-') || '|' || COALESCE(approach, '-')
+                FROM entrances WHERE building_symbol = 'G-958'
+                ORDER BY CASE WHEN id LIKE 'pwr/%' THEN 1 ELSE 0 END,
+                    COALESCE(pwr_name, ''), COALESCE(approach, ''), id
+                """
+            ).query(String.class).list(),
+            Matchers.contains(
+                "o1|emergency|-|-|-",
+                "o2|exit|-|-|-",
+                "o3|garage|-|-|-",
+                "pwr|-|-|INACCESSIBLE|Do wejścia prowadzą schody.",
+                "pwr|-|-|ACCESSIBLE|Przy wejściu znajduje się platforma.",
+                "pwr|-|Wejście boczne|ACCESSIBLE|-"
+            )
+        );
+    }
+
+    @Test
+    void linksEmptyOrExitNoteToEmergencyOsmEntrance(final ApplicationContext context) {
+        final JdbcClient jdbc = context.getBean(JdbcClient.class);
+        new SampleBuilding("G-959", "Budynek z wyjściem z zaplecza przy emergency", "DETAILED")
+            .wkt(jdbc, "POLYGON((17 51,17.002 51,17.002 51.002,17 51.002,17 51))");
+        jdbc.sql(
+            """
+            INSERT INTO entrances (id, building_symbol, name, type, main, location, marking,
+                marking_date, marking_source)
+            SELECT id, 'G-959', NULL, 'emergency', FALSE,
+                ST_SetSRID(ST_MakePoint(lon, 51.0), 4326), 'NO_DATA', DATE '2026-11-01', 'IMPORT'
+            FROM (VALUES ('o1', 17.0), ('o2', 17.001)) AS entrance (id, lon)
+            """
+        ).update();
+        context.getBean(FloorPlans.class).save(
+            new BuildingPlan(
+                "G-959", List.of(new PlanFloor("P0", "Parter", 0)), List.of(),
+                List.of(
+                    PostgisPwrEntrancesIT.pwr(
+                        "P0", 17.000_01, 51.0, "INACCESSIBLE", null, null, null
+                    ),
+                    PostgisPwrEntrancesIT.pwr(
+                        "P0", 17.001_01, 51.0, "ACCESSIBLE", null,
+                        "Jest to wyjście z zaplecza.", 90
+                    )
+                )
+            )
+        );
+        MatcherAssert.assertThat(
+            "Pusty wpis albo wyjście z zaplecza przy wejściu emergency stały się osobnym wejściem",
+            jdbc.sql(
+                """
+                SELECT CASE WHEN id LIKE 'pwr/%' THEN 'pwr' ELSE id END || '|'
+                    || COALESCE(type, '-') || '|' || COALESCE(approach, '-')
+                FROM entrances WHERE building_symbol = 'G-959' ORDER BY 1
+                """
+            ).query(String.class).list(),
+            Matchers.contains(
+                "o1|emergency|-",
+                "o2|emergency|Jest to wyjście z zaplecza."
+            )
+        );
+    }
+
     private static JdbcClient saved(final ApplicationContext context) {
         final JdbcClient jdbc = context.getBean(JdbcClient.class);
         new SampleBuilding("G-952", "Budynek z wejściami PWr", "DETAILED")
