@@ -121,10 +121,13 @@ class FloorPlanCopyTest {
             assertEquals(false, damaged.download(C13), "Uszkodzony plan zgłosił sukces")
             val left = listOf(damaged.floors(C13), damaged.rooms(symbol = C13, floor = "P0"))
             assertEquals(listOf(null, null), left, "Kopia budynku z uszkodzonym planem została")
-            assertEquals(true, damaged.isDamaged(C13), "Budynek z uszkodzonym planem nie jest oznaczony")
+            val restarted = dao.copy(floors = { ServerReply.Offline })
+            assertEquals(true, restarted.isDamaged(C13), "Odtworzona kopia zgubiła oznaczenie uszkodzenia")
+            assertEquals(false, restarted.download(C13), "Pobranie bez sieci zgłosiło sukces")
+            assertEquals(true, restarted.isDamaged(C13), "Brak sieci usunął oznaczenie uszkodzenia")
             val repaired = dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) })
             assertEquals(true, repaired.download(C13), "Poprawny plan nie dał sukcesu")
-            assertEquals(false, repaired.isDamaged(C13), "Poprawny plan zostawił oznaczenie uszkodzenia")
+            assertEquals(false, dao.copy().isDamaged(C13), "Poprawny plan zostawił oznaczenie uszkodzenia")
         }
 
     @Test
