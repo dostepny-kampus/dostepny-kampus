@@ -124,6 +124,30 @@ class MapStreamConcurrencyTest {
         }
     }
 
+    /**
+     * Wiersz: katalog z serwera był już pobrany przez `catalog()` → `catalogUpdates()` emituje go raz i kończy
+     *   strumień.
+     *
+     * Wymagania: NFR-10, NFR-11
+     */
+    @Test
+    fun endsAfterAlreadyDownloadedCatalog() {
+        inRun {
+            gate.complete(Unit)
+            repository.catalog()
+            val seen = mutableListOf<BuildingCatalog>()
+            val ended =
+                withTimeoutOrNull(WAIT_MS) {
+                    repository.catalogUpdates().collect { seen += it }
+                    true
+                }
+            assertEquals(true, ended, "strumień nie zakończył się po już pobranym katalogu")
+            assertEquals(1, seen.size, "liczba emisji po już pobranym katalogu")
+            assertEquals(listOf("S-1"), seen.single().buildings.map { it.symbol }, "wyemitowany katalog")
+            assertEquals(1, calls.get(), "liczba zapytań do serwera")
+        }
+    }
+
     private suspend fun server(): ServerReply<BuildingList> {
         val mine = calls.incrementAndGet()
         gate.await()

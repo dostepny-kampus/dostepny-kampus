@@ -47,9 +47,9 @@ public const val BUILDINGS_ASSET: String = "pwr-buildings.geojson"
  * Katalog budynków dla mapy. Z [listBuildings] kontury, nazwy, atrybucja i wejścia są z serwera; lista bez wejść
  * zostawia wejścia z pliku konturów budynków podanych przez serwer. Bez niego, przy błędzie albo pustej liście katalog
  * jest z pliku, chyba że wcześniej pobrano katalog z serwera albo jego kopię w [serverCopy]. Budynki są sortowane
- * naturalnie po symbolu (A-2 przed A-10), bez wejść `emergency`, `exit` i `garage`. Pobranie i odczyt pliku są wspólne
- * dla [catalogUpdates] (najpierw katalog bez czekania, potem z serwera), [catalog] i [refresh]. Czekający na to samo
- * pobranie dostają jego błąd, a po anulowaniu prowadzącego ponawiają pobranie. [syncedAt] to chwila pobrania z serwera.
+ * naturalnie po symbolu (A-2 przed A-10), bez wejść `emergency`, `exit` i `garage`. Wspólne pobranie łączą
+ * [catalogUpdates], [catalog] (bez katalogu w pamięci) i [refresh]; błąd idzie do czekających, a po anulowaniu
+ * prowadzącego ponawiają je. [syncedAt] to chwila pobrania z serwera katalogu widzianego teraz przez repozytorium.
  *
  * Wymagania: US1, US1.2, US1.4, US17.3, BR-25, NFR-11, NFR-10
  *
@@ -68,10 +68,8 @@ public class BuildingCatalogRepository internal constructor(
 ) {
     private val lock = Any()
     private var inflight: Running? = null
-    private val downloaded = MutableStateFlow<Downloaded?>(null)
+    private val state = MutableStateFlow(CatalogState())
     private val copy = serverCopy?.let { dao -> buildingCopy(dao, ioContext) }
-
-    @Volatile private var cached: BuildingCatalog? = null
 
     @Volatile private var bundled: BuildingCatalog? = null
 
@@ -93,7 +91,8 @@ public class BuildingCatalogRepository internal constructor(
     ) : this(null, ioContext, listBuildings?.let(::basicList), nowMillis, readGeoJson)
 
     /**
-     * Zwraca katalog budynków; gdy trwa pobranie z serwera, czeka na jego wynik.
+     * Zwraca zapamiętany katalog budynków od razu (także w trakcie [refresh]); gdy nie ma go jeszcze w pamięci,
+     * ładuje go i dzieli trwające pobranie.
      *
      * @throws IllegalArgumentException gdy plik konturów ma zły format
      */
@@ -109,10 +108,15 @@ public class BuildingCatalogRepository internal constructor(
      */
     public fun catalogUpdates(): Flow<BuildingCatalog> =
         channelFlow {
-            val first = downloaded.value?.catalog ?: readBundled(isFresh = false)
-            send(first)
-            launch { fetched(isFresh = false) }
-            send(downloaded.filterNotNull().map { server -> server.catalog }.first { server -> server !== first })
+            val ready = state.value.downloaded?.catalog
+            if (ready != null) {
+                send(ready)
+            } else {
+                val first = readBundled(isFresh = false)
+                send(first)
+                launch { fetched(isFresh = false) }
+                send(state.map { it.downloaded?.catalog }.filterNotNull().first { server -> server !== first })
+            }
         }
 
     /**
@@ -130,7 +134,7 @@ public class BuildingCatalogRepository internal constructor(
      * Katalog, który telefon już ma, bez czekania: pobrany z serwera albo z pliku; `null` przed pierwszym odczytem
      * przez [catalog], [catalogUpdates] albo [refresh].
      */
-    public fun current(): BuildingCatalog? = cached ?: downloaded.value?.catalog ?: bundled
+    public fun current(): BuildingCatalog? = state.value.cached ?: bundled
 
     /**
      * Chwila ostatniego, udanego pobrania listy budynków z serwera, które widzi katalog; `null`, gdy katalog
@@ -138,19 +142,24 @@ public class BuildingCatalogRepository internal constructor(
      *
      * Wymagania: NFR-10
      */
-    public fun syncedAt(): Instant? = downloaded.value?.run { Instant.ofEpochMilli(syncedAtMillis) }
+    public fun syncedAt(): Instant? = state.value.syncedAt
 
     private suspend fun fetched(isFresh: Boolean): BuildingCatalog {
-        val ready = if (isFresh) null else cached
+        val ready = if (isFresh) null else state.value.cached
         if (ready != null) return ready
         val mine = CompletableDeferred<Result<BuildingCatalog>>()
-        val running =
+        val (cached, running) =
             synchronized(lock) {
-                val current = inflight
-                if (current == null) inflight = mine
-                current
+                val existing = if (isFresh) null else state.value.cached
+                val current = if (existing == null) inflight else null
+                if (existing == null && current == null) inflight = mine
+                existing to current
             }
-        return if (running == null) lead(mine, isFresh) else follow(running, isFresh)
+        return when {
+            cached != null -> cached
+            running == null -> lead(mine, isFresh)
+            else -> follow(running, isFresh)
+        }
     }
 
     private suspend fun follow(running: Running, isFresh: Boolean): BuildingCatalog {
@@ -183,19 +192,17 @@ public class BuildingCatalogRepository internal constructor(
         if (server != null) {
             val syncedAtMillis = nowMillis()
             val ready = file.withServerList(server)
-            downloaded.value = Downloaded(ready, syncedAtMillis)
-            cached = ready
+            state.value = CatalogState(downloaded = Downloaded(ready, syncedAtMillis))
             mine.complete(Result.success(ready))
             copy?.let { store -> copyOrNull("zapis") { store.save(server, Instant.ofEpochMilli(syncedAtMillis)) } }
-        } else if (downloaded.value == null) {
+        } else if (state.value.downloaded == null) {
             val restored = copy?.let { store -> copyOrNull("odczyt") { store.restore() } }
-            downloaded.value =
-                restored?.let { Downloaded(file.withServerList(it.value), it.syncedAt.toEpochMilli()) }
+            val downloaded = restored?.let { Downloaded(file.withServerList(it.value), it.syncedAt.toEpochMilli()) }
+            state.value = CatalogState(downloaded = downloaded, fallback = if (downloaded == null) file else null)
             source = if (restored != null) "kopia z bazy" else "plik"
         }
-        val result = downloaded.value?.catalog ?: file
+        val result = state.value.cached ?: file
         Timber.i("Katalog budynków: %s, %d budynków, %d ms", source, result.buildings.size, elapsedMillis(started))
-        cached = result
         return result
     }
 
@@ -212,6 +219,16 @@ public class BuildingCatalogRepository internal constructor(
 
     /** Katalog z serwera (albo z jego kopii w bazie) razem z chwilą pobrania listy: jedna wartość stanu. */
     private data class Downloaded(val catalog: BuildingCatalog, val syncedAtMillis: Long)
+
+    /** Jedno źródło bieżącego katalogu i chwili pobrania dla [current], [catalog], [catalogUpdates] i [syncedAt]. */
+    private data class CatalogState(
+        val downloaded: Downloaded? = null,
+        val fallback: BuildingCatalog? = null,
+    ) {
+        val cached: BuildingCatalog? get() = downloaded?.catalog ?: fallback
+
+        val syncedAt: Instant? get() = downloaded?.run { Instant.ofEpochMilli(syncedAtMillis) }
+    }
 }
 
 /** [BuildingCatalogRepository] na pliku [BUILDINGS_ASSET]; [listBuildings] to lista z serwera, a bez niej sam plik. */

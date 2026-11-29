@@ -19,7 +19,10 @@ import io.github.dostepnykampus.core.network.building.BuildingList
 import io.github.dostepnykampus.core.network.building.DetailLevel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -197,6 +200,65 @@ class BuildingCatalogCacheTest {
             val afterCancel = repository.catalog()
             assertEquals(listOf("A-2"), afterCancel.buildings.map { it.symbol }, "katalog po anulowaniu zapisu")
             assertEquals(1, calls.get(), "kolejne wywołanie nie pyta serwera drugi raz")
+        }
+    }
+
+    /**
+     * Wiersz: w trakcie zapisu nowej kopii z serwera `current()`, `catalog()`, `catalogUpdates()` i `syncedAt()`
+     *   widzą ten sam, nowy katalog.
+     *
+     * Wymagania: NFR-10
+     */
+    @Test
+    fun keepsCatalogAndSyncedAtConsistentDuringSave() {
+        val calls = AtomicInteger()
+        val savingSecond = CompletableDeferred<Unit>()
+        val allowSecondSave = CompletableDeferred<Unit>()
+        val blockingDao =
+            copyDao(
+                onSave = {
+                    if (calls.get() == 2) {
+                        savingSecond.complete(Unit)
+                        allowSecondSave.await()
+                    }
+                },
+            )
+        val repository =
+            BuildingCatalogRepository(
+                ioContext = EmptyCoroutineContext,
+                listBuildings = {
+                    val call = calls.incrementAndGet()
+                    listed("S-$call")
+                },
+                readGeoJson = { assetJson() },
+                serverCopy = blockingDao,
+                nowMillis = { calls.get().toLong() },
+            )
+        runBlocking {
+            repository.catalog()
+            val refreshed = async(start = CoroutineStart.UNDISPATCHED) { repository.refresh() }
+            try {
+                savingSecond.await()
+                assertEquals(Instant.ofEpochMilli(2L), repository.syncedAt(), "czas synchronizacji nowego katalogu")
+                assertEquals(
+                    listOf("S-2"),
+                    repository.current()?.buildings?.map { it.symbol },
+                    "current() w trakcie zapisu kopii",
+                )
+                assertEquals(
+                    listOf("S-2"),
+                    repository.catalog().buildings.map { it.symbol },
+                    "catalog() w trakcie zapisu kopii",
+                )
+                assertEquals(
+                    listOf("S-2"),
+                    repository.catalogUpdates().first().buildings.map { it.symbol },
+                    "catalogUpdates() w trakcie zapisu kopii",
+                )
+            } finally {
+                allowSecondSave.complete(Unit)
+            }
+            refreshed.await()
         }
     }
 
