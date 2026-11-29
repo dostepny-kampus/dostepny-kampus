@@ -134,6 +134,11 @@ internal class FloorPlanCopy(
 
     private fun lockFor(symbol: String): Mutex = locks.getOrPut(symbol) { Mutex() }
 
+    private suspend fun <T> withReadablePlan(symbol: String, fallback: T, readPlan: suspend () -> T): T =
+        lockFor(symbol).withLock {
+            if (isDamaged(symbol)) fallback else readPlan()
+        }
+
     private suspend fun store(symbol: String, plans: List<Pair<Floor, RoomList>>) {
         val syncedAt = now()
         withContext(ioContext) {
@@ -176,31 +181,31 @@ internal class FloorPlanCopy(
         return stop ?: PlanFetch.Plans(plans)
     }
 
-    override suspend fun floors(symbol: String): FloorList? = lockFor(symbol).withLock {
-        if (isDamaged(symbol)) return@withLock null
-        withContext(ioContext) { dao.floors(symbol) }.takeIf { it.isNotEmpty() }?.let { rows ->
-            FloorList(
-                source = rows.first().source,
-                floors = rows.map { Floor(id = it.floor, label = it.label, order = it.order) },
-            )
+    override suspend fun floors(symbol: String): FloorList? =
+        withReadablePlan(symbol, null) {
+            withContext(ioContext) { dao.floors(symbol) }.takeIf { it.isNotEmpty() }?.let { rows ->
+                FloorList(
+                    source = rows.first().source,
+                    floors = rows.map { Floor(id = it.floor, label = it.label, order = it.order) },
+                )
+            }
         }
-    }
 
-    override suspend fun rooms(symbol: String, floor: String): RoomList? = lockFor(symbol).withLock {
-        if (isDamaged(symbol)) return@withLock null
-        read[symbol to floor] ?: withContext(ioContext) {
-            dao.plan(building = symbol, floor = floor)?.toRoomList(dao.rooms(building = symbol, floor = floor))
-        }?.also { read[symbol to floor] = it }
-    }
+    override suspend fun rooms(symbol: String, floor: String): RoomList? =
+        withReadablePlan(symbol, null) {
+            read[symbol to floor] ?: withContext(ioContext) {
+                dao.plan(building = symbol, floor = floor)?.toRoomList(dao.rooms(building = symbol, floor = floor))
+            }?.also { read[symbol to floor] = it }
+        }
 
-    override suspend fun roomFacts(symbol: String): Map<String, List<RoomSummary>> = lockFor(symbol).withLock {
-        if (isDamaged(symbol)) return@withLock emptyMap()
-        val rows = withContext(ioContext) { dao.roomFacts(symbol) }
-        rows
-            .groupBy { it.floor }
-            .mapNotNull { (floor, floorRows) -> floorRows.toRoomSummaries()?.let { floor to it } }
-            .toMap()
-    }
+    override suspend fun roomFacts(symbol: String): Map<String, List<RoomSummary>> =
+        withReadablePlan(symbol, emptyMap()) {
+            val rows = withContext(ioContext) { dao.roomFacts(symbol) }
+            rows
+                .groupBy { it.floor }
+                .mapNotNull { (floor, floorRows) -> floorRows.toRoomSummaries()?.let { floor to it } }
+                .toMap()
+        }
 }
 
 private const val HTTP_OK = 200

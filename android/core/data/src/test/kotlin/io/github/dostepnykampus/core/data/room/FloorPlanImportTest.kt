@@ -16,15 +16,15 @@ import org.junit.jupiter.api.Test
 /** Import kolejki budynków szczegółowych z katalogu. Wymagania: BR-G3, NFR-48 */
 class FloorPlanImportTest {
     @Test
-    fun importsDetailedBuildingsOnceTheServerListIsAvailable() =
+    fun importsDetailedBuildings() =
         runBlocking {
             val plans = ImportLog()
             val initial = BuildingCatalog(buildings = emptyList(), entrances = emptyList(), attribution = "")
-            assertNull(importCatalogPlans(catalog = initial, plans = plans))
+            assertNull(importCatalogPlans(catalog = initial, plans = plans), "Brak listy oznacza ponowienie próby")
             val ready = initial.copy(detailed = setOf("C-13", "B-1"), hasServerList = true)
             val report = importCatalogPlans(catalog = ready, plans = plans)
-            assertEquals(listOf(listOf("B-1", "C-13")), plans.requests)
-            assertEquals(FloorPlanImportReport(listOf("B-1")), report)
+            assertEquals(listOf(listOf("B-1", "C-13")), plans.requests, "Import obejmuje tylko budynki szczegółowe")
+            assertEquals(FloorPlanImportReport(listOf("B-1")), report, "Raport wskazuje nieudane pobrania")
         }
 
     private class ImportLog : FloorPlans {

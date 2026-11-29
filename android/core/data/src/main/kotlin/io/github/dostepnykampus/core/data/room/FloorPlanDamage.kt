@@ -21,7 +21,8 @@ internal class FloorPlanDamage(private val dataStore: DataStore<Preferences>) {
     suspend fun set(symbol: String, isDamaged: Boolean) {
         dataStore.edit { preferences ->
             val symbols = preferences[DAMAGED].orEmpty()
-            if ((symbol in symbols) != isDamaged) {
+            val wasDamaged = symbol in symbols
+            if (wasDamaged != isDamaged) {
                 preferences[DAMAGED] = if (isDamaged) symbols + symbol else symbols - symbol
             }
         }

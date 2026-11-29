@@ -191,9 +191,10 @@ class FloorPlanCopyTest {
     private fun damageStore(): FloorPlanDamage {
         val stored = damage
         if (stored != null) return stored
-        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(storeJob)) {
-            temp.resolve("plany-pieter.preferences_pb")
-        }
+        val store =
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(storeJob)) {
+                temp.resolve("plany-pieter.preferences_pb")
+            }
         return FloorPlanDamage(store).also { damage = it }
     }
 
