@@ -31,11 +31,11 @@ import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflinePill
-import io.github.dostepnykampus.core.designsystem.StaffProblem
-import io.github.dostepnykampus.core.designsystem.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.marking.BarrierTypeField
 import io.github.dostepnykampus.core.designsystem.marking.SeverityChoice
+import io.github.dostepnykampus.core.designsystem.status.StaffProblem
+import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.submission.nameRes
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.feature.review.R

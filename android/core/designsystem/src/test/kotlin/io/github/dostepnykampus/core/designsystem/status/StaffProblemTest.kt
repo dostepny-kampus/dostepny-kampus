@@ -3,12 +3,20 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.core.designsystem
+package io.github.dostepnykampus.core.designsystem.status
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
+import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +60,16 @@ class StaffProblemTest {
         compose.onNodeWithText(FORBIDDEN).assertIsDisplayed()
         compose.onNodeWithText("Wróć do mapy").performClick()
         assertEquals("powrót do mapy bez uprawnień", 1, actions)
+    }
+
+    @Test
+    fun announcesOfflineProblem() {
+        show(StaffProblem.OFFLINE)
+        compose.onNodeWithText("Bez internetu").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        compose
+            .onNodeWithText(OFFLINE)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNode(hasClickAction()).assertHeightIsAtLeast(CeleDotyku.minimum)
     }
 
     private fun show(problem: StaffProblem) {

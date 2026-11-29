@@ -3,18 +3,24 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.core.designsystem
+package io.github.dostepnykampus.core.designsystem.status
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.R
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 
 /**
  * Stan wspólny ekranu roli pracowniczej, który potrzebuje serwera.
@@ -37,7 +43,8 @@ public enum class StaffProblem(
 }
 
 /**
- * Stan wspólny [problem]: nagłówek przy braku sieci, komunikat i przycisk czynności.
+ * Stan wspólny [problem]: nagłówek przy braku sieci, komunikat ogłaszany TalkBackowi bez przerywania osoby
+ * i kompaktowy przycisk obrysowany czynności.
  *
  * Tokeny: wcięcie [Odstepy.m], odstęp [Odstepy.s], nagłówek `titleMedium`, komunikat `bodyLarge`.
  *
@@ -48,8 +55,18 @@ public enum class StaffProblem(
 @Composable
 public fun StaffProblemMessage(problem: StaffProblem, onAction: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        problem.headline?.let { Text(stringResource(it), style = MaterialTheme.typography.titleMedium) }
-        Text(stringResource(problem.message), style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onAction) { Text(stringResource(problem.action)) }
+        problem.headline?.let { headline ->
+            Text(
+                text = stringResource(headline),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        Text(
+            text = stringResource(problem.message),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        OutlinedAction(onClick = onAction) { Text(stringResource(problem.action)) }
     }
 }
