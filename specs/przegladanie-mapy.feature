@@ -518,7 +518,8 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy instrukcja nie pojawia się sama
     Ale po otwarciu pomocy może ją obejrzeć ponownie
 
-  @US16.1 @aplikacja
+  # @do-zrobienia #4328: brak danych planów pięter PWr w repozytorium dla testów Androida.
+  @US16.1 @aplikacja @do-zrobienia
   Szablon scenariusza: Plan piętra w budynku szczegółowym
     Zakładając, że Odwiedzający otworzył kartę budynku <budynek>
     Jeżeli przy piętrze wybierze „Pokaż na planie”
