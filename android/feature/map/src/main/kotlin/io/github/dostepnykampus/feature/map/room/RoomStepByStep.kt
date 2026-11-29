@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +34,7 @@ import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
@@ -60,7 +60,7 @@ internal fun RoomStepByStep(room: OpenRoom, onDetails: ((RoomStepDetail) -> Unit
                 modifier = Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
-            TextButton(onClick = { room.onStepByStep(false) }, modifier = Modifier.heightIn(min = CeleDotyku.minimum)) {
+            TextAction(onClick = { room.onStepByStep(false) }) {
                 Text(stringResource(R.string.mapa_sala_wszystkie_kroki))
             }
         }

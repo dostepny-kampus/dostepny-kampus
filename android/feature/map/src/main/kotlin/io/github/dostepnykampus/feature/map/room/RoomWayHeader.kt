@@ -8,17 +8,15 @@ package io.github.dostepnykampus.feature.map.room
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
+import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.feature.map.R
 
 /**
@@ -40,7 +38,7 @@ internal fun RoomWayHeader(card: RoomCard, onStart: (() -> Unit)?) {
             modifier = Modifier.semantics { heading() },
         )
         if (onStart != null && card.stepCount > 0) {
-            TextButton(onClick = onStart, modifier = Modifier.heightIn(min = CeleDotyku.minimum)) {
+            TextAction(onClick = onStart) {
                 Text(stringResource(R.string.mapa_sala_pokaz_kroki))
             }
         }
