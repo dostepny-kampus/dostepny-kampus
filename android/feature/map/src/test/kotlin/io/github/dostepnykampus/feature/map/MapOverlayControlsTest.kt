@@ -232,7 +232,7 @@ class MapOverlayControlsTest {
     ) {
         DostepnyKampusTheme {
             MapOverlay(
-                camera = MapCamera(center = main.bounds.center, zoom = START_ZOOM),
+                camera = { MapCamera(center = main.bounds.center, zoom = START_ZOOM) },
                 hasControls = hasControls,
                 hasPanels = hasPanels,
                 dataDay = null,
