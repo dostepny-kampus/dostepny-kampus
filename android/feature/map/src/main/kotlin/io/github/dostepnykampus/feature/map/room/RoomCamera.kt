@@ -28,14 +28,48 @@ private const val REVEAL_MARGIN_DP = 16.0
 private const val HALF_TURN_DEGREES = 180.0
 
 /**
- * Ostatni widok mapy w spoczynku i sala dotknięta na planie, zapamiętane między czynnościami osoby. Dotknięcie
- * zostaje, aż zamknie się otwarta karta; karta otwiera się chwilę po dotknięciu, gdy czeka na drogę.
+ * Model kamery karty sali i znaku planu: zdarzenia mapy i czynności osoby wchodzą tu, a widok z chwili przed
+ * czynnością ([seen], [seenInset]) i wysokość karty z pierwszego pomiaru w czynności ([held]) wychodzą. Czynność
+ * to polecenie budynku albo dotknięcie znaku planu ([begin]). Dotknięcie sali na planie zostaje, aż zamknie się
+ * otwarta karta; karta otwiera się chwilę po dotknięciu, gdy czeka na drogę. Nie jest stanem kompozycji.
+ *
+ * Wymagania: US18.1, US18.2, US16.1, US2.8, NFR-56
  */
-internal class RoomMemory {
-    var idle: MapCamera? = null
-    var inset = MapInset()
-    var tapped: String? = null
+internal class RoomCameraModel {
+    /** Widok i plan z chwili przed bieżącą czynnością; `null`, gdy mapa jeszcze nie stała. */
+    var seen: SeenPlan? = null
+        private set
+
+    /** Dopełnienie kamery z chwili przed bieżącą czynnością. */
+    var seenInset = MapInset()
+        private set
+
+    /** Wysokość karty albo arkusza z pierwszego niezerowego pomiaru w bieżącej czynności, w pikselach. */
+    var held = 0
+        private set
+
+    private var idle: MapCamera? = null
+    private var inset = MapInset()
+    private var tapped: String? = null
     private var isOpen = false
+    private var act: Any? = NO_ACT
+
+    /**
+     * Czynność [next] (polecenie budynku i znak planu) przy planie [plan]: nowa czynność zapisuje widok
+     * i dopełnienie z tej chwili i zaczyna pomiar karty od nowa; ta sama nic nie zmienia.
+     */
+    fun begin(next: Any?, plan: String?) {
+        if (next == act) return
+        act = next
+        seen = idle?.let { SeenPlan(camera = it, plan = plan) }
+        seenInset = inset
+        held = 0
+    }
+
+    /** Pomiar karty albo arkusza [cover] w pikselach; zostaje pierwszy niezerowy w czynności. */
+    fun measure(cover: Int) {
+        held = held.heldWith(cover = cover)
+    }
 
     /** Scena [scene] pokazuje dotknięte na planie: arkusz znaku planu albo kartę dotkniętej sali bez kroku. */
     fun isTouched(scene: RoomScene): Boolean =
@@ -45,6 +79,26 @@ internal class RoomMemory {
     fun follow(isOpenNow: Boolean) {
         if (isOpen && !isOpenNow) tapped = null
         isOpen = isOpenNow
+    }
+
+    /** Sala [roomId] dotknięta na planie. */
+    fun tap(roomId: String) {
+        tapped = roomId
+    }
+
+    /** Mapa stanęła po geście w widoku [view]. */
+    fun idle(view: MapCamera) {
+        idle = view
+    }
+
+    /** Mapa dostała od aplikacji widok [view] z dopełnieniem kamery [inset]. */
+    fun shown(view: MapCamera, inset: MapInset) {
+        idle = view
+        this.inset = inset
+    }
+
+    private companion object {
+        val NO_ACT = Any()
     }
 }
 
@@ -70,7 +124,7 @@ internal class RoomView(
     private val kept: Int,
     val mapCover: Dp,
     private val touch: PlanTouch,
-    private val memory: RoomMemory,
+    private val model: RoomCameraModel,
 ) {
     /** Dół mapy zasłonięty kartą albo arkuszem dla dopełnienia kamery w pikselach. */
     val cover: Int get() = kept
@@ -89,19 +143,18 @@ internal class RoomView(
 
     /** Mapa stanęła po geście w widoku [view]. */
     fun onIdle(view: MapCamera) {
-        memory.idle = view
+        model.idle(view)
     }
 
     /** Mapa dostała od aplikacji widok [view] z dopełnieniem kamery [inset]. */
     fun onShown(view: MapCamera, inset: MapInset) {
-        memory.idle = view
-        memory.inset = inset
+        model.shown(view, inset)
     }
 
     /** Otwarcie przez [open] sali dotkniętej na planie; ta sala nie rusza potem kamery. */
     fun tapped(open: (FoundRoom) -> Unit): (FoundRoom) -> Unit =
         { found ->
-            memory.tapped = found.room.id
+            model.tap(found.room.id)
             open(found)
         }
 }
@@ -128,15 +181,14 @@ internal data class RoomScene(val room: OpenRoom?, val isOnMap: Boolean, val pla
 internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPanel, height: Int): RoomView {
     val (room, isOnMap, plan) = scene
     val isSign = scene.sign != null
-    val memory = remember { RoomMemory() }
-    val act = (focus as? MapFocus.Building)?.command to scene.sign
-    val seen = remember(act) { memory.idle?.let { SeenPlan(camera = it, plan = plan?.building) } }
-    val seenInset = remember(act) { memory.inset }
-    val held = remember(act) { IntArray(1) }
-    held[0] = held[0].heldWith(cover = panel.cover.takeIf { isSign } ?: panel.wayCover)
-    memory.follow(isOpenNow = room != null)
-    val kept = if (isOnMap || isSign) held[0] else panel.cover
-    val isTouched = memory.isTouched(scene)
+    val model = remember { RoomCameraModel() }
+    model.begin(next = (focus as? MapFocus.Building)?.command to scene.sign, plan = plan?.building)
+    model.measure(cover = panel.cover.takeIf { isSign } ?: panel.wayCover)
+    model.follow(isOpenNow = room != null)
+    val seen = model.seen
+    val seenInset = model.seenInset
+    val kept = if (isOnMap || isSign) model.held else panel.cover
+    val isTouched = model.isTouched(scene)
     val density = LocalDensity.current
     val keptDp = with(density) { kept.toDp() }
     val screen = density.tapScreen(map = with(density) { height.toDp() }, inset = seenInset, card = keptDp)
@@ -144,7 +196,7 @@ internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPane
     val searched = room?.cameraForRoom(isRoomOnMap = isOnMap, cover = keptDp, seen = seen, isTapped = isTouched)
     val mapCover = with(density) { panel.cover.toDp() }.takeIf { isOnMap } ?: 0.dp
     val touch = PlanTouch(isJump = tap?.isJump == true, held = seenInset.takeIf { isTouched }, isSign = isSign)
-    return RoomView(camera = tap?.camera ?: searched, kept = kept, mapCover = mapCover, touch = touch, memory = memory)
+    return RoomView(camera = tap?.camera ?: searched, kept = kept, mapCover = mapCover, touch = touch, model = model)
 }
 
 /**
