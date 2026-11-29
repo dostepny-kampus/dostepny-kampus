@@ -116,8 +116,7 @@ Funkcja: Budynki podstawowe i miejsca poza budynkiem
   @BR-G3
   Reguła: Nieudany import planów nie psuje pozostałych budynków
 
-    # brak kodu: import nie toleruje uszkodzonych planów i nie ma raportu importu: #3665
-    @US16.2 @aplikacja @do-zrobienia
+    @US16.2 @aplikacja
     Scenariusz: Budynek z uszkodzonymi danymi planów działa jako budynek podstawowy
       Zakładając, że dane planów pięter budynku B-1 są uszkodzone
       Jeżeli import planów pięter się zakończy
