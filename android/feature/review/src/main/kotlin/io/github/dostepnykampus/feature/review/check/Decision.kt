@@ -6,18 +6,13 @@
 package io.github.dostepnykampus.feature.review.check
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -25,11 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.SectionTitle
@@ -37,6 +29,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
 import io.github.dostepnykampus.core.model.review.RejectionReasons
 import io.github.dostepnykampus.core.model.review.SimilarSubmission
 import io.github.dostepnykampus.core.model.submission.BarrierType
@@ -176,22 +169,8 @@ private fun Earlier(similar: SimilarReports, chosen: String?, onChoose: (String)
 
 @Composable
 private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose: () -> Unit) {
-    OutlinedCard(
-        modifier = Modifier.fillMaxWidth().selectable(selected = isChosen, role = Role.RadioButton, onClick = onChoose),
-        border =
-            BorderStroke(
-                width = if (isChosen) Obramowania.wybrane else Obramowania.ramka,
-                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
-            ),
-    ) {
-        Row(modifier = Modifier.padding(Odstepy.m), verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = isChosen, onClick = null)
-            Text(
-                text = label,
-                modifier = Modifier.padding(start = Odstepy.s),
-                fontWeight = Typografia.wyroznienieWaga,
-            )
-        }
+    ChoiceOption(isChosen = isChosen, onChoose = onChoose, isError = isError) {
+        Text(text = label, fontWeight = Typografia.wyroznienieWaga)
     }
 }
 

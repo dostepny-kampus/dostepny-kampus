@@ -5,35 +5,27 @@
  */
 package io.github.dostepnykampus.feature.inspection.invitation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.SectionTitle
@@ -43,6 +35,7 @@ import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
+import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.model.StaffRole
@@ -201,22 +194,11 @@ private fun Roles(chosen: StaffRole?, isMissing: Boolean, onChoose: (StaffRole) 
 
 @Composable
 private fun RoleOption(role: StaffRole, isChosen: Boolean, isMissing: Boolean, onClick: () -> Unit) {
-    OutlinedCard(
-        modifier = Modifier.fillMaxWidth().selectable(selected = isChosen, role = Role.RadioButton, onClick = onClick),
-        border =
-            BorderStroke(
-                width = if (isChosen) Obramowania.wybrane else Obramowania.ramka,
-                color = if (isMissing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
-            ),
-    ) {
-        Row(modifier = Modifier.padding(Odstepy.m), verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = isChosen, onClick = null)
-            Text(
-                text = stringResource(nameOf(role)),
-                modifier = Modifier.padding(start = Odstepy.s),
-                fontWeight = Typografia.wyroznienieWaga,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+    ChoiceOption(isChosen = isChosen, onChoose = onClick, isError = isMissing) {
+        Text(
+            text = stringResource(nameOf(role)),
+            fontWeight = Typografia.wyroznienieWaga,
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }

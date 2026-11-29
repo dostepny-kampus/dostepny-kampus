@@ -5,33 +5,26 @@
  */
 package io.github.dostepnykampus.feature.capture.report.marking
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupFrame
+import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.designsystem.marking.barrierPlace
@@ -137,24 +130,20 @@ private fun MarkingOption(
     isError: Boolean,
     onChoose: () -> Unit,
 ) {
-    OutlinedCard(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = CeleDotyku.przycisk)
-                .selectable(selected = isChosen, role = Role.RadioButton, onClick = onChoose),
-        border =
-            BorderStroke(
-                width = if (isChosen) Obramowania.wybrane else Obramowania.ramka,
-                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
-            ),
-    ) {
-        Column(modifier = Modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.xs)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = isChosen, onClick = null)
-                MarkingSign(marking = option, modifier = Modifier.padding(start = Odstepy.s))
+    ChoiceOption(
+        isChosen = isChosen,
+        onChoose = onChoose,
+        modifier = Modifier.heightIn(min = CeleDotyku.przycisk),
+        isError = isError,
+        details = {
+            if (isConfirming) {
+                Text(
+                    text = stringResource(R.string.zmiana_oznaczenia_potwierdzasz),
+                    modifier = Modifier.padding(top = Odstepy.xs),
+                )
             }
-            if (isConfirming) Text(stringResource(R.string.zmiana_oznaczenia_potwierdzasz))
-        }
+        },
+    ) {
+        MarkingSign(marking = option)
     }
 }
