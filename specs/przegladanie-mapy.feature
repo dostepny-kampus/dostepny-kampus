@@ -321,14 +321,14 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | 16           | znaku wejścia nie widać    | w punkcie wejścia                                             |
       | 18           | znak wejścia jest widoczny | tuż obok znaku wejścia, na zewnątrz ściany, i oba się stykają |
 
-  # @do-zrobienia #4298: legenda nie objaśnia „brak danych” i nie ma kroków mapy po przybliżeniu.
+  # @do-zrobienia #3494: pochylni nie ma jeszcze na mapie; legendę sprawdza test częściowy.
   @US1.4 @aplikacja @do-zrobienia
   Scenariusz: Mapa pokazuje wejścia i ścieżki, a legenda objaśnia znaki słowem
     Zakładając, że Gość niezalogowany ma otwartą mapę kampusu przy budynku A-1
     Jeżeli przybliży mapę
     Wtedy widzi wejścia budynku A-1 ze znakiem oznaczenia
     Oraz widzi ścieżki dostosowane i pochylnie
-    Oraz legenda objaśnia słowem każdy znak, także „brak danych”
+    Oraz legenda objaśnia słowem każdy znak, także „Wejście bez danych”
 
   @US1.5 @US2.5 @BR-14 @BR-17 @aplikacja
   Scenariusz: Dotknięcie znaku bariery pokazuje jej opis z miejscem
@@ -354,12 +354,11 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Jeżeli Gość niezalogowany otworzy kartę budynku B-8
     Wtedy skrót faktów nie ma pozycji „Winda”
 
-  # @do-zrobienia #4299: stan pusty barier ma zdanie inne niż w scenariuszu.
-  @US2.4 @BR-6 @aplikacja @do-zrobienia
+  @US2.4 @BR-6 @aplikacja
   Scenariusz: Karta budynku bez zgłoszeń przyjętych nie sugeruje braku barier
     Zakładając, że budynek C-13 nie ma zgłoszeń przyjętych
     Jeżeli Gość niezalogowany otworzy kartę budynku C-13
-    Wtedy widzi zdanie, że nikt jeszcze nie zgłosił tu sprawdzonej bariery
+    Wtedy w grupie „Bariery w budynku” widzi „Brak zgłoszonych barier” i zdanie „Bariera pojawi się tutaj, gdy ktoś ją zgłosi i zostanie sprawdzona.”
     Ale karta nie mówi, że w budynku nie ma barier
 
   @US2.7 @aplikacja

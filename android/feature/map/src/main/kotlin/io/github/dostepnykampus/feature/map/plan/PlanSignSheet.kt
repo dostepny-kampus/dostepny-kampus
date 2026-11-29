@@ -103,4 +103,5 @@ private val PLAN_REPORT_BUTTONS =
         RoomCategory.STAIRCASE to R.string.mapa_zglos_schody,
     )
 
-private fun String.lowercaseFirst(): String = replaceFirstChar { it.lowercase(Locale.forLanguageTag("pl")) }
+/** Tekst z małą pierwszą literą, np. piętro w zdaniu czytanym przez TalkBack. */
+internal fun String.lowercaseFirst(): String = replaceFirstChar { it.lowercase(Locale.forLanguageTag("pl")) }

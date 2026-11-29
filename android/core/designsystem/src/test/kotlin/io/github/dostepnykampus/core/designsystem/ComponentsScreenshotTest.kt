@@ -87,7 +87,7 @@ class ComponentsScreenshotTest {
                         text = "Pokaż na mapie",
                         onClick = {},
                         modifier = Modifier.weight(2f),
-                        kind = PinnedButtonKind.Tonal,
+                        kind = PinnedButtonKind.Outlined,
                     )
                 }
                 PinnedActionBar(modifier = Modifier.padding(top = Odstepy.l)) {

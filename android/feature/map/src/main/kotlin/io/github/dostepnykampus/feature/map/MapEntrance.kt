@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -17,10 +18,13 @@ import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
+import io.github.dostepnykampus.feature.map.campus.SelectedPlanSign
+import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selectedEntrance
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.spokenEntranceTitle
+import io.github.dostepnykampus.feature.map.plan.PlanSignDescription
 
 /**
  * Wejście [entrance] z [catalog] jako zaznaczenie na mapie; `null` bez katalogu, bez wejścia albo gdy katalog go
@@ -121,4 +125,17 @@ internal fun EntranceDescription(chosen: SelectedEntrance) {
     val label = spokenEntranceTitle(chosen.label, isFromData = chosen.isLabelFromData)
     val text = stringResource(R.string.mapa_zaznaczone_wejscie, label, chosen.buildingSymbol)
     Spacer(Modifier.fillMaxSize().semantics { contentDescription = text })
+}
+
+/**
+ * Węzły TalkBack zaznaczonych punktów: wejścia [entrance] i znaku [sign] na planie [plan]; bez zaznaczenia nic.
+ *
+ * Wymagania: NFR-18
+ */
+@Composable
+internal fun ChosenPointDescription(entrance: SelectedEntrance?, plan: ShownPlan?, sign: SelectedPlanSign?) {
+    Box(Modifier.fillMaxSize()) {
+        if (entrance != null) EntranceDescription(entrance)
+        if (plan != null && sign != null) PlanSignDescription(plan, sign)
+    }
 }

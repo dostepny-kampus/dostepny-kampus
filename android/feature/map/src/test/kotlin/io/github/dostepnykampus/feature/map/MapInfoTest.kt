@@ -74,6 +74,8 @@ class MapInfoTest {
      * Arkusz „Legenda” objaśnia każdy znak mapy słowem, także oba poziomy budynków i znaki barier; znaki wejść
      * i barier różnią się kształtem. Na końcu są „Źródła danych” z licencją i dniem stanu danych, a „Zamknij”
      * zamyka arkusz.
+     * Scenariusz (częściowo): przegladanie-mapy.feature: Mapa pokazuje wejścia i ścieżki, a legenda objaśnia znaki
+     *   słowem
      *
      * Wymagania: US1.4, US16.1, NFR-21, NFR-37, NFR-40, NFR-53, US1.3
      */

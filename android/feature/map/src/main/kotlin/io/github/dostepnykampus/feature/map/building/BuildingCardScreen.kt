@@ -284,7 +284,12 @@ private fun ColumnScope.BuildingFacts(
     }
     common?.let { AssessmentLine(it) }
     EvacuationExits(card)
-    BarriersGroup(card, onReportRemoval, onReplaceBarrier)
+    BarriersGroup(
+        card = card,
+        onReport = onReport,
+        onReportRemoval = onReportRemoval,
+        onReplaceBarrier = onReplaceBarrier,
+    )
     card.floors?.let { LiftToiletGroup(it) }
     FloorsGroup(facts = card.floors, isBasic = card.isBasic, onShowPlan = onShowPlan)
     onMarkFloors?.let { onMark ->

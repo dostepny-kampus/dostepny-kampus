@@ -78,6 +78,24 @@ class BuildingCardBarriersTest {
     }
 
     /**
+     * Wiersz: stan pusty grupy „Bariery w budynku” → przycisk „Zgłoś barierę” otwiera zgłoszenie z karty budynku A-1.
+     *
+     * Wymagania: US2.4, US4
+     */
+    @Test
+    fun reportsFromEmptyState() {
+        var reports = 0
+        show(barriers = emptyList(), onReport = { reports++ })
+
+        compose
+            .onNodeWithText("Zgłoś barierę")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        assertEquals("„Zgłoś barierę” w stanie pustym otwiera zgłoszenie karty budynku", 1, reports)
+    }
+
+    /**
      * Wiersz: telefon bez danych o barierach → karta nie ma grupy „Bariery w budynku” ani stanu pustego.
      * Scenariusz (częściowo): przegladanie-mapy.feature: Bez danych o barierach lista i karta budynku nic o barierach
      *   nie mówią
@@ -156,6 +174,7 @@ class BuildingCardBarriersTest {
     private fun show(
         barriers: List<AcceptedBarrier>?,
         ownBarrierIds: Set<String> = emptySet(),
+        onReport: () -> Unit = {},
         onReplaceBarrier: ((String) -> Unit)? = null,
         onReportRemoval: ((String) -> Unit)? = null,
     ) {
@@ -178,7 +197,7 @@ class BuildingCardBarriersTest {
                     onShowOnMap = {},
                     onBack = {},
                     onClose = {},
-                    onReport = {},
+                    onReport = onReport,
                     onRetry = {},
                     onReportRemoval = onReportRemoval,
                     onReplaceBarrier = onReplaceBarrier,

@@ -40,15 +40,13 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | --- | --- | --- |
 | [![Brak wyniku: pole z wpisanym C-31, pod nim komunikat „Nie znaleźliśmy budynku „C-31”.”, rada „Sprawdź zapis, np. C-13, albo wybierz budynek z listy.” i przycisk Pokaż listę nad mapą](obrazy/m-v1-mapa-pusty-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-pusty-jasny.webp) | [![Ten sam komunikat o braku wyniku w motywie ciemnym](obrazy/m-v1-mapa-pusty-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-pusty-ciemny.webp) | [![Ten sam komunikat przy czcionce 200%: tekst w kilku wierszach, przycisk Pokaż listę pod nim, mapa niżej](obrazy/m-v1-mapa-pusty-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-pusty-jasny-200.webp) |
 
-### V1: arkusz bariery po dotknięciu znaku
+### V1: arkusz bariery po dotknięciu znaku {#v1-arkusz-bariery}
 
-Poniższe obrazy pokazują zaznaczenie sprzed [wspólnej zasady pinezki](../wymagania-ekranow.md#zaznaczenie-na-mapie).
-
-`m-v1-mapa-bariera` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-bariera-na-mapie)
+`m-v1-mapa-bariera` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-bariera-na-mapie) · [zaznaczenie na mapie](../wymagania-ekranow.md#zaznaczenie-na-mapie)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Po dotknięciu znaku bariery: na mapie wybrany znak Blokada, pod mapą arkusz z czerwonym znakiem Blokada i pogrubionym słowem Blokada obok, bez ramki, przyciskiem Zamknij, wierszem Budynek A-1, tytułem Schody przy wejściu, miejscem A-1 Gmach Główny · Wejście Cesarskie, parter, datą Sprawdzone 14.10.2026 i rysunkiem schodów](obrazy/m-v1-mapa-bariera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-jasny.webp) | [![Ten sam arkusz bariery w motywie ciemnym: rysunek schodów w ciemnych tonach](obrazy/m-v1-mapa-bariera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-ciemny.webp) | [![Ten sam arkusz bariery przy czcionce 200%: nagłówek z polem zostaje, przycisk Zamknij w osobnym wierszu nad słowem Blokada, wiersz Budynek A-1 bez ikony budynku, tekst bariery w kilku wierszach, rysunek niżej w przewijanym arkuszu](obrazy/m-v1-mapa-bariera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-jasny-200.webp) |
+| [![Na mapie A-1 pinezka wskazuje czerwony znak blokady, pod którym jest podpis Schody przy wejściu. Arkusz pokazuje status Blokada, budynek A-1, rodzaj bariery oraz datę sprawdzenia](obrazy/m-v1-mapa-bariera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-jasny.webp) | [![W motywie ciemnym jasna pinezka wskazuje znak blokady z podpisem Schody przy wejściu. Pod mapą ciemny arkusz bariery](obrazy/m-v1-mapa-bariera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-ciemny.webp) | [![Przy czcionce 200% na mapie widać pinezkę z podpisem Schody przy wejściu. W arkuszu przycisk Zamknij jest nad statusem Blokada](obrazy/m-v1-mapa-bariera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-jasny-200.webp) |
 
 ### V1: arkusz wejścia po dotknięciu znaku {#v1-arkusz-wejscia}
 
@@ -99,6 +97,16 @@ Poniższe obrazy pokazują plan sprzed [wspólnej zasady pinezki](../wymagania-e
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
 | [![Plan 2 piętra A-1 z kolumną pięter 3, 2, 1, 0 i −1. Pod mapą arkusz Winda z przyciskiem Zamknij, wierszem Budynek A-1, osobnym wierszem 2 piętro, klatkami C i D, listą pięter windy i przyciskiem Zgłoś barierę przy windzie](obrazy/m-v1-mapa-plan-winda-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-plan-winda-jasny.webp) | [![Ten sam arkusz windy w motywie ciemnym](obrazy/m-v1-mapa-plan-winda-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-plan-winda-ciemny.webp) | [![Arkusz windy przy czcionce 200% na cały ekran: u góry Wstecz, niżej Winda, wiersz Budynek A-1, piętro, klatki, piętra windy i przycisk Zgłoś barierę przy windzie](obrazy/m-v1-mapa-plan-winda-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-plan-winda-jasny-200.webp) |
+
+### V1: toaleta dostosowana na planie {#v1-toaleta-na-planie}
+
+`m-v1-mapa-plan-toaleta` · [zaznaczenie na mapie](../wymagania-ekranow.md#zaznaczenie-na-mapie) · US16.1, NFR-17
+
+Zrzuty pokazują przykładowy plan piętra A-1.
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Zaznaczona toaleta dostosowana na przykładowym planie piętra A-1. Przy znaku jest pinezka z podpisem Toaleta dostosowana, a pod mapą arkusz toalety](obrazy/m-v1-mapa-plan-toaleta-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-plan-toaleta-jasny.webp) | [![Pinezka z podpisem Toaleta dostosowana przy znaku na ciemnym planie, pod mapą ciemny arkusz toalety](obrazy/m-v1-mapa-plan-toaleta-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-plan-toaleta-ciemny.webp) | [![Pinezka z podpisem Toaleta dostosowana na planie widocznym nad arkuszem przy czcionce 200%](obrazy/m-v1-mapa-plan-toaleta-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-plan-toaleta-jasny-200.webp) |
 
 ### V1: bariery na planie
 

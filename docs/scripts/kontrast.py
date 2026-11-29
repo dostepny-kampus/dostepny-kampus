@@ -1,7 +1,7 @@
 # Dostępny Kampus
 # Author: Vladyslav Yevkov
 # Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
-"""Dostępny Kampus — kontrola tokenów wizualnych (kontrast WCAG 2.1, daltonizm, typografia, wymiary) i tabele strony tokenów. Version: 0.1.0."""
+"""Dostępny Kampus — kontrola tokenów wizualnych (kontrast WCAG 2.1, daltonizm, typografia, wymiary) i tabele strony tokenów. Version: 0.2.0."""
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ from check_ids import aligned_table, updated_content, wrap_block
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_TOKENS = REPO / "docs" / "ux" / "tokeny.yml"
 THEMES = (("jasny", "Jasny"), ("ciemny", "Ciemny"))
+# Sekcje z parami kontrastu: `kontrast.pary` na rolach `kolory` i `mapa.pary` na barwach `mapa.kolory`.
+UI_SECTION, MAP_SECTION = "kontrast", "mapa"
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 # Najniższe progi z NFR-16 (WCAG 1.4.3 i 1.4.11): progu w tokeny.yml nie wolno ustawić niżej.
 NFR_MINIMUM = {"tekst": 4.5, "komponent": 3.0}
@@ -54,6 +56,7 @@ class TokenError(Exception):
 class PairResult:
     """Wynik jednej pary w jednym motywie: kontrast zwykły i najniższy po symulacji daltonizmu."""
 
+    section: str
     theme: str
     color: str
     background: str
@@ -166,22 +169,47 @@ def check_thresholds(thresholds: dict[str, Any]) -> list[str]:
     return errors
 
 
-def evaluate_pairs(tokens: dict[str, Any]) -> tuple[list[PairResult], list[str]]:
-    """Zwraca wyniki wszystkich par w obu motywach oraz błędy definicji par (nieznana rola albo rodzaj)."""
-    colors = require(tokens, "kolory", "pliku")
-    section = require(tokens, "kontrast", "pliku")
-    thresholds = require(section, "progi", "kontrast")
+def evaluate_section(
+    section: str, colors: dict[str, Any], pairs: list[dict[str, Any]], thresholds: dict[str, Any]
+) -> tuple[list[PairResult], list[str]]:
+    """Zwraca wyniki par sekcji `section` w obu motywach oraz błędy definicji par (nieznana barwa albo rodzaj)."""
     results, errors = [], []
-    for index, pair in enumerate(require(section, "pary", "kontrast"), start=1):
+    for index, pair in enumerate(pairs, start=1):
         fg, bg, kind = pair.get("kolor"), pair.get("tlo"), pair.get("rodzaj")
         unknown = [name for name in (fg, bg) if name not in colors]
         if unknown or kind not in thresholds:
-            errors.append(f"para {index}: nieznana rola {unknown} albo rodzaj {kind!r}")
+            errors.append(f"{section}: para {index}: nieznana rola {unknown} albo rodzaj {kind!r}")
             continue
         for theme, _ in THEMES:
             c, b = colors[fg][theme], colors[bg][theme]
-            results.append(PairResult(theme, fg, bg, kind, float(thresholds[kind]), contrast(c, b), simulated_contrast(c, b)))
+            results.append(PairResult(section, theme, fg, bg, kind, float(thresholds[kind]), contrast(c, b), simulated_contrast(c, b)))
     return results, errors
+
+
+def evaluate_pairs(tokens: dict[str, Any]) -> tuple[list[PairResult], list[str]]:
+    """Zwraca wyniki par interfejsu i mapy w obu motywach oraz błędy definicji par. Mapa ma progi z `kontrast.progi`."""
+    section = require(tokens, UI_SECTION, "pliku")
+    thresholds = require(section, "progi", UI_SECTION)
+    results, errors = evaluate_section(UI_SECTION, require(tokens, "kolory", "pliku"), require(section, "pary", UI_SECTION), thresholds)
+    if MAP_SECTION in tokens:
+        mapa = tokens[MAP_SECTION]
+        map_results, map_errors = evaluate_section(MAP_SECTION, require(mapa, "kolory", MAP_SECTION), require(mapa, "pary", MAP_SECTION), thresholds)
+        results, errors = results + map_results, errors + map_errors
+    return results, errors
+
+
+def unpaired_colors(tokens: dict[str, Any]) -> list[str]:
+    """Zwraca błędy barw bez pary: każda rola `kolory` i każda barwa `mapa.kolory` spoza `mapa.bez_pary` jest w parze."""
+    sections = [("rola", tokens["kolory"], tokens[UI_SECTION]["pary"], [])]
+    if MAP_SECTION in tokens:
+        mapa = tokens[MAP_SECTION]
+        sections.append(("barwa mapy", mapa["kolory"], mapa["pary"], mapa.get("bez_pary", [])))
+    errors = []
+    for label, colors, pairs, exempt in sections:
+        used = {name for pair in pairs for name in (pair.get("kolor"), pair.get("tlo"))}
+        errors += [f"{label} {name} z `bez_pary` nie występuje w kolorach" for name in exempt if name not in colors]
+        errors += [f"{label} {name} nie występuje w żadnej parze kontrastu" for name in colors if name not in used | set(exempt)]
+    return errors
 
 
 def check_typography(typography: dict[str, Any]) -> list[str]:
@@ -227,7 +255,7 @@ def color_rows(tokens: dict[str, Any]) -> list[list[str]]:
 
 def contrast_rows(tokens: dict[str, Any], results: list[PairResult]) -> list[list[str]]:
     """Zwraca wiersze tabeli kontrastu: para, zastosowanie, próg, wyniki w obu motywach (zwykły i po symulacji)."""
-    by_key = {(r.theme, r.color, r.background, r.kind): r for r in results}
+    by_key = {(r.theme, r.color, r.background, r.kind): r for r in results if r.section == UI_SECTION}
     rows = []
     for pair in tokens["kontrast"]["pary"]:
         cells = [f"`{pair['kolor']}` na `{pair['tlo']}`", pair["gdzie"], "≥ " + fmt_number(tokens["kontrast"]["progi"][pair["rodzaj"]]) + ":1"]
@@ -337,25 +365,26 @@ def render_blocks(tokens: dict[str, Any], results: list[PairResult]) -> dict[str
 
 def print_results(results: list[PairResult]) -> None:
     """Wypisuje tabelę wyników par: motyw, para, rodzaj, próg, kontrast zwykły, po symulacji, wynik."""
-    print(f"{'Motyw':7} {'Para':36} {'Rodzaj':9} {'Próg':>6} {'Zwykły':>8} {'P/D':>8}  Wynik")
+    print(f"{'Sekcja':8} {'Motyw':7} {'Para':44} {'Rodzaj':9} {'Próg':>6} {'Zwykły':>8} {'P/D':>8}  Wynik")
     for r in results:
         pair = f"{r.color} na {r.background}"
         status = "PASS" if r.ok else "FAIL"
-        print(f"{r.theme:7} {pair:36} {r.kind:9} {r.threshold:>6.1f} {floor2(r.normal):>8.2f} {floor2(r.simulated):>8.2f}  {status}")
+        print(f"{r.section:8} {r.theme:7} {pair:44} {r.kind:9} {r.threshold:>6.1f} {floor2(r.normal):>8.2f} {floor2(r.simulated):>8.2f}  {status}")
 
 
 def check_all(tokens: dict[str, Any]) -> tuple[list[PairResult], list[str]]:
     """Wykonuje wszystkie kontrole tokenów i zwraca wyniki par oraz listę błędów (pusta, gdy wszystko spełnia progi)."""
     errors = check_colors(require(tokens, "kolory", "pliku"))
+    if MAP_SECTION in tokens:
+        errors += [f"mapa: {error}" for error in check_colors(require(tokens[MAP_SECTION], "kolory", MAP_SECTION))]
     errors += check_thresholds(require(require(tokens, "kontrast", "pliku"), "progi", "kontrast"))
     if errors:
         return [], errors
     results, pair_errors = evaluate_pairs(tokens)
     errors += pair_errors
-    used = {name for pair in tokens["kontrast"]["pary"] for name in (pair.get("kolor"), pair.get("tlo"))}
-    errors += [f"rola {role} nie występuje w żadnej parze kontrastu" for role in tokens["kolory"] if role not in used]
+    errors += unpaired_colors(tokens)
     errors += [
-        f"kontrast {r.theme}: {r.color} na {r.background} = {fmt_ratio(r.worst)} < {fmt_number(r.threshold)}:1 ({r.kind})"
+        f"kontrast {r.section} {r.theme}: {r.color} na {r.background} = {fmt_ratio(r.worst)} < {fmt_number(r.threshold)}:1 ({r.kind})"
         for r in results
         if not r.ok
     ]
@@ -405,7 +434,7 @@ def main(argv: list[str] | None = None) -> int:
         print_results(results)
     for error in errors:
         print(f"kontrast: BŁĄD: {error}")
-    print(f"kontrast: par {len(results) // len(THEMES)} × {len(THEMES)} motywy, błędów {len(errors)}")
+    print(f"kontrast: par {len(results) // len(THEMES)} (z mapą) × {len(THEMES)} motywy, błędów {len(errors)}")
     if errors:
         return 1
     blocks = render_blocks(tokens, results)

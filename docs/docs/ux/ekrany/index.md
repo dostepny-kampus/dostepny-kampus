@@ -20,6 +20,9 @@ Obrazy jasne i ciemne mają 780 px szerokości, czyli ekran 390 dp w skali 2. Ob
 | Zespół w terenie | C1–C7 pomiar pozycji, formularze i przeglądy | poniższe sekcje (`C1–C7`) |
 | Weryfikacja i koordynacja | R1–R2 kolejka sprawdzenia, K1–K3 inwentaryzacja i eksport | poniższe sekcje (`R1–K3`) |
 
+Na mapie V1 podpis pinezki wskazuje typ wybranej bariery ([„Schody przy wejściu”](odwiedzajacy.md#v1-arkusz-bariery))
+albo nazwę wybranego obiektu na planie ([„Toaleta dostosowana”](odwiedzajacy.md#v1-toaleta-na-planie)).
+
 ## C1 Pomiar pozycji
 
 Wymagania: [C1 Pomiar pozycji](../wymagania-ekranow.md#c1-pomiar-pozycji). Nagłówek w aplikacji: „Zmierz i zgłoś barierę”.
@@ -295,7 +298,7 @@ Wymagania: [C5 Piętra obejrzane](../wymagania-ekranow.md#c5-pietra-obejrzane). 
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Widok Koordynatora: A-1 i Obejrzane piętra: 4 z 5, karty pięter z ramką, w każdej Znacznik: Zbierający, Autor 14 albo Autor 9 i przycisk obrysowany Cofnij znacznik, przy 2 piętrze pytanie Cofnąć znacznik piętra 2? Postęp budynku się zmniejszy, a znacznik postawi ponownie tylko Zbierający, z przyciskami Cofnij znacznik i Zostaw znacznik](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp) | [![Ten sam widok Koordynatora w motywie ciemnym](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, pytanie i przyciski pod znacznikiem](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp) |
+| [![A-1, Obejrzane piętra: 4 z 5. Karta 2 piętra z ikoną i napisem Obejrzane oraz autorem Autor 14. Pytanie o cofnięcie i przyciski Cofnij znacznik oraz Zostaw znacznik](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp) | [![Potwierdzenie cofnięcia znacznika 2 piętra w motywie ciemnym](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp) | [![Potwierdzenie cofnięcia znacznika 2 piętra przy czcionce 200%, z przyciskiem Wstecz nad nazwą ekranu](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp) |
 
 ### C5: budynek bez planu (A-6), bez internetu
 
@@ -367,7 +370,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Przyjęte zgłoszenie Niesprawna winda, A-1, piętro 1, ok. 25 m od Wejścia dostosowanego, dokładność 1,1 m, zdjęcie zamkniętej windy, Sprawdzone 7.10.2026, bez pól do edycji; niżej Nowe zdjęcie miejsca z komunikatem Ważne i Zrób zdjęcie, napis Bariera zostanie na mapie, dopóki Weryfikator nie sprawdzi zgłoszenia, przycisk Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny.webp) | [![Ten sam ekran w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, nazwa ekranu w dwóch wierszach](obrazy/m-c7-bariery-nie-ma-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny-200.webp) |
+| [![Niesprawna winda, A-1 Gmach Główny · 1 piętro, odległość od wejścia, data sprawdzenia i ilustracja zamkniętej windy. Sekcja Nowe zdjęcie miejsca z ostrzeżeniem Ważne i Zrób zdjęcie. Na dole przypięte Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny.webp) | [![Formularz usunięcia bariery z ostrzeżeniem przy zdjęciu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-ciemny.webp) | [![Formularz usunięcia bariery przy czcionce 200%, z przyciskiem Wstecz nad nazwą ekranu i przypiętym Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny-200.webp) |
 
 ### C7: błąd walidacji
 
@@ -375,7 +378,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Błąd walidacji: nad Zrób zdjęcie Dodaj zdjęcie miejsca, aby wysłać zgłoszenie, z kołem ze znakiem „!”, pogrubione, w kolorze błędu](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp) | [![Ten sam błąd w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, tekst błędu w dwóch wierszach](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp) |
+| [![Komunikat Dodaj zdjęcie miejsca, aby wysłać zgłoszenie nad przyciskiem Zrób zdjęcie. Wyślij do sprawdzenia w dolnym pasku](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp) | [![Komunikat o brakującym zdjęciu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp) | [![Komunikat o brakującym zdjęciu przy czcionce 200%, nad przyciskiem Zrób zdjęcie](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp) |
 
 ### C7: błąd zapisu
 
@@ -383,7 +386,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Błąd zapisu: Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie z przyciskiem Spróbuj ponownie, niżej przyjęte zgłoszenie i nowe zdjęcie windy z Zrób nowe zdjęcie](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp) | [![Ten sam błąd zapisu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp) |
+| [![Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie. Pod komunikatem przycisk Spróbuj ponownie. Dalej dane bariery, ilustracje zamkniętej i otwartej windy, Zrób nowe zdjęcie oraz przypięte Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp) | [![Błąd zapisu ze zdjęciem w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp) | [![Błąd zapisu przy czcionce 200%, z przyciskiem Spróbuj ponownie pod komunikatem](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp) |
 
 ### C7: po wysłaniu bez internetu (C3)
 
@@ -391,7 +394,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Po wysłaniu bez internetu otwiera się Moje zgłoszenia: linia Bez internetu · Ostatnia synchronizacja, komunikat Zgłoszenie zapisane w telefonie. Wyślemy je, gdy wróci internet, karta W telefonie, Bariery już nie ma, A-1, piętro 1](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp) |
+| [![Moje zgłoszenia po wysłaniu bez internetu. Potwierdzenie Zmiana zapisana w telefonie oraz karta W telefonie z napisem Bariery już nie ma](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp) | [![Potwierdzenie zapisu usunięcia bariery bez internetu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp) | [![Potwierdzenie zapisu usunięcia bariery bez internetu przy czcionce 200%](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp) |
 
 ## R1 Kolejka weryfikacji
 
@@ -539,7 +542,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Lista budynków w kolejności katalogu: Stan z 30.10.2026, 10:42, pod nim przycisk obrysowany Odśwież. Karty z ramką: symbol, nazwa z danych PWr, stan i liczby Czeka na sprawdzenie i Przyjęte, np. L-2 Kompleks badawczy GEO-3EM Energia, Ekologia, Edukacja Nieobejrzany, C-18 Strefa Kultury Studenckiej Obejrzany z ikoną; na dole każdej karty z lewej przycisk obrysowany Otwórz ze strzałką](obrazy/m-k1-postep-inwentaryzacji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny.webp) | [![Ta sama lista w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, karty na całą szerokość, nazwy budynków i liczby w kilku wierszach](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp) |
+| [![Stan z 15.11.2026, 10:30 i przycisk Odśwież pod datą. L-2 Nieobejrzany i C-18 Obejrzany z ikoną. W kartach liczby zgłoszeń oraz Otwórz ze strzałką w prawo](obrazy/m-k1-postep-inwentaryzacji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny.webp) | [![Lista postępu budynków podstawowych w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp) | [![Lista postępu budynków podstawowych przy czcionce 200%, z liczbami zgłoszeń w kartach](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp) |
 
 ### K1: budynek szczegółowy A-1
 
@@ -547,7 +550,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Lista przewinięta do A-1 Gmach Główny: karta z ramką, 4 z 5 pięter, 80%, Czeka na sprawdzenie: 3, Przyjęte: 4, Wejścia sprawdzone na miejscu: 1 z 6 i przycisk obrysowany Otwórz ze strzałką; obok budynki podstawowe H-5 i A-7 Nieobejrzany oraz A-6 Karlicówka Obejrzany](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp) | [![Ta sama lista w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, liczby w osobnych wierszach](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp) |
+| [![Karta A-1 Gmach Główny: 4 z 5 pięter, 80%, 3 zgłoszenia czekają na sprawdzenie, 4 przyjęto i 1 z 6 wejść sprawdzono na miejscu. Pod danymi Otwórz ze strzałką, niżej karta L-2](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp) | [![Postęp szczegółowy A-1 w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp) | [![Postęp szczegółowy A-1 przy czcionce 200%, z liczbami w osobnych wierszach](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp) |
 
 ### K1: wczytywanie
 
@@ -555,7 +558,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Ładowanie: wskaźnik i napis Wczytujemy postęp…](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp) | [![To samo ładowanie w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp) |
+| [![Wskaźnik ładowania i napis Wczytujemy postęp…](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp) | [![Wczytujemy postęp w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp) | [![Wczytujemy postęp przy czcionce 200%, pod nazwą ekranu](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp) |
 
 ### K1: bez internetu
 
@@ -563,7 +566,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Bez internetu: linia Bez internetu, komunikat Ta czynność wymaga internetu. Połącz się z internetem i spróbuj ponownie, przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp) |
+| [![Nagłówek Bez internetu, komunikat o potrzebie połączenia i przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp) | [![Brak internetu w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp) | [![Brak internetu przy czcionce 200%, z komunikatem nad przyciskiem Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp) |
 
 ### K1: błąd serwera
 
@@ -571,7 +574,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Błąd serwera: Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut, przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp) | [![Ten sam błąd w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp) |
+| [![Komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut oraz przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp) | [![Błąd serwera w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp) | [![Błąd serwera przy czcionce 200%, z przyciskiem Spróbuj ponownie pod komunikatem](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp) |
 
 ### K1: brak uprawnień
 
@@ -579,7 +582,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Brak uprawnień: Nie masz już uprawnień do tej czynności. Jeśli to pomyłka, poproś Koordynatora o zaproszenie, przycisk Wróć do mapy](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp) |
+| [![Komunikat o utracie uprawnień i zaproszeniu od Koordynatora oraz przycisk Wróć do mapy](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp) | [![Brak uprawnień w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp) | [![Brak uprawnień przy czcionce 200%, z przyciskiem Wróć do mapy poniżej komunikatu](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp) |
 
 ## K2 Zaproszenie
 

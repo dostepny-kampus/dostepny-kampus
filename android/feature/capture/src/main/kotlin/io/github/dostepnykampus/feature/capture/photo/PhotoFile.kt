@@ -66,7 +66,7 @@ internal fun decodeSampled(path: String, limit: Int = PHOTO_PIXELS): Bitmap? {
  *
  * @return `false`, gdy pliku nie da się odczytać jako obrazu, np. aparat nic nie zapisał, albo zapis się nie udał
  */
-internal fun shrinkPhoto(file: File): Boolean {
+fun shrinkPhoto(file: File): Boolean {
     val decoded = decodeSampled(file.path) ?: return false
     val exif = ExifInterface(file.path)
     val (width, height) = scaledSize(width = decoded.width, height = decoded.height)

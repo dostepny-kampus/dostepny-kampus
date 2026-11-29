@@ -10,7 +10,10 @@ Powłoka ogranicza szerokość tras treściowych wspólnym modyfikatorem; trasa 
 
 - `app` — aktywność, powłoka z wcięciami systemu, start wysyłki, ekran wygasłego logowania i logi wersji release.
 - `app.di` — wiązania Hilt aplikacji: nagłówek klienta mapy i ładowanie obrazów.
+- `app.voice` — dialog głosowy: odpowiedzi mową przez systemowy `TextToSpeech` z polskim głosem telefonu
+  i uprawnienie do mikrofonu `RECORD_AUDIO`.
 - `app.navigation` — nawigacja między ekranami mapy, zgłoszeń i logowania oraz arkusz, w którym ekrany się pokazują.
+- `app.photo` — aparat z `feature/capture` za kontraktem zdjęcia `PhotoCapture` dla modułów spoza capture.
 
 ## API
 

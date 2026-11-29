@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -56,8 +55,8 @@ public fun PinnedActionBar(modifier: Modifier = Modifier, content: @Composable P
 /**
  * Przycisk przypiętego paska czynności ([PinnedActionBar]) rodzaju [kind] z napisem [text]; szerokość nadaje
  * [modifier], a gdy stoi sam w pasku, zajmuje całą jego szerokość. Wysokość co najmniej [CeleDotyku.przypiety],
- * rośnie z tekstem. Kolory rodzajów opisuje [PinnedButtonKind]; w ciemnym motywie czynność główną od tonalnej
- * odróżnia gruba ramka, bo jasne tło `primary` świeciłoby.
+ * rośnie z tekstem. Kolory rodzajów opisuje [PinnedButtonKind]; w ciemnym motywie czynność główna ma grubą ramkę
+ * na tle `primaryContainer`, bo jasne tło `primary` świeciłoby.
  *
  * Wymagania: NFR-17, NFR-20, NFR-16, NFR-21
  */
@@ -97,10 +96,6 @@ public fun PinnedButton(
                     },
                 border = if (isDarkTheme) BorderStroke(Obramowania.wypelniony, colorScheme.primary) else null,
             ) { label() }
-        }
-
-        PinnedButtonKind.Tonal -> {
-            FilledTonalButton(onClick = onClick, modifier = buttonModifier, shape = shape) { label() }
         }
 
         PinnedButtonKind.Outlined -> {

@@ -26,8 +26,6 @@ enum class SpeechCommand {
 /**
  * Rozpoznaje całe polecenie w transkrypcji [text]. Zwraca `null` dla ciszy i dla wypowiedzi,
  * w której słowo polecenia jest tylko częścią innej odpowiedzi.
- *
- * TODO(#1524): podłączyć polecenia do kroków dialogu.
  */
 fun recognizeSpeechCommand(text: String): SpeechCommand? {
     val phrase = normalizeSpeechText(text).removePrefix("prosze ").removeSuffix(" prosze")
