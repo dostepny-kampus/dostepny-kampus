@@ -33,4 +33,13 @@ class ProblemTextTest {
             .onNodeWithText("Wybierz rolę.")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Assertive))
     }
+
+    @Test
+    fun announcesStateProblemPolitely() {
+        compose.setContent { DostepnyKampusTheme { ProblemText(text = "Nie wiemy, gdzie jesteś.", isUrgent = false) } }
+        compose.onNodeWithTag(IMPORTANT_SIGN_TAG, useUnmergedTree = true).assertIsDisplayed()
+        compose
+            .onNodeWithText("Nie wiemy, gdzie jesteś.")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
 }

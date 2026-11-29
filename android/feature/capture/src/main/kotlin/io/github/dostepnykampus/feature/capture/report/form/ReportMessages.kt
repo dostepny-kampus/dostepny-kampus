@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,12 +69,7 @@ internal fun PhotoSection(
             }
         }
         if (camera.isFailed) {
-            Text(
-                text = stringResource(R.string.formularz_zdjecie_blad),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                fontWeight = Typografia.wyroznienieWaga,
-            )
+            ProblemText(text = stringResource(R.string.formularz_zdjecie_blad), isUrgent = false)
         }
     }
 }
@@ -137,11 +131,7 @@ internal fun ReportBanner(state: ReportUiState, onRetry: () -> Unit) {
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        Text(
-            text = stringResource(message),
-            color = MaterialTheme.colorScheme.error,
-            fontWeight = Typografia.wyroznienieWaga,
-        )
+        ProblemText(text = stringResource(message))
         if (state.stage == ReportStage.SAVE_FAILED) {
             RetrySaveAction(onRetry)
         }
@@ -161,7 +151,7 @@ internal fun SendFailure(isRejected: Boolean, onRetry: () -> Unit) {
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        Text(stringResource(message), color = MaterialTheme.colorScheme.error, fontWeight = Typografia.wyroznienieWaga)
+        ProblemText(text = stringResource(message))
         RetrySaveAction(onRetry)
     }
 }

@@ -16,21 +16,24 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 
 /**
- * Komunikat błędu: znak „!” w kole i pogrubiony tekst w kolorze błędu, ogłaszany przez czytnik ekranu.
+ * Komunikat błędu: znak „!” w kole i pogrubiony tekst w kolorze błędu, ogłaszany przez czytnik ekranu od razu
+ * ([isUrgent], błąd po czynności osoby) albo po bieżącej wypowiedzi (stan ekranu).
  *
  * Wymagania: NFR-18, NFR-21
  *
  * @param text treść komunikatu
  * @param modifier położenie komunikatu wyznacza wołający
+ * @param isUrgent czy czytnik przerywa bieżącą wypowiedź
  */
 @Composable
-public fun ProblemText(text: String, modifier: Modifier = Modifier) {
+public fun ProblemText(text: String, modifier: Modifier = Modifier, isUrgent: Boolean = true) {
     val color = MaterialTheme.colorScheme.error
+    val announcement = if (isUrgent) LiveRegionMode.Assertive else LiveRegionMode.Polite
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         ImportantSign(tint = color)
         Text(
             text = text,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+            modifier = Modifier.semantics { liveRegion = announcement },
             color = color,
             fontWeight = Typografia.wyroznienieWaga,
         )

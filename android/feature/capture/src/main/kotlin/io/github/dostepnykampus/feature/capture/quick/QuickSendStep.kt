@@ -7,19 +7,14 @@ package io.github.dostepnykampus.feature.capture.quick
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflineLine
-import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.capture.R
@@ -77,12 +72,7 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
 
 @Composable
 private fun LookupProblem(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        fontWeight = Typografia.wyroznienieWaga,
-    )
+    ProblemText(text = text, isUrgent = false)
 }
 
 /**
