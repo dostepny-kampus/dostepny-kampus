@@ -24,11 +24,11 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
@@ -160,12 +160,12 @@ private fun Inspected(
             if (row.isMine) R.string.zbierajacy_twoj_znacznik else R.string.zbierajacy_znacznik_innej_osoby
         Text(stringResource(authorText))
         if (!row.isMine) return
-        if (row.isPending) Text(stringResource(R.string.zbierajacy_czeka), fontWeight = FontWeight.Bold)
+        if (row.isPending) Text(stringResource(R.string.zbierajacy_czeka), fontWeight = Typografia.wyroznienieWaga)
         if (row.isPending && isOffline) Text(stringResource(R.string.zbierajacy_zapisany_w_telefonie))
         if (isUnsaved) Text(stringResource(R.string.zbierajacy_blad_zapisu))
         if (isAsking) {
             HorizontalDivider()
-            Text(collectorQuestionText(row.label), fontWeight = FontWeight.Bold)
+            Text(collectorQuestionText(row.label), fontWeight = Typografia.wyroznienieWaga)
             PrimaryAction(onClick = actions.onConfirm, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.znaczniki_cofnij))
             }

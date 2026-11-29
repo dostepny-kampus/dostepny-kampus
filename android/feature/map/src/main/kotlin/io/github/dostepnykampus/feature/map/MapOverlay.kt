@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Wysokosci
@@ -50,7 +51,6 @@ import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.area.rememberNoticeAlpha
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
-import io.github.dostepnykampus.feature.map.overlay.MapControlTouchSize
 import io.github.dostepnykampus.feature.map.overlay.MapControls
 import io.github.dostepnykampus.feature.map.overlay.MapControlsLayout
 import io.github.dostepnykampus.feature.map.overlay.MapInfo
@@ -80,7 +80,7 @@ private fun NoticeAndAttribution(
                 modifier = Modifier.graphicsLayer { alpha = noticeAlpha.value },
             )
         }
-        val attributionEndPadding = if (hasInfoButton) MapControlTouchSize + Odstepy.s else 0.dp
+        val attributionEndPadding = if (hasInfoButton) CeleDotyku.minimum + Odstepy.s else 0.dp
         OsmAttribution(modifier = Modifier.padding(end = attributionEndPadding))
     }
 }
@@ -233,7 +233,7 @@ private fun OsmAttribution(modifier: Modifier = Modifier) {
             modifier
                 .padding(horizontal = Odstepy.s)
                 .clickable(onClickLabel = openCopyright, role = Role.Button) { uriHandler.openUri(OSM_COPYRIGHT) }
-                .heightIn(min = MapControlTouchSize),
+                .heightIn(min = CeleDotyku.minimum),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
