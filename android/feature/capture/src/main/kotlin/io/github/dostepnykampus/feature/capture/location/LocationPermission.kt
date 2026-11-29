@@ -86,8 +86,8 @@ enum class LocationPermissionState(
 }
 
 /**
- * Pokazuje [content] dopiero ze zgodą na dokładną lokalizację, a bez niej ekran prośby odpowiedni do stanu zgody. Po
- * powrocie z ustawień sprawdza zgodę jeszcze raz.
+ * Pokazuje [content] dopiero ze zgodą na dokładną lokalizację, a bez niej ekran prośby odpowiedni do stanu zgody.
+ * Po powrocie z ustawień sprawdza zgodę jeszcze raz.
  *
  * Wymagania: NFR-27, BR-8
  *

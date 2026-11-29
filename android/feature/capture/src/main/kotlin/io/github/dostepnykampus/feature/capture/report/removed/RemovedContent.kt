@@ -33,9 +33,9 @@ import io.github.dostepnykampus.feature.capture.report.form.ReportFrame
 import io.github.dostepnykampus.feature.capture.report.form.SendFailure
 
 /**
- * Treść C7 „Usunięcie bariery” dla stanu [state], bez ViewModelu: dane zgłoszenia przyjętego bez edycji, nowe zdjęcie
- * miejsca, błąd walidacji albo zapisu i przypięte „Wyślij do sprawdzenia”. Dzień sprawdzenia liczy się w strefie czasu
- * kampusu, nie telefonu.
+ * Treść C7 „Usunięcie bariery” dla stanu [state], bez ViewModelu: dane zgłoszenia przyjętego bez edycji, nowe
+ * zdjęcie miejsca, błąd walidacji albo zapisu i przypięte „Wyślij do sprawdzenia”. Dzień sprawdzenia liczy się
+ * w strefie czasu kampusu, nie telefonu.
  *
  * Wymagania: US8.4, BR-19, NFR-7, NFR-25, NFR-52
  *

@@ -52,16 +52,18 @@ public fun AdaptiveScreen(
     val scroll = key(contentKey) { rememberScrollState() }
     val currentHeader by rememberUpdatedState(header)
     val currentActions by rememberUpdatedState(actions)
-    val top = remember {
-        movableContentOf {
-            Box(Modifier.fillMaxWidth().onSizeChanged { headerHeight = it.height }) { currentHeader() }
+    val top =
+        remember {
+            movableContentOf {
+                Box(Modifier.fillMaxWidth().onSizeChanged { headerHeight = it.height }) { currentHeader() }
+            }
         }
-    }
-    val bottom = remember {
-        movableContentOf {
-            Box(Modifier.fillMaxWidth().onSizeChanged { actionsHeight = it.height }) { currentActions?.invoke() }
+    val bottom =
+        remember {
+            movableContentOf {
+                Box(Modifier.fillMaxWidth().onSizeChanged { actionsHeight = it.height }) { currentActions?.invoke() }
+            }
         }
-    }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val outside = (windowHeight - constraints.maxHeight).coerceAtLeast(0)
         val budget = (windowHeight * FIXED_HEIGHT_FRACTION - outside).coerceAtLeast(0f)

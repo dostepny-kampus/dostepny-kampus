@@ -126,8 +126,16 @@ private fun InvitationBody(state: InvitationUiState, onEdit: (String) -> Unit, o
         verticalArrangement = Arrangement.spacedBy(Odstepy.m),
     ) {
         Message(state)
-        EmailField(email = state.email, isWrong = InvitationProblem.EMAIL in state.problems, onEdit = onEdit)
-        Roles(chosen = state.role, isMissing = InvitationProblem.ROLE in state.problems, onChoose = onChoose)
+        EmailField(
+            email = state.email,
+            isWrong = InvitationProblem.EMAIL in state.problems,
+            onEdit = onEdit,
+        )
+        Roles(
+            chosen = state.role,
+            isMissing = InvitationProblem.ROLE in state.problems,
+            onChoose = onChoose,
+        )
     }
 }
 
@@ -194,7 +202,9 @@ private fun Roles(chosen: StaffRole?, isMissing: Boolean, onChoose: (StaffRole) 
 }
 
 @Composable
-private fun SectionTitle(@StringRes text: Int) {
+private fun SectionTitle(
+    @StringRes text: Int,
+) {
     Text(
         text = stringResource(text),
         modifier = Modifier.semantics { heading() },

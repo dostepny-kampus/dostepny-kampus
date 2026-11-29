@@ -83,8 +83,8 @@ fun CoverScreen(
 }
 
 /**
- * Widok zasłaniania bez modelu widoku: napis, zdjęcie z zasłonami, przyciski zaznaczonej zasłony, „Zapisz zdjęcie” w
- * przypiętym pasie, brak sieci przy zapisie, wczytywanie i stany wspólne.
+ * Widok zasłaniania bez modelu widoku: napis, zdjęcie z zasłonami, przyciski zaznaczonej zasłony,
+ * „Zapisz zdjęcie” w przypiętym pasie, brak sieci przy zapisie, wczytywanie i stany wspólne.
  *
  * Wymagania: BR-15, NFR-17, NFR-25, NFR-53
  *
@@ -122,7 +122,6 @@ private fun Loading() {
 @Composable
 private fun Ready(state: CoverUiState.Ready, actions: CoverActions) {
     val isLarge = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
-
     Column(
         modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
         verticalArrangement = Arrangement.spacedBy(Odstepy.m),

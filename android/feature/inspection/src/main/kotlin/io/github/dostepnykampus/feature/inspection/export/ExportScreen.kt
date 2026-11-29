@@ -176,7 +176,11 @@ private fun labelOf(format: ExportFormat): Int =
     }
 
 @Composable
-private fun FormatOption(@StringRes label: Int, isChosen: Boolean, onClick: () -> Unit) {
+private fun FormatOption(
+    @StringRes label: Int,
+    isChosen: Boolean,
+    onClick: () -> Unit,
+) {
     OutlinedCard(
         modifier = Modifier.fillMaxWidth().selectable(selected = isChosen, role = Role.RadioButton, onClick = onClick),
         border =
