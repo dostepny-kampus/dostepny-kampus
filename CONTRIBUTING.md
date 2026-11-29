@@ -45,6 +45,10 @@ opisy w kodzie), mówi [AGENTS.md](AGENTS.md).
    `sprint-czerwony` dla gałęzi z nieudanymi zadaniami i PR scalonymi od ostatniego wyniku; kolejne porażki dopisują
    komentarz, a zielony wynik zamyka issue ([`kontrola-sprintu-wynik.sh`](.github/scripts/kontrola-sprintu-wynik.sh)).
 
+   Historia pomiarów zapisuje tylko commity osiągalne z wybranej gałęzi `sprint/N` albo `main`.
+   Wyniki pomiarów z innych gałęzi są dostępne w artefaktach
+   ([`wydajnosc.yml`](.github/workflows/wydajnosc.yml), [`wydajnosc-cel.sh`](.github/scripts/wydajnosc-cel.sh)).
+
 Aktualizacje zależności otwiera Dependabot do gałęzi sprintu ([`dependabot.yml`](.github/dependabot.yml)); PR Dependabota
 jest zwolniony z kontroli „PR od issue”.
 Przepływ strażnika jakości ([`straznik-jakosci.yml`](.github/workflows/straznik-jakosci.yml)) uruchamia się zdarzeniem

@@ -9,7 +9,8 @@ set -euo pipefail
 # jest związana z historią sprintu; powstaje przy pierwszym zapisie. Zapis bez force-push, do 3 prób po wyścigu.
 # Środowisko: WPIS (plik z jednym wpisem), PLIK (plik historii, domyślnie wydajnosc.jsonl), BEZ_PODSUMOWANIA (niepuste:
 # tylko zapis, bez tabeli trendu), ZDALNE (adres lub nazwa zdalnego repozytorium, domyślnie origin),
-# GALAZ_DANYCH (domyślnie dane-wydajnosci). Błąd zapisu nie zmienia kodu wyjścia, bo historia nie może czerwienić sprintu.
+# GALAZ_DANYCH (domyślnie dane-wydajnosci), POMIN_SHA (opcjonalny commit do usunięcia z historii).
+# Błąd zapisu nie zmienia kodu wyjścia, bo historia nie może czerwienić sprintu.
 zdalne="${ZDALNE:-origin}"
 galaz="${GALAZ_DANYCH:-dane-wydajnosci}"
 plik="${PLIK:-wydajnosc.jsonl}"
@@ -17,6 +18,20 @@ katalog="$(mktemp -d)"
 trap 'rm -rf "$katalog"' EXIT
 git init -q "$katalog"
 git -C "$katalog" remote add dane "$zdalne"
+
+pomin_wpis() {
+  "${PYTHON:-python3}" - "$katalog/$plik" "$POMIN_SHA" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+kept = [line for line in lines if not line.strip() or json.loads(line).get("sha") != sys.argv[2]]
+if kept != lines:
+    path.write_text("".join(kept), encoding="utf-8")
+PY
+}
 
 podsumowanie() {
   "${PYTHON:-python3}" - "$WPIS" "$katalog/$plik" <<'PY'
@@ -75,6 +90,9 @@ for proba in 1 2 3; do
     git -C "$katalog" checkout -q -B "$galaz" FETCH_HEAD
   elif ! git -C "$katalog" rev-parse -q --verify "$galaz" >/dev/null; then
     git -C "$katalog" checkout -q --orphan "$galaz"
+  fi
+  if [[ -n ${POMIN_SHA:-} && -f "$katalog/$plik" ]]; then
+    pomin_wpis
   fi
   if ((proba == 1)) && [[ -z ${BEZ_PODSUMOWANIA:-} ]]; then
     podsumowanie

@@ -85,6 +85,7 @@ jobs:
     uses: ./.github/workflows/wydajnosc.yml
     with:
       sha: ${{ needs.cel.outputs.sha }}
+      galaz: ${{ needs.cel.outputs.galaz }}
 
   wynik:
     needs: [cel, android, serwer]
