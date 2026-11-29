@@ -38,13 +38,13 @@ internal fun RoomCardSheet(
             BackHeader(title = title, onBack = onClose, horizontalPadding = 0.dp)
         }
         if (card.isStepByStep && onShowMap == null) {
-            RoomStepByStep(room = room, roomTitle = title, onDetails = onDetails)
+            RoomStepByStep(room = room, onDetails = onDetails)
         } else {
             Text(text = found.roomDetail(), style = MaterialTheme.typography.bodyLarge)
             BuildingLink(symbol = found.building, onClick = { onBuilding(found.building) })
             val pick = onStep.takeIf { onShowMap == null }
             RoomWayHeader(card = card, onStart = pick?.let { { room.onStepByStep(true) } })
-            RoomWayContent(card = card, roomTitle = title, onStep = pick, onDetails = onDetails)
+            RoomWayContent(card = card, onStep = pick, onDetails = onDetails)
         }
         if (onShowMap != null) {
             PinnedButton(

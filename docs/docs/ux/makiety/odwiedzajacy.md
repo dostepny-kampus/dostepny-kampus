@@ -122,7 +122,7 @@ Czynność główna: przeczytanie listy „Jak dojść”. Pokaz drogi zaczyna s
 | Kolumna pięter po lewej pod przyciskiem terenu; wybrane piętro sali | US16.1, NFR-21 |
 | Plan piętra z wyróżnioną salą bez pinezki; numery kroków w kółkach, bez linii trasy | US18.1, US18.2, NFR-21 |
 | Nagłówek karty „Sala 329” z „Zamknij”, pod nim rodzaj sali i piętro z danych PWr, dalej wiersz budynku | US18.1, NFR-40, decyzja z 18.11.2026 |
-| „Jak dojść” z „Pokaż po kolei” i trzy kroki w ramce grupy z dzielnikami, każdy wiersz z „›”. Kroki: wejście zalecane z piętrem, winda z odległością od wejścia, sala z odległością od windy | US18.2, BR-25, decyzja z 20.11.2026 |
+| „Jak dojść” z „Pokaż po kolei” i trzy kroki w ramce grupy z dzielnikami, każdy wiersz z „›”. Kroki: wejście zalecane z piętrem, winda z odległością od wejścia, „Na miejscu” z odległością od windy | US18.2, BR-25, decyzja z 20.11.2026 |
 | Krok 2: winda przy klatkach C i D, bo tylko ona staje na parterze i na 2 piętrze [2] | decyzja 48 |
 | Karta ma wysokość treści: nagłówek, wiersz budynku i cała lista „Jak dojść” bez przewijania, plan piętra nad kartą | US18.1, decyzja z 19.11.2026 |
 | „Zamknij” zamyka kartę, a plan zostaje | decyzja 48 |
