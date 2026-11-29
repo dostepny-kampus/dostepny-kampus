@@ -34,11 +34,6 @@ import org.springframework.web.bind.annotation.RestController;
 public final class SubmissionsController {
 
     /**
-     * Opis braku zgłoszenia w odpowiedzi 404.
-     */
-    private static final String MISSING = "Nie ma takiego zgłoszenia";
-
-    /**
      * Zapis zgłoszeń.
      */
     private final SubmissionWrites writes;
@@ -77,7 +72,7 @@ public final class SubmissionsController {
                 request.isUserInRole("VERIFIER")
             )
         ).map(SubmissionResponse::new)
-            .orElseThrow(() -> new MissingResource(SubmissionsController.MISSING));
+            .orElseThrow(() -> new MissingResource("Nie ma takiego zgłoszenia"));
     }
 
     /**
