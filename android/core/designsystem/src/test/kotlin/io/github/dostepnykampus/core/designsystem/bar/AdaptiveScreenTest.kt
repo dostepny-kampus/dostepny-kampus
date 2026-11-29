@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -34,17 +35,27 @@ class AdaptiveScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun show() {
+    private fun show(scrollingActions: ScrollingActions = ScrollingActions.BEFORE_CONTENT) {
         compose.setContent {
             AdaptiveScreen(
                 header = { Box(Modifier.fillMaxWidth().height(64.dp).testTag("header")) },
                 actions = { Box(Modifier.fillMaxWidth().height(96.dp).testTag("actions")) },
+                scrollingActions = scrollingActions,
             ) {
                 Box(Modifier.fillMaxWidth().height(1000.dp))
                 Box(Modifier.height(48.dp).testTag("last"))
             }
         }
         compose.waitForIdle()
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h360dp")
+    fun putsDecisionActionsLast() {
+        show(ScrollingActions.AFTER_CONTENT)
+        compose.onNodeWithTag("actions").assertIsNotDisplayed()
+        compose.onNodeWithTag("actions").performScrollTo()
+        compose.onNodeWithTag("actions").assertIsDisplayed()
     }
 
     @Test
@@ -61,9 +72,11 @@ class AdaptiveScreenTest {
 
     @Test
     @Config(qualifiers = "w840dp-h360dp")
-    fun scrollsControlsInShortWindow() {
+    fun putsScrollingActionsFirst() {
         show()
-        compose.onNodeWithTag("actions").performScrollTo()
+        compose.onNodeWithTag("actions").assertIsDisplayed()
+        compose.onNodeWithTag("last").performScrollTo()
+        compose.onNodeWithTag("actions").assertIsNotDisplayed()
         compose.onNodeWithTag("header").assertIsNotDisplayed()
         compose.onNodeWithTag("header").performScrollTo()
         assertEquals(

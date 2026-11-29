@@ -49,6 +49,7 @@ import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind.Outlined
+import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
@@ -86,6 +87,7 @@ fun HelpScreen(isFirstLaunch: Boolean, onOpenMap: () -> Unit, onLeave: () -> Uni
             header = { BackHeader(title = stringResource(R.string.pomoc_tytul), onBack = onBack) },
             actions = { NextAndSkipButtons(isLast = isLast, onNext = onNext, onOpenMap = onOpenMap) },
             contentKey = step,
+            scrollingActions = ScrollingActions.AFTER_CONTENT,
         ) {
             key(step) {
                 Column(
