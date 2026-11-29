@@ -105,7 +105,7 @@ class DemoPathTest {
         measuring.waitFor(hasText("Pomiar zakończony"))
         steps.waitFor(hasText("Czy to budynek $DEMO_BUILDING?"))
         device.reveal(hasText("Potwierdź")).performClick()
-        compose.onNode(hasText("Dalej")).performClick()
+        device.reveal(hasText("Dalej")).performClick()
         steps.waitFor(hasText("Opisz barierę"))
         device.reveal(hasText("Parter")).performClick()
         device.reveal(hasText("Wybierz typ bariery")).performClick()
@@ -116,7 +116,7 @@ class DemoPathTest {
         device.network(isOn = false)
         device.reveal(hasText("Zrób zdjęcie")).performClick()
         steps.waitFor(hasText("Zrób nowe zdjęcie"))
-        compose.onNode(hasText("Zapisz")).performClick()
+        device.reveal(hasText("Zapisz")).performClick()
         steps.waitFor(hasText("W telefonie"))
     }
 
