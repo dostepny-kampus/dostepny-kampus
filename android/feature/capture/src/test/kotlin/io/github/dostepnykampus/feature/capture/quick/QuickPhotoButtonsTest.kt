@@ -75,12 +75,13 @@ class QuickPhotoButtonsTest {
         assertTrue("„Dalej” nad „Zrób nowe zdjęcie”", bounds("Dalej").bottom <= bounds("Zrób nowe zdjęcie").top)
     }
 
-    /** Wiersz: czcionka 200 %, przypięte „Dalej”, „Zrób nowe zdjęcie” w treści. Wymagania: NFR-52, NFR-20 */
+    /** Wiersz: czcionka 200 %, „Dalej” przed przewijaną treścią. Wymagania: NFR-52, NFR-20 */
     @Test
-    fun keepsNextPinnedAtLargeFont() {
+    fun putsUnpinnedNextBeforeContentAtLargeFont() {
         RuntimeEnvironment.setFontScale(2f)
         show(withPhoto())
-        assertTrue("„Zrób nowe zdjęcie” w treści nad „Dalej”", bounds("Zrób nowe zdjęcie").top < bounds("Dalej").top)
+        val notice = bounds("Nie fotografuj twarzy ani tablic rejestracyjnych.")
+        assertTrue("„Dalej” przed pierwszą grupą treści", bounds("Dalej").bottom <= notice.top)
     }
 
     @Test

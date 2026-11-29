@@ -21,7 +21,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -66,9 +65,8 @@ class ExportScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h560dp-xhdpi")
+    @Config(qualifiers = "w360dp-h560dp-xhdpi", fontScale = 2f)
     fun drawsUnpinnedExportAtFont200() {
-        RuntimeEnvironment.setFontScale(2f)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage()
     }
