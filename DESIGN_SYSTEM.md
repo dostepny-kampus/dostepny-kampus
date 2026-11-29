@@ -65,6 +65,8 @@ A new shared element is added to this table in the same change that adds its com
 
 Preserve InfoPanel, GroupFrame, and ListItemCard with their generated spacing, shapes, and colors.
 Do not introduce another card style for wide windows.
+Section titles use SectionTitle (titleLarge, a heading for TalkBack); screens do not restyle a
+plain Text as a section title.
 
 ## 8. Icon system
 

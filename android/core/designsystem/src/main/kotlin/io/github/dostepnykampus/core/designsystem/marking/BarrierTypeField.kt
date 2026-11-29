@@ -44,6 +44,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.core.model.submission.BarrierType
@@ -73,7 +74,7 @@ public fun BarrierTypeField(
     var isReturning by remember { mutableStateOf(false) }
     val field = remember { FocusRequester() }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        TypeTitle()
+        SectionTitle(stringResource(R.string.wybor_typ))
         OutlinedButton(
             onClick = { isOpen = true },
             border = fieldBorder(isError),
@@ -114,15 +115,6 @@ public fun BarrierTypeField(
 }
 
 @Composable
-private fun TypeTitle(modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.wybor_typ),
-        modifier = modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
-    )
-}
-
-@Composable
 private fun TypePanel(firstGroup: BarrierGroup?, onPick: (BarrierType) -> Unit, onClose: () -> Unit) {
     val title = remember { FocusRequester() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -145,7 +137,10 @@ private fun TypePanelHeader(title: FocusRequester, onClose: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        TypeTitle(modifier = Modifier.focusRequester(title).focusable())
+        SectionTitle(
+            text = stringResource(R.string.wybor_typ),
+            modifier = Modifier.focusRequester(title).focusable(),
+        )
         OutlinedAction(onClick = onClose, modifier = Modifier.heightIn(min = CeleDotyku.przycisk)) {
             Text(stringResource(R.string.wybor_zamknij))
         }

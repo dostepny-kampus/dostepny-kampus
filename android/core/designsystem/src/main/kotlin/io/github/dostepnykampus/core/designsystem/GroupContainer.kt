@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 
 /**
  * Grupa na arkuszu, np. „Wejścia” albo „Bariery w budynku”: nagłówek grupy i kontener z jej treścią.
@@ -28,12 +25,7 @@ import androidx.compose.ui.semantics.semantics
 @Composable
 public fun GroupContainer(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier = modifier.padding(top = Odstepy.l)) {
-        Text(
-            text = title,
-            modifier = Modifier.padding(bottom = Odstepy.s).semantics { heading() },
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(text = title, modifier = Modifier.padding(bottom = Odstepy.s))
         GroupFrame(content = content)
     }
 }

@@ -29,12 +29,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.GroupFrame
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
@@ -113,11 +112,7 @@ internal fun Decision(
         PrimaryAction(onClick = actions.onAccept, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.sprawdzenie_przyjmij))
         }
-        Text(
-            text = stringResource(R.string.sprawdzenie_powod),
-            modifier = Modifier.padding(top = Odstepy.m).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(text = stringResource(R.string.sprawdzenie_powod), modifier = Modifier.padding(top = Odstepy.m))
         val isMissing = notice == CheckNotice.REASON_MISSING
         Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
             if (allowsDuplicate) {

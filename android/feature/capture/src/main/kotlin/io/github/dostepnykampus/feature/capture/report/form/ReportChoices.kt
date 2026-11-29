@@ -28,6 +28,7 @@ import io.github.dostepnykampus.core.designsystem.FloorOptions
 import io.github.dostepnykampus.core.designsystem.FloorPicker
 import io.github.dostepnykampus.core.designsystem.FloorPickerLayout
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.feature.capture.R
 
 /**
