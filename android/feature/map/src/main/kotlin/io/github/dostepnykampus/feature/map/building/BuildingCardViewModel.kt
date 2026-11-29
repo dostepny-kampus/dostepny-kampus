@@ -281,12 +281,12 @@ private data class CachedEntrances(
     val ordered: List<OrderedEntrance>,
 )
 
-private fun isListedBasic(catalog: BuildingCatalog, symbols: List<String>): Boolean =
+internal fun isListedBasic(catalog: BuildingCatalog, symbols: List<String>): Boolean =
     catalog.hasServerList && symbols.none { it in catalog.detailed }
 
-private data class StoredFloors(val facts: FloorFacts?, val isDamaged: Boolean = false)
+internal data class StoredFloors(val facts: FloorFacts?, val isDamaged: Boolean = false)
 
-private suspend fun storedFloors(plans: FloorPlans, symbol: String): StoredFloors =
+internal suspend fun storedFloors(plans: FloorPlans, symbol: String): StoredFloors =
     StoredFloors(facts = storedFloorFacts(plans, symbol), isDamaged = plans.isDamaged(symbol))
 
 /** Fakty o piętrach budynku [symbol] z kopii planu w [plans], bez pobierania; `null`, gdy kopii nie ma. */

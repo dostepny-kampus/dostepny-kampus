@@ -201,7 +201,7 @@ internal class FloorPlanCopy(
 
 private const val HTTP_OK = 200
 
-private fun ServerReply<*>.isUnreadable(): Boolean = this is ServerReply.Fault && code == HTTP_OK
+internal fun ServerReply<*>.isUnreadable(): Boolean = this is ServerReply.Fault && code == HTTP_OK
 
 private sealed interface PlanFetch {
     data class Plans(val floors: List<Pair<Floor, RoomList>>) : PlanFetch
