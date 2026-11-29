@@ -216,7 +216,7 @@ class ServerBuildingCatalogTest {
      * Wymagania: NFR-10, NFR-11
      */
     @Test
-    fun returnsCachedCatalogWhileRefreshRuns() {
+    fun returnsCachedDuringRefresh() {
         val gate = CompletableDeferred<Unit>()
         val server: suspend () -> ServerReply<BuildingList> = {
             val call = serverCalls.incrementAndGet()

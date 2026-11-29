@@ -221,10 +221,7 @@ public class BuildingCatalogRepository internal constructor(
     private data class Downloaded(val catalog: BuildingCatalog, val syncedAtMillis: Long)
 
     /** Jedno źródło bieżącego katalogu i chwili pobrania dla [current], [catalog], [catalogUpdates] i [syncedAt]. */
-    private data class CatalogState(
-        val downloaded: Downloaded? = null,
-        val fallback: BuildingCatalog? = null,
-    ) {
+    private data class CatalogState(val downloaded: Downloaded? = null, val fallback: BuildingCatalog? = null) {
         val cached: BuildingCatalog? get() = downloaded?.catalog ?: fallback
 
         val syncedAt: Instant? get() = downloaded?.run { Instant.ofEpochMilli(syncedAtMillis) }

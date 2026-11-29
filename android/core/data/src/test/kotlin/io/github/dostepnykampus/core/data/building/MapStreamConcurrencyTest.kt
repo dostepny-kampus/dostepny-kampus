@@ -131,17 +131,17 @@ class MapStreamConcurrencyTest {
      * Wymagania: NFR-10, NFR-11
      */
     @Test
-    fun endsAfterAlreadyDownloadedCatalog() {
+    fun endsAfterDownloadedCatalog() {
         inRun {
             gate.complete(Unit)
             repository.catalog()
             val seen = mutableListOf<BuildingCatalog>()
-            val ended =
+            val isEnded =
                 withTimeoutOrNull(WAIT_MS) {
                     repository.catalogUpdates().collect { seen += it }
                     true
                 }
-            assertEquals(true, ended, "strumień nie zakończył się po już pobranym katalogu")
+            assertEquals(true, isEnded, "strumień nie zakończył się po już pobranym katalogu")
             assertEquals(1, seen.size, "liczba emisji po już pobranym katalogu")
             assertEquals(listOf("S-1"), seen.single().buildings.map { it.symbol }, "wyemitowany katalog")
             assertEquals(1, calls.get(), "liczba zapytań do serwera")

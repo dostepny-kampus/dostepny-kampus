@@ -210,7 +210,7 @@ class BuildingCatalogCacheTest {
      * Wymagania: NFR-10
      */
     @Test
-    fun keepsCatalogAndSyncedAtConsistentDuringSave() {
+    fun keepsSyncedStateDuringSave() {
         val calls = AtomicInteger()
         val savingSecond = CompletableDeferred<Unit>()
         val allowSecondSave = CompletableDeferred<Unit>()
@@ -242,7 +242,7 @@ class BuildingCatalogCacheTest {
                 assertEquals(Instant.ofEpochMilli(2L), repository.syncedAt(), "czas synchronizacji nowego katalogu")
                 assertEquals(
                     listOf("S-2"),
-                    repository.current()?.buildings?.map { it.symbol },
+                    repository.current()?.run { buildings.map { it.symbol } },
                     "current() w trakcie zapisu kopii",
                 )
                 assertEquals(
@@ -250,9 +250,10 @@ class BuildingCatalogCacheTest {
                     repository.catalog().buildings.map { it.symbol },
                     "catalog() w trakcie zapisu kopii",
                 )
+                val streamCatalog = repository.catalogUpdates().first()
                 assertEquals(
                     listOf("S-2"),
-                    repository.catalogUpdates().first().buildings.map { it.symbol },
+                    streamCatalog.buildings.map { it.symbol },
                     "catalogUpdates() w trakcie zapisu kopii",
                 )
             } finally {
