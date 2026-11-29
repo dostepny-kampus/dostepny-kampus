@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
@@ -275,7 +276,7 @@ private fun QuickSendStep(
             Text(stringResource(R.string.szybkie_zrezygnuj))
         }
     } else {
-        if (stage == QuickSendStage.FAILED) Text(stringResource(R.string.formularz_blad_zapisu))
+        if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
         MainButton(
             text = stringResource(R.string.szybkie_wyslij),
             onClick = { viewModel.send(report) },

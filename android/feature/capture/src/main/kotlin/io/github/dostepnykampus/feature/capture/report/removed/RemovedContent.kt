@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.campusDay
 import io.github.dostepnykampus.core.designsystem.marking.BarrierPhoto
@@ -65,11 +66,7 @@ fun RemovedContent(state: RemovedUiState, actions: RemovedActions, modifier: Mod
                     title = stringResource(R.string.usuniecie_nowe_zdjecie),
                 ) {
                     if (state.isPhotoMissing) {
-                        Text(
-                            text = stringResource(R.string.usuniecie_brak_zdjecia),
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = Typografia.wyroznienieWaga,
-                        )
+                        ProblemText(text = stringResource(R.string.usuniecie_brak_zdjecia))
                     }
                 }
                 Text(stringResource(R.string.usuniecie_zostaje))
