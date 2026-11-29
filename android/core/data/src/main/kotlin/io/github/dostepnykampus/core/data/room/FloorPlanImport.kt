@@ -37,10 +37,8 @@ internal interface FloorPlanImportEntryPoint {
 }
 
 /** Odczytuje katalog przed importem i ponawia próbę, jeśli nie ma listy serwera. Wymagania: BR-G3, NFR-48 */
-internal class FloorPlanImportWorker(
-    context: Context,
-    parameters: WorkerParameters,
-) : CoroutineWorker(context, parameters) {
+internal class FloorPlanImportWorker(context: Context, params: WorkerParameters) :
+    CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val sources = EntryPointAccessors.fromApplication(applicationContext, FloorPlanImportEntryPoint::class.java)
         val catalog = sources.buildingCatalog().refresh()
