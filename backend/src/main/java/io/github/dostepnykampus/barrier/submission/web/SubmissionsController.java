@@ -5,23 +5,14 @@
  */
 package io.github.dostepnykampus.barrier.submission.web;
 
-import io.github.dostepnykampus.barrier.submission.AuthorRole;
 import io.github.dostepnykampus.barrier.submission.CreateResult;
-import io.github.dostepnykampus.barrier.submission.EditResult;
 import io.github.dostepnykampus.barrier.submission.Reader;
 import io.github.dostepnykampus.barrier.submission.application.SubmissionReading;
-import io.github.dostepnykampus.barrier.submission.application.SubmissionService;
-import io.github.dostepnykampus.barrier.submission.content.EntrancePlaces;
-import io.github.dostepnykampus.shared.error.ConflictingState;
-import io.github.dostepnykampus.shared.error.ForbiddenChange;
 import io.github.dostepnykampus.shared.error.MissingResource;
 import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
-import java.util.Arrays;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,32 +34,20 @@ import org.springframework.web.bind.annotation.RestController;
 public final class SubmissionsController {
 
     /**
-     * Opis braku zgłoszenia w odpowiedzi 404.
-     */
-    private static final String MISSING = "Nie ma takiego zgłoszenia";
-
-    /**
      * Zapis zgłoszeń.
      */
-    private final SubmissionService service;
+    private final SubmissionWrites writes;
 
     /**
      * Odczyt zgłoszeń.
      */
     private final SubmissionReading finder;
 
-    /**
-     * Wejścia, od których zgłoszenie szybkie bierze miejsce. Wymagania: BR-8
-     */
-    private final EntrancePlaces entrances;
-
     SubmissionsController(
-        final SubmissionService service, final SubmissionReading finder,
-        final EntrancePlaces entrances
+        final SubmissionWrites writes, final SubmissionReading finder
     ) {
-        this.service = service;
+        this.writes = writes;
         this.finder = finder;
-        this.entrances = entrances;
     }
 
     /**
@@ -93,7 +72,7 @@ public final class SubmissionsController {
                 request.isUserInRole("VERIFIER")
             )
         ).map(SubmissionResponse::new)
-            .orElseThrow(() -> new MissingResource(SubmissionsController.MISSING));
+            .orElseThrow(() -> new MissingResource("Nie ma takiego zgłoszenia"));
     }
 
     /**
@@ -116,18 +95,8 @@ public final class SubmissionsController {
         @RequestBody final NewSubmissionRequest body, final Principal account,
         final HttpServletRequest request
     ) {
-        if (body.content().forCollector() && !request.isUserInRole("COLLECTOR")) {
-            throw new ForbiddenChange("To zgłoszenie składa tylko Zbierający");
-        }
-        body.checkReplaced(
-            this.finder, new Reader(account.getName(), request.isUserInRole("VERIFIER"))
-        );
-        if (body.content().ordinaryChange()
-            .filter(replaced -> this.finder.authorOnly(replaced, account.getName())).isPresent()) {
-            throw new ForbiddenChange("Zwykłą zmianę tego zgłoszenia składa tylko jego autor");
-        }
-        final CreateResult result = this.service.create(
-            body.toCommand(account.getName(), SubmissionsController.roles(request), this.entrances)
+        final CreateResult result = this.writes.create(
+            body, account.getName(), request::isUserInRole
         );
         final HttpStatus status;
         if (result instanceof CreateResult.Created) {
@@ -155,24 +124,6 @@ public final class SubmissionsController {
         @PathVariable("submissionId") final UUID id,
         @RequestBody final SubmissionUpdateRequest body, final Principal account
     ) {
-        if (this.finder.foreign(id, account.getName())) {
-            throw new ForbiddenChange("Zgłoszenie zmienia tylko jego autor");
-        }
-        return switch (this.service.update(body.toCommand(id, this.entrances))) {
-            case EditResult.Saved saved -> new SubmissionResponse(saved.submission());
-            case EditResult.Conflict conflict -> throw new ConflictingState(
-                "Na serwerze jest inna wersja zgłoszenia albo jego status nie pozwala na zmianę",
-                "serverSubmission",
-                new SubmissionResponse(conflict.current())
-            );
-            case EditResult.Missing _ -> throw new MissingResource(SubmissionsController.MISSING);
-            case null -> throw new IllegalStateException("Brak wyniku edycji zgłoszenia");
-        };
-    }
-
-    private static Set<AuthorRole> roles(final HttpServletRequest request) {
-        return Arrays.stream(AuthorRole.values())
-            .filter(role -> role == AuthorRole.VISITOR || request.isUserInRole(role.name()))
-            .collect(Collectors.toUnmodifiableSet());
+        return this.writes.update(id, body, account.getName());
     }
 }
