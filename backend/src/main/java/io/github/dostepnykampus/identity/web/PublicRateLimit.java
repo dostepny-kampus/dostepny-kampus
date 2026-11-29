@@ -53,8 +53,9 @@ final class PublicRateLimit extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-        final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain
+    public void doFilterInternal(
+        final HttpServletRequest request, final HttpServletResponse response,
+        final FilterChain chain
     ) throws IOException, ServletException {
         if (request.getUserPrincipal() != null
             || this.settings.exempt().contains(request.getRemoteAddr())) {

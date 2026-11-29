@@ -29,11 +29,12 @@ final class RateLimitChainHttpIT {
         final List<Filter> filters = security.getFilters("/me");
         final Filter account = filters.stream().filter(AccountRateLimit.class::isInstance)
             .findFirst().orElseThrow();
-        final Filter authorization = filters.stream().filter(AuthorizationFilter.class::isInstance)
-            .findFirst().orElseThrow();
         MatcherAssert.assertThat(
             "Odmowa uprawnień omija limit konta",
-            filters.indexOf(account), Matchers.lessThan(filters.indexOf(authorization))
+            filters.indexOf(account), Matchers.lessThan(filters.indexOf(
+                filters.stream().filter(AuthorizationFilter.class::isInstance)
+                    .findFirst().orElseThrow()
+            ))
         );
     }
 }

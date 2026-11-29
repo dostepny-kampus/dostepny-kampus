@@ -20,8 +20,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Żądania jednego konta mają wspólny limit na minutę; inne konto i żądanie bez logowania
- * mają niezależne budżety.
+ * Limit minutowy obejmuje wszystkie żądania danego konta.
+ * Inne konto i żądanie bez logowania mają niezależne budżety.
  *
  * <p>Wymagania: NFR-34</p>
  *
