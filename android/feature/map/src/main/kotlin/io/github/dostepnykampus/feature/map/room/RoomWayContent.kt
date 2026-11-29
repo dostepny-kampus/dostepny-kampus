@@ -49,7 +49,6 @@ import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 @Composable
 internal fun RoomWayContent(
     card: RoomCard,
-    roomTitle: String,
     onStep: ((Int) -> Unit)?,
     onDetails: ((RoomStepDetail) -> Unit)?,
 ) {
@@ -67,7 +66,7 @@ internal fun RoomWayContent(
         }
 
         is RoomWay.Steps -> {
-            val steps = way.wayRows(floor = card.floorText, roomTitle = roomTitle)
+            val steps = way.wayRows(floor = card.floorText)
             val links = onDetails.takeIf { onStep != null }
             GroupFrame {
                 steps.forEachIndexed { index, step ->
@@ -98,9 +97,9 @@ internal val RoomCard.floorText: String
 /** Krok drogi w wierszu: nazwa [title], zdanie [text] i szczegóły [detail]; sala nie ma szczegółów. */
 internal data class WayRow(val title: String, val text: String, val detail: RoomStepDetail?)
 
-/** Wiersze kroków drogi do sali [roomTitle] na piętrze [floor]: wejście, winda, jeśli jest, i sala. */
+/** Wiersze kroków drogi do sali na piętrze [floor]: wejście, winda, jeśli jest, i cel drogi. */
 @Composable
-internal fun RoomWay.Steps.wayRows(floor: String, roomTitle: String): List<WayRow> {
+internal fun RoomWay.Steps.wayRows(floor: String): List<WayRow> {
     val (entranceTitle, entranceText) = entranceLabels()
     val entrance = WayRow(title = entranceTitle, text = entranceText, detail = RoomStepDetail.ENTRANCE)
     val liftRow =
@@ -109,7 +108,12 @@ internal fun RoomWay.Steps.wayRows(floor: String, roomTitle: String): List<WayRo
             WayRow(title = stringResource(R.string.karta_winda), text = text, detail = RoomStepDetail.LIFT)
         }
     val distance = if (lift == null) R.string.mapa_sala_droga_od_wejscia else R.string.mapa_sala_droga_od_windy
-    val room = WayRow(title = roomTitle, text = stringResource(distance, floor, roomMeters), detail = null)
+    val room =
+        WayRow(
+            title = stringResource(R.string.mapa_sala_droga_cel),
+            text = stringResource(distance, floor, roomMeters),
+            detail = null,
+        )
     return listOfNotNull(entrance, liftRow, room)
 }
 
