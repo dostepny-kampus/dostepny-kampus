@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.card.CardAction
@@ -98,7 +99,7 @@ fun CollectorMarkersContent(
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackHeader(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack)
             when (state) {
-                CollectorMarkersUiState.Loading -> Loading()
+                CollectorMarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
                 is CollectorMarkersUiState.Ready -> FloorRows(symbol, state, actions)
             }
         }

@@ -16,11 +16,9 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflinePill
@@ -104,21 +103,13 @@ internal fun ReviewCheckContent(
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackHeader(title = stringResource(R.string.sprawdzenie_naglowek), onBack = actions.onBack)
             when (state) {
-                CheckUiState.Loading -> Loading()
+                CheckUiState.Loading -> LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
                 is CheckUiState.Ready -> Check(state = state, decision = decision, onCover = actions.onCover)
                 CheckUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
                 CheckUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
                 CheckUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
             }
         }
-    }
-}
-
-@Composable
-private fun Loading() {
-    Column(modifier = Modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.sprawdzenie_wczytujemy), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

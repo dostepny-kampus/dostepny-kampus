@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.StaffProblem
 import io.github.dostepnykampus.core.designsystem.StaffProblemMessage
@@ -90,7 +89,7 @@ fun ReviewQueueContent(
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackHeader(title = stringResource(R.string.kolejka_naglowek), onBack = onBack)
             when (state) {
-                ReviewQueueUiState.Loading -> Loading()
+                ReviewQueueUiState.Loading -> LoadingMessage(stringResource(R.string.kolejka_wczytujemy))
                 is ReviewQueueUiState.Ready -> Queue(state = state, onOpen = onOpen, onClaim = onClaim)
                 ReviewQueueUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
                 ReviewQueueUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
@@ -136,12 +135,4 @@ private fun LazyListScope.section(
         )
     }
     items(submissions, key = { it.id }) { card(it) }
-}
-
-@Composable
-private fun Loading() {
-    Column(modifier = Modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.kolejka_wczytujemy), style = MaterialTheme.typography.bodyLarge)
-    }
 }

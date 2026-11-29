@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
+import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflinePill
 import io.github.dostepnykampus.core.designsystem.StaffProblem
@@ -101,21 +101,13 @@ internal fun CoverContent(state: CoverUiState, actions: CoverActions, modifier: 
             actions = { if (state is CoverUiState.Ready) PinnedActionBar { SaveButton(state, actions) } },
         ) {
             when (state) {
-                CoverUiState.Loading -> Loading()
+                CoverUiState.Loading -> LoadingMessage(stringResource(DesignR.string.zdjecie_wczytujemy))
                 is CoverUiState.Ready -> Ready(state = state, actions = actions)
                 CoverUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
                 CoverUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
                 CoverUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
             }
         }
-    }
-}
-
-@Composable
-private fun Loading() {
-    Column(modifier = Modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        CircularProgressIndicator()
-        Text(stringResource(DesignR.string.zdjecie_wczytujemy), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
