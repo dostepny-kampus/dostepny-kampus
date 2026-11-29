@@ -56,6 +56,8 @@ tags:
     description: Postęp inwentaryzacji i eksport dla Koordynatora (moduł serwera export).
   - name: identity
     description: Profil zalogowanej osoby i zaproszenia (moduł serwera identity).
+  - name: speech
+    description: Rozpoznawanie mowy z nagrań aplikacji (moduł serwera speech).
 
 paths:
   /buildings:
@@ -634,6 +636,51 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
+  /speech/transcriptions:
+    post:
+      operationId: transcribeSpeech
+      summary: Rozpoznanie mowy z nagrania
+      description: >-
+        Przekazuje nagranie mowy w języku polskim do wewnętrznej usługi rozpoznawania mowy i zwraca rozpoznany tekst
+        albo informację o braku mowy (US4). Wywołanie jest dostępne dla każdej zalogowanej osoby (`VISITOR`, `COLLECTOR`,
+        `VERIFIER`, `COORDINATOR` — role uprawnione do zgłoszenia szybkiego na V4, BR-8); brak ważnego tokenu daje 401.
+        Treść żądania to nagranie WAV (PCM 16-bit signed little-endian, 16 kHz, mono); maksymalny rozmiar wynosi
+        1 000 000 bajtów, a długość do 30 sekund — przekroczenie daje 413, także bez nagłówka `Content-Length`,
+        natomiast niepoprawny format WAV lub puste nagranie daje 400.
+        Serwer i usługa mowy przetwarzają nagranie wyłącznie w pamięci: nie zapisują go na dysk i nie logują treści
+        nagrania ani rozpoznanej transkrypcji (RODO art. 5 ust. 1 lit. c, NFR-57).
+        Niedostępność lub przekroczenie czasu odpowiedzi usługi mowy daje 503. Limit zapisów zalogowanego konta
+        wynosi 120 żądań na minutę (NFR-34).
+      tags: [speech]
+      security: [{keycloak: []}]
+      requestBody:
+        required: true
+        description: Nagranie głosu w formacie WAV (PCM 16-bit, 16 kHz, mono), do 1 000 000 bajtów i do 30 sekund.
+        content:
+          audio/wav:
+            schema:
+              type: string
+              contentMediaType: audio/wav
+              description: Plik WAV (PCM 16-bit signed little-endian, 16 kHz, mono).
+      responses:
+        '200':
+          description: Wynik rozpoznawania mowy.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpeechTranscription'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '413':
+          description: Nagranie przekracza limit 1 000 000 bajtów lub 30 sekund.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503':
+          description: Usługa rozpoznawania mowy jest niedostępna lub przekroczyła limit czasu odpowiedzi.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
 
 components:
   securitySchemes:
@@ -1341,3 +1388,10 @@ components:
           required: [accountExisted]
           properties:
             accountExisted: {type: boolean, description: "Czy konto z tym adresem istniało; wtedy dostało rolę obok dotychczasowych (US12.2)."}
+    SpeechTranscription:
+      type: object
+      description: "Wynik rozpoznawania mowy z nagrania. Brak pola `text` przy `speechDetected: false` oznacza nagranie bez mowy."
+      required: [speechDetected]
+      properties:
+        speechDetected: {type: boolean, description: "Czy w nagraniu wykryto i rozpoznano mowę."}
+        text: {type: string, minLength: 1, description: "Rozpoznany tekst w języku polsku; obecny tylko wtedy, gdy `speechDetected` ma wartość `true`."}

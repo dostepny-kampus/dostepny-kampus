@@ -125,7 +125,9 @@ public final class ApiSecurity {
         rules.requestMatchers(HttpMethod.GET, "/progress", "/export.geojson", "/export.csv")
             .hasRole("COORDINATOR");
         rules.requestMatchers(HttpMethod.POST, "/invitations").hasRole("COORDINATOR");
-        rules.requestMatchers(HttpMethod.POST, "/submissions", "/sync/push").authenticated();
+        rules.requestMatchers(
+            HttpMethod.POST, "/submissions", "/sync/push", "/speech/transcriptions"
+        ).authenticated();
         rules.requestMatchers(HttpMethod.PUT, "/submissions/{id}/photos/{photo}").authenticated();
         rules.requestMatchers(HttpMethod.GET, "/sync/pull", "/me").authenticated();
         rules.anyRequest().denyAll();
