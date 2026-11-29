@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -25,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
-import io.github.dostepnykampus.feature.map.camera.CameraSaver
+import io.github.dostepnykampus.feature.map.camera.BuildingPick
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
@@ -33,7 +32,7 @@ import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.MapMotion
-import io.github.dostepnykampus.feature.map.camera.PickOrigin
+import io.github.dostepnykampus.feature.map.camera.PickState
 import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.TapSight
@@ -177,21 +176,16 @@ internal fun rememberMapSceneState(
     val fit = free.copy(heightDp = free.heightDp - reserve.value)
     val outline = layers?.run { outlinesBySymbol[selection?.building] }.takeIf { isCovered }
     val scale = rememberAnimatorScale()
-    val origin = remember { PickOrigin(isUnderCard = isCovered) }
-    SideEffect { origin.follow(selection?.building) }
-    val pick =
-        remember(key1 = selection?.building, key2 = outline != null, key3 = size != IntSize.Zero) {
-            val from = last.startOr(uncovered)
-            val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, under = cover + reserve, free = fit)
-            pickView(from = from, outline = outline, free = fit, limits = limits, scale = scale)?.let { view ->
-                origin.move(building = selection?.building, view = view, keepsZoom = isCoveredBefore, sight = sight)
-            }
-        }
+    val picks = rememberSaveable(saver = BuildingPick.saver(isUnderCard = isCovered)) { BuildingPick(isCovered) }
+    SideEffect { picks.follow(selection?.building) }
+    val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, under = cover + reserve, free = fit)
+    val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
+    val picked = picks.pick(building = selection?.building, view = shot, keepsZoom = isCoveredBefore, sight = sight)
+    val pick = (picked as? PickState.Ready)?.move
     motion.RecordPick(pick) {
         pickLine(building = selection?.building, area = area, limits = limits, free = fit, move = it)
     }
-    val card = rememberCardMove(building = selection?.building, pick = pick)
-    val above = card.move?.takeIf { isCovered }
+    val above = picks.move?.takeIf { isCovered }
     val toArea = last.landingMove(target = uncovered, view = view, closed = closed, free = fit, scale = scale)
     val move =
         rememberAction(
@@ -205,8 +199,8 @@ internal fun rememberMapSceneState(
         shown = move?.let { SceneCamera(move = it, inset = inset, landing = fit) },
         frame = frame,
         cover = mapCover(isCovered, hasControls = free.hasRoomForControls),
-        taps = MapPicking(choices, origin::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
-        onCamera = cameraKeeper(isCovered = isCovered, onMap = view.keep, onCard = card.keep, onLand = view.land),
+        taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
+        onCamera = cameraKeeper(isCovered = isCovered, onMap = view.keep, onCard = picks::keep, onLand = view.land),
     )
 }
 
@@ -271,18 +265,6 @@ internal fun cameraKeeper(
     )
 
 /**
- * Ruch mapy nad arkuszem V2 budynku [building]: [pick], dopóki osoba nie ruszy mapy gestem albo przyciskiem, potem
- * przelot do jej zapisanego widoku. Inny budynek zaczyna od swojego [pick].
- *
- * Wymagania: US2.8, NFR-53, NFR-56
- */
-@Composable
-internal fun rememberCardMove(building: String?, pick: CameraTransition?): CardMove {
-    var moved by rememberSaveable(building, stateSaver = CameraSaver) { mutableStateOf<MapCamera?>(null) }
-    return CardMove(move = moved?.byControl() ?: pick, keep = { moved = it })
-}
-
-/**
  * Wysokość napisu o zmianie terenu [notice] z chwili wyboru budynku [building]. Zostaje do wyboru innego budynku,
  * więc zgaszenie napisu nie zmienia ruchu ani dopełnienia kamery.
  *
@@ -290,9 +272,6 @@ internal fun rememberCardMove(building: String?, pick: CameraTransition?): CardM
  */
 @Composable
 internal fun rememberNoticeReserve(building: String?, notice: Dp): Dp = remember(building) { notice }
-
-/** Ruch mapy nad arkuszem V2 [move] i zapis widoku po ruchu osoby [keep]. */
-internal data class CardMove(val move: CameraTransition?, val keep: (MapCamera) -> Unit)
 
 @Composable
 private fun MapMotion?.RecordPick(pick: CameraTransition?, line: (CameraTransition) -> String) {
