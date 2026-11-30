@@ -121,7 +121,10 @@ class EntranceCardFlowTest {
     }
 
     /**
+     * Wejście z dojściem ścieżki z uwagą kończy część „Dojście” zdaniami o ścieżce i jej uwadze.
      * Scenariusz: przegladanie-mapy.feature: Arkusz wejścia mówi tekstem, że prowadzi do niego ścieżka dostosowana
+     *
+     * Wymagania: US3.3, NFR-19, BR-G6
      */
     @Test
     fun tellsPathLeadsToEntrance() {
