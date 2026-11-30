@@ -12,6 +12,7 @@ import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceAssessment
 import io.github.dostepnykampus.core.model.building.EntranceMarking
+import io.github.dostepnykampus.core.model.building.EntrancePath
 import io.github.dostepnykampus.core.model.building.EvacuationExit
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
@@ -147,6 +148,7 @@ private fun EntranceJson.toModel(): Entrance =
         doorWidthCm = doorWidthCm?.coerceAtLeast(0) ?: 0,
         isNameGenerated = generatedName == true,
         placeDescription = placeDescription.orEmpty(),
+        path = accessiblePath?.let { EntrancePath(remarks = it.remarks.orEmpty()) },
     )
 
 private fun EntranceJson.assessmentSource(): AssessmentSource =

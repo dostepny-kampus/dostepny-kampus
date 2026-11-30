@@ -19,18 +19,19 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.overlay.asSentence
 
 /**
- * Opis położenia z opisem dojścia, szerokość drzwi i winda za drzwiami wejścia [shown], każde w swojej
- * części z nagłówkiem. Puste opisy, szerokość 0 i brak windy nic nie dodają.
+ * Opis położenia z opisem dojścia i zdaniem o ścieżce dostosowanej, szerokość drzwi i winda za drzwiami wejścia
+ * [shown], każde w swojej części z nagłówkiem. Puste opisy, brak ścieżki, szerokość 0 i brak windy nic nie dodają.
  *
- * Wymagania: US2.1, US3.3, US16.3, BR-25, BR-27
+ * Wymagania: US2.1, US3.3, US16.3, BR-25, BR-27, NFR-19, BR-G6
  */
 @Composable
 internal fun EntranceDetails(shown: ShownEntrance) {
     val entrance = shown.entrance
     val approach =
-        listOf(entrance.placeDescription, entrance.approach)
+        listOf(entrance.placeDescription, entrance.approach, pathText(entrance).orEmpty())
             .filter { it.isNotEmpty() }
             .joinToString(separator = "\n")
             .takeIf { it.isNotEmpty() }
@@ -43,13 +44,14 @@ internal fun EntranceDetails(shown: ShownEntrance) {
 }
 
 /**
- * Czy wejście ma w danych opis położenia, opis dojścia, szerokość drzwi albo windę.
+ * Czy wejście ma w danych opis położenia, opis dojścia, ścieżkę dostosowaną, szerokość drzwi albo windę.
  *
- * Wymagania: US2.1, US16.3, BR-27
+ * Wymagania: US2.1, US16.3, BR-27, BR-G6
  */
 internal fun ShownEntrance.hasDetails(): Boolean =
     entrance.placeDescription.isNotEmpty() ||
         entrance.approach.isNotEmpty() ||
+        entrance.path != null ||
         entrance.doorWidthCm > 0 ||
         lift != null
 
@@ -58,6 +60,24 @@ internal fun ShownEntrance.hasDetails(): Boolean =
 @ReadOnlyComposable
 internal fun doorWidthText(entrance: Entrance): String? =
     entrance.doorWidthCm.takeIf { it > 0 }?.let { stringResource(R.string.karta_szerokosc_drzwi, it) }
+
+/**
+ * Zdania o ścieżce dostosowanej do [entrance]: „Prowadzi tu ścieżka dostosowana.”, a gdy odcinek ma uwagę, po nim
+ * „Uwaga na ścieżce: …” z uwagą od wielkiej litery i z kropką na końcu; `null`, gdy żadna ścieżka nie prowadzi.
+ *
+ * Wymagania: US3.3, NFR-19, BR-G6
+ */
+@Composable
+@ReadOnlyComposable
+internal fun pathText(entrance: Entrance): String? {
+    val path = entrance.path ?: return null
+    val remark =
+        path.remarks
+            .trim()
+            .takeIf { it.isNotEmpty() }
+            ?.let { stringResource(R.string.mapa_wejscie_sciezka_uwaga, it.asSentence()) }
+    return listOfNotNull(stringResource(R.string.mapa_wejscie_sciezka), remark).joinToString(separator = " ")
+}
 
 /** Nagłówek części arkusza wejścia [text], ogłaszany jako nagłówek. Wymagania: US3.3, NFR-15 */
 @Composable

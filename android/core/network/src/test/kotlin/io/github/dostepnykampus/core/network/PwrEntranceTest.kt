@@ -7,6 +7,7 @@ package io.github.dostepnykampus.core.network
 
 import io.github.dostepnykampus.core.model.building.AssessmentSource
 import io.github.dostepnykampus.core.model.building.Entrance
+import io.github.dostepnykampus.core.model.building.EntrancePath
 import io.github.dostepnykampus.core.network.building.decodeBuildingDetails
 import io.github.dostepnykampus.core.network.building.decodeBuildingList
 import kotlinx.serialization.json.Json
@@ -15,9 +16,9 @@ import org.junit.jupiter.api.Test
 
 /**
  * Dane wejścia z warstwy wejść planów PWr w karcie budynku `GET /buildings/{symbol}` i w liście `GET /buildings`:
- * opis dojścia, szerokość drzwi i źródło oznaczenia.
+ * opis dojścia, szerokość drzwi, źródło oznaczenia i ścieżka dostosowana do wejścia.
  *
- * Wymagania: US2.1, US3.3, US17.3, BR-24, BR-27, US1.4
+ * Wymagania: US2.1, US3.3, US17.3, BR-24, BR-27, US1.4, BR-G6
  */
 class PwrEntranceTest {
     /**
@@ -73,6 +74,19 @@ class PwrEntranceTest {
             listOf(entrance(""""generatedName":true,"""), entrance("")).map(Entrance::isNameGenerated),
             "nazwa nadana przez import",
         )
+    }
+
+    /**
+     * Wiersz: `accessiblePath` z uwagą, bez uwagi i bez pola → ścieżka z uwagą, ścieżka z pustą uwagą i brak ścieżki.
+     *
+     * Wymagania: US3.3, BR-G6
+     */
+    @Test
+    fun readsPathToEntrance() {
+        val paths =
+            listOf(""""accessiblePath":{"remarks":"Rampa przed wejściem"},""", """"accessiblePath":{},""", "")
+                .map { entrance(it).path }
+        assertEquals(listOf(EntrancePath("Rampa przed wejściem"), EntrancePath(), null), paths, "ścieżki do wejścia")
     }
 
     /**

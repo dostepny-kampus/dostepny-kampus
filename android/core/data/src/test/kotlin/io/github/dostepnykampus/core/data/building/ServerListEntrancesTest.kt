@@ -13,6 +13,7 @@ import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceAssessment
 import io.github.dostepnykampus.core.model.building.EntranceMarking
+import io.github.dostepnykampus.core.model.building.EntrancePath
 import io.github.dostepnykampus.core.network.building.ApiBuilding
 import io.github.dostepnykampus.core.network.building.BuildingList
 import io.github.dostepnykampus.core.network.building.DetailLevel
@@ -52,7 +53,7 @@ class ServerListEntrancesTest {
 
     /**
      * Wiersz: lista z wejściami zapisana w kopii i odczytana bez sieci → te same wejścia z nazwą nadaną przez
-     *   import, oznaczeniem, dniem i źródłem, piętrem, opisem dojścia i szerokością drzwi.
+     *   import, oznaczeniem, dniem i źródłem, piętrem, opisem dojścia, szerokością drzwi i ścieżką do wejścia.
      *
      * Wymagania: NFR-10
      */
@@ -118,6 +119,7 @@ class ServerListEntrancesTest {
                 floorId = "P0",
                 approach = "Do wejścia prowadzą schody.",
                 doorWidthCm = 90,
+                path = EntrancePath(remarks = "Rampa przed wejściem"),
             )
         val FILE = BuildingCatalog(buildings = listOf(BUILDING), entrances = listOf(FILE_ENTRANCE), attribution = "")
 

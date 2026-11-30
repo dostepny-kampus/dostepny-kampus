@@ -25,6 +25,7 @@ import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.EntranceMarking
+import io.github.dostepnykampus.core.model.building.EntrancePath
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.PHOTO_URL
@@ -56,9 +57,9 @@ private val SHEET_EDGE = 32.dp
 
 /**
  * Wejścia od karty budynku do arkusza wejścia: bariera przy wejściu zalecanym, opis wejścia, te same części przy
- * każdym wejściu, pinezka nad arkuszem i wejście bez nazwy w danych.
+ * każdym wejściu, pinezka nad arkuszem, wejście bez nazwy w danych i ścieżka dostosowana do wejścia.
  *
- * Wymagania: US2.1, US2.2, US3.3, BR-25, BR-27, NFR-53
+ * Wymagania: US2.1, US2.2, US3.3, BR-25, BR-27, NFR-53, NFR-19, BR-G6
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -117,6 +118,23 @@ class EntranceCardFlowTest {
 
         assertTrue("części arkusza wejścia zalecanego: $atRecommended", atRecommended.containsAll(PARTS))
         assertEquals("te same części przy wejściu niezalecanym", atRecommended, headings())
+    }
+
+    /**
+     * Wejście z dojściem ścieżki z uwagą kończy część „Dojście” zdaniami o ścieżce i jej uwadze.
+     * Scenariusz: przegladanie-mapy.feature: Arkusz wejścia mówi tekstem, że prowadzi do niego ścieżka dostosowana
+     *
+     * Wymagania: US3.3, NFR-19, BR-G6
+     */
+    @Test
+    fun tellsPathLeadsToEntrance() {
+        val onPath = other.copy(path = EntrancePath(remarks = "Rampa przed wejściem"))
+        flow.show(entrances = listOf(recommended, onPath))
+        flow.tap(hasText("Wejście główne"))
+
+        compose.onNode(hasText("Dojście") and isHeading()).assertExists("część „Dojście”")
+        val path = "Prowadzi tu ścieżka dostosowana. Uwaga na ścieżce: Rampa przed wejściem."
+        compose.onNodeWithText("Do wejścia prowadzą schody.\n$path").assertExists("zdania o ścieżce na końcu")
     }
 
     /**

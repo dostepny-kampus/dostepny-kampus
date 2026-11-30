@@ -18,6 +18,7 @@ import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceAssessment
 import io.github.dostepnykampus.core.model.building.EntranceMarking
+import io.github.dostepnykampus.core.model.building.EntrancePath
 import io.github.dostepnykampus.core.network.building.ApiBuilding
 import io.github.dostepnykampus.core.network.building.BuildingList
 import io.github.dostepnykampus.core.network.building.DetailLevel
@@ -98,6 +99,7 @@ private data class CachedEntrance(
     val doorWidthCm: Int = 0,
     val isNameGenerated: Boolean = false,
     val placeDescription: String = "",
+    val path: CachedPath? = null,
 ) {
     constructor(entrance: Entrance) : this(
         id = entrance.id,
@@ -114,6 +116,7 @@ private data class CachedEntrance(
         doorWidthCm = entrance.doorWidthCm,
         isNameGenerated = entrance.isNameGenerated,
         placeDescription = entrance.placeDescription,
+        path = entrance.path?.let { CachedPath(remarks = it.remarks) },
     )
 
     fun toModel(): Entrance =
@@ -131,8 +134,12 @@ private data class CachedEntrance(
             doorWidthCm = doorWidthCm,
             isNameGenerated = isNameGenerated,
             placeDescription = placeDescription,
+            path = path?.let { EntrancePath(remarks = it.remarks) },
         )
 }
+
+@Serializable
+private data class CachedPath(val remarks: String = "")
 
 @Serializable
 private data class CachedAssessment(val date: String, val source: AssessmentSource)

@@ -83,6 +83,8 @@
     <string name="mapa_wejscie_niesprawdzone">Nie mamy danych o dostępności tego wejścia.</string>
     <string name="mapa_wejscie_zalecane">Zalecane.</string>
     <string name="mapa_wejscie_dojscie">Dojście</string>
+    <string name="mapa_wejscie_sciezka">Prowadzi tu ścieżka dostosowana.</string>
+    <string name="mapa_wejscie_sciezka_uwaga">Uwaga na ścieżce: %1$s</string>
     <string name="mapa_wejscie_drzwi">Drzwi</string>
     <string name="mapa_wejscie_bariery">Bariery przy tym wejściu</string>
     <string name="mapa_plan_schody">Schody</string>
