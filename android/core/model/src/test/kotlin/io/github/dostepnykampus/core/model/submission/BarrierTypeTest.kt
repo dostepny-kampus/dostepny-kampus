@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** Klasyfikacja barier zgadza się ze słownikiem projektu: TB-1…TB-29 w sześciu grupach. Wymagania: BR-7, US7.3 */
+/** Klasyfikacja barier zgadza się ze słownikiem projektu: TB-1…TB-30 w sześciu grupach. Wymagania: BR-7, US7.3 */
 class BarrierTypeTest {
     @Test
-    fun ordersCodesTb1ToTb29() {
-        assertEquals((1..29).map { "TB-$it" }, BarrierType.entries.map { it.code })
+    fun ordersCodesTb1ToTb30() {
+        assertEquals((1..30).map { "TB-$it" }, BarrierType.entries.map { it.code })
     }
 
     @Test
@@ -24,7 +24,8 @@ class BarrierTypeTest {
                 (13..17).associate { "TB-$it" to BarrierGroup.HORIZONTAL_CIRCULATION } +
                 (18..20).associate { "TB-$it" to BarrierGroup.TOILETS } +
                 (21..25).associate { "TB-$it" to BarrierGroup.ORIENTATION_AND_INFORMATION } +
-                (26..29).associate { "TB-$it" to BarrierGroup.OTHER }
+                (26..29).associate { "TB-$it" to BarrierGroup.OTHER } +
+                mapOf("TB-30" to BarrierGroup.ENTRANCE_AND_DOORS)
 
         assertEquals(expected, BarrierType.entries.associate { it.code to it.group })
     }
@@ -37,7 +38,8 @@ class BarrierTypeTest {
     @Test
     fun parsesOnlyContractCodes() {
         assertEquals(BarrierType.THRESHOLD, BarrierType.fromCode("TB-13"))
-        assertNull(BarrierType.fromCode("TB-30"))
+        assertEquals(BarrierType.CLOSED_ENTRANCE, BarrierType.fromCode("TB-30"))
+        assertNull(BarrierType.fromCode("TB-31"))
         assertNull(BarrierType.fromCode("tb-13"))
     }
 
