@@ -78,13 +78,11 @@ private val RestartsSaver =
     listSaver<SnapshotStateList<Int>, Int>(save = { it.toList() }, restore = { it.toMutableStateList() })
 
 /**
- * Oboczka aplikacji: ekran z wierzchu historii i pasek nawigacji na ekranach, które go mają; w oknie od 600 dp pasek
- * stoi z boku, inaczej na dole. Historia zaczyna się od V5 przy [firstLaunch], inaczej od V1, i przetrwa odtworzenie
- * aktywności. [roles] wybiera cele Gościa i napis czwartej pozycji; [onFirstHelpLeft] dostaje znać, gdy instrukcja
- * pierwszego uruchomienia zejdzie z wierzchu, a [onChooseMap] zapisuje wybór „Mapa” po „Pokaż budynek na mapie”.
- * [content] rysuje ekran trasy; cały pasek jest dla treści zużytym wcięciem. V2 jest arkuszem nad V1
- * ([SheetSceneStrategy]) albo osobnym ekranem karty `Direct`; [onRestore] dostaje zdjęcia odtworzonych szkiców.
- * Przy [isLoginExpired] nad ekranem stoi pasek „Logowanie wygasło.” ([LoginExpiredGate]), oprócz C4.
+ * Oboczka aplikacji: ekran z wierzchu historii i pasek nawigacji (w oknie od 600 dp z boku, inaczej na dole). Historia
+ * zaczyna się od V5 przy [firstLaunch], inaczej od V1, i przetrwa odtworzenie aktywności. [roles] wybiera cele Gościa;
+ * [onFirstHelpLeft] dostaje znać o zejściu instrukcji, [onChooseMap] zapisuje wybór „Mapa”, [onRestore] dostaje
+ * zdjęcia odtworzonych szkiców, a [content] rysuje ekran trasy. V2 jest arkuszem nad V1 ([SheetSceneStrategy]) albo
+ * ekranem karty `Direct`. Przy [isLoginExpired] nad ekranem, oprócz C4, stoi pasek „Logowanie wygasło.”.
  *
  * Wymagania: US5.1, NFR-22, US2.9, NFR-51, BR-26
  */
@@ -134,11 +132,24 @@ fun AppShell(
         isExpired = navigator.showsLoginExpired(isLoginExpired),
         onSignIn = navigator::signInFromBanner,
         modifier = modifier,
-    ) { ShellFrame(navigator = navigator, entries = entries, items = items) }
+    ) {
+        ShellFrame(navigator = navigator, items = items) { frame ->
+            NavDisplay(
+                entries = entries,
+                modifier = frame,
+                sceneStrategies = currentCardWindow().sceneStrategies(navigator.rememberSheetStrategy()),
+                onBack = { navigator.back() },
+            )
+        }
+    }
 }
 
 @Composable
-private fun ShellFrame(navigator: AppNavigator, entries: List<NavEntry<NavKey>>, items: BottomBarItems) {
+private fun ShellFrame(
+    navigator: AppNavigator,
+    items: BottomBarItems,
+    display: @Composable (frame: Modifier) -> Unit,
+) {
     BoxWithConstraints {
         val isWide = hasSideNavigation(windowWidth = maxWidth, fit = currentLayoutFit())
         val selected = selectedItem(navigator.current)?.ordinal
@@ -151,14 +162,10 @@ private fun ShellFrame(navigator: AppNavigator, entries: List<NavEntry<NavKey>>,
             },
             navigationSuiteType = if (isWide) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar,
             content = {
-                NavDisplay(
-                    entries = entries,
-                    modifier =
-                        Modifier
-                            .consumeWindowInsets(insetsTakenByBar(bar, selected != null, isWide))
-                            .windowInsetsPadding(wideNavigationInsets(isWide)),
-                    sceneStrategies = currentCardWindow().sceneStrategies(navigator.rememberSheetStrategy()),
-                    onBack = { navigator.back() },
+                display(
+                    Modifier
+                        .consumeWindowInsets(insetsTakenByBar(bar, selected != null, isWide))
+                        .windowInsetsPadding(wideNavigationInsets(isWide)),
                 )
             },
         )
