@@ -40,7 +40,10 @@ final class BuildingListResponseTest {
                             new Entrance(
                                 "pwr/s00000001", new Entrance.Name("Wejście", true, new Entrance.Approach.Undescribed()),
                                 null, false,
-                                "{\"type\":\"Point\",\"coordinates\":[17.0,51.0]}", "P0",
+                                new Entrance.Place(
+                                    "{\"type\":\"Point\",\"coordinates\":[17.0,51.0]}", "P0",
+                                    new Entrance.Reach.OffPath()
+                                ),
                                 new Entrance.Marking("ACCESSIBLE", "2026-11-01", "IMPORT"),
                                 new Entrance.Layer.Unlisted()
                             )

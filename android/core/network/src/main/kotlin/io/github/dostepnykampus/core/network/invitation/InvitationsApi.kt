@@ -11,7 +11,7 @@ import io.github.dostepnykampus.core.network.decodeContract
 import io.github.dostepnykampus.core.network.decodedResult
 import io.github.dostepnykampus.core.network.encodeContract
 import io.github.dostepnykampus.core.network.exchange
-import io.github.dostepnykampus.core.network.problemResult
+import io.github.dostepnykampus.core.network.unexpectedResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -75,7 +75,7 @@ public class InvitationsApi(private val http: OkHttpClient, private val json: Js
                 .post(json.encodeContract(JsonObject.serializer(), payload).toRequestBody(JSON))
                 .build()
         return http.exchange(request) { code, body ->
-            if (code == HTTP_CREATED) decodedResult(code) { invitedOf(body) } else json.problemResult(code, body)
+            if (code == HTTP_CREATED) decodedResult(code) { invitedOf(body) } else unexpectedResult(code)
         }
     }
 

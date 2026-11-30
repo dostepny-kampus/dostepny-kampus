@@ -68,6 +68,18 @@ class AccessiblePathsApiTest {
         assertEquals("application/json", recorded.getHeader("Accept"), "nagłówek Accept")
     }
 
+    /** Uwaga odcinka z serwera trafia do odcinka, a odcinek bez pola nie ma uwagi. Wymagania: US1.4 */
+    @Test
+    fun fetchesPathRemarks() {
+        val line = line("[[17.06,51.107],[17.061,51.108]]")
+        val remarked = """{"id":"p-1","line":$line,"remarks":"Na ścieżkę wystaje krzak"}"""
+        enqueue("""{"source":"Politechnika Wrocławska","paths":[$remarked,{"id":"p-2","line":$line}],"ramps":[]}""")
+        val result = blocking()
+        assertInstanceOf(ApiResult.Success::class.java, result, "odcinki z serwera")
+        val paths = (result as ApiResult.Success).value.network.paths
+        assertEquals(listOf("Na ścieżkę wystaje krzak", null), paths.map { it.remarks }, "uwagi odcinków")
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = [

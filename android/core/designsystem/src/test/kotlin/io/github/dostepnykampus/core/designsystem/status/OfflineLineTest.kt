@@ -32,4 +32,15 @@ class OfflineLineTest {
         }
         compose.onNodeWithText("Bez internetu · dane z 27.10.2026").assertIsDisplayed()
     }
+
+    /** Wiersz: Zbierający po wysyłce 30.11.2026 o 10:15 czasu Wrocławia → „Ostatnia synchronizacja”. */
+    @Test
+    fun showsCollectorSyncMoment() {
+        compose.setContent {
+            DostepnyKampusTheme {
+                OfflineLine(syncedAt = null, lastSyncedAt = Instant.parse("2026-11-30T09:15:00Z"))
+            }
+        }
+        compose.onNodeWithText("Bez internetu · Ostatnia synchronizacja: 30.11.2026, 10:15").assertIsDisplayed()
+    }
 }

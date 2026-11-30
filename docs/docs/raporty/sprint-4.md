@@ -1,167 +1,158 @@
-# Raport „Sprint 4”: Dostępny Kampus
+# Raport „Sprint 4”: logika biznesowa i połączenie aplikacji z serwerem
 
-| Pole | Wartość |
+| | |
 | --- | --- |
-| Projekt | Aplikacja Android i serwer do inwentaryzacji barier architektonicznych na kampusie Politechniki Wrocławskiej |
-| Kurs | Mobilne systemy informatyczne – Projekt (W04IST-SM0302G) |
-| Prowadzący | dr inż. Zbigniew Telec |
-| Autorzy raportu | Myroslav Hryniuka, Vladyslav Yevkov |
-| Członkowie zespołu | Myroslav Hryniuka, Vladyslav Yevkov, Yevhenii Lukianenko |
-| Zakres prac | 05–21.11.2026, od zakończenia prac opisanych w raporcie Sprint 3 do scalenia `sprint/4` z `main` |
-| Stan końcowy | 21.11.2026, [commit `4294e4844`][s4] i [PR zamykający sprint][pr-close] |
+| Projekt | **Dostępny Kampus** — aplikacja na Androida i serwer, które pokazują, jak wejść do budynków PWr bez barier, i pozwalają zgłaszać nowe bariery |
+| Kurs | Mobilne systemy informatyczne — Projekt (W04IST-SM0302G), dr inż. Zbigniew Telec |
+| Zespół | Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko |
+| Etap kursu | Tydzień 9–10, Sprint 4: logika biznesowa, integracja frontend–backend |
+| Okres prac | 08–21.11.2026 |
+| Stan opisany w raporcie | [tag `sprint-4`, 21.11.2026](https://github.com/dostepny-kampus/dostepny-kampus/tree/sprint-4) |
 
-## 1. Cel i wynik sprintu
+Zbierający mierzy pozycję, robi zdjęcie i zapisuje zgłoszenie, także bez internetu; zgłoszenie samo trafia na serwer, gdy wróci sieć. Odwiedzający widzi na mapie przyjęte bariery, zalecane wejście i drogę do sali krok po kroku. Serwer liczy podobne zgłoszenia w promieniu 10 m i eksportuje bariery w polskim układzie współrzędnych PUWG 1992.
 
-Dostępny Kampus ma pomóc odwiedzającemu zaplanować wizytę na uczelni. Przed wyjściem może on sprawdzić, którym wejściem dostać się do budynku i jakie bariery może napotkać. Zespół inwentaryzacyjny potrzebuje z kolei sposobu, by zebrać te informacje w terenie, także bez połączenia z internetem.
+Nie zdążyliśmy z ekranem Weryfikatora, więc nowe zgłoszenie nie przechodzi jeszcze z telefonu na publiczną mapę bez użycia API. Ten ekran przeszedł do Sprintu 5.
 
-W Sprincie 3 aplikacja pobierała już dane o budynkach, a serwer przyjmował zgłoszenia przez API. Osoba korzystająca z aplikacji nie mogła jeszcze wysłać zdjęcia z dostępnego formularza. Dlatego głównym celem Sprintu 4 było przejście od pomiaru i zdjęcia do zapisu w telefonie oraz późniejszej wysyłki. Plan obejmował też przygotowanie danych dla Weryfikatora i przeliczenie współrzędnych potrzebne do eksportu. [Plan projektu](tydzien-2.md) · [Wynik Sprintu 3](sprint-3.md)
+## 1. Co sprint miał dać i co dał
 
-Na koniec sprintu można było zademonstrować dwie ścieżki. Gość mógł znaleźć budynek, obejrzeć wejścia i przyjęte bariery, a w budynku z planem sprawdzić, jak dojść do sali. Zbierający po zalogowaniu mógł zmierzyć pozycję, zrobić zdjęcie i zapisać zgłoszenie. Zgłoszenie zapisane bez internetu czekało w telefonie na wysyłkę. [Kopia barier offline][pr-offline-map] · [Droga do sali][pr-room-steps] · [Trasy zgłoszeń w aplikacji][routes]
+„Dostępne” znaczy: osoba może tego użyć w aplikacji. „W kodzie” znaczy: działa na serwerze i ma testy, ale żaden ekran jeszcze tego nie uruchamia.
 
-Na koniec sprintu oba wyniki dało się pokazać osobno. Brak kolejki i ekranu decyzji dla Weryfikatora przerywał jednak przejście od nowego zdjęcia do publikacji na mapie. Serwer obsługiwał już samą decyzję, a mapa potrafiła wyświetlić przyjęte dane. To połączenie zostało zadaniem Sprintu 5. [Operacje weryfikacji][review] · [Brakujące trasy][pending]
+| Zadanie | Wynik | Stan |
+| --- | --- | --- |
+| Pomiar pozycji | uśrednianie odczytów GNSS przez 30 s, dokładność, satelity, podpowiedź budynku, ręczna korekta punktu | dostępne |
+| Formularz bariery ze zdjęciem | typ, uciążliwość, piętro, zdjęcie; zgłoszenie szybkie w 3 krokach | dostępne |
+| Kolejka i wysyłka | zapis w telefonie, wysyłka po powrocie sieci, lista własnych zgłoszeń ze statusem, poprawka | dostępne |
+| Integracja z mapą | przyjęte bariery z serwera na mapie i karcie budynku, ze zdjęciami i kopią bez internetu | dostępne |
+| Plan piętra i droga do sali | wybór piętra, wyszukanie sali po numerze, kroki od zalecanego wejścia | dostępne w budynkach z planem PWr |
+| Postęp inwentaryzacji | Zbierający oznacza obejrzane piętra, Koordynator widzi postęp według budynków | dostępne |
+| Podobne zgłoszenia (10 m) | serwer podaje zgłoszenia w pobliżu, żeby wyłapać duplikaty | w kodzie |
+| Decyzja Weryfikatora | przyjęcie albo odrzucenie z powodem | w kodzie: jest API, nie ma ekranu |
+| Eksport CSV w PUWG 1992 | przyjęte bariery do QGIS | w kodzie: jest API, nie ma przycisku w aplikacji |
+| Wybór wersji przy konflikcie | serwer wykrywa konflikt | w kodzie: nie ma ekranu wyboru |
+
+W tym sprincie zrobiliśmy też logowanie przez Keycloak i role, choć w harmonogramie kursu to temat Sprintu 5. Bez logowania formularze nie miały sensu: zgłoszenie musi mieć autora. Logowanie opisze raport „Sprint 5”.
 
 ## 2. Co zmieniło się dla użytkowników
 
-### Zgłoszenie w terenie
+### Zgłoszenie bariery z telefonu
 
-Zbierający uruchamia pomiar pozycji. Aplikacja przez 30 sekund zbiera odczyty, pokazuje dokładność i satelity, a potem podpowiada budynek. Osoba może wybrać inny budynek lub skorygować punkt. [Pomiar][pr-gnss] · [Podpowiedź budynku][pr-building] · [Korekta punktu][pr-point]
+| Krok 1: zdjęcie | Krok 2: grupa barier | Krok 3: wysyłka |
+| --- | --- | --- |
+| ![Zgłoszenie, krok 1 z 3: przypomnienie, by nie fotografować twarzy ani tablic rejestracyjnych, przycisk Zrób zdjęcie](obrazy/app-zgloszenie-krok1.png) | ![Zgłoszenie, krok 2 z 3: sześć dużych przycisków grup barier, od Wejście i drzwi do Coś innego](obrazy/app-zgloszenie-krok2.png) | ![Zgłoszenie, krok 3 z 3: zrobione zdjęcie, wybrana grupa Wejście i drzwi, informacja o dołączeniu miejsca, przycisk Wyślij](obrazy/app-zgloszenie-krok3.png) |
 
-W formularzu wybiera piętro, typ bariery i uciążliwość, po czym dodaje zdjęcie. Odwiedzający korzysta z krótszej ścieżki. Robi zdjęcie, wybiera grupę barier i wysyła zgłoszenie. [Formularz C2][pr-form] · [Ekran V4][pr-quick] · [Zapis V4][pr-quick-save]
+*Rysunek 1. Zgłoszenie szybkie w trzech krokach; zrzuty z emulatora w aktualnej wersji.*
 
-Pierwsza wersja raportu z 9 listopada opisywała już formularze, do których użytkownik nie mógł dojść bez logowania. Później podłączyliśmy logowanie w przeglądarce systemowej i role. [Logowanie][pr-login] · [Sesja i role][pr-session]
+Odwiedzający robi zdjęcie, dotyka jednej z 6 grup barier i wysyła zgłoszenie, bez pisania. Aplikacja sama dołącza miejsce, w którym stoi telefon.
 
-Zbierający zyskał listę własnych zgłoszeń. Może na niej sprawdzić stan wysyłki i wrócić do poprawki. Po wygaśnięciu sesji aplikacja prosi o ponowne zalogowanie, a zmiana konta nie powoduje wysłania cudzych zgłoszeń. [Powrót po 401][pr-relogin] · [Kolejka konta][pr-owner] · [Statusy][pr-history] · [Poprawka][pr-edit]
+Zbierający ma dokładniejszą drogę:
 
-### Dostępność budynku przed wizytą
+| Pomiar pozycji | Formularz bariery |
+| --- | --- |
+| ![Ekran pomiaru pozycji: czas do końca, dokładność, satelity według systemów, mapa nieba](../ux/ekrany/obrazy/m-c1-pomiar-pozycji-jasny.webp) | ![Formularz bariery: miejsce z pomiaru, typ bariery, uciążliwość, piętro, zdjęcie](../ux/ekrany/obrazy/m-c2-formularz-zgloszenia-jasny.webp) |
 
-Mapa zaczęła pokazywać przyjęte bariery z serwera i zachowywać ich kopię na wypadek braku internetu. Na karcie budynku widać bariery przy wejściach, a po otwarciu szczegółów także ich zdjęcia. [Bariery przy wejściu][pr-card-barrier] · [Zdjęcia][pr-public-photo]
+*Rysunek 2. Pomiar pozycji i formularz bariery, makiety hi-fi tych ekranów.*
 
-Wskazanie zalecanego wejścia przenieśliśmy na kartę budynku, a szczegóły wejścia do arkusza na mapie. Osobny ekran V3 stał się zbędny. Dane z planów PWr uzupełniły informacje o wejściach i wyjściach ewakuacyjnych. [Zmiana ścieżki][pr-v3-ux] · [Usunięcie V3][pr-v3] · [Dane PWr][pr-entrances]
+1. Zbierający staje przy barierze i uruchamia pomiar. Przez 30 s aplikacja zbiera odczyty, pokazuje, jak rośnie dokładność, ile satelitów widzi w każdym systemie i gdzie są na niebie.
+2. Aplikacja podpowiada budynek. Osoba może wybrać inny albo przesunąć punkt ręcznie.
+3. W formularzu wybiera piętro, typ bariery, uciążliwość („Utrudnienie”, „Tylko z pomocą”, „Blokada”) i robi zdjęcie.
+4. Zgłoszenie zapisuje się w telefonie i trafia na listę „Moje zgłoszenia” ze stanem „W telefonie”. Gdy jest sieć, wychodzi samo.
 
-Odwiedzający może wybrać piętro lub znaleźć salę po numerze. Karta sali podaje kolejne kroki od zalecanego wejścia przez windę, jeśli jest potrzebna, do drzwi sali. Wybór kroku wskazuje dane miejsce na planie. [Plan piętra][pr-plan] · [Wyszukiwanie][pr-room-search] · [Karta sali][pr-room]
+Zgłoszenie wymaga konta. Gość po dotknięciu „Zgłoś barierę” widzi prośbę o zalogowanie albo założenie konta; logowanie odbywa się w przeglądarce systemowej przez Keycloak.
 
-### Postęp obchodów i aktualność barier
+### Odwiedzający: informacja przed wizytą
 
-Zbierający oznacza, które piętra obejrzał. Zmiany czekają w kolejce przy braku internetu. Koordynator może sprawdzić postęp według budynku, obejrzeć znaczniki i cofnąć znacznik. [Kolejka znaczników][pr-marker-queue] · [Oznaczanie pięter][pr-c5] · [Ekran postępu][pr-k1] · [API postępu][pr-progress]
+| Wyszukanie sali | Droga do sali | Konto potrzebne do zgłoszenia |
+| --- | --- | --- |
+| ![Wyszukiwanie: wpisane A-1 329, wynik Sala 329, sala wykładowa, 2 piętro](obrazy/app-wyszukiwanie-sali.png) | ![Karta sali 329: droga w trzech krokach, wejście dostosowane na parterze, winda na 2 piętro, sala ok. 85 m od windy](obrazy/app-sala.png) | ![Ekran konta: aby zgłosić barierę, potrzebne jest konto; przyciski Zaloguj się, Załóż konto, Nie teraz](obrazy/app-konto-wymagane.png) |
 
-Na karcie budynku można też zgłosić, że opisana wcześniej bariera zniknęła. Taka informacja wymaga ponownej weryfikacji, zanim zmieni się publiczna mapa. [Poprawka bariery][pr-replace] · [Usunięcie bariery][pr-removed]
+*Rysunek 3. Zrzuty z emulatora w aktualnej wersji.*
 
-## 3. Co zmieniliśmy pod spodem i po co
+- Na karcie budynku jest od razu **zalecane wejście**: dostępne, z datą i źródłem informacji. Osobny ekran „Którędy wejść” stał się zbędny i go usunęliśmy.
+- Dane z planów PWr uzupełniły informacje o wejściach i wyjściach ewakuacyjnych.
+- W budynkach z planem PWr osoba wybiera piętro albo wpisuje numer sali. Karta sali podaje kroki: od zalecanego wejścia, windą, jeśli trzeba, do drzwi sali.
+- Na karcie budynku można zgłosić, że opisanej bariery już nie ma. Zmiana pojawi się na mapie dopiero po sprawdzeniu przez pracownika uczelni.
 
-### Wiarygodność danych
+### Zespół: postęp inwentaryzacji
 
-Serwer ogranicza edycję zgłoszenia i zdjęć do autora. Weryfikator może wziąć zgłoszenie i rozstrzygnąć je przez API. Dla szybkiego zgłoszenia ustala typ i uciążliwość. [Edycja][pr-author] · [Klasyfikacja][pr-accept-quick]
+Zbierający oznacza piętra, które obejrzał, także bez internetu. Koordynator widzi postęp według budynków: ile pięter obejrzano, ile zgłoszeń czeka na sprawdzenie, ile przyjęto.
 
-API podaje też podobne zgłoszenia w promieniu 10 m, co pomaga zauważyć duplikaty. Serwer potrafi zastosować przyjętą zmianę oznaczenia wejścia. [Podobne zgłoszenia][pr-similar] · [Oznaczenie wejścia][pr-marking]
+## 3. Logika biznesowa
 
-### Dane dla Koordynatora
+To ta część projektu, którą piszemy sami, bo żadna biblioteka jej nie da.
 
-Do CSV trafiają bieżące, przyjęte bariery ze współrzędnymi w układzie PUWG 1992 (EPSG:2180), które można wczytać do QGIS. Eksport pobiera i zapisuje dane partiami, dzięki czemu nie musi przechowywać całej odpowiedzi w pamięci. Na koniec sprintu CSV był dostępny przez serwer. Przycisk pobrania pozostawał do dodania w aplikacji. [Przeliczenie][pr-proj] · [CSV][pr-csv] · [Eksport strumieniowy][pr-stream] · [Test HTTP][csv-test]
+| Reguła | Jak działa i dlaczego |
+| --- | --- |
+| Uśrednianie pozycji przez 30 s | jeden odczyt GNSS przy ścianie budynku może być błędny o kilka metrów. Średnia z 30 s jest stabilniejsza, a osoba widzi, kiedy dokładność przestaje rosnąć |
+| Podpowiedź budynku do 50 m | serwer szuka budynku, którego kontur jest najbliżej punktu; dalej niż 50 m zgłoszenie jest „poza budynkiem” |
+| Podobne zgłoszenia w promieniu 10 m | jedno zapytanie PostGIS; Weryfikator widzi, że ktoś już zgłosił tę samą barierę |
+| Cykl zgłoszenia | stany i przejścia na rysunku 4; zmiana przyjętej bariery to nowe zgłoszenie, a stare przechodzi do archiwum, więc historia zostaje |
+| Wersje i konflikty | każda edycja podnosi wersję; edycja starszej wersji dostaje odpowiedź `409` z wersją z serwera i nic nie nadpisuje |
+| Edycja tylko przez autora | serwer sprawdza właściciela zgłoszenia i zdjęć |
+| Przeliczenie na PUWG 1992 (EPSG:2180) | eksport CSV podaje współrzędne płaskie, które QGIS i urzędowe mapy czytają bez przeliczania; eksport idzie partiami, więc nie trzyma całej odpowiedzi w pamięci |
 
-### Utrzymanie aplikacji
+![Diagram stanów zgłoszenia: lokalne, wysłane, w weryfikacji, przyjęte, odrzucone, archiwalne](../_generated/cykl-zgloszenia.svg)
 
-Podzieliliśmy odpowiedzialność pomiędzy moduły i uporządkowaliśmy zależności w Androidzie. Ekrany pobierają dane przez `core:data`. [Architektura][adr-modules] · [Zależności Androida][pr-android-modules] · [Usunięcie cykli][pr-cycles]
+*Rysunek 4. Cykl życia zgłoszenia.*
 
-Jedno miejsce steruje ruchem kamery i granicami widoku. Zmiana piętra aktualizuje filtry mapy, co ogranicza pracę przy przełączaniu planu. [Kamera][pr-camera] · [Pomiary][pr-trace] · [Filtry][pr-style]
+## 4. Integracja aplikacji z serwerem
 
-Uporządkowaliśmy zasady przeglądu. Testy mutacyjne w narzędziu PIT zostawiliśmy w kontrolach PR i sprintu. Dzięki temu nie obciążają kolejki scalania. [Zasady pracy][pr-agents] · [Rozmiar PR][pr-size] · [PIT][pr-pit]
+![Diagram sekwencji: formularz zapisuje zgłoszenie w kolejce w telefonie, zadanie w tle wysyła je na serwer po powrocie sieci, potem zdjęcia; ponowienie przy błędzie, ponowne logowanie przy 401, konflikt wersji 409 z wyborem wersji](../_generated/wysylka.svg)
 
-## 4. Jak sprawdziliśmy wynik
+*Rysunek 5. Droga zgłoszenia z telefonu na serwer, stan aktualny. W tym sprincie działało wszystko poza ekranem wyboru wersji przy konflikcie, który doszedł w Sprincie 5.*
 
-Na końcowej rewizji `4294e4844` przeszły testy Androida, analiza statyczna, kontrola zależności i dokumentacji. W ostatnim pełnym przebiegu przed zamknięciem przeszły też emulatory API 26, 36 i 37 oraz testy mutacyjne serwera. Późniejsze zmiany objęły specyfikacje scenariuszy i kontrolę PR. [Android][ci-final] · [Dokumentacja][ci-docs] · [Przebieg z emulatorami][ci-full] · [Różnica rewizji][ci-delta]
+Zasady tej drogi:
 
-Test systemowy wysyłki uruchamia klienta z prawdziwym serwerem testowym. Tworzy zgłoszenie przez HTTP i sprawdza, że wraca na liście autora. Zakres testu kończy się przed obsługą zdjęcia z aparatu i decyzją Weryfikatora. Na koniec sprintu nie mieliśmy dowodu pełnego przejścia od zdjęcia do publikacji ani pomiaru GNSS w terenie. [Test wysyłki][system-upload] · [Scenariusz pokazu A-1][demo]
+- Formularz nie czeka na sieć. Zapis w telefonie to koniec pracy osoby, a wysyłka dzieje się w tle.
+- Identyfikator zgłoszenia nadaje telefon. Gdy połączenie zerwie się po zapisie na serwerze, ponowna wysyłka nie tworzy drugiego zgłoszenia.
+- Po wygaśnięciu sesji aplikacja prosi o ponowne logowanie. Po zmianie konta nie wysyła zgłoszeń poprzedniej osoby.
+- Przyjęte bariery z serwera aplikacja zapisuje w telefonie, więc karta budynku działa także offline, z datą ostatniego pobrania.
 
-Według [generatora pokrycia scenariuszy][coverage] na końcowej rewizji stan był następujący. Liczby opisują powiązania scenariuszy z testami na danej warstwie. Wyniki ich uruchomień są w CI.
+### Decyzje architektoniczne tego sprintu
 
-| Warstwa | Pełny test | Częściowo | Bez testu |
-| --- | ---: | ---: | ---: |
+| Decyzja | Problem | Wybór |
+| --- | --- | --- |
+| Import planów pięter | planów PWr nie wolno trzymać w repozytorium, a usługa PWr jest poza naszą kontrolą | ręczne polecenie serwera, które można bezpiecznie powtórzyć; w repozytorium tylko kod importu |
+| Podkład wektorowy | mapa ulic z obrazków nie dała się pokolorować według naszego projektu i nie miała wymaganego kontrastu | kafelki wektorowe OpenFreeMap, styl budowany z tokenów projektu |
+| Jeden sterownik kamery mapy | cztery miejsca w kodzie ruszały kamerą mapy i przeszkadzały sobie nawzajem | jeden sterownik; nowy cel przerywa poprzedni ruch |
+| Testy mutacyjne (PIT) | test, który wykonuje linię, ale nie sprawdza wyniku, i tak podnosi pokrycie | PIT zmienia kod serwera i sprawdza, czy testy to wyłapią; dziś 100% mutacji wykrytych |
+| Modularny monolit | trzeba było ustalić, jak dzielić kod wewnątrz modułów | pakiety według tego, co zmienia się razem, bez cykli między nimi |
+
+## 5. Jak sprawdziliśmy wynik
+
+- Na końcowej wersji przeszły testy aplikacji i serwera, analiza statyczna i kontrola dokumentacji. W ostatnim pełnym przebiegu przed zamknięciem przeszły też testy na emulatorach Androida 8, 16 i 17 oraz testy mutacyjne serwera.
+- **Test systemowy** uruchamia klienta aplikacji z prawdziwym serwerem testowym, wysyła zgłoszenie przez HTTP i sprawdza, że wraca na liście autora.
+- Scenariusze testów po polsku (Gherkin) są powiązane z testami. Stan na koniec sprintu:
+
+| Warstwa | Scenariusz z pełnym testem | Częściowo | Bez testu |
+| ---: | ---: | ---: | ---: |
 | Aplikacja | 84 | 52 | 41 |
 | Serwer | 22 | 0 | 45 |
 
-## 5. Przebieg prac i przekazanie do Sprintu 5
+Czego **nie** sprawdziliśmy: pełnej drogi od zdjęcia do publikacji na mapie (brak ekranu Weryfikatora) i pomiaru GNSS w terenie.
 
-1. **5–9 listopada.** Powstały C1, C2, V4, zapis do kolejki i serwerowe wyszukiwanie podobnych zgłoszeń.
-   Część zmian weszła jeszcze do `sprint/3`. Raport z 9 listopada opisał ten etap.
-   Jego dopisek wyjaśniał, że ekrany wymagały jeszcze logowania i ról. [Scalenie Sprintu 3][pr-s3], [raport pośredni][interim]
-2. **Po 9 listopada.** Doszły logowanie, historia zgłoszeń, eksport CSV, inwentaryzacja i rozwinięcie mapy o plany i sale.
-   [Porównanie z raportem pośrednim][delta]
-3. **21 listopada.** Zespół scalił `sprint/4` do `main` z historią zmian.
-   W opisie scalenia jest wykaz epików, do których przeniesiono otwarte prace. [Zamknięcie sprintu][pr-close]
+## 6. Podział pracy
 
-Na koniec sprintu ustaliliśmy, które prace zostają na Sprint 5. Najważniejsza jest kolejka R1 i decyzja R2. Po ich podłączeniu druga osoba będzie mogła przyjąć nowe zgłoszenie z telefonu. Potrzebne są też porównanie i wybór wersji przy konflikcie, pobieranie zmian od kursora oraz zgłoszenie zmiany oznaczenia wejścia z ekranu C6. [Ekrany ról][epic-roles] · [Kolejka serwera][issue-queue] · [Ciąg dalszy prac serwera][epic-server]
+| Osoba | Czym się zajmowała |
+| --- | --- |
+| Vladyslav Yevkov | logowanie i role, mapa z barierami i planami pięter, karta budynku i sali, postęp inwentaryzacji. Serwer: eksport CSV w PUWG 1992, podobne zgłoszenia. Do tego sterownik kamery, moduły aplikacji, CI |
+| Myroslav Hryniuka | zgłoszenie szybkie w 3 krokach, formularz bariery z miejscem z pomiaru, zabezpieczenie rozwiązań tymczasowych w logowaniu, raport Sprintu 4 |
+| Yevhenii Lukianenko | lista „Moje zgłoszenia” i poprawka zgłoszenia, testy mutacyjne serwera w CI, ograniczenia zależności między modułami aplikacji, kontrole PR |
 
-Koordynatorowi pozostają zaproszenia K2 i pobranie eksportu z K3, w tym GeoJSON. Na pokaz potrzebujemy jeszcze sprawdzić pomiar GNSS w warunkach zbliżonych do terenu oraz wykonać scenariusz od zdjęcia do publikacji z osobnymi rolami. [GeoJSON][issue-geo] · [Zadania pokrycia][epic-tests]
+## Słownik
 
-Wynik sprintu to działający katalog dostępności i formularze terenowe z kolejką. W kolejnym sprincie priorytetem jest sprawdzenie, czy te części tworzą jedną drogę dla użytkownika, od zgłoszenia problemu do informacji widocznej dla odwiedzających.
+| Pojęcie | Znaczenie |
+| --- | --- |
+| GNSS | systemy nawigacji satelitarnej (GPS, Galileo, GLONASS, BeiDou) |
+| PUWG 1992 (EPSG:2180) | polski układ współrzędnych płaskich, używany w GIS i mapach urzędowych |
+| Zgłoszenie szybkie / pomiar precyzyjny | zgłoszenie Odwiedzającego (zdjęcie i grupa barier) / zgłoszenie Zbierającego (pomiar 30 s i pełny formularz) |
+| Weryfikator, Koordynator | pracownik uczelni, który sprawdza zgłoszenia / osoba prowadząca inwentaryzację |
+| Test mutacyjny | test testów: narzędzie psuje kod i sprawdza, czy któryś test to zauważy |
+| Gherkin | scenariusze testów zapisane zdaniami, np. „Zakładając…, gdy…, wtedy…” |
 
 ## Źródła
 
-- [Karta przedmiotu i programy studiów WIT PWr](https://wit.pwr.edu.pl/studenci/programy-studiow/2024-2025-studia-ii-stopnia)
-- [Rewizja końcowa Sprintu 4][s4] i [opis scalenia][pr-close]
-
-[pr-close]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3654
-[pr-gnss]: https://github.com/dostepny-kampus/dostepny-kampus/pull/321
-[pr-building]: https://github.com/dostepny-kampus/dostepny-kampus/pull/354
-[pr-point]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1497
-[pr-form]: https://github.com/dostepny-kampus/dostepny-kampus/pull/367
-[pr-quick]: https://github.com/dostepny-kampus/dostepny-kampus/pull/375
-[pr-quick-save]: https://github.com/dostepny-kampus/dostepny-kampus/pull/374
-[pr-relogin]: https://github.com/dostepny-kampus/dostepny-kampus/pull/664
-[pr-history]: https://github.com/dostepny-kampus/dostepny-kampus/pull/807
-[pr-edit]: https://github.com/dostepny-kampus/dostepny-kampus/pull/772
-[pr-proj]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1070
-[pr-csv]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1981
-[pr-stream]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3461
-[pr-similar]: https://github.com/dostepny-kampus/dostepny-kampus/pull/366
-[pr-login]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2899
-[pr-session]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2813
-[pr-owner]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2993
-[pr-offline-map]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1136
-[pr-card-barrier]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3360
-[pr-public-photo]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2238
-[pr-v3-ux]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3082
-[pr-v3]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3130
-[pr-entrances]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3158
-[pr-plan]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2596
-[pr-room-search]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3357
-[pr-room]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3512
-[pr-room-steps]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3517
-[pr-marker-queue]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1978
-[pr-c5]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2820
-[pr-k1]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2448
-[pr-progress]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3590
-[pr-replace]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3616
-[pr-removed]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2257
-[pr-author]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1149
-[pr-accept-quick]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2246
-[pr-marking]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3595
-[pr-android-modules]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1811
-[pr-cycles]: https://github.com/dostepny-kampus/dostepny-kampus/pull/3553
-[pr-camera]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2862
-[pr-trace]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2849
-[pr-style]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2777
-[pr-agents]: https://github.com/dostepny-kampus/dostepny-kampus/pull/1348
-[pr-size]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2660
-[pr-pit]: https://github.com/dostepny-kampus/dostepny-kampus/pull/2415
-[pr-s3]: https://github.com/dostepny-kampus/dostepny-kampus/pull/365
-[epic-roles]: https://github.com/dostepny-kampus/dostepny-kampus/issues/3756
-[issue-queue]: https://github.com/dostepny-kampus/dostepny-kampus/issues/3063
-[epic-server]: https://github.com/dostepny-kampus/dostepny-kampus/issues/3636
-[issue-geo]: https://github.com/dostepny-kampus/dostepny-kampus/issues/3062
-[epic-tests]: https://github.com/dostepny-kampus/dostepny-kampus/issues/3637
-[routes]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/android/app/src/main/kotlin/io/github/dostepnykampus/app/navigation/AppScreens.kt#L156
-[pending]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/backend/src/test/java/io/github/dostepnykampus/RouteParityIT.java#L38
-[review]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/backend/src/main/java/io/github/dostepnykampus/barrier/submission/web/ReviewController.java#L74
-[csv-test]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/backend/src/test/java/io/github/dostepnykampus/barrier/ExportCsvHttpIT.java
-[adr-modules]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/docs/docs/architektura/decyzje/0011-modularny-monolit.md
-[system-upload]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/android/systemtest/src/main/kotlin/io/github/dostepnykampus/systemtest/SubmissionToServerTest.kt
-[coverage]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/docs/scripts/check_ids.py
-[demo]: https://github.com/dostepny-kampus/dostepny-kampus/blob/4294e4844/specs/scenariusz-demo.feature
-[s4]: https://github.com/dostepny-kampus/dostepny-kampus/tree/4294e484455947974775e75ab7b9083e243b467f
-[ci-docs]: https://github.com/dostepny-kampus/dostepny-kampus/actions/runs/44936310730
-[ci-final]: https://github.com/dostepny-kampus/dostepny-kampus/actions/runs/44936310785
-[ci-full]: https://github.com/dostepny-kampus/dostepny-kampus/actions/runs/44922547660
-[ci-delta]: https://github.com/dostepny-kampus/dostepny-kampus/compare/d8f561d30...4294e4844
-[interim]: https://github.com/dostepny-kampus/dostepny-kampus/blob/0efb42a26/docs/docs/raporty/sprint-4.md
-[delta]: https://github.com/dostepny-kampus/dostepny-kampus/compare/0efb42a26...4294e4844
+1. Kod na koniec sprintu: <https://github.com/dostepny-kampus/dostepny-kampus/tree/sprint-4>
+2. Scalenie sprintu z listą prac przeniesionych do Sprintu 5: <https://github.com/dostepny-kampus/dostepny-kampus/pull/3654>
+3. Decyzje ADR-0010–ADR-0015: <https://github.com/dostepny-kampus/dostepny-kampus/tree/sprint-4/docs/docs/architektura/decyzje>
+4. Test systemowy wysyłki: <https://github.com/dostepny-kampus/dostepny-kampus/blob/sprint-4/android/systemtest/src/main/kotlin/io/github/dostepnykampus/systemtest/SubmissionToServerTest.kt>
+5. Scenariusz pokazu w budynku A-1: <https://github.com/dostepny-kampus/dostepny-kampus/blob/sprint-4/specs/scenariusz-demo.feature>

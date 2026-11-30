@@ -331,7 +331,7 @@ internal fun ScreenSheet.FullSignSheet(
     if (isSignFull) {
         ChosenSignSheet(
             signs = signs,
-            barriers = ShownBarriers(ui.barriers),
+            barriers = ShownBarriers(ui.barriers, ui.barrierPaths.keys),
             catalog = ui.catalog,
             plan = plan,
             onBuildingTap = onBuildingClick,

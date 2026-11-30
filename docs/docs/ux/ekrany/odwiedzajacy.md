@@ -204,17 +204,35 @@ Nad kartą zostają przyciski mapy, a zaznaczony budynek mieści się w części
 | --- | --- | --- |
 | [![Karta budynku A-1 u Zbierającego: przy każdym wejściu własna data i źródło (wejście zalecane Sprawdzone na miejscu 23.10.2026) i przycisk Zmień oznaczenie, przy każdej barierze przycisk Zgłoś, że bariery nie ma, pod piętrami Oznacz obejrzane piętra, w pasku dolnym Konto i praca](obrazy/m-v2-karta-budynku-zbierajacy-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-jasny.webp) | [![Ten sam widok Zbierającego w motywie ciemnym](obrazy/m-v2-karta-budynku-zbierajacy-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-ciemny.webp) | [![Ten sam widok Zbierającego przy czcionce 200%: przy wejściu zalecanym źródło Sprawdzone na miejscu 23.10.2026 i Zmień oznaczenie](obrazy/m-v2-karta-budynku-zbierajacy-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-jasny-200.webp) |
 
+### V2: rozwinięte piętro
+
+`m-v2-karta-budynku-pietro`
+
+Wiersz w „Na tym piętrze” otwiera ten sam arkusz co znak na planie piętra, a numer sali otwiera kartę sali ([obiekty mapy bez mapy](../wymagania-ekranow.md#obiekty-bez-mapy)).
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Karta budynku A-1 przewinięta do grupy Piętra z rozwiniętym parterem: pod opisem „Portiernia, aula.” część Na tym piętrze z wierszami Winda (pod nią „Jedzie na: Piwnica – 3 piętro”), Schody 1 i Schody 2, każdy ze strzałką w prawo, niżej Sale piętra z obrysowanymi przyciskami numerów 1, 2, 3 i 7 oraz Pokaż na planie](obrazy/m-v2-karta-budynku-pietro-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-jasny.webp) | [![Ta sama karta z rozwiniętym parterem w motywie ciemnym](obrazy/m-v2-karta-budynku-pietro-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-ciemny.webp) | [![Ta sama karta przy czcionce 200%: zdanie Jedzie na łamie się po słowach, przyciski numerów sal mieszczą się w jednym rzędzie](obrazy/m-v2-karta-budynku-pietro-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-jasny-200.webp) |
+
 ## V1 i V2 w niskim i szerokim oknie {#niskie-okno}
 
 Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiety mają okno 800 × 360 dp telefonu obróconego poziomo i zwykłą czcionkę. Arkusze nad mapą i karta V2 stoją z boku, bo obok zostaje co najmniej 320 dp mapy.
 
 ### V1 w poziomie: mapa
 
-`p-v1-mapa` · [wymagania](../wymagania-ekranow.md#niskie-okno): NFR-22, NFR-51, NFR-52
+`p-v1-mapa` · [wymagania](../wymagania-ekranow.md#niskie-okno): US1.6, NFR-22, NFR-51, NFR-52, NFR-53
 
 | Jasny | Ciemny |
 | --- | --- |
-| [![Telefon w poziomie, okno 800 na 360 dp: po lewej pasek nawigacji z boku z pozycjami Mapa, Zgłoś barierę, Pomoc i Konto, u góry w jednym wierszu pole Szukaj budynku i Pokaż listę, pod nimi mapa kampusu z przyciskiem Kampus główny, przyciskami mapy w siatce przy prawym dolnym rogu, przyciskiem informacji i podpisem OpenStreetMap](obrazy/p-v1-mapa-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-jasny.webp) | [![Ta sama mapa w poziomie w motywie ciemnym](obrazy/p-v1-mapa-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-ciemny.webp) |
+| [![Telefon w poziomie, okno 800 na 360 dp: po lewej pasek nawigacji z boku z pozycjami Mapa, Zgłoś barierę, Pomoc i Konto, u góry w jednym wierszu obrysowany przycisk Kampus główny, pole Szukaj budynku i Pokaż listę, pod nimi mapa kampusu z przyciskami mapy w krzyżu przy prawym górnym rogu jak w pionie, przyciskiem informacji w prawym dolnym rogu i podpisem OpenStreetMap](obrazy/p-v1-mapa-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-jasny.webp) | [![Ta sama mapa w poziomie w motywie ciemnym](obrazy/p-v1-mapa-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-ciemny.webp) |
+
+### V1 w poziomie: plan piętra
+
+`p-v1-mapa-plan` · [wymagania](../wymagania-ekranow.md#niskie-okno): US16.1, NFR-17, NFR-20, NFR-22
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Mapa w poziomie z planem parteru budynku A-1: przycisk Kampus główny w nagłówku przed polem, pod nagłówkiem przy lewej krawędzi kolumna Piętro z pięcioma piętrami w dwóch kolumnach jak w windzie: na dole -1 i wybrane 0 w kółku, wyżej 1 i 2, na górze 3 z pustym miejscem obok; przyciski mapy w krzyżu przy prawym górnym rogu](obrazy/p-v1-mapa-plan-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-plan-jasny.webp) | [![Ten sam plan w poziomie w motywie ciemnym](obrazy/p-v1-mapa-plan-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-plan-ciemny.webp) |
 
 ### V1 w poziomie: wyszukiwanie `c13`
 

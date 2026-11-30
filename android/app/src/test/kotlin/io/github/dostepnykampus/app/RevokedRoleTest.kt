@@ -33,6 +33,7 @@ import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.feature.capture.mine.MySubmissionsActions
 import io.github.dostepnykampus.feature.capture.mine.MySubmissionsContent
 import io.github.dostepnykampus.feature.capture.mine.MySubmissionsViewModel
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -97,6 +98,7 @@ class RevokedRoleTest {
                 history = OwnSubmissions { flowOf(list) },
                 statuses = OwnStatuses { StatusRefresh.OFFLINE },
                 networkStatus = { flowOf(false) },
+                syncStatus = { emptyFlow() },
             )
         compose.setContent {
             val state by viewModel.state.collectAsState()

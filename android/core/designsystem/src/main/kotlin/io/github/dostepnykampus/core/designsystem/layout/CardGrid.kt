@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 
 private const val CARD_EMS = 20.5f
@@ -30,10 +31,16 @@ private const val CARD_EMS = 20.5f
  *
  * @param modifier wymiary listy
  * @param scrollKey wartość, której zmiana przewija listę na początek; `null`, gdy lista zawsze zachowuje pozycję
+ * @param spacing odstęp między kartami w kolumnie i między kolumnami
  * @param content karty i nagłówki sekcji z [cardSection]
  */
 @Composable
-public fun CardGrid(modifier: Modifier = Modifier, scrollKey: Any? = null, content: LazyStaggeredGridScope.() -> Unit) {
+public fun CardGrid(
+    modifier: Modifier = Modifier,
+    scrollKey: Any? = null,
+    spacing: Dp = Odstepy.s,
+    content: LazyStaggeredGridScope.() -> Unit,
+) {
     val column = with(LocalDensity.current) { ReadingText.toDp() * CARD_EMS }
     val state = rememberSaveable(scrollKey, saver = LazyStaggeredGridState.Saver) { LazyStaggeredGridState() }
     LazyVerticalStaggeredGrid(
@@ -41,8 +48,8 @@ public fun CardGrid(modifier: Modifier = Modifier, scrollKey: Any? = null, conte
         modifier = modifier,
         state = state,
         contentPadding = PaddingValues(Odstepy.m),
-        verticalItemSpacing = Odstepy.s,
-        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+        verticalItemSpacing = spacing,
+        horizontalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )
 }

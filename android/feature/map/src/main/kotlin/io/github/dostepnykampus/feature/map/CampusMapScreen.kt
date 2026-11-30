@@ -320,7 +320,7 @@ private fun MapArea(
     hidden: MapHidden,
     content: @Composable (ShownBarriers) -> Unit,
 ) {
-    val shown = ShownBarriers(state.barriers.takeUnless { sheet.isCardOpen }.orEmpty())
+    val shown = ShownBarriers(state.barriers.takeUnless { sheet.isCardOpen }.orEmpty(), state.barrierPaths.keys)
     val modifier =
         Modifier
             .fillMaxSize()

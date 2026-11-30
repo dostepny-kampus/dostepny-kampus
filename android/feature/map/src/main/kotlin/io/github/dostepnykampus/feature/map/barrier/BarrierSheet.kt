@@ -85,10 +85,10 @@ private fun SheetTop(severity: Severity, onClose: () -> Unit) {
 }
 
 /**
- * Typ bariery jako nagłówek krojem [titleStyle], miejsce z [barrierPlace], gdy [hasPlace], „Sprawdzone 14.10.2026”
- * i zdjęcie z [BarrierPhoto].
+ * Typ bariery jako nagłówek krojem [titleStyle], miejsce z [barrierPlace], gdy [hasPlace], „Na ścieżce dostosowanej.”
+ * przy barierze na odcinku ścieżki, „Sprawdzone 14.10.2026” i zdjęcie z [BarrierPhoto].
  *
- * Wymagania: US1.5, US2.2, BR-17, NFR-21
+ * Wymagania: US1.5, US2.2, BR-17, NFR-21, US1.4, NFR-19
  */
 @Composable
 internal fun BarrierFacts(
@@ -105,6 +105,9 @@ internal fun BarrierFacts(
             fontWeight = Typografia.wyroznienieWaga,
         )
         if (hasPlace) BarrierPlace(chosen)
+        if (chosen.isOnPath) {
+            Text(text = stringResource(R.string.mapa_bariera_na_sciezce), style = MaterialTheme.typography.bodyLarge)
+        }
         barrier.verifiedAt?.let { verified ->
             val day = campusDay(verified)
             Text(

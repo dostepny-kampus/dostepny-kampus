@@ -968,6 +968,12 @@ components:
         approach: {type: string, description: "Opis dojścia do wejścia z danych, np. „Do wejścia prowadzą schody.”; brak, gdy dane go nie podają (US3.3, BR-27)."}
         doorWidthCm: {type: integer, minimum: 1, description: "Szerokość drzwi wejścia w centymetrach; brak, gdy dane jej nie podają albo podają 0 (US2.1, US3.3, BR-27)."}
         source: {$ref: '#/components/schemas/PwrSource', description: "Źródło danych wejścia, gdy wejście jest w warstwie wejść planów PWr; brak przy wejściu tylko z OpenStreetMap (US17.3, BR-24)."}
+        accessiblePath: {$ref: '#/components/schemas/EntrancePath', description: "Ścieżka dostosowana, która prowadzi do wejścia; brak, gdy żadna nie prowadzi (US3.3, NFR-19, BR-G6)."}
+    EntrancePath:
+      type: object
+      description: Ścieżka dostosowana z mapy kampusu PWr, na której odcinku leży wejście (do 0,001 m) albo do której wejście ma jednoznaczne dojście z końca odcinka (BR-G6). Z kilku odcinków jest ten z uwagą, potem pierwszy według identyfikatora (US3.3, NFR-19).
+      properties:
+        remarks: {type: string, minLength: 1, description: "Uwaga tego odcinka z danych PWr, np. „Na ścieżkę wystaje krzak”; brak, gdy odcinek jej nie ma (US3.3, NFR-40)."}
     EvacuationExit:
       type: object
       description: Wyjście ewakuacyjne budynku z warstwy wejść planów PWr (BR-27).

@@ -7,6 +7,8 @@ package io.github.dostepnykampus.core.designsystem.layout
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
@@ -37,5 +39,23 @@ public fun Modifier.readableWidth(): Modifier =
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth else placeable.width
         layout(width = width, height = placeable.height) {
             placeable.placeRelative(x = (width - placeable.width) / 2, y = 0)
+        }
+    }
+
+/**
+ * Ogranicza mierzoną treść do 35 em tekstu podstawowego i zostawia ją przy początku wiersza: komunikat w ramce
+ * na całą szerokość okna ma długość wiersza kolumny czytania. W węższym oknie zachowuje jego ograniczenia.
+ *
+ * Wymagania: NFR-51
+ */
+internal fun Modifier.readingLineWidth(): Modifier =
+    layout { measurable, constraints ->
+        val line = (ReadingText.toPx() * READING_EMS).roundToInt()
+        val max = if (constraints.hasBoundedWidth) constraints.maxWidth.coerceAtMost(line) else line
+        val placeable =
+            measurable.measure(constraints.copy(minWidth = constraints.minWidth.coerceAtMost(max), maxWidth = max))
+        val width = constraints.constrainWidth(placeable.width)
+        layout(width = width, height = constraints.constrainHeight(placeable.height)) {
+            placeable.placeRelative(x = 0, y = 0)
         }
     }

@@ -48,4 +48,25 @@ class SyncTransitionsTest {
         navigator.signInAgain()
         assertEquals(SignInRoute(isForReport = false), stack.last(), "L1 po „Zaloguj się”")
     }
+
+    /** Wiersz: pasek „Logowanie wygasło.” stoi nad C3, a na C4 go nie ma. Wymagania: US9.4, BR-26 */
+    @Test
+    fun hidesBannerOnSync() {
+        val navigator = navigator()
+        assertEquals(true, navigator.showsLoginExpired(isExpired = true), "pasek nad C3")
+        assertEquals(false, navigator.showsLoginExpired(isExpired = false), "bez wygasłego logowania paska nie ma")
+        navigator.openSync()
+        assertEquals(false, navigator.showsLoginExpired(isExpired = true), "na C4 paska nie ma")
+    }
+
+    /** Wiersz: pasek „Logowanie wygasło.”, „Zaloguj się” → L1, drugi raz bez drugiego L1. Wymagania: US14.4 */
+    @Test
+    fun signsInFromBanner() {
+        val navigator = navigator()
+        navigator.signInFromBanner()
+        assertEquals(SignInRoute(isForReport = false), stack.last(), "L1 po „Zaloguj się” na pasku")
+        val size = stack.size
+        navigator.signInFromBanner()
+        assertEquals(size, stack.size, "na L1 przycisk nie dokłada drugiego L1")
+    }
 }

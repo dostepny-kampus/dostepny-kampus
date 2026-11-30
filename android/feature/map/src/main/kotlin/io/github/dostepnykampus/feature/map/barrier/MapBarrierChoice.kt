@@ -48,6 +48,7 @@ private fun ShownBarriers.chosen(id: String, catalog: BuildingCatalog?): ChosenB
             barrier = barrier,
             building = buildings.firstOrNull { it.symbol == barrier.buildingSymbol },
             entrance = entrances.firstOrNull { it.id == barrier.entranceId }?.name,
+            isOnPath = barrier.id in onPath,
         )
     }
 }

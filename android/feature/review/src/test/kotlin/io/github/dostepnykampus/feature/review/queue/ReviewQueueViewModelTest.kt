@@ -95,6 +95,17 @@ class ReviewQueueViewModelTest {
         }
 
     @Test
+    fun photosMissingStays() =
+        queueTest(claim = ServerReply.Ok(ReviewClaim.PhotosMissing)) { model ->
+            runCurrent()
+            model.claim(OLDER.id) {}
+            runCurrent()
+            val state = model.state.value as ReviewQueueUiState.Ready
+            assertEquals(ClaimRefusal.PHOTOS_MISSING, state.refusal, "komunikat o brakujących zdjęciach")
+            assertEquals(2, state.waiting.size, "zgłoszenie bez zdjęć zostaje na liście")
+        }
+
+    @Test
     fun showsCommonStates() {
         val cases =
             mapOf(

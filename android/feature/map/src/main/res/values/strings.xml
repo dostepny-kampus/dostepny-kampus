@@ -71,6 +71,7 @@
     <string name="mapa_bariera_poza_budynkiem">%1$s, poza budynkiem</string>
     <string name="mapa_bariera_pietro_nieznane">%1$s, piętro nieznane</string>
     <string name="mapa_bariera_bez_typu">Bariera</string>
+    <string name="mapa_bariera_na_sciezce">Na ścieżce dostosowanej.</string>
     <string name="mapa_bariera_sprawdzone">Sprawdzone %1$s</string>
     <string name="mapa_wejscie_za_drzwiami">Za drzwiami</string>
     <string name="mapa_wejscie_winda">Winda, ok. %1$d m od wejścia.</string>

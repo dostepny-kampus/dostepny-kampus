@@ -73,6 +73,7 @@
     <string name="czynnosc_pozycji">%1$s: %2$s</string>
     <string name="bez_internetu">Bez internetu</string>
     <string name="bez_internetu_dane_z">Bez internetu · dane z %1$s</string>
+    <string name="bez_internetu_synchronizacja">Bez internetu · Ostatnia synchronizacja: %1$s</string>
     <string name="bariera_bez_typu">Bariera</string>
     <string name="wybor_typ">Typ bariery</string>
     <string name="wybor_typ_wybierz">Wybierz typ bariery</string>

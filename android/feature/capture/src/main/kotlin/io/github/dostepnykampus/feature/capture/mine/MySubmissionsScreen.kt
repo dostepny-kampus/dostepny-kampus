@@ -7,9 +7,7 @@ package io.github.dostepnykampus.feature.capture.mine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,11 +20,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.layout.cardSection
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -60,7 +61,7 @@ fun MySubmissionsScreen(
 
 /**
  * Widok C3 bez modelu widoku: lista od najnowszego albo stan pusty (PW-12), nad listą sprawdzanie
- * statusów z serwera.
+ * statusów z serwera. Bez sieci pod nagłówkiem stoi linia „Bez internetu · Ostatnia synchronizacja: …”.
  *
  * Wymagania: US8.1, US8.2, NFR-50
  *
@@ -78,12 +79,17 @@ fun MySubmissionsContent(
     onRetry: () -> Unit = {},
     hasJustSaved: Boolean = false,
 ) {
-    ListScreenFrame(title = stringResource(R.string.moje_naglowek), onBack = actions.onBack, modifier = modifier) {
+    CardListScreenFrame(title = stringResource(R.string.moje_naglowek), onBack = actions.onBack, modifier = modifier) {
         if (state is MySubmissionsUiState.Ready) {
+            if (!state.isOnline) OfflineLine(syncedAt = null, lastSyncedAt = state.lastSyncedAt)
             SubmissionList(state = state, actions = actions, onRetry = onRetry, hasJustSaved = hasJustSaved)
         }
     }
 }
+
+private const val TOP_KEY = "gora"
+private const val CHECK_KEY = "statusy"
+private const val SAVED_KEY = "zapisane"
 
 @Composable
 private fun SubmissionList(
@@ -92,18 +98,15 @@ private fun SubmissionList(
     onRetry: () -> Unit,
     hasJustSaved: Boolean,
 ) {
-    LazyColumn(
-        contentPadding = PaddingValues(Odstepy.m),
-        verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-    ) {
-        item {
+    CardGrid(spacing = Odstepy.m) {
+        cardSection(key = TOP_KEY) {
             ListTop(list = state.list, onMeasure = actions.onMeasure, onSync = actions.onSync)
         }
-        item {
-            StatusCheckLine(check = state.check, isOnline = state.isOnline, onRetry = onRetry)
+        cardSection(key = CHECK_KEY) {
+            StatusCheckLine(check = state.check, onRetry = onRetry)
         }
         if (hasJustSaved && !state.isOnline) {
-            item { OfflineSaveConfirmation() }
+            cardSection(key = SAVED_KEY) { OfflineSaveConfirmation() }
         }
         items(state.list.items, key = { it.id }) { item ->
             val conflict = actions.onConflict.takeIf { item.hasVersionConflict }
@@ -146,14 +149,11 @@ private fun ListTop(list: MySubmissions, onMeasure: () -> Unit, onSync: (() -> U
 }
 
 @Composable
-private fun StatusCheckLine(check: StatusCheck, isOnline: Boolean, onRetry: () -> Unit) {
+private fun StatusCheckLine(check: StatusCheck, onRetry: () -> Unit) {
     Column(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        if (!isOnline) {
-            Text(stringResource(R.string.moje_bez_internetu), style = MaterialTheme.typography.bodyMedium)
-        }
         when (check) {
             StatusCheck.CHECKING -> {
                 Text(stringResource(R.string.moje_sprawdzamy), style = MaterialTheme.typography.bodyMedium)

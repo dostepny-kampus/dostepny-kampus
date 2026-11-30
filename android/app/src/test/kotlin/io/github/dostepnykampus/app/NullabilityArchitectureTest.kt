@@ -159,6 +159,7 @@ class NullabilityArchitectureTest {
         /** Zamknięta lista nullable w modelu: para „klasa.właściwość” → powód. */
         val NULLABLE_IN_MODEL =
             mapOf(
+                "AccessiblePath.remarks" to "$OPTIONAL, dane PWr mają uwagę tylko przy niektórych odcinkach, US1.4",
                 "Building.name" to "budynek bez nazwy w danych, decyzja 124",
                 "Entrance.name" to "dane OpenStreetMap nie podają opisu wejścia",
                 "Entrance.type" to "wejście spoza danych OpenStreetMap nie ma tagu entrance",

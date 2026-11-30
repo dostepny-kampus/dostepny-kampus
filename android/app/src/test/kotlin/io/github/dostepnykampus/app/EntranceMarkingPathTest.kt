@@ -54,6 +54,7 @@ import io.github.dostepnykampus.feature.map.building.BuildingCardViewModel
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -104,6 +105,7 @@ class EntranceMarkingPathTest {
             history = history,
             statuses = { if (online.value) StatusRefresh.DONE else StatusRefresh.OFFLINE },
             networkStatus = { online },
+            syncStatus = { emptyFlow() },
         )
     }
     private val card by lazy {

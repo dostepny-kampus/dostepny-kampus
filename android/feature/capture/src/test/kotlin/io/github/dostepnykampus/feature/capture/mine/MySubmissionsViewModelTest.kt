@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.data.submission.own.OwnSubmission
 import io.github.dostepnykampus.core.data.submission.own.RefusalReason
 import io.github.dostepnykampus.core.data.submission.own.SendState
 import io.github.dostepnykampus.core.data.submission.own.StatusRefresh
+import io.github.dostepnykampus.core.data.submission.sync.SyncStatus
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
 import kotlinx.coroutines.CompletableDeferred
@@ -34,12 +35,15 @@ class MySubmissionsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val rows = MutableStateFlow<List<OwnSubmission>>(emptyList())
     private val online = MutableStateFlow(true)
+    private val synced =
+        MutableStateFlow(SyncStatus(submissions = 0, markers = 0, lastSyncedAt = null, isLastRunFailed = false))
     private val refreshes = mutableListOf<CompletableDeferred<StatusRefresh>>()
     private val viewModel by lazy {
         MySubmissionsViewModel(
             history = { rows },
             statuses = { CompletableDeferred<StatusRefresh>().also(refreshes::add).await() },
             networkStatus = { online },
+            syncStatus = { synced },
         )
     }
 
@@ -90,6 +94,19 @@ class MySubmissionsViewModelTest {
             runCurrent()
             assertEquals(true, (viewModel.state.value as MySubmissionsUiState.Ready).isOnline)
             assertEquals(shown, list())
+        }
+
+    /** Linia „Bez internetu” bierze chwilę ostatniej pełnej wysyłki kolejki. Wymagania: US9.1 */
+    @Test
+    fun showsLastSyncTime() =
+        runTest(dispatcher) {
+            collect()
+            assertEquals(null, ready().lastSyncedAt)
+
+            val moment = Instant.parse("2026-11-30T09:15:00Z")
+            synced.value = synced.value.copy(lastSyncedAt = moment)
+            runCurrent()
+            assertEquals(moment, ready().lastSyncedAt)
         }
 
     @Test
@@ -195,7 +212,9 @@ class MySubmissionsViewModelTest {
         runCurrent()
     }
 
-    private fun list(): MySubmissions = (viewModel.state.value as MySubmissionsUiState.Ready).list
+    private fun list(): MySubmissions = ready().list
+
+    private fun ready(): MySubmissionsUiState.Ready = viewModel.state.value as MySubmissionsUiState.Ready
 }
 
 private fun row(id: String, state: SendState, refusal: RefusalReason? = null) =
