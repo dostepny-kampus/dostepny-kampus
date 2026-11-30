@@ -51,6 +51,7 @@ import io.github.dostepnykampus.feature.map.overlay.MapTogglePill
  * @param onOpenChange dotknięcie przycisku, „Zamknij” w panelu albo „Wstecz”
  * @param onChoose nazwa terenu wybranego na liście
  * @param modifier położenie na mapie
+ * @param hasPanel czy otwarty panel stoi pod przyciskiem; bez tego stoi w miejscu arkusza poza przyciskiem
  */
 @Composable
 internal fun MapAreaSwitch(
@@ -59,6 +60,7 @@ internal fun MapAreaSwitch(
     onOpenChange: (Boolean) -> Unit,
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier,
+    hasPanel: Boolean = true,
 ) {
     val shown = areas.choices.firstOrNull() ?: return
     val button = remember { FocusRequester() }
@@ -91,7 +93,7 @@ internal fun MapAreaSwitch(
                 modifier = Modifier.size(20.dp),
             )
         }
-        if (isOpen) {
+        if (isOpen && hasPanel) {
             val panel = Modifier.weight(weight = 1f, fill = false)
             AreaPanel(areas = areas, onClose = { onOpenChange(false) }, onChoose = onChoose, modifier = panel)
         }

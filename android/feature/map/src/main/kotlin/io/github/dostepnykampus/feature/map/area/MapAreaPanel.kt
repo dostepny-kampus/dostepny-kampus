@@ -88,13 +88,34 @@ internal fun AreaPanel(
         shadowElevation = Wysokosci.kontrolkiMapy,
         border = mapControlBorder(),
     ) {
-        Column {
-            AreaPanelHeader(onClose)
-            HorizontalDivider()
-            val list = Modifier.weight(weight = 1f, fill = false).verticalScroll(rememberScrollState())
-            Column(list.padding(Odstepy.s)) {
-                areas.choices.forEach { choice -> AreaRow(choice) { onChoose(choice.name) } }
-            }
+        AreaPanelContent(areas = areas, onClose = onClose, onChoose = onChoose)
+    }
+}
+
+/**
+ * Treść panelu „Teren na mapie” bez ramki: nagłówek z „Zamknij”, który się nie przewija, i przewijana lista terenów,
+ * np. w miejscu arkusza z boku mapy.
+ *
+ * Wymagania: US1.7, NFR-20, NFR-22
+ *
+ * @param areas lista terenów
+ * @param onClose dotknięcie „Zamknij”
+ * @param onChoose nazwa terenu wybranego na liście
+ * @param modifier wymiary treści
+ */
+@Composable
+internal fun AreaPanelContent(
+    areas: AreaList,
+    onClose: () -> Unit,
+    onChoose: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        AreaPanelHeader(onClose)
+        HorizontalDivider()
+        val list = Modifier.weight(weight = 1f, fill = false).verticalScroll(rememberScrollState())
+        Column(list.padding(Odstepy.s)) {
+            areas.choices.forEach { choice -> AreaRow(choice) { onChoose(choice.name) } }
         }
     }
 }

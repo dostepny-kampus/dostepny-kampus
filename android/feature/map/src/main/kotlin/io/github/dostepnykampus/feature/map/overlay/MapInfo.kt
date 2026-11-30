@@ -63,6 +63,7 @@ internal fun BuildingCatalog.dataDay(): LocalDate? {
  * @param onOpenChange dotknięcie przycisku albo „Zamknij” w panelu
  * @param modifier położenie na mapie
  * @param hasPlan czy na mapie widać plan piętra i legenda ma część „Plan piętra”
+ * @param hasPanel czy otwarta legenda stoi nad przyciskiem; bez tego stoi w miejscu arkusza poza przyciskiem
  */
 @Composable
 internal fun MapInfo(
@@ -71,10 +72,11 @@ internal fun MapInfo(
     onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     hasPlan: Boolean = false,
+    hasPanel: Boolean = true,
 ) {
     BackHandler(enabled = isOpen) { onOpenChange(false) }
     Column(modifier.padding(horizontal = Odstepy.s), horizontalAlignment = Alignment.End) {
-        if (isOpen) {
+        if (isOpen && hasPanel) {
             val panel = Modifier.weight(weight = 1f, fill = false).padding(bottom = Odstepy.s)
             InfoPanel(
                 dataDay = dataDay,
@@ -98,32 +100,43 @@ private fun InfoPanel(dataDay: LocalDate?, hasPlan: Boolean, onClose: () -> Unit
         shadowElevation = Wysokosci.kontrolkiMapy,
         border = mapControlBorder(),
     ) {
-        val scroll = rememberScrollState()
-        Column {
-            InfoHeader(onClose)
+        LegendContent(dataDay = dataDay, hasPlan = hasPlan, onClose = onClose)
+    }
+}
+
+/**
+ * Treść legendy bez ramki: nagłówek z „Zamknij”, znaki mapy (z częścią planu, gdy [hasPlan]) i źródła danych z dniem
+ * stanu danych PWr [dataDay], np. w miejscu arkusza z boku mapy.
+ *
+ * Wymagania: US1.4, US16.1, NFR-37, NFR-40, NFR-22
+ */
+@Composable
+internal fun LegendContent(dataDay: LocalDate?, hasPlan: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val scroll = rememberScrollState()
+    Column(modifier) {
+        InfoHeader(onClose)
+        HorizontalDivider()
+        val inner = Modifier.weight(weight = 1f, fill = false).verticalScroll(scroll).padding(Odstepy.m)
+        Column(inner, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+            LegendSigns(hasPlan = hasPlan)
             HorizontalDivider()
-            val inner = Modifier.weight(weight = 1f, fill = false).verticalScroll(scroll).padding(Odstepy.m)
-            Column(inner, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-                LegendSigns(hasPlan = hasPlan)
-                HorizontalDivider()
-                Text(
-                    text = stringResource(R.string.mapa_zrodla),
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                StreetSource()
-                BasemapSource()
-                val day = dataDay?.let { campusDay(it) }
-                val campus =
-                    if (day == null) {
-                        stringResource(R.string.mapa_zrodla_pwr)
-                    } else {
-                        stringResource(R.string.mapa_zrodla_pwr_stan, day)
-                    }
-                Text(text = campus, style = MaterialTheme.typography.bodyLarge)
-            }
-            if (scroll.canScrollForward) ScrollHint()
+            Text(
+                text = stringResource(R.string.mapa_zrodla),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            StreetSource()
+            BasemapSource()
+            val day = dataDay?.let { campusDay(it) }
+            val campus =
+                if (day == null) {
+                    stringResource(R.string.mapa_zrodla_pwr)
+                } else {
+                    stringResource(R.string.mapa_zrodla_pwr_stan, day)
+                }
+            Text(text = campus, style = MaterialTheme.typography.bodyLarge)
         }
+        if (scroll.canScrollForward) ScrollHint()
     }
 }
 

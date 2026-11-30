@@ -54,6 +54,7 @@ internal fun CampusMapPanels(
     motion: MapMotion?,
     roomCover: Dp,
     plan: PlanLink,
+    panel: PanelLink,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val moved = state.move?.camera ?: return
@@ -90,6 +91,7 @@ internal fun CampusMapPanels(
                 hasMissingPlan = hasMissingPlan,
                 motion = motion,
                 controlsCover = roomCover,
+                panel = panel,
                 start = { FloorColumn(plan = shownPlan, onChoose = plan.onFloor) },
                 content = content,
             )
