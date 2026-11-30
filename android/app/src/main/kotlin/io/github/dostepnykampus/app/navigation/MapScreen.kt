@@ -101,7 +101,8 @@ internal fun AppNavigator.HiltMapScreen(
 
 /**
  * V1 ze stanem [state] i zaznaczeniem [focus] z trasy; [onListChange] zapisuje widok, [onSearch] liczy wyszukiwanie.
- * Budynek z listy przy TalkBack otwiera V2 od razu na pełnym ekranie. Przyciski i podpis OSM stoją nad arkuszem V2.
+ * Budynek z listy przy TalkBack otwiera V2 od razu na pełnym ekranie. Przyciski i podpis OSM stoją nad arkuszem V2,
+ * a karta V2 z boku stoi obok mapy.
  * [mapView] to MapLibre albo podróbka, [plan] to plan piętra przy środku mapy, [onCamera] widok po ruchu kamery,
  * [onFloorChoose] piętro z kolumny pięter, [onMapHide] zejście mapy z ekranu, [onPlanSelect] budynek trzymający plan.
  * Zgłoszenie z arkusza wejścia prowadzi do V4 albo L1, a [entrance] podaje arkuszowi windę za drzwiami.
@@ -126,7 +127,9 @@ internal fun AppNavigator.MapScreen(
 ) {
     val accessibility = checkNotNull(LocalContext.current.getSystemService(AccessibilityManager::class.java))
     val isFullOnly = isFullOnlySheet(currentLayoutFit())
-    val isSheetAbove = SheetSceneStrategy.isSheet(current) && !isFullOnly
+    // TODO(#4483): kamera stawia budynek karty z boku na środku wolnej części mapy.
+    val side = LocalSheetPadding.current.side
+    val isSheetAbove = SheetSceneStrategy.isSheet(current) && !isFullOnly && side == null
     CampusMapScreen(
         state = state,
         onListChange = { isList ->
@@ -154,6 +157,7 @@ internal fun AppNavigator.MapScreen(
         sheetCover = LocalSheetPadding.current.shownCover.takeUnless { isFullOnly },
         onRoomClick = onOpenRoom ?: { found -> showOnMap(found.focus()) },
         room = room,
+        content = side,
     )
 }
 

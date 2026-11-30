@@ -175,6 +175,8 @@ fun CampusMapScreen(
  *   z krawędzią arkusza V2 w ruchu; czytany tylko w fazie układu; `null` stawia je nad [contentPadding]
  * @param onRoomClick sala wybrana w wynikach pola szukaj
  * @param room karta sali i jej zamknięcie; `null` bez karty
+ * @param content karta z boku mapy, np. V2 w szerokim oknie, przy prawej krawędzi pod nagłówkiem, w miejscu arkusza
+ *   z boku; arkusz znaku otwarty na mapie stoi w jej miejscu; `null` bez karty z boku
  */
 @Composable
 fun CampusMapScreen(
@@ -199,6 +201,7 @@ fun CampusMapScreen(
     sheetCover: (() -> Int)? = null,
     onRoomClick: (FoundRoom) -> Unit = {},
     room: OpenRoom? = null,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val sheet =
         screenSheet(focus = focus, padding = contentPadding, onCardClose = onEmptyMapClick, onCardReturn = onCardReturn)
@@ -219,7 +222,6 @@ fun CampusMapScreen(
                 CampusMap(
                     ui = state,
                     barriers = shown,
-                    focus = sheet.layout.focus,
                     areas = areas,
                     top = mapTop(isCovered = isCovered, bar = barHeight),
                     cameraTop = mapTop(isCovered = isCovered, bar = headerHeight) ?: 0.dp,
@@ -234,6 +236,7 @@ fun CampusMapScreen(
                     room = room,
                     hidden = hidden,
                     modifier = Modifier.fillMaxSize().background(DostepnyKampusTheme.mapColors.lad),
+                    content = content,
                 )
             }
         }
@@ -344,7 +347,6 @@ private fun MapArea(
 private fun CampusMap(
     ui: CampusMapUiState,
     barriers: ShownBarriers,
-    focus: MapFocus?,
     areas: MapAreas,
     top: Dp?,
     cameraTop: Dp,
@@ -359,14 +361,15 @@ private fun CampusMap(
     room: OpenRoom?,
     hidden: MapHidden,
     modifier: Modifier = Modifier,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
-    val topInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+    val frame = modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     var size by remember { mutableStateOf(IntSize.Zero) }
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
-            focus = focus,
+            focus = sheet.layout.focus,
             areas = areas,
             sheet = sheet,
             size = size,
@@ -380,8 +383,8 @@ private fun CampusMap(
         MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
     }
     // TODO(#4450): karta sali z boku.
-    val frame = modifier.consumeWindowInsets(topInset)
-    MapBesideSheet(side = sheets.takeIf { open.isSide }, top = top, onMapSize = { size = it }, modifier = frame) {
+    val beside = open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
+    MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame) {
         val move = state.move
         if (state.scene != null && move != null && state.limits != null) {
             val pinned = sheet.signs.rememberPinnedEntrance(ui.catalog, state.scene.selection.entrance)

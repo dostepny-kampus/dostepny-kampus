@@ -63,7 +63,7 @@ internal fun MapSheet(
         shape =
             when (placement) {
                 SheetPlacement.Bottom -> RoundedCornerShape(Zaokraglenia.duze)
-                SheetPlacement.Side -> RoundedCornerShape(topStart = Zaokraglenia.duze, bottomStart = Zaokraglenia.duze)
+                SheetPlacement.Side -> SideSheetShape
                 SheetPlacement.Full -> RectangleShape
             },
         shadowElevation = if (placement == SheetPlacement.Full) 0.dp else Odstepy.s,
@@ -84,6 +84,25 @@ internal fun MapSheet(
         }
     }
 }
+
+/**
+ * Karta [content] z zewnątrz w miejscu arkusza z boku mapy: ta sama szerokość, kształt i cień co [MapSheet] z boku,
+ * bez przewijania, które karta ma własne.
+ *
+ * Wymagania: NFR-51, NFR-22
+ */
+@Composable
+internal fun SideCard(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxHeight().width(SideSheetWidth),
+        shape = SideSheetShape,
+        shadowElevation = Odstepy.s,
+    ) {
+        Box(Modifier.windowInsetsPadding(SideSheetInsets)) { content() }
+    }
+}
+
+private val SideSheetShape = RoundedCornerShape(topStart = Zaokraglenia.duze, bottomStart = Zaokraglenia.duze)
 
 private val SideSheetInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)
