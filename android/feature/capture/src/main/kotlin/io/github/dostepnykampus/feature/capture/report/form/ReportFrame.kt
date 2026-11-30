@@ -6,13 +6,9 @@
 package io.github.dostepnykampus.feature.capture.report.form
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 
@@ -26,9 +22,10 @@ internal fun ReportFrame(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AdaptiveScreen(
-        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-        header = { BackHeader(title = title, onBack = onBack) },
+    ActionScreenFrame(
+        title = title,
+        onBack = onBack,
+        modifier = modifier,
         actions = { PinnedActionBar { PinnedButton(text = actionText, onClick = onSubmit) } },
         content = content,
     )

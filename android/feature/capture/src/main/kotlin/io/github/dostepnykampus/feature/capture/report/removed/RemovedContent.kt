@@ -7,11 +7,9 @@ package io.github.dostepnykampus.feature.capture.report.removed
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -46,31 +44,30 @@ import io.github.dostepnykampus.feature.capture.report.form.SendFailure
  */
 @Composable
 fun RemovedContent(state: RemovedUiState, actions: RemovedActions, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        ReportFrame(
-            title = stringResource(R.string.usuniecie_naglowek),
-            onBack = actions.onBack,
-            actionText = stringResource(R.string.usuniecie_wyslij),
-            onSubmit = actions.onSend,
+    ReportFrame(
+        modifier = modifier,
+        title = stringResource(R.string.usuniecie_naglowek),
+        onBack = actions.onBack,
+        actionText = stringResource(R.string.usuniecie_wyslij),
+        onSubmit = actions.onSend,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
+            verticalArrangement = Arrangement.spacedBy(Odstepy.m),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
-                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            val isRejected = state.stage == RemovedStage.SAVE_REJECTED
+            if (isRejected || state.stage == RemovedStage.SAVE_FAILED) SendFailure(isRejected, actions.onSend)
+            state.previous?.let { Accepted(barrier = it, state = state) }
+            PhotoSection(
+                photos = PhotoPaths(listOfNotNull(state.photo?.path)),
+                camera = actions.camera,
+                title = stringResource(R.string.usuniecie_nowe_zdjecie),
             ) {
-                val isRejected = state.stage == RemovedStage.SAVE_REJECTED
-                if (isRejected || state.stage == RemovedStage.SAVE_FAILED) SendFailure(isRejected, actions.onSend)
-                state.previous?.let { Accepted(barrier = it, state = state) }
-                PhotoSection(
-                    photos = PhotoPaths(listOfNotNull(state.photo?.path)),
-                    camera = actions.camera,
-                    title = stringResource(R.string.usuniecie_nowe_zdjecie),
-                ) {
-                    if (state.isPhotoMissing) {
-                        ProblemText(text = stringResource(R.string.usuniecie_brak_zdjecia))
-                    }
+                if (state.isPhotoMissing) {
+                    ProblemText(text = stringResource(R.string.usuniecie_brak_zdjecia))
                 }
-                Text(stringResource(R.string.usuniecie_zostaje))
             }
+            Text(stringResource(R.string.usuniecie_zostaje))
         }
     }
 }
