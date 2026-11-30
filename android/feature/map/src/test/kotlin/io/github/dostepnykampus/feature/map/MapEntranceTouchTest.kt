@@ -272,11 +272,13 @@ class MapEntranceTouchTest {
     }
 
     private fun start(isCardOpen: Boolean = false, focus: MapFocus? = null) {
+        val choice = TestMapListChoice()
+        if (focus is MapFocus.Entrance) choice.savedChoice.value = false
         val viewModel =
             CampusMapViewModel(
                 repository = repository,
                 networkStatus = { flowOf(true) },
-                mapListChoice = TestMapListChoice(),
+                mapListChoice = choice,
                 computeContext = UnconfinedTestDispatcher(),
                 geometry = ::campusMapData,
             )
