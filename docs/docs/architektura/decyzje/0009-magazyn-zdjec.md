@@ -32,6 +32,8 @@ SeaweedFS odrzucamy, bo dostęp do S3 wymaga osobnego pliku z kluczami. PostgreS
 - Gorzej: RustFS to młody projekt. Wersję podnosimy tylko po teście zapisu i odczytu zdjęcia.
 - Gorzej: AWS SDK jest większy niż klient jednego magazynu.
 
+Baza i magazyn nie mają wspólnej transakcji. O tym, które pliki zostają, decyduje bieżący stan bazy, a nie treść zdarzenia: po edycji i po usunięciu zgłoszeń serwer we własnej transakcji blokuje zgłoszenie (tak jak zapis zdjęcia), czyta bieżącą listę `photoIds` i usuwa z magazynu tylko pliki spoza niej, a gdy zgłoszenia nie ma, wszystkie. Dzięki temu spóźnione porządki starej edycji nie usuną zdjęcia nowszej wersji (BR-7, BR-8, NFR-29).
+
 Przy odczycie zdjęcia brak obiektu daje HTTP `404`. Brak skonfigurowanego zasobnika daje HTTP `500`, a szczegóły błędu trafiają do logu serwera.
 
 ## Źródła
