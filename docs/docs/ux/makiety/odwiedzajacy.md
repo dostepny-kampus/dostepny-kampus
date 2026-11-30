@@ -248,7 +248,7 @@ Czynność główna: brak; odpowiedź, którym wejściem wejść, podała już k
 | --- | --- |
 | Wejście „Niedostępne” albo niezalecane | znak i słowo oznaczenia, data i źródło bez „Zalecane.”; nazwa, uwaga i części z nagłówkami jak przy wejściu zalecanym, gdy są w danych (US2.1) |
 | Wejście „Brak danych” | cichy romb i słowo, zdanie „Nie mamy danych o dostępności tego wejścia.” (US17.1) |
-| Duża czcionka albo okno bez miejsca na arkusz z boku | arkusz na cały ekran, bez mapy, z „Zamknij” w nagłówku. „Zamknij” zostawia mapę, a „Wstecz” wraca do karty V2 albo do mapy, skąd otwarto arkusz (reguła 6 sekcji „Duża czcionka”, NFR-20) |
+| Duża czcionka albo okno bez miejsca na arkusz z boku | arkusz na cały ekran, bez mapy, z „Zamknij” w nagłówku. „Zamknij” zamyka arkusz razem z kartą V2 i zostawia mapę. „Wstecz” wraca do karty V2 albo do mapy, skąd otwarto arkusz (reguła 6 sekcji „Duża czcionka”, NFR-20) |
 | Szerokie okno z miejscem na arkusz z boku, zwykła czcionka | arkusz z boku mapy przy prawej krawędzi, mapa z pinezką obok; otwarty z karty V2 stoi w jej miejscu (sekcja „Niskie i szerokie okno”, NFR-51) |
 
 ### V1: arkusz toalety
