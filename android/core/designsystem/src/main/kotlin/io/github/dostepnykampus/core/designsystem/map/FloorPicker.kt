@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -231,6 +232,11 @@ private fun FloorCircles(
         (if (floorHeight > 0) floorHeight else with(density) { CeleDotyku.minimum.roundToPx() }) +
             with(density) { Odstepy.xs.roundToPx() }
     val padPx = with(density) { Odstepy.xs.roundToPx() }
+    val hasAbove by remember(scroll, padPx) { derivedStateOf { scroll.canScrollBackward && scroll.value > padPx } }
+    val hasBelow by
+        remember(scroll, padPx) {
+            derivedStateOf { scroll.canScrollForward && scroll.value < scroll.maxValue - padPx }
+        }
     val arrowWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
     Layout(
         content = {
@@ -242,7 +248,7 @@ private fun FloorCircles(
                 onHeight = { height -> if (height > floorHeight) floorHeight = height },
                 modifier = Modifier.verticalScroll(scroll),
             )
-            if (scroll.canScrollBackward && scroll.value > padPx) {
+            if (hasAbove) {
                 ScrollArrow(
                     isUp = true,
                     width = arrowWidth,
@@ -250,7 +256,7 @@ private fun FloorCircles(
                     modifier = Modifier.layoutId(ARROW_UP),
                 )
             }
-            if (scroll.canScrollForward && scroll.value < scroll.maxValue - padPx) {
+            if (hasBelow) {
                 ScrollArrow(
                     isUp = false,
                     width = arrowWidth,
