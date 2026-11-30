@@ -13,6 +13,7 @@ import io.github.dostepnykampus.core.model.submission.Submission
 import io.github.dostepnykampus.core.network.ApiResult
 import io.github.dostepnykampus.core.network.decodedResult
 import io.github.dostepnykampus.core.network.exchange
+import io.github.dostepnykampus.core.network.problemTypeOf
 import io.github.dostepnykampus.core.network.submission.decodeConflict
 import io.github.dostepnykampus.core.network.submission.decodeSubmission
 import io.github.dostepnykampus.core.network.submission.decodeSubmissions
@@ -74,7 +75,7 @@ public class ReviewApi(private val http: OkHttpClient, private val json: Json, b
         return http.exchange(request) { code, body ->
             when (code) {
                 HTTP_OK -> decodedResult(code) { ReviewClaim.Claimed(json.decodeSubmission(body)) }
-                HTTP_CONFLICT -> ApiResult.Success(ReviewClaim.Taken)
+                HTTP_CONFLICT -> ApiResult.Success(claimRefusal(body))
                 else -> unexpectedResult(code)
             }
         }
@@ -144,3 +145,8 @@ public class ReviewApi(private val http: OkHttpClient, private val json: Json, b
         val JSON = "application/json".toMediaType()
     }
 }
+
+private const val MISSING_PHOTOS = "urn:dostepny-kampus:brak-zdjecia"
+
+private fun claimRefusal(body: String): ReviewClaim =
+    if (problemTypeOf(body) == MISSING_PHOTOS) ReviewClaim.PhotosMissing else ReviewClaim.Taken

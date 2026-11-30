@@ -69,8 +69,11 @@ public sealed interface ReviewClaim {
      */
     public data class Claimed(val submission: Submission) : ReviewClaim
 
-    /** Zgłoszenia nie da się wziąć: wziął je inny Weryfikator albo serwer nie ma jeszcze wszystkich zdjęć. */
+    /** Zgłoszenia nie da się wziąć: wziął je inny Weryfikator. */
     public data object Taken : ReviewClaim
+
+    /** Zgłoszenia nie da się jeszcze wziąć: serwer nie ma wszystkich jego zdjęć. Wymagania: BR-7, BR-8 */
+    public data object PhotosMissing : ReviewClaim
 }
 
 /** Wynik decyzji o zgłoszeniu. Wymagania: US10.8, BR-3 */
