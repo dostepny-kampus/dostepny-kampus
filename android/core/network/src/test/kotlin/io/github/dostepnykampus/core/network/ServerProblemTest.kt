@@ -28,7 +28,11 @@ class ServerProblemTest {
                 .setHeader("Retry-After", "30")
                 .setBody("""{"type":"urn:dostepny-kampus:limit","title":"Za dużo żądań"}""")
         val expected =
-            ApiResult.ServerError(TOO_MANY, problemType = "urn:dostepny-kampus:limit", retryAfterSeconds = RETRY_SECONDS)
+            ApiResult.ServerError(
+                TOO_MANY,
+                problemType = "urn:dostepny-kampus:limit",
+                retryAfterSeconds = RETRY_SECONDS,
+            )
         assertEquals(expected, revoke(response), "problem i czas ponowienia z odpowiedzi")
     }
 

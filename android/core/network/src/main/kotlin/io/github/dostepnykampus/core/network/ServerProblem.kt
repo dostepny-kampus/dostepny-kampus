@@ -5,15 +5,10 @@
  */
 package io.github.dostepnykampus.core.network
 
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Response
 
 private const val PROBLEM_LIMIT = 16_384L
 private const val RETRY_AFTER = "Retry-After"
-private const val NO_TYPE = "about:blank"
 
 /**
  * Wynik [read] z odpowiedzi, a przy błędzie serwera także z `type` problemu i nagłówkiem `Retry-After`.
@@ -37,15 +32,3 @@ internal fun <T> Response.readWithProblem(read: (Response) -> ApiResult<T>): Api
         result
     }
 }
-
-private fun problemTypeOf(body: String): String? =
-    try {
-        Json
-            .parseToJsonElement(body)
-            .jsonObject["type"]
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?.takeIf { it != NO_TYPE }
-    } catch (_: IllegalArgumentException) {
-        null
-    }
