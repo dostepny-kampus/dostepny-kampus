@@ -7,8 +7,8 @@ package io.github.dostepnykampus.core.designsystem.layout
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
@@ -59,6 +59,8 @@ public enum class LayoutFit(public val isShortWindow: Boolean, public val isLarg
 @Composable
 @ReadOnlyComposable
 public fun currentLayoutFit(): LayoutFit {
-    val height = LocalConfiguration.current.screenHeightDp.dp
-    return LayoutFit.forWindow(height = height, fontScale = LocalDensity.current.fontScale)
+    val density = LocalDensity.current
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val height = with(density) { windowHeight.toDp() }
+    return LayoutFit.forWindow(height = height, fontScale = density.fontScale)
 }
