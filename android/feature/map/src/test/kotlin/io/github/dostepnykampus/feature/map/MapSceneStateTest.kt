@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
@@ -39,6 +40,7 @@ class MapSceneStateTest {
             cover = mapCover(isCovered, hasControls = true),
             taps = MapPicking(choices = choices),
             onCamera = cameraKeeper(isCovered, onMap = { cameras += it }, onCard = { cardCameras += it }),
+            floorColumn = mutableIntStateOf(0),
         )
 
     /**

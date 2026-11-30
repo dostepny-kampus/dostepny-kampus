@@ -8,9 +8,11 @@ package io.github.dostepnykampus.feature.map
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -57,7 +59,6 @@ import timber.log.Timber
 private const val CONTROLS_COLUMNS = 3
 private const val FIT_MARGIN_DP = 24.0
 private val ControlsMinFreeMap = 300.dp
-private val FloorColumnReserve = 80.dp
 
 private val ChoiceSaver = listSaver<List<String>, String>(save = { it }, restore = { it })
 
@@ -72,6 +73,7 @@ private val ChoiceSaver = listSaver<List<String>, String>(save = { it }, restore
  * @property cover czy arkusz V2 zasłania dół mapy i czy nad nim mieszczą się przyciski mapy
  * @property taps wybór budynku dotykiem i arkusz „Który budynek?”
  * @param onCamera zapis widoku kamery po ruchu osoby i po wyborze terenu, zob. [cameraKeeper]
+ * @param floorColumn zmierzona szerokość kolumny pięter w pikselach, od której kamera odsuwa pokazany budynek
  */
 internal class MapSceneState(
     val scene: MapScene?,
@@ -80,6 +82,7 @@ internal class MapSceneState(
     val cover: MapCover,
     val taps: MapPicking,
     private val onCamera: CameraKeeper,
+    private val floorColumn: MutableIntState,
 ) {
     /**
      * Widok, w którym stoi mapa, także po geście osoby; czyta go tylko to, co od widoku zależy, bo jego zmiana
@@ -104,6 +107,11 @@ internal class MapSceneState(
 
     /** Mapa ma miejsce na przyciski powiększania i przesuwania. Wymagania: NFR-53 */
     val hasControls: Boolean get() = cover != MapCover.SHEET_WITHOUT_CONTROLS
+
+    /** Zapisuje zmierzoną szerokość kolumny pięter [width] w pikselach. Wymagania: US16.1, NFR-20 */
+    fun measureFloorColumn(width: Int) {
+        floorColumn.intValue = width
+    }
 
     /** Zapisuje widok [idle] po geście osoby, bez przebudowy ekranu. */
     fun keep(idle: MapCamera) {
@@ -163,14 +171,13 @@ internal fun rememberMapSceneState(
     val isCovered = cover > 0.dp
     val density = LocalDensity.current
     val last = remember { ShownCamera() }
+    val floorColumn = remember { mutableIntStateOf(0) }
     val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to top)
     val topInset = with(density) { top.toPx() }.toDouble()
     val next = cameraInset(held = heldInset, isAbove = false, top = topInset, bottom = 0.0, sign = sheet)
     val (seen, closed) = last.rememberSeen(isCovered = isCovered, next = next, sheet = sheet, view = view)
-    val shown =
-        seen?.let {
-            density.besideFloorColumn(camera = it, symbol = view.shown, catalog = catalog, layers = layers, size = size)
-        }
+    val beside = MapWithColumn(catalog = catalog, layers = layers, size = size, column = floorColumn.intValue)
+    val shown = seen?.let { density.besideFloorColumn(camera = it, symbol = view.shown, map = beside) }
     val bounds = selection?.bounds
     val frame =
         remember(bounds, size, density, topInset) { density.frameOf(bounds = bounds, size = size, top = topInset) }
@@ -209,6 +216,7 @@ internal fun rememberMapSceneState(
         cover = mapCover(isCovered, hasControls = free.hasRoomForControls),
         taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
         onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last),
+        floorColumn = floorColumn,
     )
 }
 
@@ -331,24 +339,32 @@ internal fun rememberAnimatorScale(): Float {
 }
 
 /**
+ * Mapa z kolumną pięter przy lewym brzegu.
+ *
+ * @property catalog katalog budynków; budynki szczegółowe mają plany pięter
+ * @property layers warstwy mapy z konturami budynków
+ * @property size rozmiar mapy w pikselach
+ * @property column zmierzona szerokość kolumny pięter w pikselach
+ */
+internal data class MapWithColumn(
+    val catalog: BuildingCatalog?,
+    val layers: CampusMapData?,
+    val size: IntSize,
+    val column: Int,
+)
+
+/**
  * Widok [camera] po poleceniu „Pokaż budynek na mapie” dla budynku [symbol]: budynek szczegółowy z katalogu
- * [catalog] stoi obok pasa kolumny pięter przy lewym brzegu mapy o rozmiarze [size] w pikselach, z konturem
- * z [layers]. Budynek podstawowy, nieznany albo mapa bez rozmiaru zostawiają [camera].
+ * [map] stoi obok kolumny pięter, z konturem z warstw [map]. Budynek podstawowy, nieznany albo mapa bez rozmiaru
+ * zostawiają [camera].
  *
  * Wymagania: US16.1, US1.3, US1.4, NFR-17
  */
-internal fun Density.besideFloorColumn(
-    camera: MapCamera,
-    symbol: String?,
-    catalog: BuildingCatalog?,
-    layers: CampusMapData?,
-    size: IntSize,
-): MapCamera {
-    val outline = layers?.outlinesBySymbol.orEmpty()[symbol].takeIf { symbol in catalog?.detailed.orEmpty() }
-    val width = size.width.toDp()
-    val widthDp = width.value.toDouble()
-    val reserve = FloorColumnReserve * fontScale.coerceAtLeast(minimumValue = 1f)
-    val startDp = reserve.value.toDouble()
+internal fun Density.besideFloorColumn(camera: MapCamera, symbol: String?, map: MapWithColumn): MapCamera {
+    val outline =
+        map.layers?.outlinesBySymbol.orEmpty()[symbol].takeIf { symbol in map.catalog?.detailed.orEmpty() }
+    val widthDp = map.size.width.toDp().value.toDouble()
+    val startDp = map.column.toDp().value.toDouble()
     if (outline == null || widthDp <= startDp) return camera
     return camera.besideStart(outline = outline, widthDp = widthDp, startDp = startDp)
 }

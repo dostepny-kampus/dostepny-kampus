@@ -92,7 +92,9 @@ internal fun CampusMapPanels(
                 motion = motion,
                 controlsCover = roomCover,
                 panel = panel,
-                start = { FloorColumn(plan = shownPlan, onChoose = plan.onFloor) },
+                start = {
+                    FloorColumn(plan = shownPlan, onChoose = plan.onFloor, onWidth = state::measureFloorColumn)
+                },
                 content = content,
             )
         }
