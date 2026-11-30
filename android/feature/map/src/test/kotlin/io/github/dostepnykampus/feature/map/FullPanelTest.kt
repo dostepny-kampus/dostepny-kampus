@@ -126,8 +126,8 @@ class FullPanelTest {
     }
 
     /**
-     * Wiersz: okno 640 × 360 dp, „Legenda” na cały ekran zamiast mapy: TalkBack nie czyta barier mapy pod nią, a nagłówek
-     *   legendy jest dostępny.
+     * Wiersz: okno 640 × 360 dp, „Legenda” na cały ekran zamiast mapy: TalkBack nie czyta barier mapy pod nią,
+     *   a nagłówek legendy jest dostępny.
      *
      * Wymagania: NFR-18, NFR-22
      */
