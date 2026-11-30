@@ -84,7 +84,7 @@ private suspend fun <T> OkHttpClient.awaitExchange(request: Request, read: (Resp
                 override fun onResponse(call: Call, response: Response) {
                     val result =
                         try {
-                            response.use(read)
+                            response.use { it.readWithProblem(read) }
                         } catch (error: IOException) {
                             ApiResult.NetworkError(error)
                         }
@@ -119,6 +119,14 @@ public sealed interface ApiResult<out T> {
      *
      * @property code kod HTTP; przy złej treści udanej odpowiedzi to 200
      * @property cause błąd odczytu treści; `null`, gdy serwer zwrócił kod błędu
+     * @property problemType `type` problemu `application/problem+json` z odpowiedzi; `null`, gdy go nie ma
+     *   albo to `about:blank`
+     * @property retryAfterSeconds liczba sekund z nagłówka `Retry-After`; `null`, gdy go nie ma
      */
-    public data class ServerError(val code: Int, val cause: IllegalArgumentException? = null) : ApiResult<Nothing>
+    public data class ServerError(
+        val code: Int,
+        val cause: IllegalArgumentException? = null,
+        val problemType: String? = null,
+        val retryAfterSeconds: Long? = null,
+    ) : ApiResult<Nothing>
 }
