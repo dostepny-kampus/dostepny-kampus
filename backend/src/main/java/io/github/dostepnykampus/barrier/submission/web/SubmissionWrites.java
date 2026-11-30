@@ -64,9 +64,9 @@ final class SubmissionWrites implements SyncedSubmissionWrites {
     public String write(final @Nullable UUID id, final String body, final Actor actor) {
         final SubmissionResponse response;
         if (id == null) {
-            final NewSubmissionRequest request = this.read(body, NewSubmissionRequest.class);
             response = new SubmissionResponse(
-                this.create(request, actor.name(), actor.role()).submission()
+                this.create(this.read(body, NewSubmissionRequest.class), actor.name(), actor.role())
+                    .submission()
             );
         } else {
             if (!actor.role().test("COLLECTOR")) {

@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @since 0.1.0
  */
+@FunctionalInterface
 public interface SyncedSubmissionWrites {
 
     /**
