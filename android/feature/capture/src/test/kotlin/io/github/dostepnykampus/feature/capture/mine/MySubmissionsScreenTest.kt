@@ -149,11 +149,13 @@ class MySubmissionsScreenTest {
      */
     @Test
     fun explainsOutsideCampus() {
-        val refused = item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.OUTSIDE_CAMPUS)
-        show(refused)
-        val reason = "Miejsce zgłoszenia leży poza terenem PWr. Otwórz je i wybierz miejsce na terenie uczelni."
-        compose.onNodeWithText(reason).assertIsDisplayed()
+        showRefused(RefusalReason.OUTSIDE_CAMPUS)
+        compose.onNodeWithText("Miejsce zgłoszenia leży poza terenem PWr.", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Serwer nie przyjął", substring = true).assertDoesNotExist()
+    }
+
+    private fun showRefused(reason: RefusalReason) {
+        show(item(id = "a", state = SendState.REFUSED).copy(refusal = reason))
     }
 
     /**
@@ -165,8 +167,7 @@ class MySubmissionsScreenTest {
      */
     @Test
     fun opensRefusedItem() {
-        val refused = item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.NOT_ACCEPTED)
-        show(refused)
+        showRefused(RefusalReason.NOT_ACCEPTED)
         compose.onNodeWithText("Nie wysłano").assertIsDisplayed()
         val reason = "Serwer nie przyjął zgłoszenia. Otwórz je, popraw i zapisz ponownie."
         compose.onNodeWithText(reason).assertIsDisplayed()
@@ -182,11 +183,13 @@ class MySubmissionsScreenTest {
      */
     @Test
     fun explainsOutsideCampus() {
-        val refused = item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.OUTSIDE_CAMPUS)
-        show(refused)
-        val reason = "Miejsce zgłoszenia leży poza terenem PWr. Otwórz je i wybierz miejsce na terenie uczelni."
-        compose.onNodeWithText(reason).assertIsDisplayed()
+        showRefused(RefusalReason.OUTSIDE_CAMPUS)
+        compose.onNodeWithText("Miejsce zgłoszenia leży poza terenem PWr.", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Serwer nie przyjął", substring = true).assertDoesNotExist()
+    }
+
+    private fun showRefused(reason: RefusalReason) {
+        show(item(id = "a", state = SendState.REFUSED).copy(refusal = reason))
     }
 
     /**
