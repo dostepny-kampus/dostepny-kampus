@@ -16,8 +16,9 @@ import io.github.dostepnykampus.core.network.json.AccessiblePathList as Accessib
 import io.github.dostepnykampus.core.network.json.GeoLineString as GeoLineStringJson
 
 /**
- * Odcinki ścieżek dostosowanych i pochylnie z [body] (`AccessiblePathList`). Linia, która nie jest `LineString`
- * z co najmniej dwoma punktami, i punkt pochylni, który nie jest `Point`, to zła treść jak w [decodeBuildingList].
+ * Odcinki ścieżek dostosowanych z uwagami i pochylnie z [body] (`AccessiblePathList`). Linia, która nie jest
+ * `LineString` z co najmniej dwoma punktami, i punkt pochylni, który nie jest `Point`, to zła treść jak
+ * w [decodeBuildingList].
  * Wymagania: US1.4
  */
 internal fun Json.decodeAccessiblePaths(body: String): AccessiblePathList {
@@ -26,7 +27,7 @@ internal fun Json.decodeAccessiblePaths(body: String): AccessiblePathList {
         source = list.source.value,
         network =
             PathNetwork(
-                paths = list.paths.map { AccessiblePath(id = it.id, line = it.line.toModel()) },
+                paths = list.paths.map { AccessiblePath(id = it.id, line = it.line.toModel(), remarks = it.remarks) },
                 ramps = list.ramps.map { Ramp(id = it.id, location = it.point.toModel()) },
             ),
     )

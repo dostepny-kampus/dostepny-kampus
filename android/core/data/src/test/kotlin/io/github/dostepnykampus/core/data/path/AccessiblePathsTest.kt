@@ -75,6 +75,28 @@ class AccessiblePathsTest {
             assertEquals(PathNetwork.EMPTY, source { ServerReply.Offline }.network(), "kopia sprzed pochylni")
         }
 
+    /** Uwaga odcinka zostaje w kopii na czas bez sieci. Wymagania: US1.4, NFR-10 */
+    @Test
+    fun keepsRemarksInCopy() =
+        runBlocking {
+            val remarked = NETWORK.copy(paths = listOf(PATH.copy(remarks = "Na ścieżkę wystaje krzak")))
+            source { ServerReply.Ok(remarked) }.network()
+
+            assertEquals(remarked, source { ServerReply.Offline }.network(), "uwaga z kopii")
+        }
+
+    /** Kopia sprzed uwag czyta się z odcinkami bez uwag, a nie jak brak kopii. Wymagania: NFR-10 */
+    @Test
+    fun readsCopyWithoutRemarks() =
+        runBlocking {
+            val point = """{"longitude":17.06,"latitude":51.107}"""
+            val copy = """{"paths":[{"id":"p-1","line":[$point,$point]}],"ramps":[]}"""
+            dao.save(ServerCopyEntity(key = ACCESSIBLE_PATHS_COPY, documentJson = copy, syncedAt = SYNCED))
+
+            val paths = source { ServerReply.Offline }.network().paths
+            assertEquals(listOf("p-1" to null), paths.map { it.id to it.remarks }, "odcinek bez uwagi")
+        }
+
     private fun source(server: suspend () -> ServerReply<PathNetwork>) =
         ServerAccessiblePaths(copy = pathCopy(dao, EmptyCoroutineContext), server = server) { SYNCED }
 
