@@ -87,7 +87,7 @@ class MapPlanSignFocusTest {
     /** Wiersz: arkusz schodów 1 piętra czeka, aż plan pokaże to piętro. */
     @Test
     fun waitsForSignFloor() {
-        start(MapFocus.Building("A-1", command = 1L, floor = "f1", sign = "schody"))
+        start(MapFocus.Building(symbol = "A-1", command = 1L, floor = "f1", sign = "schody"))
         compose.onNodeWithText("Schody").assertDoesNotExist()
         plan = SIGN_PLAN.copy(floor = "f1")
 
@@ -124,6 +124,6 @@ class MapPlanSignFocusTest {
     }
 
     private companion object {
-        val TOILET_FOCUS = MapFocus.Building("A-1", command = 1L, floor = "f0", sign = "wc")
+        val TOILET_FOCUS = MapFocus.Building(symbol = "A-1", command = 1L, floor = "f0", sign = "wc")
     }
 }

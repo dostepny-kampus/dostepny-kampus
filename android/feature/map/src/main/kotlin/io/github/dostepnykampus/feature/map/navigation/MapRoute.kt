@@ -26,10 +26,11 @@ sealed interface MapFocus {
      * zaznaczony, a widok zostaje, np. po „Wstecz” z V2. [floor] to piętro planu do pokazania po „Pokaż na planie”;
      * budynek z piętrem nie jest zaznaczony. `null` zostawia piętro wybrane przez plan i zaznaczenie. [room] to
      * identyfikator sali z danych planu, wyróżnionej na planie po wyborze wyniku sali; `null` bez wyróżnienia.
-     * [sign] to pomieszczenie znaku planu na piętrze [floor], którego arkusz otwiera się raz na zaznaczenie, gdy
-     * plan pokaże ten znak; „Wstecz” w arkuszu wraca do karty budynku [symbol]. `null` bez arkusza znaku.
      *
      * Wymagania: US2.9, US16.1, US18.1, US4.6, NFR-19
+     *
+     * @property sign pomieszczenie znaku planu na piętrze [floor], którego arkusz otwiera się raz na zaznaczenie,
+     *   gdy plan pokaże ten znak, i wraca do karty budynku [symbol]; `null` bez arkusza znaku
      */
     @Serializable
     data class Building(
