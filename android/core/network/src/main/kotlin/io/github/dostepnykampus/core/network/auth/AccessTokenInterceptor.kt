@@ -46,8 +46,7 @@ internal class AccessTokenInterceptor(serverUrl: String, private val tokens: Acc
 
     private fun HttpUrl.isOnServer(): Boolean = toString().startsWith(server.toString())
 
-    private fun HttpUrl.isPublic(): Boolean =
-        pathSegments.getOrNull(server.pathSegments.size - 1) in PUBLIC_SEGMENTS
+    private fun HttpUrl.isPublic(): Boolean = pathSegments.getOrNull(server.pathSegments.size - 1) in PUBLIC_SEGMENTS
 
     private companion object {
         const val AUTHORIZATION = "Authorization"

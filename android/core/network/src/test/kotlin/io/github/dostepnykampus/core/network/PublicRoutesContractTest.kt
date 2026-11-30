@@ -41,7 +41,7 @@ class PublicRoutesContractTest {
     }
 
     @Test
-    fun publicSegmentsHaveNoClosedOperation() {
+    fun noClosedOperationIsPublic() {
         val closed = operations.filter { it.segment in PUBLIC_SEGMENTS && !it.isOpen }.map { it.name }
         assertEquals(emptyList<String>(), closed, "trasa bez tokenu nie obejmuje operacji z logowaniem")
     }
