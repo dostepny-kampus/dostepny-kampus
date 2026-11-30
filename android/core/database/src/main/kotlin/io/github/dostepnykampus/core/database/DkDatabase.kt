@@ -16,6 +16,7 @@ import io.github.dostepnykampus.core.database.inspection.PendingMarkerChangeDao
 import io.github.dostepnykampus.core.database.inspection.PendingMarkerChangeEntity
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
 import io.github.dostepnykampus.core.database.room.FloorPlanEntity
+import io.github.dostepnykampus.core.database.room.FloorPlanTagEntity
 import io.github.dostepnykampus.core.database.room.FloorRoomEntity
 import io.github.dostepnykampus.core.database.submission.OwnSubmissionDao
 import io.github.dostepnykampus.core.database.submission.OwnSubmissionEntity
@@ -39,9 +40,10 @@ import io.github.dostepnykampus.core.database.submission.PendingSubmissionEntity
         PendingMarkerChangeEntity::class,
         FloorPlanEntity::class,
         FloorRoomEntity::class,
+        FloorPlanTagEntity::class,
         InspectionMarkerEntity::class,
     ],
-    version = 16,
+    version = 17,
     autoMigrations = [AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11)],
     exportSchema = true,
 )

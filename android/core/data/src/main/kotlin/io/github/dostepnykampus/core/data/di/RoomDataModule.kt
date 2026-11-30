@@ -37,8 +37,7 @@ internal object RoomDataModule {
         FloorPlanCopy(
             dao = dao,
             damage = floorPlanDamage(app),
-            fetchFloors = { symbol -> api.floors(symbol).toReply { it } },
-            fetchRooms = { symbol, floor -> api.rooms(symbol, floor).toReply { it } },
+            fetchPlan = { symbol, tag -> api.plan(symbol, tag).toReply { it } },
             ioContext = ioContext,
         )
 

@@ -169,6 +169,20 @@ internal val MIGRATION_15_16: Migration =
         }
     }
 
+/**
+ * Migracja 16→17: znacznik `ETag` planu każdego budynku do zapytania warunkowego. Kopie pięter zostają; bez
+ * znacznika pierwszy import po aktualizacji pobiera plany w całości. Wymagania: NFR-34, NFR-48
+ */
+internal val MIGRATION_16_17: Migration =
+    object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `floor_plan_tags` " +
+                    "(`building_symbol` TEXT NOT NULL, `tag` TEXT NOT NULL, PRIMARY KEY(`building_symbol`))",
+            )
+        }
+    }
+
 /** Wszystkie migracje od wersji 1 w kolejności wersji. */
 internal val ALL_MIGRATIONS: List<Migration> =
     listOf(
@@ -185,4 +199,5 @@ internal val ALL_MIGRATIONS: List<Migration> =
         MIGRATION_13_14,
         MIGRATION_14_15,
         MIGRATION_15_16,
+        MIGRATION_16_17,
     )
