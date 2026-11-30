@@ -17,6 +17,12 @@ import io.github.dostepnykampus.core.model.building.Building
  * @property barrier bariera ze zgłoszenia przyjętego
  * @property building budynek bariery z katalogu; `null` to bariera poza budynkiem albo budynek spoza katalogu
  * @property entrance nazwa wejścia z danych; `null`, gdy zgłoszenie go nie wskazuje albo dane nie mają nazwy
+ * @property isOnPath czy bariera należy do odcinka ścieżki dostosowanej
  */
 @Immutable
-internal data class ChosenBarrier(val barrier: AcceptedBarrier, val building: Building?, val entrance: String?)
+internal data class ChosenBarrier(
+    val barrier: AcceptedBarrier,
+    val building: Building?,
+    val entrance: String?,
+    val isOnPath: Boolean = false,
+)

@@ -87,6 +87,23 @@ class BarrierSheetTest {
         listOf("Bariera", "Poza budynkiem").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onNodeWithContentDescription("Budynek", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Sprawdzone", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Na ścieżce dostosowanej.").assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: bariera na odcinku ścieżki dostosowanej ma pod miejscem „Na ścieżce dostosowanej.”.
+     * Scenariusz (częściowo): przegladanie-mapy.feature: Odcinek ścieżki z przyjętą blokadą wygląda inaczej, a arkusz
+     *   bariery mówi o ścieżce
+     *
+     * Wymagania: US1.4, NFR-19
+     */
+    @Test
+    fun tellsBarrierIsOnPath() {
+        val barrier = barrier(type = BarrierType.OBSTACLE_IN_PASSAGE, symbol = null, floor = null)
+        val chosen = ChosenBarrier(barrier = barrier, building = null, entrance = null, isOnPath = true)
+        compose.setContent { Sheet(chosen) }
+
+        listOf("Poza budynkiem", "Na ścieżce dostosowanej.").forEach { compose.onNodeWithText(it).assertExists() }
     }
 
     /** Wiersz: przy czcionce 200% arkusz się przewija, a wiersz budynku stoi pod nagłówkiem. Wymagania: NFR-20 */
