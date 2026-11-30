@@ -31,9 +31,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Wspólny wybór piętra: rola wyboru jednej opcji, stan „wybrane” i cel dotyku. Wymagania: NFR-17, NFR-18, NFR-20 */
-private val SHORT_COLUMN = 170.dp
+private val ShortColumn = 170.dp
 
+/** Wspólny wybór piętra: rola wyboru jednej opcji, stan „wybrane” i cel dotyku. Wymagania: NFR-17, NFR-18, NFR-20 */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
 class FloorPickerTest {
@@ -113,7 +113,7 @@ class FloorPickerTest {
         val floors = (3 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
         compose.setContent {
             DostepnyKampusTheme {
-                Box(Modifier.height(SHORT_COLUMN)) {
+                Box(Modifier.height(ShortColumn)) {
                     FloorPicker(
                         options = FloorOptions(floors),
                         selectedKey = "p-1",

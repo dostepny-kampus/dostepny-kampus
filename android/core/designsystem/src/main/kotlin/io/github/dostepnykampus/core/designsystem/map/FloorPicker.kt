@@ -234,7 +234,8 @@ private fun FloorCircle(option: FloorOption, isSelected: Boolean, onSelect: (Flo
     val margin = with(LocalDensity.current) { ArrowHeight.toPx() }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {
-            shown.bringIntoView(Rect(0f, -margin, size.width.toFloat(), size.height + margin))
+            val around = Rect(left = 0f, top = -margin, right = size.width.toFloat(), bottom = size.height + margin)
+            shown.bringIntoView(around)
         }
     }
     val mark =
