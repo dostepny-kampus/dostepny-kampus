@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.overlay.MapTogglePill
@@ -88,7 +89,7 @@ internal fun MapAreaSwitch(
                 fontWeight = Typografia.wyroznienieWaga,
             )
             Icon(
-                imageVector = if (isOpen) MapControlIcons.Up else MapControlIcons.Down,
+                imageVector = if (isOpen) ChevronIcons.Up else ChevronIcons.Down,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )

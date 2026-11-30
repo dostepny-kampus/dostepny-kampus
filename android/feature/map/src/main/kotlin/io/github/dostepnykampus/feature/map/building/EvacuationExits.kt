@@ -29,9 +29,9 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.model.building.EvacuationExit
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
 /**
  * Wyjścia ewakuacyjne budynku z karty [card]: przycisk z liczbą wyjść, który rozwija i zwija ich listę, na start
@@ -58,7 +58,7 @@ internal fun EvacuationExits(card: BuildingCardUiState.Ready) {
                     .semantics { stateDescription = state },
         ) {
             Text(text = stringResource(label, exits.size), modifier = Modifier.weight(1f))
-            Icon(if (isExpanded) MapControlIcons.Up else MapControlIcons.Down, contentDescription = null)
+            Icon(if (isExpanded) ChevronIcons.Up else ChevronIcons.Down, contentDescription = null)
         }
         if (isExpanded) ExitList(card)
     }

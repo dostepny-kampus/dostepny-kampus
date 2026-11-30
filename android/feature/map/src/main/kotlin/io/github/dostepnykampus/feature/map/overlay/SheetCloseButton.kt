@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.feature.map.R
 
 /**
@@ -36,7 +37,7 @@ internal fun SheetCloseButton(onClose: () -> Unit, modifier: Modifier = Modifier
         if (back == null) {
             Text(stringResource(R.string.mapa_zamknij))
         } else {
-            Icon(imageVector = MapControlIcons.Left, contentDescription = null)
+            Icon(imageVector = ChevronIcons.Left, contentDescription = null)
             Text(text = back.label, modifier = Modifier.clearAndSetSemantics {})
         }
     }
