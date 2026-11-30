@@ -3,14 +3,18 @@
 # Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
 
 name: Gradle Androida
-description: JDK 25, cache zależności i budowania oraz setup-gradle.
+description: JDK 25, cache zależności, budowania i konfiguracji oraz setup-gradle.
 
 # prefiks-cache: android-budowanie-v2-
 # prefiks-cache: android-zaleznosci-v1-
+# prefiks-cache: android-konfiguracja-v1-
 
 inputs:
   tylko-klucze:
     description: Tylko policz klucze cache i sprawdź trafienie, bez JDK, pobierania cache i Gradle.
+    default: 'false'
+  konfiguracja:
+    description: Odtwórz cache konfiguracji Gradle zapisany po scaleniu (zadanie pamiec-konfiguracji w android.yml).
     default: 'false'
 
 outputs:
@@ -26,6 +30,9 @@ outputs:
   trafienie-budowania:
     description: Czy odtworzenie budowania trafiło w główny klucz.
     value: ${{ steps.cache-budowania.outputs.cache-hit }}
+  klucz-konfiguracji:
+    description: Klucz cache konfiguracji tego commita, do zapisu po scaleniu.
+    value: android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
 
 runs:
   using: composite
@@ -70,6 +77,18 @@ runs:
       if: github.event_name == 'merge_group' && inputs.tylko-klucze != 'true'
       shell: bash
       run: bash .github/scripts/przytnij-cache-budowania.sh postarz "$HOME/.gradle/caches/build-cache-1"
+    - name: Odtwórz cache konfiguracji Gradle
+      # Wpis z zadania pamiec-konfiguracji gałęzi docelowej; Gradle odrzuca go sam, gdy zmieniły się wejścia konfiguracji.
+      if: inputs.konfiguracja == 'true' && inputs.tylko-klucze != 'true'
+      uses: actions/cache/restore@v6.1.0
+      with:
+        path: |
+          android/.gradle/configuration-cache
+          android/build-logic/convention/build
+          ~/.gradle/caches/*/cc-keystore
+        key: android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        restore-keys: |
+          android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-
     - uses: gradle/actions/setup-gradle@v6.4.1
       if: inputs.tylko-klucze != 'true'
       with:

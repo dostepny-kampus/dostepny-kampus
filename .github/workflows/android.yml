@@ -22,6 +22,7 @@ on:
       - ".github/scripts/przytnij-cache-budowania.sh"
       - ".github/scripts/czysc-cache.sh"
       - ".github/scripts/obrazy-robolectric.sh"
+      - ".github/scripts/zadania-androida.sh"
       - ".github/scripts/wyniki-androida.sh"
       - ".github/scripts/uruchom-serwer-systemowy.sh"
       - ".github/scripts/dane-pokazu-a1.sql"
@@ -86,6 +87,7 @@ jobs:
           .github/scripts/cache-z-kolejki.sh .github/scripts/czysc-cache.sh .github/scripts/przytnij-cache-budowania.sh
           .github/scripts/wyniki-androida.sh .github/scripts/uruchom-serwer-systemowy.sh .github/scripts/dane-pokazu-a1.sql
           .github/scripts/zmiany-obszaru.sh .github/scripts/pobierz-artefakty.sh .github/scripts/obrazy-robolectric.sh
+          .github/scripts/zadania-androida.sh
 
   emulator:
     needs: apk
@@ -347,6 +349,8 @@ jobs:
       - name: Przygotuj JDK i cache Gradle
         id: gradle
         uses: ./.github/actions/android-gradle
+        with:
+          konfiguracja: 'true'
       - name: Pobierz obrazy Androida dla Robolectric z ponowieniami
         # Robolectric pobiera je w trakcie testu bez ponowienia; błąd sieci czerwienił testy niezwiązane ze zmianą.
         if: matrix.czesc == 'testy'
@@ -354,34 +358,11 @@ jobs:
       - name: Testy, Kover i zrzuty Roborazzi albo lint i detekt
         env:
           CZESC: ${{ matrix.czesc }}
-          # Wszystkie zadania detekt, które check dołącza: część testy je pomija, część analiza-statyczna uruchamia.
-          DETEKT: >-
-            detekt detektMain detektTest detektDebug detektDebugUnitTest detektDebugAndroidTest detektRelease
-            detektBenchmark detektScripts
         run: |
-          # testy: check (testy jednostkowe wszystkich modułów, Kover, zrzuty Roborazzi) bez lint i detekt.
-          # analiza-statyczna: lint wszystkich wariantów (w tym lintJvm modułów JVM) i detekt wszystkich zbiorów źródeł.
+          # Lista zadań części: zadania-androida.sh (ta sama lista zapisuje cache konfiguracji po scaleniu).
           # --continue: błąd jednego narzędzia nie zatrzymuje pozostałych, więc przebieg pokazuje wszystkie uwagi.
-          # detektRelease modułu bez src/release sprawdza te same pliki co detektDebug, a wymaga kompilacji release
-          # modułu i jego zależności, więc idzie tylko w modułach Androida z katalogiem src/release. Moduł spoza
-          # wzorca wtyczek zostaje z detektRelease; moduł bez tego zadania zatrzymuje Gradle („Task not found”).
           # --profile: raport czasu zadań (build/reports/profile) trafia do artefaktu raporty-<część>.
-          read -ra detekt <<<"$DETEKT"
-          if [[ $CZESC == testy ]]; then
-            zadania=(check verifyRoborazziDebug)
-            for zadanie in lint "${detekt[@]}"; do zadania+=(-x "$zadanie"); done
-          else
-            zadania=(lint "${detekt[@]}")
-            while read -r plik; do
-              modul="$(dirname "${plik#./}")"
-              if [[ -d $modul/src/release ]]; then
-                echo "detektRelease w :${modul//\//:} (źródła release)."
-              else
-                zadania+=(-x ":${modul//\//:}:detektRelease")
-              fi
-            done < <(grep -rlE --include=build.gradle.kts 'dostepnykampus\.android\.(library|application|feature)"' . |
-              grep -v '^./build-logic/' | sort)
-          fi
+          mapfile -t zadania < <(bash ../.github/scripts/zadania-androida.sh "$CZESC")
           ./gradlew "${zadania[@]}" --continue --profile --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       - name: Sprawdź, czy Robolectric użył tylko obrazów pobranych przed testami
         if: ${{ !cancelled() && matrix.czesc == 'testy' }}
@@ -570,11 +551,48 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+  pamiec-konfiguracji:
+    # Cache konfiguracji Gradle ginął z maszyną, więc każda część `testy` liczyła konfigurację od zera (30–60% czasu
+    # Gradle przy aktualnym cache budowania). Po scaleniu zadanie liczy konfigurację obu części (--dry-run, bez
+    # wykonania zadań) i zapisuje ją w cache gałęzi razem z wynikiem build-logic i kluczem szyfrowania; PR ją
+    # odtwarza, a Gradle sam odrzuca wpis, gdy zmieniły się wejścia konfiguracji.
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/sprint/')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Przygotuj JDK i cache Gradle
+        id: gradle
+        uses: ./.github/actions/android-gradle
+      - name: Policz konfigurację obu części testy
+        run: |
+          for czesc in testy analiza-statyczna; do
+            mapfile -t zadania < <(bash ../.github/scripts/zadania-androida.sh "$czesc")
+            ./gradlew "${zadania[@]}" --dry-run --console=plain | tail -n 3
+          done
+      - name: Zapisz cache konfiguracji Gradle
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            android/.gradle/configuration-cache
+            android/build-logic/convention/build
+            ~/.gradle/caches/*/cc-keystore
+          key: ${{ steps.gradle.outputs.klucz-konfiguracji }}
+
   czyszczenie-cache:
     # Osobne małe zadanie tylko na push: uprawnienie actions: write nie trafia do zadań uruchamiających kod z PR.
-    # Czeka na odświeżenie cache, żeby nie usunąć wpisu, od którego ono startuje.
-    needs: [cache, odswiez-cache]
-    if: ${{ !cancelled() && needs.cache.result == 'success' && needs.odswiez-cache.result != 'failure' }}
+    # Czeka na odświeżenie cache i zapis konfiguracji, żeby nie usunąć wpisu, od którego one startują.
+    needs: [cache, odswiez-cache, pamiec-konfiguracji]
+    if: ${{ !cancelled() && needs.cache.result == 'success' && needs.odswiez-cache.result != 'failure' && needs.pamiec-konfiguracji.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -587,17 +605,15 @@ jobs:
             .github/scripts
             .github/actions/android-gradle/action.yml
           persist-credentials: false
-      - name: Usuń poprzednie wpisy cache budowania i zależności tej gałęzi
+      - name: Usuń poprzednie wpisy cache budowania, zależności i konfiguracji tej gałęzi
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # Oba wpisy zapisuje zadanie cache (needs), więc czyszczenie rusza po udanym zapisie nowych.
+          # Wpisy zapisują zadania z needs, więc czyszczenie rusza po udanym zapisie nowych.
           # Prefiksy są w akcji Gradle, żeby klucz nie był zapisany drugi raz.
           mapfile -t prefiks < <(sed -n 's/^# prefiks-cache: //p' .github/actions/android-gradle/action.yml)
-          bash .github/scripts/czysc-cache.sh \
-            "${prefiks[0]}${RUNNER_OS}-${RUNNER_ARCH}-" \
-            "${prefiks[1]}${RUNNER_OS}-${RUNNER_ARCH}-"
+          bash .github/scripts/czysc-cache.sh "${prefiks[@]/%/${RUNNER_OS}-${RUNNER_ARCH}-}"
 
   analiza-zaleznosci:
     # PR ze zmianą Androida i przebieg na wskazanym commicie, bez grupy kolejki; błąd analizy zatrzymuje PR przez
