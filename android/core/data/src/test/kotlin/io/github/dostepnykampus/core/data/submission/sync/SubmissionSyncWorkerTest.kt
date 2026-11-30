@@ -55,8 +55,8 @@ class SubmissionSyncWorkerTest {
      *   Status „wysłane” dopiero po potwierdzeniu odbioru przez serwer.
      */
     @ParameterizedTest
-    @ValueSource(ints = [500, 503])
-    fun `awaria 5xx ponawia zadanie`(code: Int): Unit =
+    @ValueSource(ints = [429, 500, 503])
+    fun `awaria 5xx i limit 429 ponawiają zadanie`(code: Int): Unit =
         runBlocking {
             val target = queue()
             target.save(content(), photos())

@@ -20,8 +20,6 @@ private const val HTTP_TOO_MANY_REQUESTS = 429
  * i ekrany pytają [fromCode] zamiast porównywać kody. Każdy kod 4xx z `api/openapi.yaml` ma tu jawną klasę, czego
  * pilnuje test kontraktu.
  *
- * TODO(#4580): kolejka zgłoszeń i zmian znaczników przechodzą na tę klasyfikację.
- *
  * Wymagania: BR-9, BR-26, NFR-34
  */
 public enum class ServerFailure {
