@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -99,8 +100,7 @@ class FloorsGroupTest {
             compose
                 .onAllNodes(hasClickAction())
                 .fetchSemanticsNodes()
-                .mapNotNull { node -> node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull() }
-                .map { it.text }
+                .mapNotNull { it.firstText() }
                 .filter { it in SIGN_NAMES }
         assertEquals("Wiersze znaków nie idą po kolei", SIGN_NAMES, names)
     }
@@ -192,6 +192,11 @@ class FloorsGroupTest {
         compose.onNodeWithText("Parter").performTouchInput { click() }
         compose.mainClock.advanceTimeBy(RIPPLE_END_MS)
         compose.onRoot().captureRoboImage()
+    }
+
+    private fun SemanticsNode.firstText(): String? {
+        val texts = config.getOrNull(SemanticsProperties.Text)
+        return texts?.firstOrNull()?.text
     }
 
     private fun state(text: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)
