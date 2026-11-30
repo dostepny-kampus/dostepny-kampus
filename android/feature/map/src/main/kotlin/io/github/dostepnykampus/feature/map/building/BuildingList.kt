@@ -70,19 +70,30 @@ internal fun BuildingList(
         }
     val entrances = catalog?.entrances.orEmpty()
     val listed = remember(barriers, entrances) { barriers?.byBuilding(entrances) }
+    val byBuilding = remember(entrances) { entrances.groupBy(Entrance::buildingSymbol) }
+    val card: @Composable (Building) -> Unit = { building ->
+        val summary =
+            remember(catalog, byBuilding, listed, building.symbol) {
+                val symbols = catalog?.sharedGroup(building.symbol).orEmpty().map(Building::symbol)
+                val found = distinctEntrancesById(symbols.flatMap { byBuilding[it].orEmpty() })
+                val accepted = symbols.flatMap { listed?.get(it).orEmpty().map(ChosenBarrier::barrier) }
+                entranceSummary(orderedEntrances(found, accepted))
+            }
+        BuildingChoice(building, barriers = listed?.forBuilding(building.symbol), entrances = summary) {
+            onBuildingClick(building.symbol)
+        }
+    }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     CardGrid(modifier = modifier.fillMaxWidth().windowInsetsPadding(insets), scrollKey = areas.areas.isEmpty()) {
         items(buildings - groups.values.flatten().toSet(), key = Building::symbol) { building ->
-            val shown = listed?.forBuilding(building.symbol)
-            BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
+            card(building)
         }
         groups
             .filterValues { it.isNotEmpty() }
             .forEach { (area, inArea) ->
                 cardSection(key = AREA_KEY + area.name) { AreaHeading(area) }
                 items(inArea, key = Building::symbol) { building ->
-                    val shown = listed?.forBuilding(building.symbol)
-                    BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
+                    card(building)
                 }
             }
     }

@@ -39,9 +39,7 @@ import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
-import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.designsystem.status.OfflinePill
-import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.feature.map.R
 
 /** Znacznik kreski między górą karty a pełnym opisem. */
@@ -252,22 +250,6 @@ private fun ColumnScope.FactsOrMissing(
 @Composable
 private fun DescriptionLine() =
     HorizontalDivider(Modifier.testTag(DESCRIPTION_LINE_TAG), color = MaterialTheme.colorScheme.outlineVariant)
-
-/**
- * Wiersz o wejściach pod nagłówkiem: znak oznaczenia z mapy i słowo o wejściach budynku.
- *
- * Wymagania: US2.8, NFR-21
- */
-@Composable
-internal fun EntranceSummaryRow(summary: EntranceSummary) {
-    val (marking, word) =
-        when (summary) {
-            EntranceSummary.Accessible -> EntranceMarking.ACCESSIBLE to R.string.karta_wiersz_dostepne
-            EntranceSummary.NoAccessible -> EntranceMarking.INACCESSIBLE to R.string.karta_wiersz_niedostepne
-            EntranceSummary.NoData -> EntranceMarking.NO_DATA to R.string.karta_wiersz_brak_danych
-        }
-    MarkingSign(marking = marking, label = stringResource(word))
-}
 
 @Composable
 private fun ColumnScope.BuildingFacts(

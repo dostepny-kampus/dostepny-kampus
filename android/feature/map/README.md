@@ -11,7 +11,7 @@ Tekstowe listy, wyszukiwanie i arkusze stosują wspólną kolumnę w szerokim ok
 - `feature.map` — ekran mapy kampusu, jego model widoku, nakładka z odnośnikiem OSM, wyszukiwanie i widok MapLibre.
 - `feature.map.area` — wybór terenu kampusu i komunikat o pokazywanym terenie.
 - `feature.map.barrier` — bariery na mapie, ich wybór, arkusz bariery ze zdjęciem i wiersz bariery wejścia.
-- `feature.map.building` — karta budynku, lista i wyszukiwanie budynków, wejścia i grupa barier.
+- `feature.map.building` — karta, lista i wyszukiwanie budynków, stan wejść i bariery.
 - `feature.map.camera` — położenie i ruch kamery mapy; kamerę zmienia jeden sterownik (ADR-0015), także
   przy synchronicznym ustawieniu pierwszego widoku. Widok mapy zgłasza dotknięte kontury i znaki.
 - `feature.map.campus` — dane mapy kampusu (kontury, tereny, wejścia, punkty barier, pokazany plan piętra)
