@@ -22,6 +22,7 @@ import io.github.dostepnykampus.core.model.path.AccessiblePath
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
 import io.github.dostepnykampus.feature.map.building.MissingRoom
 import io.github.dostepnykampus.feature.map.building.isRoomNumberOnly
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.CampusMapDataCache
 import io.github.dostepnykampus.feature.map.campus.MapServer
@@ -66,8 +67,8 @@ private const val STOP_TIMEOUT_MS = 5_000L
  *   geometria nie jest gotowa, a po zmianie katalogu poprzednie dane, aż policzy się nowa. Dane mają
  *   bariery ze zgłoszeń przyjętych i ścieżki dostosowane, gdy serwer albo kopia w telefonie je podały
  * @property barriers bariery pokazane na mapie, do nazw znaków dla TalkBack
- * @property hasBarrierData czy [barriers] są z serwera albo z kopii w telefonie; fałsz, gdy telefon nie ma jeszcze danych
- *   o barierach i pusta lista nie znaczy „brak zgłoszeń przyjętych”
+ * @property knownBarriers [barriers], gdy są z serwera albo z kopii w telefonie; `null`, gdy telefon nie ma jeszcze
+ *   danych o barierach, więc pusta lista nie znaczy „brak zgłoszeń przyjętych”
  * @property syncedAt chwila pobrania najstarszych danych z serwera pokazanych na mapie: listy budynków albo barier,
  *   do daty w linii „Bez internetu”; `null`, gdy na mapie są tylko dane z pakietu aplikacji
  * @property search wyniki wyszukiwania budynku dla ostatniego zapytania z [CampusMapViewModel.search], policzone
@@ -79,7 +80,7 @@ data class CampusMapUiState(
     val isListSaved: Boolean? = null,
     val mapData: CampusMapData? = null,
     val barriers: List<AcceptedBarrier> = emptyList(),
-    val hasBarrierData: Boolean = false,
+    val knownBarriers: KnownBarriers? = null,
     val syncedAt: Instant? = null,
     val search: BuildingSearch = BuildingSearch(),
 )
@@ -132,7 +133,7 @@ class CampusMapViewModel(
                 isListSaved = isListSaved,
                 mapData = data,
                 barriers = fetched.barriers,
-                hasBarrierData = fetched.syncedAt != null,
+                knownBarriers = fetched.barriers.takeIf { fetched.syncedAt != null }?.let(::KnownBarriers),
                 syncedAt = listOfNotNull(repository.syncedAt(), fetched.syncedAt).minOrNull(),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CampusMapUiState())

@@ -14,8 +14,19 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.key
 import androidx.compose.ui.res.stringResource
+import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.feature.map.R
+
+/**
+ * Bariery ze zgłoszeń przyjętych z serwera albo z kopii w telefonie.
+ *
+ * Wymagania: US2.5, US2.7, NFR-10
+ *
+ * @property barriers bariery; pusta lista to brak zgłoszeń przyjętych
+ */
+@Immutable
+data class KnownBarriers(val barriers: List<AcceptedBarrier>)
 
 /**
  * Bariery budynku na karcie listy budynków.

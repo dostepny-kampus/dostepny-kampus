@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.submission.Severity
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,8 +23,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -93,7 +93,7 @@ class MapBarriersLoadTest {
         runTest(UnconfinedTestDispatcher()) {
             answers += emptyList<AcceptedBarrier>()
 
-            assertFalse(started().uiState.value.hasBarrierData)
+            assertNull(started().uiState.value.knownBarriers)
         }
 
     /** Wiersz: V1, bariery z serwera albo z kopii to dane o barierach także przy pustej liście. Wymagania: US2.4 */
@@ -108,7 +108,7 @@ class MapBarriersLoadTest {
                 }
             val viewModel = mapWithServer(online = online, server = NO_SERVER.copy(barriers = synced))
 
-            assertTrue(viewModel.uiState.value.hasBarrierData)
+            assertEquals(KnownBarriers(emptyList()), viewModel.uiState.value.knownBarriers)
         }
 
     private fun TestScope.shownBarriers(): Int = started().barrierCount()

@@ -30,6 +30,7 @@ import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.core.model.submission.SubmissionFloor
 import io.github.dostepnykampus.feature.map.area.AreaOrder
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.campus.MapArea
 import io.github.dostepnykampus.feature.map.unitSquareBuilding
 import org.junit.Assert.assertEquals
@@ -140,7 +141,7 @@ class BuildingListTest {
      */
     @Test
     fun describesBarriersOnCard() {
-        compose.setContent { List(query = "", barriers = listOf(STAIRS)) }
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         val barrier = "Blokada: schody przy wejściu (Cesarskie, parter)"
         compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1, $barrier").assertExists()
     }
@@ -148,7 +149,7 @@ class BuildingListTest {
     /** Wiersz: V1, budynek bez zgłoszeń przyjętych ma na liście „Brak zgłoszonych barier”. Wymagania: US2.5, US2.4 */
     @Test
     fun saysNoReportedBarriers() {
-        compose.setContent { List(query = "", barriers = listOf(STAIRS)) }
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13, Brak zgłoszonych barier").assertExists()
     }
 
@@ -166,12 +167,12 @@ class BuildingListTest {
 
     @Test
     fun matchesLightThemeMockup() {
-        compose.setContent { List(query = "", barriers = listOf(STAIRS)) }
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         compose.onRoot().captureRoboImage()
     }
 
     @Composable
-    private fun List(query: String, barriers: List<AcceptedBarrier>? = null) {
+    private fun List(query: String, barriers: KnownBarriers? = null) {
         DostepnyKampusTheme {
             BuildingList(
                 catalog = catalog,

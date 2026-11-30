@@ -37,6 +37,7 @@ import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.area.AreaOrder
 import io.github.dostepnykampus.feature.map.area.buildingsWord
 import io.github.dostepnykampus.feature.map.barrier.ChosenBarrier
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.barrier.ListedBarriers
 import io.github.dostepnykampus.feature.map.campus.MapArea
 
@@ -65,14 +66,14 @@ internal fun BuildingList(
     areas: AreaOrder,
     onBuildingClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    barriers: List<AcceptedBarrier>? = null,
+    barriers: KnownBarriers? = null,
 ) {
     val buildings = if (query.isBlank()) catalog?.buildings.orEmpty() else search.foundFor(query).orEmpty()
     val groups =
         remember(buildings, areas) {
             areas.areas.associateWith { area -> buildings.filter { it.symbol in area.symbols } }
         }
-    val listed = remember(barriers, catalog) { barriers?.byBuilding(catalog?.entrances.orEmpty()) }
+    val listed = remember(barriers, catalog) { barriers?.barriers?.byBuilding(catalog?.entrances.orEmpty()) }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val scroll = rememberSaveable(areas.areas.isEmpty(), saver = LazyListState.Saver) { LazyListState() }
     LazyColumn(
@@ -82,7 +83,7 @@ internal fun BuildingList(
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
         items(buildings - groups.values.flatten().toSet(), key = Building::symbol) { building ->
-            val shown = listed?.of(building.symbol)
+            val shown = listed?.forBuilding(building.symbol)
             BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
         }
         groups
@@ -90,7 +91,7 @@ internal fun BuildingList(
             .forEach { (area, inArea) ->
                 item(key = AREA_KEY + area.name) { AreaHeading(area) }
                 items(inArea, key = Building::symbol) { building ->
-                    val shown = listed?.of(building.symbol)
+                    val shown = listed?.forBuilding(building.symbol)
                     BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
                 }
             }
@@ -104,7 +105,8 @@ private fun List<AcceptedBarrier>.byBuilding(entrances: List<Entrance>): Map<Str
     return groupBy({ it.buildingSymbol }) { ChosenBarrier(it, building = null, entrance = names[it.entranceId]) }
 }
 
-private fun Map<String?, List<ChosenBarrier>>.of(symbol: String): ListedBarriers = ListedBarriers(get(symbol).orEmpty())
+private fun Map<String?, List<ChosenBarrier>>.forBuilding(symbol: String): ListedBarriers =
+    ListedBarriers(get(symbol).orEmpty())
 
 @Composable
 private fun AreaHeading(area: MapArea, modifier: Modifier = Modifier) {
