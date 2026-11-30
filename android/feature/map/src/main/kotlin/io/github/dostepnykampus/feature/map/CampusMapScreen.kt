@@ -237,7 +237,7 @@ fun CampusMapScreen(
                 )
             }
         }
-        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isEntranceFull)) {
+        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isSignFull)) {
             states.SaveableStateProvider(TOP_STATE) {
                 CampusSearch(
                     catalog = state.catalog,
@@ -256,7 +256,7 @@ fun CampusMapScreen(
                 )
             }
         }
-        placed.FullEntranceSheet(ui = state, actions = entranceActions, onBuildingClick = onBuildingClick)
+        placed.FullSignSheet(ui = state, plan = plan, actions = entranceActions, onBuildingClick = onBuildingClick)
     }
 }
 
@@ -332,7 +332,7 @@ private fun MapArea(
         Modifier
             .fillMaxSize()
             .releasesSearchOnTouch(search)
-            .then(if (sheet.isEntranceFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
+            .then(if (sheet.isSignFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
             .alpha(if (hidden.isUnderList) 0f else 1f)
     Box(modifier) {
         content(shown)
@@ -379,7 +379,7 @@ private fun CampusMap(
     val sheets: @Composable BoxScope.() -> Unit = {
         MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
     }
-    // TODO(#4450): karta sali z boku, a arkusze znaków na cały ekran w oknie bez miejsca na arkusz z boku.
+    // TODO(#4450): karta sali z boku.
     val frame = modifier.consumeWindowInsets(topInset)
     MapBesideSheet(side = sheets.takeIf { open.isSide }, top = top, onMapSize = { size = it }, modifier = frame) {
         val move = state.move
