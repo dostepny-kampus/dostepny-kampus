@@ -43,6 +43,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Wysokosci
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.area.AreaList
@@ -54,6 +55,7 @@ import io.github.dostepnykampus.feature.map.area.rememberNoticeAlpha
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
+import io.github.dostepnykampus.feature.map.overlay.FullCard
 import io.github.dostepnykampus.feature.map.overlay.LegendContent
 import io.github.dostepnykampus.feature.map.overlay.MapControls
 import io.github.dostepnykampus.feature.map.overlay.MapControlsLayout
@@ -135,7 +137,7 @@ internal fun MapOverlay(
     content: @Composable BoxScope.() -> Unit,
 ) {
     var saved by rememberSaveable { mutableStateOf<MapPanelKind?>(null) }
-    val link = panel ?: PanelLink(open = saved, onChange = { saved = it }, isInline = true)
+    val link = panel ?: PanelLink(open = saved, onChange = { saved = it }, placement = SheetPlacement.Bottom)
     val open = link.open.takeIf { hasPanels && controlsCover == 0.dp }
     val inline = open.takeIf { link.isInline }
     Box(modifier) {
@@ -272,24 +274,41 @@ private fun OsmAttribution(modifier: Modifier = Modifier) {
 internal enum class MapPanelKind { Area, Info }
 
 /**
- * Panel mapy V1 otwarty z zewnątrz nakładki: [open] to otwarty panel albo `null`, a [onChange] go zmienia. Gdy
- * [isInline], panel stoi przy swoim przycisku, inaczej w miejscu arkusza z boku mapy.
+ * Panel mapy V1 otwarty z zewnątrz nakładki: [open] to otwarty panel albo `null`, a [onChange] go zmienia. Panel
+ * stoi tak jak arkusze nad mapą w tym oknie ([placement]): przy swoim przycisku zamiast od dołu, w miejscu arkusza
+ * z boku mapy albo na cały ekran zamiast mapy.
  *
- * Wymagania: US1.4, US1.7, NFR-22, NFR-51
+ * Wymagania: US1.4, US1.7, NFR-20, NFR-22, NFR-51
  */
-internal data class PanelLink(val open: MapPanelKind?, val onChange: (MapPanelKind?) -> Unit, val isInline: Boolean)
+internal data class PanelLink(
+    val open: MapPanelKind?,
+    val onChange: (MapPanelKind?) -> Unit,
+    val placement: SheetPlacement,
+) {
+    /** Panel stoi przy swoim przycisku na mapie. */
+    val isInline: Boolean
+        get() = placement == SheetPlacement.Bottom
 
-/** Panel mapy otwarty po obrocie ekranu tak samo jak przed nim, przy przycisku, gdy [isInline]. Wymagania: NFR-22 */
-@Composable
-internal fun rememberPanelLink(isInline: Boolean): PanelLink {
-    var open by rememberSaveable { mutableStateOf<MapPanelKind?>(null) }
-    return PanelLink(open = open, onChange = { open = it }, isInline = isInline)
+    /** Otwarty panel zajmuje cały ekran zamiast mapy. */
+    val isFull: Boolean
+        get() = open != null && placement == SheetPlacement.Full
 }
+
+/** Panel mapy otwarty po obrocie ekranu tak samo jak przed nim, pokazany sposobem [placement]. Wymagania: NFR-22 */
+@Composable
+internal fun rememberPanelLink(placement: SheetPlacement): PanelLink {
+    var open by rememberSaveable { mutableStateOf<MapPanelKind?>(null) }
+    return PanelLink(open = open, onChange = { open = it }, placement = placement)
+}
+
+/** Arkusz z panelem mapy ([PanelLink]) pokazanym tak jak arkusze w [ScreenSheet.placement]. Wymagania: NFR-22 */
+@Composable
+internal fun ScreenSheet.linked(): ScreenSheet = copy(link = rememberPanelLink(placement = placement))
 
 /**
  * Otwarty panel w miejscu arkusza z boku mapy: „Teren na mapie” z terenami [areas], których wybór przenosi kamerę
  * sceny [state], albo legenda z dniem danych katalogu [catalog] i częścią planu, gdy widać plan [plan]; `null`, gdy
- * panel stoi przy przycisku albo żaden nie jest otwarty.
+ * panel stoi gdzie indziej albo żaden nie jest otwarty.
  *
  * Wymagania: US1.4, US1.7, NFR-22, NFR-51
  */
@@ -299,24 +318,42 @@ internal fun PanelLink.sheet(
     plan: ShownPlan?,
     state: MapSceneState,
 ): (@Composable BoxScope.() -> Unit)? {
-    // TODO(#4491): panel na cały ekran w oknie bez miejsca z boku.
-    val shown = open?.takeUnless { isInline } ?: return null
-    val close = { onChange(null) }
-    return {
-        SideCard {
-            when (shown) {
-                MapPanelKind.Area -> {
-                    val choose = { name: String ->
-                        areas.show(name)?.let { state.land(buildings = it, area = areas.current?.bounds) }
-                        close()
-                    }
-                    AreaPanelContent(areas = AreaList(areas.choices), onClose = close, onChoose = choose)
-                }
+    val shown = open?.takeIf { placement == SheetPlacement.Side } ?: return null
+    return { SideCard { PanelContent(shown = shown, areas = areas, catalog = catalog, plan = plan, state = state) } }
+}
 
-                MapPanelKind.Info -> {
-                    LegendContent(dataDay = catalog?.dataDay(), hasPlan = plan != null, onClose = close)
-                }
+/**
+ * Otwarty panel na cały ekran zamiast mapy, gdy [PanelLink.isFull]: ta sama treść co w [sheet], z „Zamknij”
+ * w nagłówku panelu.
+ *
+ * Wymagania: US1.4, US1.7, NFR-20, NFR-22
+ */
+@Composable
+internal fun PanelLink.FullPanel(areas: MapAreas, catalog: BuildingCatalog?, plan: ShownPlan?, state: MapSceneState) {
+    val shown = open?.takeIf { isFull } ?: return
+    FullCard { PanelContent(shown = shown, areas = areas, catalog = catalog, plan = plan, state = state) }
+}
+
+@Composable
+private fun PanelLink.PanelContent(
+    shown: MapPanelKind,
+    areas: MapAreas,
+    catalog: BuildingCatalog?,
+    plan: ShownPlan?,
+    state: MapSceneState,
+) {
+    val close = { onChange(null) }
+    when (shown) {
+        MapPanelKind.Area -> {
+            val choose = { name: String ->
+                areas.show(name)?.let { state.land(buildings = it, area = areas.current?.bounds) }
+                close()
             }
+            AreaPanelContent(areas = AreaList(areas.choices), onClose = close, onChoose = choose)
+        }
+
+        MapPanelKind.Info -> {
+            LegendContent(dataDay = catalog?.dataDay(), hasPlan = plan != null, onClose = close)
         }
     }
 }

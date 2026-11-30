@@ -102,6 +102,19 @@ internal fun SideCard(content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Karta [content] z zewnątrz na cały ekran zamiast mapy, jak [MapSheet] na cały ekran: bez zaokrągleń i cienia,
+ * w kolumnie czytania, z treścią poza paskami systemu i bez przewijania, które karta ma własne.
+ *
+ * Wymagania: NFR-20, NFR-22, NFR-51
+ */
+@Composable
+internal fun FullCard(content: @Composable () -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Box(Modifier.readableWidth().safeDrawingPadding()) { content() }
+    }
+}
+
 private val SideSheetShape = RoundedCornerShape(topStart = Zaokraglenia.duze, bottomStart = Zaokraglenia.duze)
 
 private val SideSheetInsets: WindowInsets
