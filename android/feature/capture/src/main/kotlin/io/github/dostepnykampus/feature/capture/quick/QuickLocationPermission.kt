@@ -5,12 +5,15 @@
  */
 package io.github.dostepnykampus.feature.capture.quick
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.feature.capture.R
@@ -32,27 +35,31 @@ internal fun QuickLocationPermission(
     onBackToMap: () -> Unit,
 ) {
     val action = state.actionFor(onAllow, onOpenSettings)
-    Text(stringResource(state.messageRes))
-    PinnedIn(slot) {
-        PinnedButton(text = stringResource(state.actionRes), onClick = action, modifier = Modifier.fillMaxWidth())
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
+        Text(stringResource(state.messageRes))
+        PinnedIn(slot) {
+            PinnedButton(text = stringResource(state.actionRes), onClick = action, modifier = Modifier.fillMaxWidth())
+        }
+        BackToMapButton(onBackToMap)
     }
-    BackToMapButton(onBackToMap)
 }
 
 /** Pokazuje brak włączonej lokalizacji i przypina ustawienia dostawców; [onBackToMap] wraca na mapę. Wymagania: UC7 */
 @Composable
 internal fun QuickLocationOff(slot: QuickPinnedSlot, onBackToMap: () -> Unit) {
     val context = LocalContext.current
-    Text(stringResource(R.string.szybkie_lokalizacja_wylaczona))
-    Text(stringResource(R.string.szybkie_lokalizacja_wlacz))
-    PinnedIn(slot) {
-        PinnedButton(
-            text = stringResource(R.string.pomiar_otworz_ustawienia),
-            onClick = { context.startActivity(locationSettings()) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
+        Text(stringResource(R.string.szybkie_lokalizacja_wylaczona))
+        Text(stringResource(R.string.szybkie_lokalizacja_wlacz))
+        PinnedIn(slot) {
+            PinnedButton(
+                text = stringResource(R.string.pomiar_otworz_ustawienia),
+                onClick = { context.startActivity(locationSettings()) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        BackToMapButton(onBackToMap)
     }
-    BackToMapButton(onBackToMap)
 }
 
 @Composable
