@@ -11,12 +11,15 @@ import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.core.network.ApiResult
 import io.github.dostepnykampus.core.network.exchange
+import io.github.dostepnykampus.core.network.exchangeResponse
+import io.github.dostepnykampus.core.network.unexpectedResult
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
+import java.net.HttpURLConnection.HTTP_NOT_MODIFIED
 import java.net.HttpURLConnection.HTTP_OK
 
 /**
@@ -65,6 +68,38 @@ public class BuildingsApi(private val http: OkHttpClient, private val json: Json
      */
     public suspend fun rooms(symbol: String, floorId: String): ApiResult<RoomList> =
         fetch(endpoint(listOf(BUILDINGS, symbol, FLOORS, floorId, ROOMS))) { json.decodeRoomList(it) }
+
+    /**
+     * Plan budynku [symbol] (`getBuildingPlan`): wszystkie piętra z pomieszczeniami. Ze znacznikiem [tag] zapytanie
+     * jest warunkowe i plan bez zmian daje [PlanReply.Unchanged]. Nieznany symbol daje [ApiResult.NotFound].
+     *
+     * Wymagania: US16.1, NFR-34, NFR-48
+     *
+     * @param symbol symbol budynku
+     * @param tag `ETag` planu z kopii; `null`, gdy kopii nie ma
+     */
+    public suspend fun plan(symbol: String, tag: String?): ApiResult<PlanReply> {
+        val builder = Request.Builder().url(endpoint(listOf(BUILDINGS, symbol, PLAN)))
+        builder.header(name = ACCEPT, value = JSON)
+        tag?.let { builder.header(name = IF_NONE_MATCH, value = it) }
+        return http.exchangeResponse(builder.build()) { response ->
+            when (response.code) {
+                HTTP_NOT_MODIFIED -> {
+                    ApiResult.Success(PlanReply.Unchanged)
+                }
+
+                HTTP_OK -> {
+                    decodeBody(response.code, response.body.string()) {
+                        PlanReply.Changed(plan = json.decodeBuildingPlan(it), tag = response.header(ETAG))
+                    }
+                }
+
+                else -> {
+                    unexpectedResult(response.code)
+                }
+            }
+        }
+    }
 
     /**
      * Sale pasujące do tekstu [query], np. „A-1 329” albo „329” (`searchRooms`): najpierw dokładne dopasowania
@@ -126,6 +161,9 @@ public class BuildingsApi(private val http: OkHttpClient, private val json: Json
         const val LOCATE = "locate"
         const val FLOORS = "floors"
         const val ROOMS = "rooms"
+        const val PLAN = "plan"
+        const val IF_NONE_MATCH = "If-None-Match"
+        const val ETAG = "ETag"
         const val ACCESSIBLE_PATHS = "accessible-paths"
     }
 }
