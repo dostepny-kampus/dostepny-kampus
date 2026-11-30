@@ -77,9 +77,25 @@ class SearchHeaderTest {
     fun spansMapWidthInWideWindow() {
         show()
 
+        assertFullWidth(SHOW_LIST)
+    }
+
+    /**
+     * Wiersz: okno 800 × 360 dp i czcionka 200%, widok listy → pasek ma tę samą szerokość co nad mapą, więc
+     * przełączenie widoku go nie zwęża. Wymagania: US1.1, NFR-20, NFR-51
+     */
+    @Test
+    @Config(fontScale = 2f)
+    fun keepsHeaderWidthInList() {
+        show(isList = true)
+
+        assertFullWidth("Pokaż mapę")
+    }
+
+    private fun assertFullWidth(toggleText: String) {
         val root = compose.onRoot().getBoundsInRoot()
         val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
-        val toggle = compose.onNodeWithText(SHOW_LIST).getBoundsInRoot()
+        val toggle = compose.onNodeWithText(toggleText).getBoundsInRoot()
         assertTrue("pole od lewej krawędzi: $field", field.left - root.left <= EDGE)
         assertTrue("przełącznik przy prawej krawędzi: $toggle", root.right - toggle.right <= EDGE)
     }
@@ -104,7 +120,7 @@ class SearchHeaderTest {
         assertTrue("w jednym wierszu: $field, $toggle", toggle.top < field.bottom && toggle.bottom > field.top)
     }
 
-    private fun show() {
+    private fun show(isList: Boolean = false) {
         compose.setContent {
             DostepnyKampusTheme {
                 CampusSearch(
@@ -113,7 +129,7 @@ class SearchHeaderTest {
                     onSearch = {},
                     isOnline = true,
                     syncedAt = null,
-                    isList = false,
+                    isList = isList,
                     areas = AreaOrder(emptyList()),
                     onListChange = {},
                     onBuildingClick = {},

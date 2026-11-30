@@ -116,8 +116,8 @@ private val ClearIcon =
  * @param onBuildingClick symbol wybranego wyniku albo budynku z listy; ekran otwiera V2 i zaznacza budynek. Wybór
  *   zdejmuje fokus z pola, chowa klawiaturę ekranową i wyniki, a tekst w polu zostaje; utrata fokusu z innego powodu
  *   też chowa wyniki. Wyniki wracają po dotknięciu pola albo zmianie tekstu. Pierwsze „Wstecz” zamyka V2
- * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym, a treść
- *   w kolumnie czytania
+ * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym, a lista
+ *   budynków w kolumnie czytania
  * @param onRoomClick wybrany wynik sali; wybór chowa wyniki i klawiaturę jak wybór budynku
  * @param onBarHeight wysokość w pikselach wiersza tytułu, pola i wiersza bez internetu, bez wyników: tę część mapy
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
@@ -153,7 +153,7 @@ internal fun CampusSearch(
         release()
         onBuildingClick(symbol)
     }
-    Column((if (isList) modifier.readableWidth() else modifier).fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .onSizeChanged { onBarHeight(it.height) }
@@ -186,7 +186,7 @@ internal fun CampusSearch(
                 areas = areas,
                 search = search,
                 onBuildingClick = choose,
-                modifier = Modifier.weight(1f).releasesSearchOnBlankTap(searchFocus),
+                modifier = Modifier.weight(1f).readableWidth().releasesSearchOnBlankTap(searchFocus),
             )
         }
     }
