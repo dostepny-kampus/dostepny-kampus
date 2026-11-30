@@ -887,6 +887,28 @@ components:
           Polygon: '#/components/schemas/GeoPolygon'
           MultiPolygon: '#/components/schemas/GeoMultiPolygon'
 
+    FloorOutline:
+      description: Obrys piętra, który dla piętra bez pomieszczeń jest pustym wielokątem złożonym.
+      oneOf:
+        - $ref: '#/components/schemas/GeoPolygon'
+        - $ref: '#/components/schemas/FloorOutlineMultiPolygon'
+      discriminator:
+        propertyName: type
+        mapping:
+          Polygon: '#/components/schemas/GeoPolygon'
+          MultiPolygon: '#/components/schemas/FloorOutlineMultiPolygon'
+    FloorOutlineMultiPolygon:
+      type: object
+      description: Wielokąt złożony GeoJSON dopuszczający pustą listę wielokątów.
+      required: [type, coordinates]
+      properties:
+        type: {const: MultiPolygon, description: "Typ geometrii."}
+        coordinates:
+          type: array
+          description: Wielokąty składowe obrysu piętra.
+          minItems: 0
+          items: {$ref: '#/components/schemas/PolygonCoordinates'}
+
     DetailLevel:
       type: string
       description: Poziom szczegółowości budynku. `DETAILED` — budynek szczegółowy z planami pięter, `BASIC` — budynek podstawowy.
@@ -1058,7 +1080,7 @@ components:
         id: {type: string, description: "Identyfikator piętra."}
         label: {type: string, description: "Etykieta piętra wyliczona z nazwy w danych PWr bez symbolu budynku, np. \"Parter\", \"Piwnica\", \"2 piętro\"."}
         order: {type: integer, description: "Kolejność piętra w budynku; większa liczba to wyższe piętro."}
-        floorOutline: {$ref: '#/components/schemas/GeoArea', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
+        floorOutline: {$ref: '#/components/schemas/FloorOutline', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
         rooms:
           type: array
           description: Pomieszczenia piętra.
@@ -1069,7 +1091,7 @@ components:
       required: [source, floorOutline, rooms]
       properties:
         source: {$ref: '#/components/schemas/PwrSource'}
-        floorOutline: {$ref: '#/components/schemas/GeoArea', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
+        floorOutline: {$ref: '#/components/schemas/FloorOutline', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
         rooms:
           type: array
           description: Pomieszczenia piętra.
