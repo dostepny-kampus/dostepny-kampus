@@ -18,6 +18,7 @@ import io.github.dostepnykampus.core.geo.halfwayAlong
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
 import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import io.github.dostepnykampus.feature.map.campus.SelectedSign
@@ -94,8 +95,27 @@ class MapRemarkTouchTest {
         compose.onNodeWithContentDescription("Zaznaczona uwaga na ścieżce: Na ścieżkę wystaje krzak.").assertExists()
     }
 
-    private fun start() {
-        val network = PathNetwork(paths = listOf(PATH), ramps = emptyList())
+    /**
+     * Wiersz: V1 z TalkBack, uwaga przy pochylni → węzeł „Pochylnia, uwaga: …” otwiera arkusz „Uwaga przy pochylni”,
+     *   a pochylnia jest zaznaczona pinezką z tym podpisem.
+     * Scenariusz (częściowo, bez mapy): przegladanie-mapy.feature: Uwaga odcinka z pochylnią stoi przy pochylni
+     *
+     * Wymagania: US1.4, NFR-18, NFR-19
+     */
+    @Test
+    fun opensRampRemarkFromTalkBackNode() {
+        start(ramps = listOf(RAMP))
+        compose
+            .onNodeWithContentDescription("Pochylnia, uwaga: Na ścieżkę wystaje krzak.")
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        compose.onNodeWithText("Uwaga przy pochylni").assertExists()
+        val marked = SelectedSign(id = PATH.id, location = RAMP.location, label = "Uwaga przy pochylni")
+        compose.runOnIdle { assertEquals("pinezka z podpisem na pochylni", marked, map.remark) }
+    }
+
+    private fun start(ramps: List<Ramp> = emptyList()) {
+        val network = PathNetwork(paths = listOf(PATH), ramps = ramps)
         val viewModel =
             CampusMapViewModel(
                 repository = unitSquareCatalog("C-13"),
@@ -128,5 +148,6 @@ class MapRemarkTouchTest {
                 line = listOf(GeoPoint(longitude = 0.2, latitude = 0.2), GeoPoint(longitude = 0.4, latitude = 0.2)),
                 remarks = "Na ścieżkę wystaje krzak",
             )
+        val RAMP = Ramp(id = "p-1", location = GeoPoint(longitude = 0.3, latitude = 0.2))
     }
 }
