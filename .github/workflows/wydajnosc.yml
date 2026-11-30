@@ -162,7 +162,8 @@ jobs:
         timeout-minutes: 15
         run: bash .github/scripts/uruchom-serwer-systemowy.sh
       - name: Obciążenie publicznego odczytu /buildings
-        timeout-minutes: 5
+        # 6000 żądań po ok. 0,5 s na 12 klientów to 250–300 s; limit z zapasem na wolniejszą maszynę CI.
+        timeout-minutes: 10
         env:
           ADRES: http://127.0.0.1:8080/buildings
           ZADANIA: 6000
@@ -178,6 +179,7 @@ jobs:
             cat wyniki/wyniki-obciazenia.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import json, sys; sys.exit(json.load(open(sys.argv[1]))["bledy"] > 0)' wyniki/wyniki-obciazenia.json
       - name: Udostępnij wynik obciążenia
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
