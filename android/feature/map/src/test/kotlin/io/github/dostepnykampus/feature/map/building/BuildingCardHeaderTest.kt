@@ -11,14 +11,19 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +45,7 @@ private const val SHOW_ENTRANCE = "Pokaż wejście na mapie"
 private const val SYMBOL_WEIGHT = 800
 private const val SYMBOL_SP = 36
 private const val NAME_SP = 22
+private const val LONG_LIST = 12
 
 /** Nagłówek karty V2: symbol, nazwa i odpowiedź o wejściach. Wymagania: US2, US3.1, NFR-16, NFR-18 */
 @RunWith(RobolectricTestRunner::class)
@@ -168,6 +174,27 @@ class BuildingCardHeaderTest {
         assertEquals("rozmiar nazwy", NAME_SP.sp, styleOf("Gmach Główny").fontSize)
     }
 
+    /**
+     * W oknie 800 × 360 dp przewinięcie rozwiniętej karty w dół chowa przypięty nagłówek z symbolem, a w górę go
+     *   przywraca.
+     *
+     * Wymagania: NFR-52, NFR-22
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun hidesFixedHeaderInLowWindow() {
+        val doors = (1..LONG_LIST).map { door("Wejście $it", EntranceMarking.INACCESSIBLE) }
+        show(entrances = doors, mode = CardMode.Expanded)
+        compose.onNodeWithText("A-1", useUnmergedTree = true).assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("A-1", useUnmergedTree = true).assertIsNotDisplayed()
+        compose.onRoot().performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        compose.onNodeWithText("A-1", useUnmergedTree = true).assertIsDisplayed()
+    }
+
     private fun styleOf(text: String): TextStyle {
         val layouts = mutableListOf<TextLayoutResult>()
         compose
@@ -193,13 +220,14 @@ class BuildingCardHeaderTest {
         entrances: List<Entrance> = emptyList(),
         symbols: List<String> = listOf(symbol),
         onShowEntrance: (String) -> Unit = {},
+        mode: CardMode = CardMode.Compact,
     ) {
         val ordered = orderedEntrances(entrances)
         compose.setContent {
             DostepnyKampusTheme {
                 BuildingCardContent(
                     symbol = symbol,
-                    mode = CardMode.Compact,
+                    mode = mode,
                     card =
                         BuildingCardUiState.Ready(
                             symbol = symbol,
