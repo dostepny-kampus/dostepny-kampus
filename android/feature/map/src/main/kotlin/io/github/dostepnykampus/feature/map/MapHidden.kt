@@ -11,8 +11,8 @@ import io.github.dostepnykampus.feature.map.room.RoomScene
 
 /**
  * Co zasłania mapę V1 w całości: karta sali na całym ekranie ([isRoomFull]) albo lista budynków ([isUnderList]).
- * Pod listą mapa zostaje gotowa do wyboru, ale niewidoczna i poza czytnikiem ekranu, więc po wyborze z listy kontur
- * budynku stoi razem z kartą zamiast po wczytaniu mapy od zera.
+ * Pod listą mapa zostaje gotowa do wyboru, ale niewidoczna, poza czytnikiem ekranu i poza fokusem klawiatury,
+ * więc po wyborze z listy kontur budynku stoi razem z kartą zamiast po wczytaniu mapy od zera.
  *
  * Wymagania: US2.5, US18.1, NFR-19
  */

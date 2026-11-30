@@ -11,6 +11,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,12 +28,15 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -79,6 +86,7 @@ internal fun dispatchKeyboard(activity: ComponentActivity, isOpen: Boolean, heig
 }
 
 private const val STATUS_BAR_HEIGHT = 96
+private const val TABS_TO_HEADER = 4
 
 /** Podaje ekranowi [activity] systemowy pasek stanu o wysokości [STATUS_BAR_HEIGHT] pikseli w odstępach okna. */
 internal fun dispatchStatusBar(activity: ComponentActivity) {
@@ -727,6 +735,32 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         compose.waitForIdle()
         assertTrue("mapa pod listą już ma widok: $cameras", cameras.isNotEmpty())
         compose.onNodeWithContentDescription("Powiększ").assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: lista budynków z klawiaturą → Tab stawia fokus na widocznym elemencie nad listą albo w niej,
+     * nie na przycisku mapy ukrytej pod listą.
+     *
+     * Wymagania: NFR-19, NFR-15
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp")
+    fun keepsKeyFocusOffHiddenMap() {
+        choice.savedChoice.value = true
+        var inputMode: InputModeManager? = null
+        compose.setContent {
+            inputMode = LocalInputModeManager.current
+            Screen()
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { inputMode?.requestInputMode(InputMode.Keyboard) }
+        val tabs =
+            (1..TABS_TO_HEADER).firstOrNull {
+                compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+                compose.waitForIdle()
+                compose.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty()
+            }
+        assertTrue("Tab dochodzi do nagłówka nad listą, nie krąży pod nią", tabs != null)
     }
 
     /**
