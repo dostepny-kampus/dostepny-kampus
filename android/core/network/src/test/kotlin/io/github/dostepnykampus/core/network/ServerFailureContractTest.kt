@@ -20,7 +20,7 @@ class ServerFailureContractTest {
     private val spec = OpenApiSpec(Path.of(requireNotNull(System.getProperty("openapi.file"))))
 
     @Test
-    fun classifiesEveryClientErrorFromContract() {
+    fun classifiesContractClientErrors() {
         val declared = declaredCodes().filter { it in CLIENT_ERRORS }.toSortedSet()
         assertTrue(declared.isNotEmpty(), "kontrakt deklaruje kody 4xx")
         assertEquals(
@@ -31,11 +31,11 @@ class ServerFailureContractTest {
     }
 
     @Test
-    fun treatsThrottlingAndServerFaultsAsTemporary() {
+    fun retriesThrottlingAndFaults() {
         val codes = listOf(TOO_MANY_REQUESTS, INTERNAL_ERROR, UNAVAILABLE)
         assertEquals(
             codes.map { ServerFailure.TRY_LATER },
-            codes.map(ServerFailure::of),
+            codes.map(ServerFailure::fromCode),
             "429 i 5xx przejdą później (BR-9)",
         )
     }
@@ -48,16 +48,22 @@ class ServerFailureContractTest {
     @Test
     fun refusesOtherClientErrors() {
         val codes = listOf(BAD_REQUEST, FORBIDDEN, NOT_FOUND, CONFLICT, TOO_LARGE, UNKNOWN_CLIENT_ERROR)
-        assertEquals(codes.map { ServerFailure.REFUSED }, codes.map(ServerFailure::of), "odmowa nie ponawia się sama")
+        assertEquals(codes.map { ServerFailure.REFUSED }, codes.map(ServerFailure::fromCode), "odmowa nie ponawia się sama")
     }
 
     private fun declaredCodes(): List<Int> =
         spec
             .node("/paths")
             .properties()
+            .asSequence()
             .flatMap { path -> path.value.properties() }
-            .flatMap { operation -> operation.value.path("responses").properties().map { it.key } }
-            .mapNotNull(String::toIntOrNull)
+            .flatMap { operation ->
+                operation.value
+                    .path("responses")
+                    .properties()
+                    .map { it.key }
+            }.mapNotNull(String::toIntOrNull)
+            .toList()
 
     private companion object {
         val CLIENT_ERRORS = 400..499

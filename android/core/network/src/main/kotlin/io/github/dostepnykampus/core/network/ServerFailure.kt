@@ -17,7 +17,7 @@ private const val HTTP_TOO_MANY_REQUESTS = 429
 
 /**
  * Co klient robi z odpowiedzią błędu serwera. Jedyne miejsce, które nadaje kodowi HTTP to znaczenie; kolejki
- * i ekrany pytają [of] zamiast porównywać kody. Każdy kod 4xx z `api/openapi.yaml` ma tu jawną klasę, czego
+ * i ekrany pytają [fromCode] zamiast porównywać kody. Każdy kod 4xx z `api/openapi.yaml` ma tu jawną klasę, czego
  * pilnuje test kontraktu.
  *
  * TODO(#4580): kolejka zgłoszeń i zmian znaczników przechodzą na tę klasyfikację.
@@ -55,11 +55,11 @@ public enum class ServerFailure {
          * @param code kod HTTP odpowiedzi innej niż sukces
          * @return [TRY_LATER] dla 5xx i 429, [SIGN_IN] dla 401, w pozostałych przypadkach [REFUSED]
          */
-        public fun of(code: Int): ServerFailure =
+        public fun fromCode(code: Int): ServerFailure =
             if (code >= HTTP_INTERNAL_ERROR) TRY_LATER else CLASSIFIED[code] ?: REFUSED
     }
 }
 
-/** Klasa tego błędu według [ServerFailure.of]. Wymagania: BR-9, BR-26, NFR-34 */
+/** Klasa tego błędu według [ServerFailure.fromCode]. Wymagania: BR-9, BR-26, NFR-34 */
 public val ApiResult.ServerError.failure: ServerFailure
-    get() = ServerFailure.of(code)
+    get() = ServerFailure.fromCode(code)
