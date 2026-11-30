@@ -14,7 +14,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 
 /**
  * Układa przełącznik terenu, piętra i sterowanie mapą we wspólnym obszarze. Gdy [reserveFooter], dół zostawia
- * na podpis i legendę.
+ * na podpis i legendę. Piętra dostają co najmniej swoją najmniejszą wysokość własną, także kosztem tego dołu.
  *
  * Wymagania: NFR-20, NFR-53, US1.7, US16.1
  */
@@ -36,7 +36,10 @@ internal fun MapControlsLayout(
         val switch = area.singleOrNull()?.measure(loose.copy(maxHeight = contentHeight))
         val floorsTop = switch?.height ?: 0
         val floorsHeight = (contentHeight - floorsTop).coerceAtLeast(0)
-        val floorPicker = floors.singleOrNull()?.measure(loose.copy(maxHeight = floorsHeight))
+        val floorPicker =
+            floors.singleOrNull()?.run {
+                measure(loose.copy(maxHeight = floorsHeight.coerceAtLeast(minIntrinsicHeight(loose.maxWidth))))
+            }
         val controls = buttons.singleOrNull()?.measure(loose)
         layout(width = bounds.maxWidth, height = bounds.maxHeight) {
             if (controls != null) {

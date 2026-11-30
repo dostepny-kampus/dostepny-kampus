@@ -261,7 +261,7 @@ Weryfikator krąży między R1 i R2, a „Wstecz” z R1 po decyzji wraca do L2 
 
 | Z ekranu | Czynność | Do ekranu | Rola | AC/BR |
 | --- | --- | --- | --- | --- |
-| R1 | przełącznik „Mapa” i „Lista” (domyślnie „Lista”) | R1 | RO-WER | NFR-19 |
+| R1 | „Pokaż mapę” i „Pokaż listę” w sekcji „Do sprawdzenia” (domyślnie lista) | R1 | RO-WER | NFR-19 |
 | R1, widok mapy | „Powiększ”, „Pomniejsz” i strzałki „Przesuń mapę w górę”, „…w dół”, „…w lewo”, „…w prawo” | R1, mapa powiększona albo przesunięta | RO-WER | NFR-15, PW-8 |
 | R1, widok mapy | „ⓘ” („Legenda i źródła mapy”) | R1, arkusz „Legenda” ze źródłami mapy na końcu | RO-WER | US1.4, NFR-37, NFR-40 |
 | R1 | „Weź do sprawdzenia” | R2 | RO-WER | US10.4, BR-11 |

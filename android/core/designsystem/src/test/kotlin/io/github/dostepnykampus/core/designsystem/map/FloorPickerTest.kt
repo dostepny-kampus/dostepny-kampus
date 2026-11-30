@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.core.designsystem.map
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -128,6 +130,44 @@ class FloorPickerTest {
         compose.onNodeWithContentDescription("Piętro -1").assertIsDisplayed()
         compose.onNodeWithTag(FLOORS_ABOVE_TAG).assertExists()
         compose.onNodeWithTag(FLOORS_BELOW_TAG).assertDoesNotExist()
+    }
+
+    /** Kolumna o najmniejszej wysokości własnej: wybrane środkowe piętro widać w całości między szewronami. */
+    @Test
+    fun keepsFloorInMinimalColumn() {
+        checkFloorBetweenArrows()
+    }
+
+    /** To samo przy czcionce 200 %: wybrane piętro widać w całości między szewronami. */
+    @Test
+    @Config(fontScale = 2f)
+    fun keepsFloorInMinimalColumnAt200() {
+        checkFloorBetweenArrows()
+    }
+
+    private fun checkFloorBetweenArrows() {
+        val floors = (3 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
+        compose.setContent {
+            DostepnyKampusTheme {
+                Box(Modifier.height(IntrinsicSize.Min)) {
+                    FloorPicker(
+                        options = FloorOptions(floors),
+                        selectedKey = "p1",
+                        onSelect = {},
+                        layout = FloorPickerLayout.COLUMN,
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+
+        val selected = compose.onNodeWithContentDescription("Piętro 1").getBoundsInRoot()
+        val whole = compose.onNodeWithContentDescription("Piętro 1").getUnclippedBoundsInRoot()
+        val above = compose.onNodeWithTag(FLOORS_ABOVE_TAG).getUnclippedBoundsInRoot()
+        val below = compose.onNodeWithTag(FLOORS_BELOW_TAG).getUnclippedBoundsInRoot()
+        assertEquals("wybrane piętro nie jest przycięte", whole, selected)
+        assertTrue("wybrane piętro pod szewronem u góry: $whole, $above", whole.top >= above.bottom)
+        assertTrue("wybrane piętro nad szewronem u dołu: $whole, $below", whole.bottom <= below.top)
     }
 
     /** Czcionka 200 %: napisy rosną, a cel dotyku zostaje co najmniej 48 dp. Wymagania: NFR-20 */

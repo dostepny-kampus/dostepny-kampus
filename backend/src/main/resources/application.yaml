@@ -10,6 +10,7 @@ dk:
     endpoint: http://${DK_PHOTOS_HOST:127.0.0.1}:${DK_PHOTOS_PORT:9000}
     secret-key: ${DK_PHOTOS_SECRET_KEY:}
   rate-limit:
+    reads-per-minute: ${DK_PUBLIC_READ_RATE_LIMIT:1200}
     public-per-minute: ${DK_PUBLIC_RATE_LIMIT:60}
     writes-per-minute: ${DK_WRITES_RATE_LIMIT:120}
     exempt: ${DK_RATE_LIMIT_UNLIMITED:}

@@ -19,7 +19,8 @@ set -a
 . infra/.env
 set +a
 jar="$(find backend/target -maxdepth 1 -name '*.jar' ! -name '*-plain.jar' | head -n 1)"
-nohup java -jar "$jar" > "${RUNNER_TEMP}/serwer.log" 2>&1 &
+# Emulator łączy się z serwerem zawsze z pętli zwrotnej; limit żądań bez logowania (NFR-34) zostaje dla innych adresów.
+DK_RATE_LIMIT_UNLIMITED="127.0.0.1,0:0:0:0:0:0:0:1" nohup java -jar "$jar" > "${RUNNER_TEMP}/serwer.log" 2>&1 &
 if ! timeout "${CZAS_STARTU:-180}" bash -c 'until curl -fs -o /dev/null http://127.0.0.1:8080/buildings; do sleep 3; done'; then
   echo "::error title=Test systemowy::Serwer nie odpowiedział na /buildings w ${CZAS_STARTU:-180} s."
   cat "${RUNNER_TEMP}/serwer.log"
