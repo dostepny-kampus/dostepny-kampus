@@ -19,6 +19,10 @@ on:
         description: Commit gałęzi sprintu do zmierzenia
         required: true
         type: string
+      galaz:
+        description: Gałąź wybrana do pomiaru
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -197,25 +201,38 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           sparse-checkout: .github/scripts
+          fetch-depth: 0
           persist-credentials: false
+      - name: Sprawdź pochodzenie mierzonego commita
+        id: cel
+        env:
+          GALAZ: ${{ inputs.galaz || github.ref_name }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          zapis="$(bash .github/scripts/wydajnosc-cel.sh)"
+          echo "zapis=$zapis" >> "$GITHUB_OUTPUT"
+          if [[ $zapis == false ]]; then
+            echo "Pomiar tej gałęzi pozostaje w artefaktach."
+          fi
       - uses: actions/download-artifact@v8.0.2
-        if: ${{ needs.pomiar.result == 'success' }}
+        if: ${{ steps.cel.outputs.zapis == 'true' && needs.pomiar.result == 'success' }}
         with:
           name: wyniki-wydajnosci
           path: ${{ runner.temp }}/wyniki
       - name: Dopisz wpis do historii i pokaż trend
-        if: ${{ needs.pomiar.result == 'success' }}
+        if: ${{ steps.cel.outputs.zapis == 'true' && needs.pomiar.result == 'success' }}
         env:
           WPIS: ${{ runner.temp }}/wyniki/wyniki-wydajnosci.json
+          POMIN_SHA: ad73a4867e428cf20d374a110abc515dfbb1c33e
           ZDALNE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: bash .github/scripts/wydajnosc-historia.sh | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/download-artifact@v8.0.2
-        if: ${{ needs.obciazenie.result == 'success' }}
+        if: ${{ steps.cel.outputs.zapis == 'true' && needs.obciazenie.result == 'success' }}
         with:
           name: wyniki-obciazenia
           path: ${{ runner.temp }}/obciazenie
       - name: Dopisz wynik obciążenia do historii
-        if: ${{ needs.obciazenie.result == 'success' }}
+        if: ${{ steps.cel.outputs.zapis == 'true' && needs.obciazenie.result == 'success' }}
         env:
           WPIS: ${{ runner.temp }}/obciazenie/wyniki-obciazenia.json
           PLIK: obciazenie.jsonl
