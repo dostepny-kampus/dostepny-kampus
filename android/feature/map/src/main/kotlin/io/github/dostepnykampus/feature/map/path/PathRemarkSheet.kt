@@ -19,30 +19,30 @@ import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.asSentence
 
 /**
- * Arkusz uwagi odcinka ścieżki dostosowanej na mapie V1: nagłówek „Uwaga na ścieżce” z „Zamknij”, treść uwagi
- * [remarks] jako zdanie, np. „Na ścieżkę wystaje krzak.”, i pod nią źródło danych. Arkusz nie ma czynności
- * zgłoszenia. Systemowe „Wstecz” wywołuje [SheetExits.onBack]. Otwiera go dotknięcie znaku „Uwaga na ścieżce”
+ * Arkusz znaku uwag [remark] na mapie V1: nagłówek „Uwaga na ścieżce”, a przy pochylni „Uwaga przy pochylni”,
+ * z „Zamknij”, każda uwaga osobnym akapitem jako zdanie, np. „Na ścieżkę wystaje krzak.”, i pod nimi źródło danych.
+ * Arkusz nie ma czynności zgłoszenia. Systemowe „Wstecz” wywołuje [SheetExits.onBack]. Otwiera go dotknięcie znaku
  * albo czynność jego węzła TalkBack.
  *
  * Wymagania: US1.4, NFR-40, NFR-53
  *
- * @param remarks uwaga odcinka z danych PWr; nie może być pusta ani z samych spacji
+ * @param remark znak uwag z danych PWr
  * @param exits „Zamknij” i „Wstecz”
  * @param modifier położenie arkusza na mapie
  * @param placement od dołu albo z boku mapy
  */
 @Composable
 internal fun PathRemarkSheet(
-    remarks: String,
+    remark: PathRemark,
     exits: SheetExits,
     modifier: Modifier = Modifier,
     placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     BackHandler(onBack = exits.onBack)
     MapSheet(modifier = modifier, placement = placement) {
-        val title = stringResource(R.string.mapa_uwaga_na_sciezce)
+        val title = stringResource(remark.titleRes())
         MapSheetHeader(title = title, onClose = exits.onClose, back = exits.back)
-        Text(text = remarks.trim().asSentence(), style = MaterialTheme.typography.bodyLarge)
+        remark.texts.forEach { Text(text = it.trim().asSentence(), style = MaterialTheme.typography.bodyLarge) }
         Text(
             text = stringResource(R.string.mapa_uwaga_zrodlo),
             style = MaterialTheme.typography.bodyLarge,
@@ -50,3 +50,7 @@ internal fun PathRemarkSheet(
         )
     }
 }
+
+/** Nagłówek arkusza i podpis zaznaczenia znaku: „Uwaga przy pochylni” albo „Uwaga na ścieżce”. Wymagania: US1.4 */
+internal fun PathRemark.titleRes(): Int =
+    if (atRamp) R.string.mapa_uwaga_przy_pochylni else R.string.mapa_uwaga_na_sciezce

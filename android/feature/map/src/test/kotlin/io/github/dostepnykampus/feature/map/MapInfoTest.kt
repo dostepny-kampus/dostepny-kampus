@@ -288,6 +288,7 @@ class MapInfoTest {
                 "Budynek bez planu",
                 "Ścieżka dostosowana",
                 "Pochylnia",
+                "Pochylnia z uwagą",
                 "Uwaga na ścieżce",
                 "Wejście dostępne",
                 "Wejście niedostępne",

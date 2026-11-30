@@ -22,10 +22,11 @@ import io.github.dostepnykampus.feature.map.overlay.asSentence
 private val NodeSize = 1.dp
 
 /**
- * Węzły dla TalkBack: natywna mapa nie opisuje znaków, więc każdy znak „Uwaga na ścieżce” z [remarks] ma tu nazwę,
- * np. „Uwaga na ścieżce: Na ścieżkę wystaje krzak.”, a znak z otwartym arkuszem ([selected]) „Zaznaczona uwaga na
- * ścieżce: …”. Węzły nie leżą w punktach znaków i nic nie rysują. Czynność węzła otwiera arkusz uwagi przez
- * [onOpen] z identyfikatorem odcinka, jak dotknięcie znaku.
+ * Węzły dla TalkBack: natywna mapa nie opisuje znaków, więc każdy znak uwag z [remarks] ma tu nazwę, np. „Uwaga na
+ * ścieżce: Na ścieżkę wystaje krzak.” albo przy pochylni „Pochylnia, uwaga: Brak przestrzeni manewrowej.”, a znak
+ * z otwartym arkuszem ([selected]) „Zaznaczona uwaga na ścieżce: …” albo „Zaznaczona pochylnia, uwaga: …”. Węzły
+ * nie leżą w punktach znaków i nic nie rysują. Czynność węzła otwiera arkusz uwagi przez [onOpen] z identyfikatorem
+ * znaku, jak dotknięcie znaku.
  *
  * Wymagania: US1.4, NFR-18, NFR-19
  */
@@ -39,8 +40,7 @@ internal fun PathRemarkDescriptions(
     Column(modifier) {
         remarks.forEach { remark ->
             key(remark.id) {
-                val name = if (remark.id == selected) R.string.mapa_zaznaczona_uwaga else R.string.mapa_uwaga_wezel
-                val text = stringResource(name, remark.text.trim().asSentence())
+                val text = stringResource(remark.nameRes(remark.id == selected), remark.sentences())
                 Spacer(
                     Modifier.size(NodeSize).semantics {
                         contentDescription = text
@@ -54,3 +54,13 @@ internal fun PathRemarkDescriptions(
         }
     }
 }
+
+private fun PathRemark.nameRes(selected: Boolean): Int =
+    when {
+        atRamp && selected -> R.string.mapa_zaznaczona_uwaga_pochylni
+        atRamp -> R.string.mapa_uwaga_pochylni_wezel
+        selected -> R.string.mapa_zaznaczona_uwaga
+        else -> R.string.mapa_uwaga_wezel
+    }
+
+private fun PathRemark.sentences(): String = texts.joinToString(separator = " ") { it.trim().asSentence() }

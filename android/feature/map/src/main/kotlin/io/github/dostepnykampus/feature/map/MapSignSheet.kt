@@ -420,7 +420,7 @@ internal fun ChosenSignSheet(
             val remark = remarks.firstOrNull { it.id == id }
             if (remark != null) {
                 val exits = signs.exits(onTap = onBuildingTap)
-                PathRemarkSheet(remarks = remark.text, exits = exits, modifier = measured, placement = placement)
+                PathRemarkSheet(remark = remark, exits = exits, modifier = measured, placement = placement)
             }
         }
 

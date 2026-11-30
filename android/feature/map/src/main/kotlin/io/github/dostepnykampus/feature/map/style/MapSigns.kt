@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
+import io.github.dostepnykampus.core.designsystem.marking.mapRampRemarkSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapRampSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapRemarkSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapSeverityImage
@@ -63,6 +64,15 @@ internal fun rampSign(colors: MapColors, density: Float): Bitmap =
  */
 internal fun remarkSign(colors: MapColors, density: Float): Bitmap =
     mapRemarkSignImage(sizePx = ceil(RAMP_SIGN_DP * density).toInt(), colors = colors)
+
+/**
+ * Pochylnia z uwagą na mapie i w legendzie: obraz z [mapRampRemarkSignImage] w barwach znaków mapy z [colors],
+ * o boku znaku pochylni [RAMP_SIGN_DP] przy gęstości [density].
+ *
+ * Wymagania: US1.4, NFR-21
+ */
+internal fun rampRemarkSign(colors: MapColors, density: Float): Bitmap =
+    mapRampRemarkSignImage(sizePx = ceil(RAMP_SIGN_DP * density).toInt(), colors = colors)
 
 /** Nazwa obrazu znaku bariery o uciążliwości [severity]. Wymagania: NFR-21 */
 internal fun barrierSignImage(severity: Severity): String = "bariera_${severity.name}"

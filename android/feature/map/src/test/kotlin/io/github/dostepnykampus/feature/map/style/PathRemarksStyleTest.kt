@@ -7,19 +7,26 @@ package io.github.dostepnykampus.feature.map.style
 
 import io.github.dostepnykampus.core.designsystem.MapaPochylnia
 import io.github.dostepnykampus.core.geo.halfwayAlong
+import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
+import io.github.dostepnykampus.core.map.style.RAMP_REMARK_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.RAMP_SIGNS_LAYER
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_DP
 import io.github.dostepnykampus.core.map.style.REMARKS_SOURCE
+import io.github.dostepnykampus.core.map.style.REMARK_AT_RAMP
 import io.github.dostepnykampus.core.map.style.REMARK_SIGNS_LAYER
 import io.github.dostepnykampus.core.map.style.REMARK_SIGN_IMAGE
+import io.github.dostepnykampus.core.map.style.expression
+import io.github.dostepnykampus.core.map.style.property
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
 import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.path.withPaths
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -59,7 +66,14 @@ class PathRemarksStyleTest {
         assertEquals(MapaPochylnia.odPowiekszenia, signs.getValue("minzoom").jsonPrimitive.double, "od powiększenia")
         assertEquals(REMARKS_SOURCE, signs.text("source"), "źródło uwag")
         val layout = signs.obj("layout")
-        assertEquals(REMARK_SIGN_IMAGE, layout.text("icon-image"), "obraz znaku")
+        val image =
+            expression(
+                "case",
+                property(REMARK_AT_RAMP),
+                JsonPrimitive(RAMP_REMARK_SIGN_IMAGE),
+                JsonPrimitive(REMARK_SIGN_IMAGE),
+            )
+        assertEquals(image, layout.getValue("icon-image"), "pochylnia z plakietką albo znak uwagi")
         assertEquals("true", layout.getValue("icon-allow-overlap").toString(), "znak zawsze widoczny")
         val size = layout.getValue("icon-size").jsonArray.drop(SIZE_HEAD)
         val scales = size.map { it.jsonPrimitive.double }.chunked(2) { (zoom, scale) -> zoom to scale }
@@ -85,6 +99,34 @@ class PathRemarksStyleTest {
         val coordinates = feature.obj("geometry").getValue("coordinates").jsonArray
         val (longitude, latitude) = coordinates.map { it.jsonPrimitive.double }
         assertEquals(halfwayAlong(WITH_REMARK.line), GeoPoint(longitude = longitude, latitude = latitude), "połowa")
+    }
+
+    /**
+     * Uwaga odcinka z pochylnią na linii stoi w miejscu pochylni jako pochylnia z plakietką, a tej pochylni nie ma
+     * wśród zwykłych pochylni.
+     * Scenariusz (częściowo, bez dotknięcia): przegladanie-mapy.feature: Uwaga odcinka z pochylnią stoi przy
+     *   pochylni
+     *
+     * Wymagania: US1.4
+     */
+    @Test
+    fun drawsRemarkAsRampWithBadge() {
+        val onLine = Ramp(id = "p-1", location = GeoPoint(longitude = 0.1, latitude = 0.15))
+        val network = PathNetwork(paths = listOf(WITH_REMARK), ramps = listOf(onLine))
+        val texts = campusMapData(styleCatalog()).withPaths(network).sourceTexts()
+        val ramps = Json.parseToJsonElement(texts.getValue(RAMPS_SOURCE)).jsonObject.getValue("features").jsonArray
+        assertTrue(ramps.isEmpty(), "pochylnię z uwagą rysuje znak uwagi")
+        val remark =
+            Json
+                .parseToJsonElement(texts.getValue(REMARKS_SOURCE))
+                .jsonObject
+                .getValue("features")
+                .jsonArray
+                .single()
+                .jsonObject
+        assertEquals("true", remark.obj("properties").getValue(REMARK_AT_RAMP).toString(), "pochylnia z plakietką")
+        val coordinates = remark.obj("geometry").getValue("coordinates").jsonArray.map { it.jsonPrimitive.double }
+        assertEquals(listOf(0.1, 0.15), coordinates, "w miejscu pochylni")
     }
 
     private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject

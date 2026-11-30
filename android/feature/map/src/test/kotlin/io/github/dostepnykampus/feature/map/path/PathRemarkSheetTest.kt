@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -110,14 +111,36 @@ class PathRemarkSheetTest {
         compose.onRoot().captureRoboImage()
     }
 
-    private fun show(remarks: String, placement: SheetPlacement = SheetPlacement.Bottom) {
+    /**
+     * Wiersz: pochylnia z dwiema uwagami → nagłówek „Uwaga przy pochylni” i każda uwaga osobnym zdaniem.
+     * Scenariusz (częściowo, arkusz po dotknięciu pochylni): przegladanie-mapy.feature: Uwaga odcinka z pochylnią
+     *   stoi przy pochylni
+     *
+     * Wymagania: US1.4
+     */
+    @Test
+    fun showsRampRemarksAsParagraphs() {
+        show("brak przestrzeni manewrowej", REMARK, atRamp = true)
+
+        compose.onNodeWithText("Uwaga przy pochylni").assertIsFocused()
+        compose.onNodeWithText("Brak przestrzeni manewrowej.").assertExists()
+        compose.onNodeWithText("Na ścieżkę wystaje krzak.").assertExists()
+    }
+
+    private fun show(
+        vararg texts: String,
+        atRamp: Boolean = false,
+        placement: SheetPlacement = SheetPlacement.Bottom,
+    ) {
+        val location = GeoPoint(longitude = 17.0, latitude = 51.0)
+        val remark = PathRemark(id = "1", texts = texts.toList(), location = location, atRamp = atRamp)
         val exits = SheetExits(onClose = { clicks += "zamknij" })
         val corner = if (placement == SheetPlacement.Side) Alignment.TopEnd else Alignment.BottomCenter
         compose.setContent {
             DostepnyKampusTheme {
                 Box(Modifier.fillMaxSize().background(MAP_LAND)) {
                     val modifier = Modifier.align(corner)
-                    PathRemarkSheet(remarks = remarks, exits = exits, modifier = modifier, placement = placement)
+                    PathRemarkSheet(remark = remark, exits = exits, modifier = modifier, placement = placement)
                 }
             }
         }

@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.MapColors
+import io.github.dostepnykampus.core.map.style.RAMP_REMARK_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_DP
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.RAMP_WORD_IMAGE
@@ -44,9 +45,9 @@ class PathSignImagesTest {
     fun drawsSignsAndWord() {
         val images = pathSignImages(images(word = "Pochylnia"))
 
-        assertEquals("obrazy znaków i słowa", setOf(RAMP_SIGN_IMAGE, REMARK_SIGN_IMAGE, RAMP_WORD_IMAGE), images.keys)
-        val sides = listOf(RAMP_SIGN_IMAGE, REMARK_SIGN_IMAGE).map { images.getValue(it).width }
-        assertEquals("bok znaków w pikselach", List(2) { ceil(RAMP_SIGN_DP * DENSITY).toInt() }, sides)
+        assertEquals("obrazy znaków i słowa", SIGNS + RAMP_WORD_IMAGE, images.keys)
+        val sides = SIGNS.map { images.getValue(it).width }
+        assertEquals("bok znaków w pikselach", List(3) { ceil(RAMP_SIGN_DP * DENSITY).toInt() }, sides)
         assertTrue("słowo ma treść", images.getValue(RAMP_WORD_IMAGE).width > 0)
     }
 
@@ -55,7 +56,7 @@ class PathSignImagesTest {
     fun drawsSignsWithoutWord() {
         val images = pathSignImages(images(word = null))
 
-        assertEquals("bez słowa same znaki", setOf(RAMP_SIGN_IMAGE, REMARK_SIGN_IMAGE), images.keys)
+        assertEquals("bez słowa same znaki", SIGNS, images.keys)
     }
 
     private fun images(word: String?): MapImages {
@@ -66,6 +67,7 @@ class PathSignImagesTest {
     }
 
     private companion object {
+        val SIGNS = setOf(RAMP_SIGN_IMAGE, REMARK_SIGN_IMAGE, RAMP_REMARK_SIGN_IMAGE)
         const val DENSITY = 2f
         const val LABEL_PX = 28f
     }

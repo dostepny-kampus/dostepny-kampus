@@ -37,7 +37,11 @@ public const val RAMP_SIGN_IMAGE: String = "pochylnia_znak"
 /** Nazwa obrazu słowa „Pochylnia” w stylu. Wymagania: US1.4 */
 public const val RAMP_WORD_IMAGE: String = "pochylnia_slowo"
 
-/** Źródło stylu z punktami w połowie odcinków ścieżek, które mają uwagę w danych PWr. Wymagania: US1.4 */
+/**
+ * Źródło stylu z punktami znaków uwag z danych PWr: w połowie odcinka albo w miejscu pochylni z plakietką.
+ *
+ * Wymagania: US1.4
+ */
 public const val REMARKS_SOURCE: String = "uwagi_sciezek"
 
 /** Warstwa znaków „Uwaga na ścieżce”. Wymagania: US1.4, NFR-21 */
@@ -45,6 +49,12 @@ public const val REMARK_SIGNS_LAYER: String = "uwagi_sciezek_znaki"
 
 /** Nazwa obrazu znaku „Uwaga na ścieżce” w stylu. Wymagania: US1.4 */
 public const val REMARK_SIGN_IMAGE: String = "uwaga_sciezki_znak"
+
+/** Nazwa obrazu pochylni z plakietką „!” w stylu. Wymagania: US1.4 */
+public const val RAMP_REMARK_SIGN_IMAGE: String = "pochylnia_uwaga_znak"
+
+/** Właściwość punktu znaku uwagi: prawda, gdy znak to pochylnia z plakietką. Wymagania: US1.4 */
+public const val REMARK_AT_RAMP: String = "przy_pochylni"
 
 /** Bok obrazu znaku pochylni w dp: największy rozmiar znaku z tokenu `mapa.pochylnia.znak_dp`. Wymagania: NFR-16 */
 public val RAMP_SIGN_DP: Double = MapaPochylnia.znakDp.maxOf { it.dp }
@@ -112,9 +122,9 @@ public fun rampLayers(): List<JsonObject> {
 }
 
 /**
- * Warstwa znaków „Uwaga na ścieżce” nad pochylniami: znak bez słowa, rysowany zawsze, od powiększenia i w rozmiarach
- * znaku pochylni (`mapa.pochylnia.od_powiekszenia`, `mapa.pochylnia.znak_dp`), bo obraz ma ten sam bok
- * [RAMP_SIGN_DP].
+ * Warstwa znaków uwag nad pochylniami: znak „Uwaga na ścieżce”, a przy właściwości [REMARK_AT_RAMP] pochylnia
+ * z plakietką „!”. Znak bez słowa, rysowany zawsze, od powiększenia i w rozmiarach znaku pochylni
+ * (`mapa.pochylnia.od_powiekszenia`, `mapa.pochylnia.znak_dp`), bo oba obrazy mają bok [RAMP_SIGN_DP].
  *
  * Wymagania: US1.4, NFR-16, NFR-21
  */
@@ -123,7 +133,13 @@ public fun remarkLayer(): JsonObject {
         symbolLayer(
             id = REMARK_SIGNS_LAYER,
             source = REMARKS_SOURCE,
-            image = JsonPrimitive(REMARK_SIGN_IMAGE),
+            image =
+                expression(
+                    "case",
+                    property(REMARK_AT_RAMP),
+                    JsonPrimitive(RAMP_REMARK_SIGN_IMAGE),
+                    JsonPrimitive(REMARK_SIGN_IMAGE),
+                ),
             OVERLAP,
             "icon-size" to scaleToRampSignSize(),
         )

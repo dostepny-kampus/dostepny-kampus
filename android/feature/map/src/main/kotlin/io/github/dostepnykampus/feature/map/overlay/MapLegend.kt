@@ -46,6 +46,7 @@ import io.github.dostepnykampus.core.designsystem.MapaSciezka
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
+import io.github.dostepnykampus.core.map.style.RAMP_REMARK_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.REMARK_SIGN_IMAGE
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -55,6 +56,7 @@ import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.style.PLAN_CHOSEN_OUTLINE_WIDTH
 import io.github.dostepnykampus.feature.map.style.barrierSign
 import io.github.dostepnykampus.feature.map.style.entranceSign
+import io.github.dostepnykampus.feature.map.style.rampRemarkSign
 import io.github.dostepnykampus.feature.map.style.rampSign
 import io.github.dostepnykampus.feature.map.style.remarkSign
 import kotlin.math.ceil
@@ -110,6 +112,7 @@ internal fun LegendSigns(hasPlan: Boolean = false) {
         listOf(
             R.string.mapa_legenda_sciezka to { PathBandAtLastZoomStop() },
             R.string.mapa_pochylnia to { SignSample(RAMP_SIGN_IMAGE, ::rampSign) },
+            R.string.mapa_pochylnia_z_uwaga to { SignSample(RAMP_REMARK_SIGN_IMAGE, ::rampRemarkSign) },
             R.string.mapa_uwaga_na_sciezce to { SignSample(REMARK_SIGN_IMAGE, ::remarkSign) },
         )
     pathRows.forEach { (word, sample) -> LegendRow(stringResource(word), sample) }

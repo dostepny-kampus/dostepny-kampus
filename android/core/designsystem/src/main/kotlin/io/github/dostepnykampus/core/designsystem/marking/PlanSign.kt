@@ -41,6 +41,14 @@ private const val EXCLAMATION_STROKE = 3.6f
 private const val EXCLAMATION_X = 17f
 private const val EXCLAMATION_DOT_Y = 25f
 private const val EXCLAMATION_DOT_RADIUS = 2.1f
+private const val BADGE_X = 20.5f
+private const val BADGE_Y = 3.5f
+private const val BADGE_RADIUS = 5f
+private const val BADGE_OUTLINE = 1.2f
+private const val BADGE_BAR = "M20.5 0.6V4.2"
+private const val BADGE_BAR_STROKE = 1.2f
+private const val BADGE_DOT_Y = 5.9f
+private const val BADGE_DOT_RADIUS = 0.75f
 
 private val PICTOGRAMS: Map<RoomCategory, DrawScope.(Color) -> Unit> =
     mapOf(
@@ -76,8 +84,17 @@ public fun mapPlanSignImage(category: RoomCategory, sizePx: Int, colors: MapColo
  * Wymagania: US1.4, NFR-16, NFR-21
  */
 public fun mapRampSignImage(sizePx: Int, colors: MapColors): Bitmap =
-    squareSign(sizePx = sizePx, fill = colors.tusz, colors = colors) {
-        drawPath(path = parse(RAMP_WEDGE), color = colors.papier)
+    squareSign(sizePx = sizePx, fill = colors.tusz, colors = colors) { drawRampWedge(colors) }
+
+/**
+ * Pochylnia z uwagą na mapie jako obraz [sizePx] × [sizePx]: znak z [mapRampSignImage] z plakietką w prawym górnym
+ * rogu, kołem `papier` z konturem i wykrzyknikiem `tusz` z [colors].
+ *
+ * Wymagania: US1.4, NFR-16, NFR-21
+ */
+public fun mapRampRemarkSignImage(sizePx: Int, colors: MapColors): Bitmap =
+    squareSign(sizePx = sizePx, fill = colors.tusz, colors = colors, badge = { drawRemarkBadge(colors) }) {
+        drawRampWedge(colors)
     }
 
 /**
@@ -94,7 +111,25 @@ public fun mapRemarkSignImage(sizePx: Int, colors: MapColors): Bitmap =
         drawCircle(color = colors.tusz, radius = EXCLAMATION_DOT_RADIUS, center = dot)
     }
 
-private fun squareSign(sizePx: Int, fill: Color, colors: MapColors, pictogram: DrawScope.() -> Unit): Bitmap {
+private fun DrawScope.drawRampWedge(colors: MapColors) {
+    drawPath(path = parse(RAMP_WEDGE), color = colors.papier)
+}
+
+private fun DrawScope.drawRemarkBadge(colors: MapColors) {
+    val center = Offset(x = BADGE_X, y = BADGE_Y)
+    drawCircle(color = colors.papier, radius = BADGE_RADIUS, center = center)
+    drawCircle(color = colors.tusz, radius = BADGE_RADIUS, center = center, style = Stroke(BADGE_OUTLINE))
+    drawPath(path = parse(BADGE_BAR), color = colors.tusz, style = Stroke(BADGE_BAR_STROKE))
+    drawCircle(color = colors.tusz, radius = BADGE_DOT_RADIUS, center = Offset(x = BADGE_X, y = BADGE_DOT_Y))
+}
+
+private fun squareSign(
+    sizePx: Int,
+    fill: Color,
+    colors: MapColors,
+    badge: DrawScope.() -> Unit = {},
+    pictogram: DrawScope.() -> Unit,
+): Bitmap {
     val end = SQUARE_START + SQUARE_SIDE
     val square =
         RoundRect(
@@ -111,6 +146,7 @@ private fun squareSign(sizePx: Int, fill: Color, colors: MapColors, pictogram: D
                 translate(left = -PICTOGRAM_START, top = -PICTOGRAM_START) { pictogram() }
             }
         }
+        badge()
     }
 }
 

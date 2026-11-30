@@ -23,6 +23,7 @@ import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.path.PathRemark
+import io.github.dostepnykampus.feature.map.path.titleRes
 import io.github.dostepnykampus.feature.map.plan.chosenSign
 import io.github.dostepnykampus.feature.map.plan.roomAt
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -97,8 +98,7 @@ private fun SignSheetState.overlay(
 @Composable
 private fun SignSheetState.chosenRemark(remarks: List<PathRemark>): SelectedSign? {
     val remark = remarks.firstOrNull { it.id == remarkId } ?: return null
-    val label = stringResource(R.string.mapa_uwaga_na_sciezce)
-    return SelectedSign(id = remark.id, location = remark.location, label = label)
+    return SelectedSign(id = remark.id, location = remark.location, label = stringResource(remark.titleRes()))
 }
 
 private fun SignSheetState.signTouch(
