@@ -177,14 +177,14 @@ private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose:
     }
 }
 
-/** Komunikat po odmowie decyzji przez serwer; formularz pod nim zostaje. Wymagania: BR-11, BR-14 */
 @Composable
 private fun RefusedDecision(notice: CheckNotice?) {
     val (title, message) =
         when (notice) {
             CheckNotice.TAKEN_BY_OTHER -> R.string.sprawdzenie_u_innego to R.string.sprawdzenie_u_innego_wroc
             CheckNotice.DECISION_REFUSED -> R.string.sprawdzenie_nie_przyjal to R.string.sprawdzenie_nie_przyjal_sprawdz
-            else -> return
+            CheckNotice.REASON_MISSING, CheckNotice.TYPE_MISSING, CheckNotice.CHANGED, CheckNotice.OFFLINE -> return
+            null -> return
         }
     StaffResultMessage(title = stringResource(title), message = stringResource(message), isAnnounced = false)
 }

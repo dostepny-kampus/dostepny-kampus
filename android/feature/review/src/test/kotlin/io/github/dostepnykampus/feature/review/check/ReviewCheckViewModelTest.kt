@@ -226,7 +226,8 @@ class ReviewCheckViewModelTest {
         }
 
     /**
-     * Odmowa decyzji 403 i 400 zostawia formularz ze zgłoszeniem i daje komunikat; 500 to nadal błąd serwera.
+     * Zakaz (403) i zła treść (400) przy zapisie zostawiają formularz ze zgłoszeniem i dają komunikat; błąd 5xx to
+     * nadal błąd serwera.
      *
      * Wymagania: BR-11, BR-14
      */
