@@ -18,6 +18,7 @@ import io.github.dostepnykampus.core.network.inspection.InspectionProgressApi
 import io.github.dostepnykampus.core.network.inspection.MarkerChangesApi
 import io.github.dostepnykampus.core.network.invitation.InvitationsApi
 import io.github.dostepnykampus.core.network.review.ReviewApi
+import io.github.dostepnykampus.core.network.speech.SpeechApi
 import io.github.dostepnykampus.core.network.submission.SubmissionsApi
 import io.github.dostepnykampus.core.network.sync.SyncPullApi
 import kotlinx.serialization.json.Json
@@ -99,6 +100,12 @@ public object NetworkModule {
     @Singleton
     public fun reviewApi(http: OkHttpClient, json: Json): ReviewApi =
         ReviewApi(http = http, json = json, baseUrl = BuildConfig.API_BASE_URL)
+
+    /** Rozpoznawanie mowy z nagrania; ten sam adres co [buildingsApi]. */
+    @Provides
+    @Singleton
+    public fun speechApi(http: OkHttpClient, json: Json): SpeechApi =
+        SpeechApi(http = http, json = json, baseUrl = BuildConfig.API_BASE_URL)
 
     /** Zaproszenia Koordynatora; ten sam adres co [buildingsApi]. */
     @Provides
