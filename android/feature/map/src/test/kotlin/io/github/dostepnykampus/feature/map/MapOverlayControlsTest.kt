@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
@@ -201,6 +202,24 @@ class MapOverlayControlsTest {
         val window = compose.onRoot().getUnclippedBoundsInRoot()
         val selected = compose.onNodeWithContentDescription("0").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue("Parter nad kartą sali", selected.bottom <= window.bottom - cover)
+    }
+
+    /**
+     * Wiersz: V1 w oknie 800 × 360 dp przy czcionce 200%: wybrane piętro w kolumnie pięter ma cel co najmniej 48 dp,
+     *   każde piętro da się przewinąć do widoku, a przyciski mapy nie nachodzą na przycisk terenu.
+     *
+     * Wymagania: NFR-20, NFR-22, NFR-53, US16.1
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun keepsFloorChoiceInLowWindow() {
+        compose.setContent { Overlay() }
+        val selected = compose.onNodeWithContentDescription("0").assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue("wybrane piętro z celem 48 dp: $selected", selected.bottom - selected.top >= TOUCH)
+        FLOORS.forEach { compose.onNodeWithContentDescription(it).performScrollTo().assertIsDisplayed() }
+        assertNoOverlap()
+        compose.onRoot().captureRoboImage()
     }
 
     private fun changeArea(name: String) {
