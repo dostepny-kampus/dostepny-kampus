@@ -6,11 +6,8 @@
 package io.github.dostepnykampus.feature.review.queue
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,8 +17,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
@@ -85,7 +84,7 @@ fun ReviewQueueContent(
     modifier: Modifier = Modifier,
     decided: ReviewDecision? = null,
 ) {
-    ListScreenFrame(title = stringResource(R.string.kolejka_naglowek), onBack = onBack, modifier = modifier) {
+    CardListScreenFrame(title = stringResource(R.string.kolejka_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
             ReviewQueueUiState.Loading -> LoadingMessage(stringResource(R.string.kolejka_wczytujemy))
             is ReviewQueueUiState.Ready -> Queue(state = state, decided = decided, onOpen = onOpen, onClaim = onClaim)
@@ -96,6 +95,10 @@ fun ReviewQueueContent(
     }
 }
 
+private const val DECISION_KEY = "decyzja"
+private const val REFUSAL_KEY = "odmowa"
+private const val EMPTY_KEY = "pusta"
+
 @Composable
 private fun Queue(
     state: ReviewQueueUiState.Ready,
@@ -103,10 +106,10 @@ private fun Queue(
     onOpen: (String) -> Unit,
     onClaim: (String) -> Unit,
 ) {
-    LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        decided?.let { decision -> item { DecisionMessage(decision) } }
+    CardGrid(spacing = Odstepy.m) {
+        decided?.let { decision -> cardSection(key = DECISION_KEY) { DecisionMessage(decision) } }
         state.refusal?.let { refusal ->
-            item {
+            cardSection(key = REFUSAL_KEY) {
                 StaffResultMessage(
                     title = stringResource(refusal.titleRes()),
                     message = stringResource(refusal.messageRes()),
@@ -116,7 +119,9 @@ private fun Queue(
         }
         section(R.string.kolejka_wziete, state.mine) { mine -> QueueCard(mine, isMine = true) { onOpen(mine.id) } }
         if (state.waiting.isEmpty()) {
-            item { Text(stringResource(R.string.kolejka_pusta), style = MaterialTheme.typography.bodyLarge) }
+            cardSection(key = EMPTY_KEY) {
+                Text(stringResource(R.string.kolejka_pusta), style = MaterialTheme.typography.bodyLarge)
+            }
         } else {
             section(R.string.kolejka_do_sprawdzenia, state.waiting) { waiting ->
                 QueueCard(waiting, isMine = false) { onClaim(waiting.id) }
@@ -153,13 +158,13 @@ private fun DecisionMessage(decision: ReviewDecision) {
     FocusedResult(result = decision, isNew = true) { StaffResultMessage(stringResource(title), isAnnounced = false) }
 }
 
-private fun LazyListScope.section(
+private fun LazyStaggeredGridScope.section(
     @StringRes title: Int,
     submissions: List<Submission>,
     card: @Composable (Submission) -> Unit,
 ) {
     if (submissions.isEmpty()) return
-    item {
+    cardSection(key = title) {
         SectionTitle(stringResource(title))
     }
     items(submissions, key = { it.id }) { card(it) }
