@@ -36,6 +36,7 @@ import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.camera.MapCamera
@@ -102,17 +103,17 @@ internal fun MapControls(camera: () -> MapCamera, onCameraChange: (MapCamera) ->
     Column(modifier.padding(Odstepy.s)) {
         Row {
             Spacer(Modifier.size(CeleDotyku.minimum))
-            MapButton(R.string.mapa_przesun_w_gore, MapControlIcons.Up) { move(PanDirection.UP) }
+            MapButton(R.string.mapa_przesun_w_gore, ChevronIcons.Up) { move(PanDirection.UP) }
             MapButton(R.string.mapa_powieksz, MapControlIcons.Plus) { onCameraChange(camera().zoomedIn()) }
         }
         Row {
-            MapButton(R.string.mapa_przesun_w_lewo, MapControlIcons.Left) { move(PanDirection.LEFT) }
+            MapButton(R.string.mapa_przesun_w_lewo, ChevronIcons.Left) { move(PanDirection.LEFT) }
             Spacer(Modifier.size(CeleDotyku.minimum))
-            MapButton(R.string.mapa_przesun_w_prawo, MapControlIcons.Right) { move(PanDirection.RIGHT) }
+            MapButton(R.string.mapa_przesun_w_prawo, ChevronIcons.Right) { move(PanDirection.RIGHT) }
         }
         Row {
             Spacer(Modifier.size(CeleDotyku.minimum))
-            MapButton(R.string.mapa_przesun_w_dol, MapControlIcons.Down) { move(PanDirection.DOWN) }
+            MapButton(R.string.mapa_przesun_w_dol, ChevronIcons.Down) { move(PanDirection.DOWN) }
             MapButton(R.string.mapa_pomniejsz, MapControlIcons.Minus) { onCameraChange(camera().zoomedOut()) }
         }
     }
@@ -149,14 +150,10 @@ internal fun MapButton(name: Int, icon: ImageVector, isActive: Boolean = false, 
 }
 
 /**
- * Ikony mapy: szewrony, plus, minus, znak wyboru, znak terenu, lista legendy i budynek z Material Icons,
+ * Ikony mapy: plus, minus, znak wyboru, znak terenu, lista legendy i budynek z Material Icons,
  * siatka 24 × 24.
  */
 internal object MapControlIcons {
-    val Up: ImageVector = pathIcon("M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z")
-    val Down: ImageVector = pathIcon("M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z")
-    val Left: ImageVector = pathIcon("M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z")
-    val Right: ImageVector = pathIcon("M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z")
     val Plus: ImageVector = pathIcon("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
     val Minus: ImageVector = pathIcon("M19 13H5v-2h14v2z")
     val Check: ImageVector = pathIcon("M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z")

@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.designsystem.map
@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -24,25 +26,37 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 
 /**
  * Opcja wyboru piętra.
@@ -76,8 +90,9 @@ public enum class FloorPickerLayout {
  * Wspólny wybór piętra na V4 i C2. TalkBack czyta grupę jako wybór jednej opcji, a każdą opcję
  * z rolą przycisku opcji i stanem „wybrane”. Wybraną opcję widać po obwódce [Obramowania.wybrane]
  * i znaku ✓, nie po samym kolorze. Cel dotyku ma co najmniej [CeleDotyku.minimum], a w liście
- * [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna pokazuje krótkie napisy w kółkach, a TalkBack czyta
- * pełne; gdy się nie mieści, przewija się pod napisem „Piętro”, a wybrane piętro wraca w pole widzenia.
+ * [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna pokazuje krótkie napisy, wybrane w kółku, a TalkBack
+ * czyta pełne; gdy się nie mieści, przewija się pod napisem „Piętro” i linią, przy
+ * krawędzi z ukrytymi piętrami stoi szewron bez semantyki, a wybrane piętro wraca w pole widzenia poza strzałką.
  *
  * Wymagania: US4.5, US7.2, NFR-18, NFR-21, NFR-17, NFR-20, US16.1
  *
@@ -157,19 +172,57 @@ private fun FloorColumn(
                 modifier = Modifier.padding(Odstepy.xs).semantics { heading() },
                 style = MaterialTheme.typography.labelLarge,
             )
-            Column(
-                modifier =
-                    Modifier
-                        .weight(weight = 1f, fill = false)
-                        .verticalScroll(rememberScrollState())
-                        .selectableGroup(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                options.items.forEach { option ->
-                    FloorCircle(option = option, isSelected = option.key == selectedKey, onSelect = onSelect)
-                }
+            HorizontalDivider(modifier = Modifier.width(CeleDotyku.minimum), color = colors.outlineVariant)
+            FloorCircles(
+                options = options,
+                selectedKey = selectedKey,
+                onSelect = onSelect,
+                modifier = Modifier.weight(weight = 1f, fill = false),
+            )
+        }
+    }
+}
+
+@Composable
+private fun FloorCircles(
+    options: FloorOptions,
+    selectedKey: String?,
+    onSelect: (FloorOption) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scroll = rememberScrollState()
+    Box(modifier) {
+        Column(
+            modifier = Modifier.verticalScroll(scroll).selectableGroup().padding(vertical = Odstepy.xs),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
+        ) {
+            options.items.forEach { option ->
+                FloorCircle(option = option, isSelected = option.key == selectedKey, onSelect = onSelect)
             }
         }
+        if (scroll.canScrollBackward) ScrollArrow(isUp = true, modifier = Modifier.align(Alignment.TopCenter))
+        if (scroll.canScrollForward) ScrollArrow(isUp = false, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun ScrollArrow(isUp: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier =
+            modifier
+                .size(width = CeleDotyku.minimum, height = ArrowHeight)
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                .testTag(if (isUp) FLOORS_ABOVE_TAG else FLOORS_BELOW_TAG)
+                .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = if (isUp) ChevronIcons.Up else ChevronIcons.Down,
+            contentDescription = null,
+            modifier = Modifier.size(ArrowHeight),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -177,7 +230,14 @@ private fun FloorColumn(
 private fun FloorCircle(option: FloorOption, isSelected: Boolean, onSelect: (FloorOption) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shown = remember { BringIntoViewRequester() }
-    LaunchedEffect(isSelected) { if (isSelected) shown.bringIntoView() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val margin = with(LocalDensity.current) { ArrowHeight.toPx() }
+    LaunchedEffect(isSelected, size) {
+        if (isSelected && size != IntSize.Zero) {
+            val around = Rect(left = 0f, top = -margin, right = size.width.toFloat(), bottom = size.height + margin)
+            shown.bringIntoView(around)
+        }
+    }
     val mark =
         if (isSelected) {
             Modifier
@@ -190,6 +250,7 @@ private fun FloorCircle(option: FloorOption, isSelected: Boolean, onSelect: (Flo
         modifier =
             Modifier
                 .bringIntoViewRequester(shown)
+                .onSizeChanged { size = it }
                 .sizeIn(minWidth = CeleDotyku.minimum, minHeight = CeleDotyku.minimum)
                 .clip(CircleShape)
                 .then(mark)
@@ -240,3 +301,11 @@ private fun FloorChoice(
 }
 
 private const val CHECK = "✓"
+
+private val ArrowHeight = 20.dp
+
+/** Znacznik strzałki „wyżej są piętra” w kolumnie pięter. */
+internal const val FLOORS_ABOVE_TAG: String = "pietra-wyzej"
+
+/** Znacznik strzałki „niżej są piętra” w kolumnie pięter. */
+internal const val FLOORS_BELOW_TAG: String = "pietra-nizej"

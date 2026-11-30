@@ -33,9 +33,9 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
 /**
  * Tryb po kolei karty [room]: „Krok N z M” z powrotem do listy, pasek postępu, sam bieżący krok drogi do sali
@@ -76,10 +76,10 @@ internal fun RoomStepByStep(room: OpenRoom, onDetails: ((RoomStepDetail) -> Unit
             val button = Modifier.weight(1f).heightIn(min = CeleDotyku.przycisk)
             PrimaryAction(onClick = { room.onStep(index + 1) }, modifier = button, enabled = card.hasNext) {
                 Text(stringResource(R.string.mapa_sala_krok_dalej))
-                Icon(imageVector = MapControlIcons.Right, contentDescription = null)
+                Icon(imageVector = ChevronIcons.Right, contentDescription = null)
             }
             OutlinedAction(onClick = { room.onStep(index - 1) }, modifier = button, enabled = card.hasPrevious) {
-                Icon(imageVector = MapControlIcons.Left, contentDescription = null)
+                Icon(imageVector = ChevronIcons.Left, contentDescription = null)
                 Text(stringResource(R.string.mapa_sala_krok_wstecz))
             }
         }
