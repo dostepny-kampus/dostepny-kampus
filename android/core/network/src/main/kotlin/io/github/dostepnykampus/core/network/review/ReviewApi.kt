@@ -148,5 +148,13 @@ public class ReviewApi(private val http: OkHttpClient, private val json: Json, b
 
 private const val MISSING_PHOTOS = "urn:dostepny-kampus:brak-zdjecia"
 
-private fun claimRefusal(body: String): ReviewClaim =
+/**
+ * Powód odmowy wzięcia zgłoszenia (409) z typu problemu w treści odpowiedzi.
+ *
+ * Wymagania: BR-11, BR-7, BR-8
+ *
+ * @param body treść odpowiedzi 409
+ * @return [ReviewClaim.PhotosMissing], gdy serwer nie ma jeszcze zdjęć; inaczej [ReviewClaim.Taken]
+ */
+internal fun claimRefusal(body: String): ReviewClaim =
     if (problemTypeOf(body) == MISSING_PHOTOS) ReviewClaim.PhotosMissing else ReviewClaim.Taken
