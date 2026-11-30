@@ -20,8 +20,9 @@ import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
 import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selection
-import io.github.dostepnykampus.feature.map.path.ShownRemarks
-import io.github.dostepnykampus.feature.map.path.byId
+import io.github.dostepnykampus.feature.map.path.PathSigns
+import io.github.dostepnykampus.feature.map.path.ramp
+import io.github.dostepnykampus.feature.map.path.remark
 import io.github.dostepnykampus.feature.map.plan.chosenSign
 import io.github.dostepnykampus.feature.map.plan.roomAt
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -53,11 +54,11 @@ internal fun CampusMapView.SceneMap(
 ) {
     val sheet = open.sheet
     val pinned = sheet.signs.rememberPinnedEntrance(open.catalog, scene.selection.entrance)
-    val remark = sheet.signs.chosenRemark(open.remarks)
+    val pathSign = sheet.signs.chosenPathSign(open.remarks)
     val mark = sheet.signs.overlay(base = scene.selection, plan = plan.shown, room = room, pin = pinned)
     Show(
         data = scene.data,
-        selection = mark.copy(barrierCaption = open.barriers.caption(sheet.signs.barrierId), pathRemark = remark),
+        selection = mark.copy(barrierCaption = open.barriers.caption(sheet.signs.barrierId), pathSign = pathSign),
         move = move,
         inset = state.inset,
         frame = state.frame,
@@ -92,10 +93,12 @@ private fun SignSheetState.overlay(
 }
 
 @Composable
-private fun SignSheetState.chosenRemark(remarks: ShownRemarks): SelectedSign? {
-    val remark = remarks.byId(remarkId) ?: return null
-    val label = stringResource(R.string.mapa_uwaga_na_sciezce)
-    return SelectedSign(id = remark.id, location = remark.location, label = label)
+private fun SignSheetState.chosenPathSign(signs: PathSigns): SelectedSign? {
+    val remark = signs.remark(remarkId)
+    val ramp = signs.ramp(rampId)
+    val label = stringResource(if (ramp != null) R.string.mapa_pochylnia else R.string.mapa_uwaga_na_sciezce)
+    return remark?.let { SelectedSign(id = it.id, location = it.location, label = label) }
+        ?: ramp?.let { SelectedSign(id = it.id, location = it.location, label = label) }
 }
 
 private fun SignSheetState.signTouch(
@@ -114,7 +117,7 @@ private fun SignSheetState.signTouch(
                 if (room != null && step != null) room.onStep(step)
             }
 
-            TouchSign.BARRIER, TouchSign.ENTRANCE, TouchSign.PLAN, TouchSign.REMARK -> {
+            TouchSign.BARRIER, TouchSign.ENTRANCE, TouchSign.PLAN, TouchSign.REMARK, TouchSign.RAMP -> {
                 room?.run { onClose() }
                 open(sign, id)
                 dismiss()

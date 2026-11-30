@@ -45,7 +45,7 @@ class PlanSignPinStyleTest {
     @Test
     fun pinsChosenRemark() {
         val remark = SelectedSign(id = "s-1", location = point, label = "Uwaga na ścieżce")
-        val look = selectionLook(data, data.selection().copy(pathRemark = remark))
+        val look = selectionLook(data, data.selection().copy(pathSign = remark))
         assertEquals(TIP to "Uwaga na ścieżce", chosenPin(look), "pinezka i podpis znaku uwagi")
         val below = expression("literal", numbers(0.0, RAMP_SIGN_DP / 2 + 2))
         assertEquals(below, captionOffset(look), "podpis pod znakiem uwagi")

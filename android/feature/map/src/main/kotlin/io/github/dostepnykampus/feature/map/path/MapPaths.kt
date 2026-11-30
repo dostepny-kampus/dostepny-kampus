@@ -33,7 +33,7 @@ fun CampusMapData.withPaths(network: PathNetwork, blocked: Set<String> = emptySe
             Feature(LineString(path.line.map { point -> point.toPosition() }), properties)
         }
     val ramps = network.ramps.map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
-    val remarks = network.remarks().map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
+    val remarks = network.signs().remarks.map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
     return copy(
         paths = featureCollection(paths),
         ramps = featureCollection(ramps),

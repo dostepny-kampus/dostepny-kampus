@@ -356,8 +356,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy widzi arkusz „Uwaga na ścieżce” z treścią „Na ścieżkę wystaje krzak.”
     Oraz pod treścią widzi „Źródło: Politechnika Wrocławska”
 
-  # @do-zrobienia #4734: pochylnia nie jest jeszcze celem dotyku.
-  @US1.4 @NFR-17 @aplikacja @do-zrobienia
+  @US1.4 @NFR-17 @aplikacja
   Scenariusz: Dotknięcie pochylni pokazuje uwagę odcinka, na którym leży
     Zakładając, że odcinek ścieżki dostosowanej ma w danych PWr uwagę „Brak przestrzeni manewrowej”
     Oraz na tym odcinku leży pochylnia

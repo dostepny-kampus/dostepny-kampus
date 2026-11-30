@@ -18,11 +18,12 @@ import io.github.dostepnykampus.core.geo.halfwayAlong
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
 import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.campusMapData
-import io.github.dostepnykampus.feature.map.path.ShownRemarks
+import io.github.dostepnykampus.feature.map.path.PathSigns
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -35,8 +36,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Dotknięcie znaku „Uwaga na ścieżce” i czynność jego węzła TalkBack otwierają arkusz uwagi, na widoku zastępczym
- * mapy.
+ * Dotknięcie znaku „Uwaga na ścieżce” albo pochylni i czynność węzła TalkBack otwierają arkusz znaku, na widoku
+ * zastępczym mapy.
  *
  * Wymagania: US1.4, NFR-17, NFR-18, NFR-53
  */
@@ -97,8 +98,42 @@ class MapRemarkTouchTest {
         compose.onNodeWithContentDescription("Zaznaczona uwaga na ścieżce: Na ścieżkę wystaje krzak.").assertExists()
     }
 
-    private fun start() {
-        val network = PathNetwork(paths = listOf(PATH), ramps = emptyList())
+    /**
+     * Wiersz: V1, dotknięcie pochylni na odcinku z uwagą → arkusz „Pochylnia” z uwagą odcinka i pinezka z podpisem
+     *   „Pochylnia”; odcinek nie ma osobnego węzła uwagi.
+     * Scenariusz: przegladanie-mapy.feature: Dotknięcie pochylni pokazuje uwagę odcinka, na którym leży
+     *
+     * Wymagania: US1.4, NFR-17, NFR-21
+     */
+    @Test
+    fun opensRampSheetWithPathRemark() {
+        start(ramps = listOf(RAMP))
+        compose.runOnIdle { map.touchSign(TouchSign.RAMP, RAMP.id) }
+
+        compose.onNodeWithText("Na ścieżkę wystaje krzak.").assertExists()
+        val marked = SelectedSign(id = RAMP.id, location = RAMP.location, label = "Pochylnia")
+        compose.runOnIdle { assertEquals("pinezka z podpisem na pochylni", marked, map.remark) }
+        compose.onNodeWithContentDescription("Uwaga na ścieżce", substring = true).assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: V1 z TalkBack, węzeł „Pochylnia, uwaga: …” otwiera arkusz pochylni, a potem czyta się jako zaznaczony.
+     *
+     * Wymagania: US1.4, NFR-18, NFR-19
+     */
+    @Test
+    fun opensRampSheetFromTalkBackNode() {
+        start(ramps = listOf(RAMP))
+        compose
+            .onNodeWithContentDescription("Pochylnia, uwaga: Na ścieżkę wystaje krzak.")
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        compose.onNodeWithText("Źródło: Politechnika Wrocławska").assertExists()
+        compose.onNodeWithContentDescription("Zaznaczona pochylnia, uwaga: Na ścieżkę wystaje krzak.").assertExists()
+    }
+
+    private fun start(ramps: List<Ramp> = emptyList()) {
+        val network = PathNetwork(paths = listOf(PATH), ramps = ramps)
         val viewModel =
             CampusMapViewModel(
                 repository = unitSquareCatalog("C-13"),
@@ -121,7 +156,7 @@ class MapRemarkTouchTest {
             }
         }
         val ui = viewModel.uiState
-        compose.waitUntil { ui.value.pathRemarks != ShownRemarks() }
+        compose.waitUntil { ui.value.pathSigns != PathSigns() }
         compose.waitForIdle()
     }
 
@@ -132,5 +167,8 @@ class MapRemarkTouchTest {
                 line = listOf(GeoPoint(longitude = 0.2, latitude = 0.2), GeoPoint(longitude = 0.4, latitude = 0.2)),
                 remarks = "Na ścieżkę wystaje krzak",
             )
+
+        /** Pochylnia na linii odcinka [PATH]. */
+        val RAMP = Ramp(id = "p-1", location = GeoPoint(longitude = 0.3, latitude = 0.2))
     }
 }

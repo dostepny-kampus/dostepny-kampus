@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,7 +32,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Arkusz uwagi odcinka ścieżki dostosowanej z danych PWr. Wymagania: US1.4, NFR-40, NFR-53 */
+/** Arkusze uwagi odcinka ścieżki dostosowanej i pochylni z danych PWr. Wymagania: US1.4, NFR-40, NFR-53 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -73,6 +74,28 @@ class PathRemarkSheetTest {
         show(REMARK)
 
         compose.onNodeWithText("Zgłoś", substring = true).assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: pochylnia z dwiema uwagami odcinków → nagłówek „Pochylnia” z fokusem, każda uwaga osobnym zdaniem.
+     * Scenariusz: przegladanie-mapy.feature: Dotknięcie pochylni pokazuje uwagę odcinka, na którym leży
+     */
+    @Test
+    fun showsRampRemarksAsParagraphs() {
+        showRamp(listOf("brak przestrzeni manewrowej", REMARK))
+
+        compose.onNodeWithText("Pochylnia").assertIsFocused()
+        compose.onNodeWithText("Brak przestrzeni manewrowej.").assertExists()
+        compose.onNodeWithText("Na ścieżkę wystaje krzak.").assertExists()
+        compose.onNodeWithText("Źródło: Politechnika Wrocławska").assertExists()
+    }
+
+    /** Wiersz: pochylnia bez uwag → zdanie o braku szczegółów w danych PWr. Wymagania: US1.4 */
+    @Test
+    fun saysRampHasNoDetails() {
+        showRamp(emptyList())
+
+        compose.onNodeWithText("Dane PWr nie podają szczegółów tej pochylni.").assertExists()
     }
 
     /** Wiersz: przy czcionce 200% arkusz mieści nagłówek i treść. Wymagania: NFR-20 */
@@ -123,8 +146,16 @@ class PathRemarkSheetTest {
         }
     }
 
+    private fun showRamp(remarks: List<String>) {
+        val ramp = RampNote(id = "p-1", location = POINT, remarks = remarks)
+        compose.setContent {
+            DostepnyKampusTheme { RampSheet(ramp = ramp, exits = SheetExits(onClose = {})) }
+        }
+    }
+
     private companion object {
         const val REMARK = "Na ścieżkę wystaje krzak"
+        val POINT = GeoPoint(longitude = 17.1, latitude = 51.1)
 
         /** Tło jak ląd mapy pod arkuszem, tak jak w zrzutach arkuszy znaków planu. */
         val MAP_LAND = Color(0xFFBEE3F2)

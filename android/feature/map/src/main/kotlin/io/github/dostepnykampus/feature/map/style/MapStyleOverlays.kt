@@ -67,8 +67,8 @@ private fun labelledPoint(location: GeoPoint, label: String): JsonObject {
 }
 
 /**
- * Zaznaczony punkt z [selection] i odpowiadający mu podpis: wejście, znak planu, znak uwagi na ścieżce albo bariera.
- * Podpis znaku planu i znaku uwagi stoi pod znakiem. Wymagania: US3.3, US1.5, US16.1, US1.4
+ * Zaznaczony punkt z [selection] i odpowiadający mu podpis: wejście, znak planu, znak uwagi na ścieżce, pochylnia
+ * albo bariera. Podpis znaku planu, znaku uwagi i pochylni stoi pod znakiem. Wymagania: US3.3, US1.5, US16.1, US1.4
  */
 internal fun CampusMapData.chosenPoint(selection: MapSelection): ChosenPoint {
     val point =
@@ -76,7 +76,7 @@ internal fun CampusMapData.chosenPoint(selection: MapSelection): ChosenPoint {
             ?: selection.planSign?.let { sign ->
                 ChosenPoint(labelledPoint(sign.location, sign.label), captionGap = PLAN_CAPTION_OFFSET_DP)
             }
-            ?: selection.pathRemark?.let { sign ->
+            ?: selection.pathSign?.let { sign ->
                 ChosenPoint(labelledPoint(sign.location, sign.label), captionGap = REMARK_CAPTION_OFFSET_DP)
             }
             ?: barrierPoint(selection)

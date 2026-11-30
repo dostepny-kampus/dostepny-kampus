@@ -693,5 +693,4 @@ internal fun selectionImages(selection: MapSelection, images: MapImages): Map<St
         labelSize = images.labelSize,
     )
 
-private fun MapSelection.pointLabel(): String? =
-    entrance?.label ?: planSign?.label ?: pathRemark?.label ?: barrierCaption
+private fun MapSelection.pointLabel(): String? = entrance?.label ?: planSign?.label ?: pathSign?.label ?: barrierCaption
