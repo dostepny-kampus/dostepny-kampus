@@ -59,6 +59,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Shared staff states: offline, server error, no permission | `StaffProblemMessage` |
 | Offline line and pill | `OfflineLine`, `OfflinePill` |
 | Floor choice on V4 and C2 | `FloorPicker` |
+| Choice of one option in a group (radio card) | `choice/ChoiceOption` |
 | Severity choice and barrier type field | `marking/SeverityChoice`, `marking/BarrierTypeField` |
 | Expanded or collapsed state of a button that reveals content, for TalkBack | `expand/expandStateDescription` |
 | Keyboard focus ring (`primary`, 3 dp, 2 dp off the edge) on every element that can take keyboard focus, in its shape | `focus/focusRing` |

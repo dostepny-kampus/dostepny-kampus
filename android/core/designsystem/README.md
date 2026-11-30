@@ -19,6 +19,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.expand` — stan rozwinięcia przycisku, który rozwija treść pod sobą, dla TalkBack.
 - `core.designsystem.step` — wskaźnik kroków: napis „Krok N z M” i pasek odcinków z postępem dla TalkBack.
 - `core.designsystem.focus` — wskaźnik fokusu klawiatury: ramka wokół elementu z fokusem.
+- `core.designsystem.choice` — karta wyboru jednej opcji z grupy.
 
 ## API
 
