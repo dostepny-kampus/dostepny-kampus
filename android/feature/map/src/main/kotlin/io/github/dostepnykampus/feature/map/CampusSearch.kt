@@ -60,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -209,17 +210,41 @@ private fun SearchHeader(
     onListChange: (Boolean) -> Unit,
 ) {
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-    Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
+    val fit = currentLayoutFit()
+    val title = stringResource(R.string.mapa_kampusu)
+    val named = if (fit.isShortWindow) Modifier.semantics { paneTitle = title } else Modifier
+    Surface(Modifier.fillMaxWidth().then(named), color = MaterialTheme.colorScheme.surface) {
         Column {
             Column(
-                Modifier.windowInsetsPadding(insets).padding(horizontal = Odstepy.m, vertical = Odstepy.s),
+                Modifier
+                    .windowInsetsPadding(insets)
+                    .padding(horizontal = Odstepy.m, vertical = if (fit.isShortWindow) Odstepy.xs else Odstepy.s),
                 verticalArrangement = Arrangement.spacedBy(Odstepy.s),
             ) {
-                TitleRow(isList, onListChange)
-                SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                if (fit.isShortWindow) {
+                    FieldRow(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) {
+                        SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                    }
+                } else {
+                    TitleRow(isList, onListChange)
+                    SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
         }
+    }
+}
+
+@Composable
+private fun FieldRow(
+    isList: Boolean,
+    hasIcon: Boolean,
+    onListChange: (Boolean) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+        Box(Modifier.weight(1f)) { content() }
+        ViewButton(isList = isList, hasIcon = hasIcon, onListChange = onListChange)
     }
 }
 
@@ -323,7 +348,8 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
 
 @Composable
 private fun FieldWithHint(isEmpty: Boolean, style: TextStyle, content: @Composable () -> Unit) {
-    val isWrapped = isEmpty && currentLayoutFit().isLargeText
+    val fit = currentLayoutFit()
+    val isWrapped = isEmpty && fit.isLargeText && !fit.isShortWindow
     Box(contentAlignment = Alignment.CenterStart, propagateMinConstraints = true) {
         Text(
             text = stringResource(R.string.mapa_szukaj_podpowiedz),
