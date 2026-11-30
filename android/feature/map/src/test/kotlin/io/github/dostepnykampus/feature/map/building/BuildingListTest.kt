@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.geo.building.searchBuildings
@@ -72,6 +74,34 @@ class BuildingListTest {
         val building = compose.onNodeWithContentDescription("Budynek testowy, Budynek T-16").getUnclippedBoundsInRoot()
         assertTrue(first.getUnclippedBoundsInRoot().bottom <= building.top)
         assertTrue(building.bottom <= second.getUnclippedBoundsInRoot().top)
+    }
+
+    /**
+     * Wiersz: V1, lista otwiera się od początku także wtedy, gdy tereny przychodzą po budynkach: nagłówek pierwszego
+     *   terenu stoi w całości w liście, a nie nad jej górną krawędzią.
+     *
+     * Wymagania: US1.1, US1.8, NFR-19
+     */
+    @Test
+    fun startsAtTopWhenAreasArrive() {
+        val shown = mutableStateOf(AreaOrder(emptyList()))
+        compose.setContent {
+            DostepnyKampusTheme {
+                BuildingList(
+                    catalog = catalog,
+                    query = "",
+                    search = BuildingSearch(),
+                    areas = shown.value,
+                    onBuildingClick = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        shown.value = areas
+
+        val heading = compose.onNodeWithContentDescription("Wittigowo, 2 budynki").getUnclippedBoundsInRoot()
+        assertTrue("nagłówek nad górną krawędzią listy: ${heading.top}", heading.top >= 0.dp)
     }
 
     /**
