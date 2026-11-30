@@ -17,6 +17,7 @@ import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.feature.capture.mine.MySubmissionsActions
 import io.github.dostepnykampus.feature.capture.mine.MySubmissionsContent
 import io.github.dostepnykampus.feature.capture.mine.MySubmissionsViewModel
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -28,6 +29,7 @@ internal fun offlineOwnList(store: SubmissionStore): MySubmissionsViewModel {
         history = OwnSubmissions { flowOf(list) },
         statuses = OwnStatuses { StatusRefresh.OFFLINE },
         networkStatus = { flowOf(false) },
+        syncStatus = { emptyFlow() },
     )
 }
 

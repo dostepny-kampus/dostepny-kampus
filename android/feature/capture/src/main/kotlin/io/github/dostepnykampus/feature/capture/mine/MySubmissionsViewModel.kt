@@ -16,14 +16,19 @@ import io.github.dostepnykampus.core.data.submission.own.OwnSubmissions
 import io.github.dostepnykampus.core.data.submission.own.RefusalReason
 import io.github.dostepnykampus.core.data.submission.own.SendState
 import io.github.dostepnykampus.core.data.submission.own.StatusRefresh
+import io.github.dostepnykampus.core.data.submission.sync.SyncStatusSource
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -104,17 +109,21 @@ sealed interface MySubmissionsUiState {
      * @property list zgłoszenia
      * @property check sprawdzanie statusów z serwera
      * @property isOnline czy telefon ma połączenie z internetem
+     * @property lastSyncedAt chwila ostatniej pełnej wysyłki kolejki do linii „Bez internetu”; `null` przed pierwszą
      */
     data class Ready(
         val list: MySubmissions,
         val check: StatusCheck = StatusCheck.DONE,
         val isOnline: Boolean = true,
+        val lastSyncedAt: Instant? = null,
     ) : MySubmissionsUiState
 }
 
 /**
  * C3 „Moje zgłoszenia”: własne zgłoszenia z historii w telefonie, więc lista działa bez sieci.
  * Przy otwarciu i na „Spróbuj ponownie” sprawdza statusy z serwera; brak sieci zostawia ostatnie statusy.
+ *
+ * Bez sieci nad listą stoi linia „Bez internetu · Ostatnia synchronizacja: …” z chwilą ostatniej pełnej wysyłki.
  *
  * Wymagania: US8.1, US9.1, NFR-5, US8.2
  */
@@ -125,13 +134,24 @@ class MySubmissionsViewModel
         history: OwnSubmissions,
         private val statuses: OwnStatuses,
         networkStatus: NetworkStatus,
+        syncStatus: SyncStatusSource,
     ) : ViewModel() {
         private val check = MutableStateFlow(StatusCheck.CHECKING)
 
         /** Lista od najnowszego; zmienia się po każdym zapisie, wysyłce z kolejki i sprawdzeniu statusów. */
         val state: StateFlow<MySubmissionsUiState> =
-            combine(history.observe(), check, networkStatus.isOnline()) { rows, current, online ->
-                MySubmissionsUiState.Ready(MySubmissions(rows.map { it.toItem() }), current, isOnline = online)
+            combine(
+                history.observe(),
+                check,
+                networkStatus.isOnline(),
+                syncStatus.lastSyncedAt(),
+            ) { rows, current, online, synced ->
+                MySubmissionsUiState.Ready(
+                    list = MySubmissions(rows.map { it.toItem() }),
+                    check = current,
+                    isOnline = online,
+                    lastSyncedAt = synced,
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MySubmissionsUiState.Loading)
 
         init {
@@ -150,6 +170,12 @@ class MySubmissionsViewModel
             }
         }
     }
+
+private fun SyncStatusSource.lastSyncedAt(): Flow<Instant?> =
+    status()
+        .map { it.lastSyncedAt }
+        .onStart { emit(null) }
+        .distinctUntilChanged()
 
 internal fun OwnSubmission.toItem(): OwnSubmissionItem =
     OwnSubmissionItem(

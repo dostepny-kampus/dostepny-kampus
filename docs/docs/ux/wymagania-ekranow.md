@@ -779,7 +779,7 @@ Dostępność: błąd walidacji jest tekstem przy polu i w podsumowaniu, a fokus
 | Zwykły | lista własnych zgłoszeń, najnowsze na górze (US8.1) |
 | Pusty | „Nie masz jeszcze zgłoszeń. Zmierz i zgłoś pierwszą barierę.” Przycisk „Zmierz i zgłoś barierę” do C1 (UC9 0a, PW-12) |
 | Ładowanie | lista z telefonu zostaje widoczna; obok napis „Sprawdzamy statusy…” |
-| Brak sieci | lista z telefonu ze statusami z dnia ostatniej synchronizacji; nowe zgłoszenia „W telefonie” (US9.1) |
+| Brak sieci | pod nagłówkiem linia „Bez internetu · Ostatnia synchronizacja: 12.11.2026, 10:42”, jak we wskaźniku braku sieci z wymagań wspólnych; przed pierwszą pełną wysyłką samo „Bez internetu”. Pod nią lista z telefonu ze statusami z dnia ostatniej synchronizacji; nowe zgłoszenia „W telefonie” (US9.1, NFR-10) |
 | Błąd | „Nie udało się sprawdzić statusów, ale zgłoszenia są bezpieczne w telefonie. Spróbuj ponownie za chwilę.” Przycisk „Spróbuj ponownie” (NFR-5, NFR-50, PW-10) |
 
 Dostępność: status jest słowem, a ikona go tylko wzmacnia (NFR-21). TalkBack czyta status przed typem bariery (NFR-18).

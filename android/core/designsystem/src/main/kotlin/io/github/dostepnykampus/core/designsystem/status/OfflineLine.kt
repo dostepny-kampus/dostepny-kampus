@@ -32,12 +32,14 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.time.campusDay
+import io.github.dostepnykampus.core.designsystem.time.campusMoment
 import java.time.Instant
 
 /**
  * Wskaźnik braku sieci: jedna linia z ikoną i napisem „Bez internetu” na całą szerokość, pod górą ekranu
  * (PW-4). Gdy ekran ma dane pobrane z serwera, linia ma dopisek „dane z …” z dniem
- * pobrania najstarszych z nich; przy samych danych z pakietu aplikacji daty nie ma. Linia
+ * pobrania najstarszych z nich; przy samych danych z pakietu aplikacji daty nie ma. Zbierający widzi zamiast tego
+ * „Ostatnia synchronizacja: …” z dniem i godziną ostatniej wysyłki, która doszła do końca kolejki. Linia
  * pojawia się sama, więc TalkBack czyta ją jako komunikat stanu
  * (WCAG 4.1.3).
  *
@@ -45,9 +47,10 @@ import java.time.Instant
  *
  * @param syncedAt chwila pobrania najstarszych danych z serwera na ekranie; `null` dla danych z pakietu aplikacji
  * @param modifier położenie linii wyznacza wołający
+ * @param lastSyncedAt chwila ostatniej pełnej wysyłki kolejki Zbierającego; gdy jest, zastępuje „dane z …”
  */
 @Composable
-public fun OfflineLine(syncedAt: Instant?, modifier: Modifier = Modifier) {
+public fun OfflineLine(syncedAt: Instant?, modifier: Modifier = Modifier, lastSyncedAt: Instant? = null) {
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     Surface(
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
@@ -62,11 +65,7 @@ public fun OfflineLine(syncedAt: Instant?, modifier: Modifier = Modifier) {
             ) {
                 Icon(NoInternetIcon, contentDescription = null)
                 Text(
-                    text =
-                        syncedAt?.let { synced ->
-                            val day = campusDay(synced)
-                            stringResource(R.string.bez_internetu_dane_z, day)
-                        } ?: stringResource(R.string.bez_internetu),
+                    text = offlineText(syncedAt = syncedAt, lastSyncedAt = lastSyncedAt),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = Typografia.wyroznienieWaga,
                 )
@@ -75,3 +74,11 @@ public fun OfflineLine(syncedAt: Instant?, modifier: Modifier = Modifier) {
         }
     }
 }
+
+@Composable
+private fun offlineText(syncedAt: Instant?, lastSyncedAt: Instant?): String =
+    when {
+        lastSyncedAt != null -> stringResource(R.string.bez_internetu_synchronizacja, campusMoment(lastSyncedAt))
+        syncedAt != null -> stringResource(R.string.bez_internetu_dane_z, campusDay(syncedAt))
+        else -> stringResource(R.string.bez_internetu)
+    }
