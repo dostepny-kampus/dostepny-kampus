@@ -65,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
@@ -115,6 +116,7 @@ private val ClearIcon =
  * @param onBarHeight wysokość w pikselach wiersza tytułu, pola i wiersza bez internetu, bez wyników: tę część mapy
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
  * @param searchFocus fokus pola widziany przez mapę i listę
+ * @param barriers bariery do kart listy budynków; `null`, gdy telefon nie ma jeszcze danych o barierach
  */
 @Composable
 internal fun CampusSearch(
@@ -131,6 +133,7 @@ internal fun CampusSearch(
     onRoomClick: (FoundRoom) -> Unit = {},
     onBarHeight: (Int) -> Unit = {},
     searchFocus: SearchFocus? = null,
+    barriers: List<AcceptedBarrier>? = null,
 ) {
     val field = rememberTextFieldState()
     val query = field.text.toString()
@@ -180,6 +183,7 @@ internal fun CampusSearch(
                 search = search,
                 onBuildingClick = choose,
                 modifier = Modifier.weight(1f).readableWidth().releasesSearchOnBlankTap(searchFocus),
+                barriers = barriers,
             )
         }
     }

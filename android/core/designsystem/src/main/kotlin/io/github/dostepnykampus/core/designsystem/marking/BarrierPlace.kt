@@ -40,9 +40,29 @@ public fun barrierPlace(
             name == null -> stringResource(R.string.miejsce_budynek, symbol)
             else -> stringResource(R.string.miejsce_budynek_z_nazwa, symbol, name)
         }
-    val inside = listOfNotNull(entrance, floor?.let { floorText(it, floorNumberFormat) })
-    return if (inside.isEmpty()) where else where + " · " + inside.joinToString(separator = ", ")
+    return barrierPlaceInside(entrance, floor, floorNumberFormat)?.let { inside -> "$where · $inside" } ?: where
 }
+
+/**
+ * Miejsce bariery w budynku słowami, bez budynku: „Wejście Cesarskie, parter”.
+ *
+ * Wymagania: US1.5, US2.5
+ *
+ * @param entrance nazwa wejścia; `null`, gdy zgłoszenie go nie wskazuje
+ * @param floor piętro zgłoszenia; `null`, gdy zgłoszenie go nie wskazuje
+ * @param floorNumberFormat format zawierający numer piętra innego niż parter
+ * @return `null`, gdy zgłoszenie nie wskazuje ani wejścia, ani piętra
+ */
+@Composable
+@ReadOnlyComposable
+public fun barrierPlaceInside(
+    entrance: String?,
+    floor: SubmissionFloor?,
+    @StringRes floorNumberFormat: Int = R.string.miejsce_pietro,
+): String? =
+    listOfNotNull(entrance, floor?.let { floorText(it, floorNumberFormat) })
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(separator = ", ")
 
 /**
  * Piętro zgłoszenia słowami: „parter” albo „piętro 2”, z dopiskiem „półpiętro”.

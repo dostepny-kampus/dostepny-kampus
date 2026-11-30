@@ -249,6 +249,7 @@ fun CampusMapScreen(
                     onRoomClick = onRoomClick,
                     onBarHeight = { headerHeight = it },
                     searchFocus = search,
+                    barriers = state.barriers.takeIf { state.hasBarrierData },
                     modifier = Modifier.searchBarArea(isList = isList, barExit = barExit) { barHeight = it },
                 )
             }
