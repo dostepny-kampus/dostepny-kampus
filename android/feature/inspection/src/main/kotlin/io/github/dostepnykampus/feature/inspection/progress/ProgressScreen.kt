@@ -7,9 +7,7 @@ package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,8 +16,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
@@ -63,7 +63,11 @@ fun ProgressContent(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListScreenFrame(title = stringResource(R.string.postep_naglowek), onBack = actions.onBack, modifier = modifier) {
+    CardListScreenFrame(
+        title = stringResource(R.string.postep_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+    ) {
         when (state) {
             ProgressUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
             is ProgressUiState.Ready -> BuildingList(state = state, onOpen = actions.onOpen, onRefresh = onRefresh)
@@ -74,10 +78,14 @@ fun ProgressContent(
     }
 }
 
+private const val TOP_KEY = "gora"
+
 @Composable
 private fun BuildingList(state: ProgressUiState.Ready, onOpen: (String) -> Unit, onRefresh: () -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        item { ReadLine(readAt = state.readAt, isRefreshing = state.isRefreshing, onRefresh = onRefresh) }
+    CardGrid(spacing = Odstepy.m) {
+        cardSection(key = TOP_KEY) {
+            ReadLine(readAt = state.readAt, isRefreshing = state.isRefreshing, onRefresh = onRefresh)
+        }
         items(state.buildings, key = { it.buildingSymbol }) { building ->
             BuildingCard(
                 building = building,

@@ -568,6 +568,14 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 | --- | --- | --- |
 | [![Stan z 15.11.2026, 10:30 i przycisk Odśwież pod datą. L-2 Nieobejrzany i C-18 Obejrzany z ikoną. W kartach liczby zgłoszeń oraz Otwórz ze strzałką w prawo](obrazy/m-k1-postep-inwentaryzacji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny.webp) | [![Lista postępu budynków podstawowych w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp) | [![Lista postępu budynków podstawowych przy czcionce 200%, z liczbami zgłoszeń w kartach](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp) |
 
+### K1 w poziomie: lista budynków
+
+`p-k1-postep-inwentaryzacji` · [wymagania](../wymagania-ekranow.md#niskie-okno): US11.1, NFR-19, NFR-51
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Postęp inwentaryzacji w poziomie: Stan z 30.10.2026, 10:42 i Odśwież na całą szerokość, karty budynków w dwóch kolumnach: po lewej L-2 i C-13, po prawej D-20, C-18 i H-14](obrazy/p-k1-postep-inwentaryzacji-jasny.webp){: width="400" loading="lazy" }](obrazy/p-k1-postep-inwentaryzacji-jasny.webp) | [![Ten sam ekran w poziomie w motywie ciemnym](obrazy/p-k1-postep-inwentaryzacji-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-k1-postep-inwentaryzacji-ciemny.webp) | [![Ten sam ekran w poziomie przy czcionce 200%: karty w jednej kolumnie na całą szerokość](obrazy/p-k1-postep-inwentaryzacji-jasny-200.webp){: width="400" loading="lazy" }](obrazy/p-k1-postep-inwentaryzacji-jasny-200.webp) |
+
 ### K1: budynek szczegółowy A-1
 
 `m-k1-postep-inwentaryzacji-a1` · [makieta low-fi](../makiety/weryfikacja-koordynacja.md#k1-postep-inwentaryzacji) · odwołania: US11.1, US11.2, US11.4, BR-21, BR-24, PW-3
