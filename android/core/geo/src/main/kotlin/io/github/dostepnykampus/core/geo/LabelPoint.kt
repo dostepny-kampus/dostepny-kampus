@@ -7,18 +7,12 @@ package io.github.dostepnykampus.core.geo
 
 import io.github.dostepnykampus.core.model.GeoArea
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.core.model.GeoPolygon
 import org.locationtech.jts.algorithm.construct.MaximumInscribedCircle
-import org.locationtech.jts.geom.Coordinate
-import org.locationtech.jts.geom.GeometryFactory
-import org.locationtech.jts.geom.Polygon
 import org.maplibre.spatialk.turf.measurement.area
 import org.maplibre.spatialk.units.International
 import kotlin.math.cos
 
 private const val LABEL_TOLERANCE_DEGREES = 1.0 / 111_195.0
-
-private val FACTORY = GeometryFactory()
 
 /**
  * Punkt podpisu konturu [area]: środek największego koła wpisanego w największą część konturu („pole of
@@ -33,13 +27,6 @@ public fun labelPoint(area: GeoArea): GeoPoint {
     val polygon = area.parts().maxBy { part -> part.toGeometry().area().toDouble(International.SquareMeters) }
     val outer = polygon.rings.first()
     val scale = cos(Math.toRadians(outer.sumOf(GeoPoint::latitude) / outer.size))
-    val center = MaximumInscribedCircle.getCenter(polygon.toFlat(scale), LABEL_TOLERANCE_DEGREES).coordinate
+    val center = MaximumInscribedCircle.getCenter(polygon.toJts(scale), LABEL_TOLERANCE_DEGREES).coordinate
     return GeoPoint(longitude = center.x / scale, latitude = center.y)
 }
-
-private fun GeoPolygon.toFlat(scale: Double): Polygon {
-    val flat = rings.map { ring -> FACTORY.createLinearRing(ring.map { it.toFlat(scale) }.toTypedArray()) }
-    return FACTORY.createPolygon(flat.first(), flat.drop(1).toTypedArray())
-}
-
-private fun GeoPoint.toFlat(scale: Double): Coordinate = Coordinate(longitude * scale, latitude)

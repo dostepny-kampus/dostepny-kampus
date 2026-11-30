@@ -11,7 +11,12 @@ import io.github.dostepnykampus.core.model.building.Building
 import kotlin.math.abs
 import kotlin.math.cos
 
-/** Największa odległość między budynkami jednego terenu w metrach na ziemi. Wymagania: BR-G5 */
+/**
+ * Największa odległość w metrach na ziemi od budynku do najbliższego innego budynku jego terenu; skrajne budynki
+ * terenu mogą leżeć dalej od siebie.
+ *
+ * Wymagania: BR-G5
+ */
 internal const val AREA_LINK_METERS = 600.0
 private const val MIN_METERS_PER_DEGREE = 110_000.0
 
@@ -40,8 +45,8 @@ public data class CampusArea(val name: String, val buildings: List<Building>) {
 
 /**
  * Tereny PWr z budynków katalogu, bez sieci. Do jednego terenu należą budynki, z których
- * każdy leży najwyżej [AREA_LINK_METERS] od innego budynku tego terenu. Odległość liczymy od wierzchołków konturu
- * jednego budynku do krawędzi konturu drugiego.
+ * każdy leży najwyżej [AREA_LINK_METERS] od innego budynku tego terenu. Kontury, które się przecinają albo jeden
+ * zawiera drugi, leżą 0 m od siebie; inne mierzymy od wierzchołków konturu jednego budynku do krawędzi drugiego.
  *
  * Wymagania: BR-G5, US1.6, NFR-4
  *
@@ -50,8 +55,10 @@ public data class CampusArea(val name: String, val buildings: List<Building>) {
  */
 public fun campusAreas(buildings: List<Building>): List<CampusArea> {
     val boxes = buildings.map { it.outline.box() }
+    val shapes = buildings.map { it.outline.toJts() }
     val isNear = { one: Int, other: Int ->
-        boxes[one].gapMeters(boxes[other]) <= AREA_LINK_METERS && buildings[one].isNear(buildings[other])
+        boxes[one].gapMeters(boxes[other]) <= AREA_LINK_METERS &&
+            (shapes[one].intersects(shapes[other]) || buildings[one].isNear(buildings[other]))
     }
     val left = buildings.indices.toMutableList()
     val areas = mutableListOf<CampusArea>()
