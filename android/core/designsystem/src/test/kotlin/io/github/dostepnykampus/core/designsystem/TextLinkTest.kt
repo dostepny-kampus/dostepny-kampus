@@ -30,7 +30,7 @@ class TextLinkTest {
     val compose = createComposeRule()
 
     @Test
-    fun linkInSentenceIsUnderlinedPrimaryWithTextWeight() {
+    fun underlinesLinkInSentence() {
         var styles: TextLinkStyles? = null
         var primary = Color.Unspecified
         compose.setContent {
