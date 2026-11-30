@@ -29,6 +29,10 @@
             android:authorities="${applicationId}.androidx-startup"
             android:exported="false"
             tools:node="merge">
+            <!-- WorkManager na żądanie (Configuration.Provider w aplikacji), nie na wątku głównym przy starcie. -->
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                tools:node="remove" />
             <meta-data
                 android:name="io.github.dostepnykampus.app.SubmissionSyncInitializer"
                 android:value="androidx.startup" />
