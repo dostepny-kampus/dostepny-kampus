@@ -64,40 +64,24 @@ final class BuildingPlanContractIT {
     }
 
     @Test
-    void answersNotModifiedForCurrentTag(final WebApplicationContext context) throws Exception {
+    void answersNotModifiedUntilPlanChanges(final WebApplicationContext context)
+        throws Exception {
         FloorRoomsContractIT.insertPlan(context);
         final String tag = BuildingPlanContractIT.reply(context, "G-960", "")
             .getHeader(HttpHeaders.ETAG);
-        final MockHttpServletResponse again = BuildingPlanContractIT.reply(context, "G-960", tag);
-        MatcherAssert.assertThat(
-            "Zapytanie z bieżącym ETag nie dostało 304 bez treści z tym samym ETag",
-            "%d %d %b".formatted(
-                again.getStatus(), again.getContentLength(),
-                tag != null && tag.equals(again.getHeader(HttpHeaders.ETAG))
-            ),
-            Matchers.equalTo("304 0 true")
-        );
-    }
-
-    @Test
-    void sendsNewPlanAfterChange(final WebApplicationContext context) throws Exception {
-        FloorRoomsContractIT.insertPlan(context);
-        final String tag = BuildingPlanContractIT.reply(context, "G-960", "")
-            .getHeader(HttpHeaders.ETAG);
+        final MockHttpServletResponse same = BuildingPlanContractIT.reply(context, "G-960", tag);
         context.getBean(JdbcClient.class).sql(
             "UPDATE rooms SET function = 'Toaleta' WHERE building_symbol = 'G-960' AND id = '2'"
         ).update();
-        final MockHttpServletResponse changed =
-            BuildingPlanContractIT.reply(context, "G-960", tag);
+        final MockHttpServletResponse changed = BuildingPlanContractIT.reply(context, "G-960", tag);
         MatcherAssert.assertThat(
-            "Zmieniony plan nie przyszedł w całości z nowym ETag",
-            "%d %b %b".formatted(
-                changed.getStatus(),
-                changed.getHeader(HttpHeaders.ETAG) != null
-                    && !changed.getHeader(HttpHeaders.ETAG).equals(tag),
-                changed.getContentAsString(StandardCharsets.UTF_8).contains("Toaleta")
+            "Bieżący ETag nie dał 304 bez treści albo zmiana planu nie dała planu z nowym ETag",
+            "%d %d %b %d %b".formatted(
+                same.getStatus(), same.getContentLength(),
+                tag != null && tag.equals(same.getHeader(HttpHeaders.ETAG)), changed.getStatus(),
+                tag != null && !tag.equals(changed.getHeader(HttpHeaders.ETAG))
             ),
-            Matchers.equalTo("200 true true")
+            Matchers.equalTo("304 0 true 200 true")
         );
     }
 

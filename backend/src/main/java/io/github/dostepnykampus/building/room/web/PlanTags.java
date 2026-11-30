@@ -24,13 +24,20 @@ import org.springframework.web.util.pattern.PathPatternParser;
 public final class PlanTags extends ShallowEtagHeaderFilter {
 
     /**
-     * Ścieżka operacji getBuildingPlan.
+     * Wzorzec ścieżki operacji getBuildingPlan.
      */
     private static final PathPattern PLAN =
         PathPatternParser.defaultInstance.parse("/buildings/{symbol}/plan");
 
+    /**
+     * Filtr znaczników planu budynku.
+     */
+    public PlanTags() {
+        super();
+    }
+
     @Override
-    protected boolean shouldNotFilter(final HttpServletRequest request) {
+    public boolean shouldNotFilter(final HttpServletRequest request) {
         return !PlanTags.PLAN.matches(
             PathContainer.parsePath(
                 request.getRequestURI().substring(request.getContextPath().length())
