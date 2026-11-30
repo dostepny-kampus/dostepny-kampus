@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
+import io.github.dostepnykampus.feature.map.CampusMapUiState
 import io.github.dostepnykampus.feature.map.CampusSearch
 import io.github.dostepnykampus.feature.map.area.AreaOrder
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
@@ -134,11 +135,12 @@ class RoomResultsTest {
         var search by remember { mutableStateOf(BuildingSearch()) }
         DostepnyKampusTheme {
             CampusSearch(
-                catalog = BuildingCatalog(buildings = emptyList(), entrances = emptyList(), attribution = ""),
-                search = search,
+                ui =
+                    CampusMapUiState(
+                        catalog = BuildingCatalog(buildings = emptyList(), entrances = emptyList(), attribution = ""),
+                        search = search,
+                    ),
                 onSearch = { query -> search = searchFor(query) },
-                isOnline = true,
-                syncedAt = null,
                 isList = false,
                 areas = AreaOrder(emptyList()),
                 onListChange = {},

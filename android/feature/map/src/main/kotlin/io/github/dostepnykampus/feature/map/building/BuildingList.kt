@@ -31,17 +31,22 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
+import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.area.AreaOrder
 import io.github.dostepnykampus.feature.map.area.buildingsWord
+import io.github.dostepnykampus.feature.map.barrier.ChosenBarrier
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
+import io.github.dostepnykampus.feature.map.barrier.ListedBarriers
 import io.github.dostepnykampus.feature.map.campus.MapArea
 
 /**
  * Lista budynków V1 podzielona nagłówkami terenów z liczbą budynków, np. „Wittigowo · 9”. W terenie budynki stoją w
  * kolejności katalogu, a wpisany symbol [query] zawęża listę; teren bez pasującego budynku nie ma nagłówka. Nagłówek
- * jest nagłówkiem dla TalkBack, który czyta „Wittigowo, 9 budynków”. Bez danych mapy lista nie ma nagłówków.
+ * jest nagłówkiem dla TalkBack, który czyta „Wittigowo, 9 budynków”. Bez danych mapy lista nie ma nagłówków. Karta
+ * budynku pokazuje jego bariery z [barriers] z nazwą wejścia z [catalog].
  *
- * Wymagania: US1.8, NFR-19, NFR-18, NFR-11
+ * Wymagania: US1.8, NFR-19, NFR-18, NFR-11, US2.5, US2.7
  *
  * @param catalog katalog budynków; `null`, dopóki się wczytuje
  * @param query tekst z pola symbolu
@@ -49,6 +54,8 @@ import io.github.dostepnykampus.feature.map.campus.MapArea
  * @param areas tereny w kolejności nagłówków
  * @param onBuildingClick symbol budynku wybranego na liście
  * @param modifier wymiary listy
+ * @param barriers bariery ze zgłoszeń przyjętych; `null`, gdy telefon nie ma jeszcze danych o barierach, i wtedy karty
+ *   nie mówią nic o barierach
  */
 @Composable
 internal fun BuildingList(
@@ -58,12 +65,15 @@ internal fun BuildingList(
     areas: AreaOrder,
     onBuildingClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    barriers: KnownBarriers? = null,
 ) {
     val buildings = if (query.isBlank()) catalog?.buildings.orEmpty() else search.foundFor(query).orEmpty()
     val groups =
         remember(buildings, areas) {
             areas.areas.associateWith { area -> buildings.filter { it.symbol in area.symbols } }
         }
+    val entrances = catalog?.entrances.orEmpty()
+    val listed = remember(barriers, entrances) { barriers?.byBuilding(entrances) }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val scroll = rememberSaveable(areas.areas.isEmpty(), saver = LazyListState.Saver) { LazyListState() }
     LazyColumn(
@@ -73,20 +83,33 @@ internal fun BuildingList(
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
         items(buildings - groups.values.flatten().toSet(), key = Building::symbol) { building ->
-            BuildingChoice(building) { onBuildingClick(building.symbol) }
+            val shown = listed?.forBuilding(building.symbol)
+            BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
         }
         groups
             .filterValues { it.isNotEmpty() }
             .forEach { (area, inArea) ->
                 item(key = AREA_KEY + area.name) { AreaHeading(area) }
                 items(inArea, key = Building::symbol) { building ->
-                    BuildingChoice(building) { onBuildingClick(building.symbol) }
+                    val shown = listed?.forBuilding(building.symbol)
+                    BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
                 }
             }
     }
 }
 
 private const val AREA_KEY = "teren:"
+
+private fun KnownBarriers.byBuilding(entrances: List<Entrance>): Map<String?, List<ChosenBarrier>> {
+    val names = entrances.associate { it.id to it.name }
+    return barriers.groupBy(
+        keySelector = { it.buildingSymbol },
+        valueTransform = { ChosenBarrier(it, building = null, entrance = names[it.entranceId]) },
+    )
+}
+
+private fun Map<String?, List<ChosenBarrier>>.forBuilding(symbol: String): ListedBarriers =
+    ListedBarriers(get(symbol).orEmpty())
 
 @Composable
 private fun AreaHeading(area: MapArea, modifier: Modifier = Modifier) {

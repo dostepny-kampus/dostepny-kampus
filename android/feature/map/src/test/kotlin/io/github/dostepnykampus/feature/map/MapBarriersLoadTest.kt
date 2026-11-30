@@ -6,8 +6,10 @@
 package io.github.dostepnykampus.feature.map
 
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
+import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.submission.Severity
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,8 +23,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 /** Bariery ze zgłoszeń przyjętych w danych mapy V1, na podróbkach źródeł. Wymagania: US1.3, NFR-10 */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -76,6 +80,35 @@ class MapBarriersLoadTest {
             online.value = false
             online.value = true
             assertEquals(0, viewModel.barrierCount())
+        }
+
+    /**
+     * Wiersz: V1, bez danych o barierach w telefonie karty listy nic o barierach nie mówią: pusta lista ze źródła bez
+     * odpowiedzi serwera i bez kopii to nie „brak zgłoszeń przyjętych”.
+     *
+     * Wymagania: US2.7, NFR-10
+     */
+    @Test
+    fun hasNoBarrierDataWithoutSource() =
+        runTest(UnconfinedTestDispatcher()) {
+            answers += emptyList<AcceptedBarrier>()
+
+            assertNull(started().uiState.value.knownBarriers)
+        }
+
+    /** Wiersz: V1, bariery z serwera albo z kopii to dane o barierach także przy pustej liście. Wymagania: US2.4 */
+    @Test
+    fun hasBarrierDataFromServer() =
+        runTest(UnconfinedTestDispatcher()) {
+            val synced =
+                object : AcceptedBarriers {
+                    override suspend fun barriers(): List<AcceptedBarrier> = emptyList()
+
+                    override fun syncedAt(): Instant = Instant.parse("2026-11-30T10:00:00Z")
+                }
+            val viewModel = mapWithServer(online = online, server = NO_SERVER.copy(barriers = synced))
+
+            assertEquals(KnownBarriers(emptyList()), viewModel.uiState.value.knownBarriers)
         }
 
     private fun TestScope.shownBarriers(): Int = started().barrierCount()
