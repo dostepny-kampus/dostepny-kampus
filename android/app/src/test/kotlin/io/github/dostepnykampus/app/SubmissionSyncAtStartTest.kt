@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.app
@@ -8,6 +8,7 @@ package io.github.dostepnykampus.app
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.startup.InitializationProvider
+import androidx.work.Configuration
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -20,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.util.concurrent.Executor
 
 /**
  * Start aplikacji planuje wysyłkę kolejki zgłoszeń z poprzedniego procesu. `SYNC_WORK` to nazwa zadania
@@ -44,7 +46,7 @@ class SubmissionSyncAtStartTest {
     /** Wiersz: start aplikacji planuje wysyłkę, która czeka na internet. Wymagania: NFR-6 */
     @Test
     fun waitsForNetworkAtStart() {
-        SubmissionSyncInitializer().create(app)
+        SubmissionSyncInitializer(DIRECT).create(app)
         val work = syncWork().single()
         assertEquals(WorkInfo.State.ENQUEUED, work.state)
         assertEquals(NetworkType.CONNECTED, work.constraints.requiredNetworkType)
@@ -53,8 +55,8 @@ class SubmissionSyncAtStartTest {
     /** Wiersz: drugi start w tym samym oknie nie dubluje zadania. Wymagania: NFR-6 */
     @Test
     fun keepsOneWorkOnSecondStart() {
-        SubmissionSyncInitializer().create(app)
-        SubmissionSyncInitializer().create(app)
+        SubmissionSyncInitializer(DIRECT).create(app)
+        SubmissionSyncInitializer(DIRECT).create(app)
         assertEquals(1, syncWork().size)
     }
 
@@ -72,6 +74,34 @@ class SubmissionSyncAtStartTest {
         val states = syncWork().map { it.state }.toSet()
         assertEquals(2, syncWork().size)
         assertEquals(setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED), states)
+    }
+
+    /**
+     * Wiersz: inicjalizator nie planuje wysyłki na wątku, który go woła (przy starcie: wątek główny); robi to dopiero
+     * zadanie oddane wykonawcy w tle. Wymagania: NFR-6, NFR-10
+     */
+    @Test
+    fun schedulesOutsideCallingThread() {
+        val handed = mutableListOf<Runnable>()
+        SubmissionSyncInitializer { handed += it }.create(app)
+        val before = syncWork().size
+        handed.forEach(Runnable::run)
+        assertEquals(listOf(0, 1), listOf(before, syncWork().size))
+    }
+
+    /**
+     * Wiersz: WorkManager startuje na żądanie z konfiguracji aplikacji, a nie z `androidx.startup` na wątku głównym.
+     * Wymagania: NFR-10
+     */
+    @Test
+    fun startsWorkManagerOnDemand() {
+        val provider =
+            app.packageManager.getProviderInfo(
+                ComponentName(app, InitializationProvider::class.java),
+                PackageManager.GET_META_DATA,
+            )
+        val onDemand = listOf(provider.metaData.containsKey(WORK_MANAGER_INITIALIZER), app is Configuration.Provider)
+        assertEquals(listOf(false, true), onDemand)
     }
 
     /** Wiersz: inicjalizator jest w manifeście, więc system woła go przy starcie procesu. Wymagania: NFR-6 */
@@ -93,3 +123,5 @@ class SubmissionSyncAtStartTest {
 }
 
 private const val SYNC_WORK = "wysylka-zgloszen"
+private const val WORK_MANAGER_INITIALIZER = "androidx.work.WorkManagerInitializer"
+private val DIRECT = Executor { it.run() }
