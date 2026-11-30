@@ -30,8 +30,8 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
 /**
  * Opis piętra z funkcji [functions]: od najczęstszej, z liczbą w nawiasie przy kilku, kolejne od małej litery,
@@ -90,7 +90,7 @@ private fun FloorRow(described: FloorDescription, onShowPlan: () -> Unit) {
         ) {
             Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             if (isExpandable) {
-                Icon(if (isExpanded) MapControlIcons.Up else MapControlIcons.Down, contentDescription = null)
+                Icon(if (isExpanded) ChevronIcons.Up else ChevronIcons.Down, contentDescription = null)
             }
         }
         if (isExpanded) {

@@ -37,10 +37,10 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.entrance.floorWord
-import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
 /** Wiersze drogi [card] i odsyłacze do szczegółów. Wymagania: US18.2, US18.3 */
 @Composable
@@ -201,7 +201,7 @@ private fun LargeStepRow(
 
 @Composable
 private fun StepChevron() {
-    Icon(imageVector = MapControlIcons.Right, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    Icon(imageVector = ChevronIcons.Right, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
@@ -248,6 +248,6 @@ private fun rowTap(
 internal fun DetailLink(detail: RoomStepDetail, onClick: (RoomStepDetail) -> Unit) {
     TextAction(onClick = { onClick(detail) }, modifier = Modifier.padding(start = Odstepy.s)) {
         Text(stringResource(detail.title))
-        Icon(imageVector = MapControlIcons.Right, contentDescription = null)
+        Icon(imageVector = ChevronIcons.Right, contentDescription = null)
     }
 }

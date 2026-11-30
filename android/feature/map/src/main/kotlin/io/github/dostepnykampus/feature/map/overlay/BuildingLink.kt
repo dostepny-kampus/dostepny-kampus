@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
 
@@ -81,7 +82,7 @@ private fun LinkLine(text: String) {
             style = MaterialTheme.typography.titleMedium,
             fontWeight = Typografia.wyroznienieWaga,
         )
-        LinkIcon(MapControlIcons.Right)
+        LinkIcon(ChevronIcons.Right)
     }
 }
 

@@ -1,19 +1,24 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.designsystem.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -25,6 +30,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+private val ShortColumn = 170.dp
 
 /** Wspólny wybór piętra: rola wyboru jednej opcji, stan „wybrane” i cel dotyku. Wymagania: NFR-17, NFR-18, NFR-20 */
 @RunWith(RobolectricTestRunner::class)
@@ -95,6 +102,32 @@ class FloorPickerTest {
         val bounds = parter.getUnclippedBoundsInRoot()
         assertTrue("Piętro w kolumnie ma mieć co najmniej 48 dp", bounds.bottom - bounds.top >= 48.dp)
         compose.onNodeWithText("Piętro").assertExists()
+    }
+
+    /**
+     * Kolumna niższa niż jej piętra: wybrane najniższe piętro jest w całości widoczne, strzałka u góry mówi, że wyżej
+     * są piętra, a strzałki u dołu nie ma. Wymagania: US16.1, NFR-20
+     */
+    @Test
+    fun marksHiddenFloorsInShortColumn() {
+        val floors = (3 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
+        compose.setContent {
+            DostepnyKampusTheme {
+                Box(Modifier.height(ShortColumn)) {
+                    FloorPicker(
+                        options = FloorOptions(floors),
+                        selectedKey = "p-1",
+                        onSelect = {},
+                        layout = FloorPickerLayout.COLUMN,
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Piętro -1").assertIsDisplayed()
+        compose.onNodeWithTag(FLOORS_ABOVE_TAG).assertExists()
+        compose.onNodeWithTag(FLOORS_BELOW_TAG).assertDoesNotExist()
     }
 
     /** Czcionka 200 %: napisy rosną, a cel dotyku zostaje co najmniej 48 dp. Wymagania: NFR-20 */
