@@ -45,10 +45,12 @@ class SignInScreenTest {
         assertEquals("otwarte logowanie", listOf("SIGN_IN", "REGISTER"), events)
     }
 
-    /** Wejście z „Konto”: bez zdania o trzech krokach; „Nie teraz” wraca do mapy. */
+    /** Wejście z „Konto”: zdanie o koncie bez zgłaszania i bez trzech kroków; „Nie teraz” wraca do mapy. */
     @Test
     fun leavesWithNotNow() {
         show(SignInUiState(), isForReport = false)
+        compose.onNodeWithText("Zaloguj się, aby zgłaszać bariery i pracować w swojej roli.").assertIsDisplayed()
+        compose.onNodeWithText("Aby zgłosić barierę, potrzebne jest konto.").assertDoesNotExist()
         compose.onNodeWithText(THREE_STEPS).assertDoesNotExist()
         compose.onNodeWithText("Nie teraz").performClick()
         assertEquals("powrót do mapy", listOf("leave"), events)

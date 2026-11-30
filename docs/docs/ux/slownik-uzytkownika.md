@@ -302,7 +302,8 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 
 | Ekran i stan | Komunikat | Przyciski | Zmiana |
 | --- | --- | --- | --- |
-| L1, zwykły | „Aby zgłosić barierę, potrzebne jest konto. Konto chroni mapę przed fałszywymi informacjami.” | „Zaloguj się”, „Załóż konto”, „Nie teraz” | PW-5 |
+| L1, zwykły z V4 | „Aby zgłosić barierę, potrzebne jest konto. Konto chroni mapę przed fałszywymi informacjami.” | „Zaloguj się”, „Załóż konto”, „Nie teraz” | PW-5 |
+| L1, zwykły z „Konto” | „Zaloguj się, aby zgłaszać bariery i pracować w swojej roli. Konto chroni mapę przed fałszywymi informacjami.” | „Zaloguj się”, „Załóż konto”, „Nie teraz” | PW-5 |
 | L1, wejście z V4 | „Po zalogowaniu od razu zrobisz zdjęcie. Całość to 3 krótkie kroki.” | jak wyżej | PW-5 |
 | L1, brak sieci | „Logowanie wymaga internetu. Mapa i opisy budynków działają bez niego.” | „Wróć do mapy” | PW-4 |
 | L1, błąd | „Logowanie się nie udało albo zostało przerwane. Sprawdź internet i spróbuj ponownie.” | „Spróbuj ponownie”, „Nie teraz” | — |

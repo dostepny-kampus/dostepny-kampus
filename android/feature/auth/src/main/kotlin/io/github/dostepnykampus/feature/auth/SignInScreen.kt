@@ -128,7 +128,8 @@ private fun Message(state: SignInUiState, isForReport: Boolean, onLeave: () -> U
             }
 
             else -> {
-                SignInPanel(title = R.string.logowanie_potrzebne_konto, text = R.string.logowanie_konto_chroni)
+                val title = if (isForReport) R.string.logowanie_potrzebne_konto else R.string.logowanie_po_co_konto
+                SignInPanel(title = title, text = R.string.logowanie_konto_chroni)
                 if (isForReport) {
                     Text(
                         text = stringResource(R.string.logowanie_trzy_kroki),
