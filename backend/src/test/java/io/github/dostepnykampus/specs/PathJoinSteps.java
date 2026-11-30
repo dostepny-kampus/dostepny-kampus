@@ -110,8 +110,8 @@ public final class PathJoinSteps {
         final double north = this.nextRow();
         final double start = PathJoinSteps.EAST + 10.0 + PathJoinSteps.meters(gap);
         this.path(number, PathJoinSteps.EAST, north, PathJoinSteps.EAST + 10.0, north);
-        this.path(number + "-a", start, north, start + 10.0, north);
-        this.path(number + "-b", start, north, start + 10.0, north + 2.0);
+        this.path(number.concat("-a"), start, north, start + 10.0, north);
+        this.path(number.concat("-b"), start, north, start + 10.0, north + 2.0);
     }
 
     /**
@@ -252,7 +252,7 @@ public final class PathJoinSteps {
                 ), 4326)
             )
             """
-        ).param("id", "spec-" + number).param("west", west)
+        ).param("id", "spec-".concat(number)).param("west", west)
             .param("south", south).param("east", east).param("north", north).update();
     }
 
