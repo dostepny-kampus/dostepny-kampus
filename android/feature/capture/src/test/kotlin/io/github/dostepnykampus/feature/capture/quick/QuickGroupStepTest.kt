@@ -87,7 +87,11 @@ class QuickGroupStepTest {
     fun keepsGroupSelected() {
         compose.setContent { DostepnyKampusTheme { QuickGroupQuestion(selected = BarrierGroup.TOILETS, onGroup = {}) } }
         val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
-        compose.onNodeWithText("Toalety").assertTextEquals("Toalety").assertIsSelected().assert(radio)
+        compose
+            .onNodeWithText("Toalety")
+            .assertTextEquals("Toalety")
+            .assertIsSelected()
+            .assert(radio)
         compose.onNodeWithText("✓", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Coś innego").assertIsNotSelected()
         compose.onAllNodes(radio).assertCountEquals(BarrierGroup.entries.size)
