@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
@@ -43,7 +44,8 @@ import io.github.dostepnykampus.core.designsystem.layout.readableWidth
  *
  * @param modifier położenie i najwyższa wysokość arkusza na mapie
  * @param placement od dołu, z boku albo na cały ekran, z treścią poza paskami systemu
- * @param header nagłówek nad przewijaną treścią, który się z nią nie przewija; `null` bez takiego nagłówka
+ * @param header nagłówek nad przewijaną treścią, który się z nią nie przewija, a w niskim oknie chowa się jak w
+ *  [HidingHeader]; `null` bez takiego nagłówka
  * @param content treść arkusza
  */
 @Composable
@@ -68,14 +70,17 @@ internal fun MapSheet(
             },
         shadowElevation = if (placement == SheetPlacement.Full) 0.dp else Odstepy.s,
     ) {
-        Column(
-            when (placement) {
-                SheetPlacement.Bottom -> Modifier.readableWidth()
-                SheetPlacement.Side -> Modifier.windowInsetsPadding(SideSheetInsets)
-                SheetPlacement.Full -> Modifier.readableWidth().safeDrawingPadding()
+        HidingHeader(
+            header = {
+                header?.let { Box(Modifier.padding(start = Odstepy.m, top = Odstepy.m, end = Odstepy.m)) { it() } }
             },
+            modifier =
+                when (placement) {
+                    SheetPlacement.Bottom -> Modifier.readableWidth()
+                    SheetPlacement.Side -> Modifier.windowInsetsPadding(SideSheetInsets)
+                    SheetPlacement.Full -> Modifier.readableWidth().safeDrawingPadding()
+                },
         ) {
-            header?.let { Box(Modifier.padding(start = Odstepy.m, top = Odstepy.m, end = Odstepy.m)) { it() } }
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(Odstepy.m),
                 verticalArrangement = Arrangement.spacedBy(Odstepy.s),
