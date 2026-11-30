@@ -24,13 +24,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Usuwa z magazynu pliki zdjęć, których bieżący stan bazy już nie zna: spoza listy photoIds
- * zapisanej wersji zgłoszenia albo wszystkie, gdy zgłoszenia nie ma. Decyduje bieżący wiersz
- * czytany pod blokadą zgłoszenia, tą samą co zapis zdjęcia, a nie treść zdarzenia, więc
- * spóźnione porządki starej edycji nie usuną zdjęcia z nowszej. Działa po zatwierdzeniu
- * transakcji, we własnej; błąd magazynu przy jednym zgłoszeniu trafia do logu i nie zatrzymuje
- * pozostałych. Codzienne uzgadnianie całego magazynu ponawia porządki, których nie dokończył
- * błąd magazynu.
+ * Usuwa z magazynu pliki zdjęć, których bieżący stan bazy nie zna: spoza photoIds zgłoszenia
+ * albo wszystkie, gdy zgłoszenia nie ma. Decyduje wiersz czytany pod blokadą zgłoszenia (tą samą
+ * co zapis zdjęcia), nie treść zdarzenia, więc spóźnione porządki starej edycji nie usuną zdjęcia
+ * nowszej. Działa po zatwierdzeniu transakcji i codziennie dla całego magazynu; błąd magazynu
+ * przy jednym zgłoszeniu trafia do logu i nie zatrzymuje pozostałych.
  *
  * <p>Wymagania: BR-7, BR-8, NFR-29</p>
  *
@@ -100,7 +98,9 @@ public class OrphanPhotos {
         try {
             this.photos.submissions().forEach(this::tidy);
         } catch (final PhotoStorageException ex) {
-            OrphanPhotos.LOG.warn("Nie odczytano magazynu zdjęć do uzgodnienia z bazą", ex);
+            OrphanPhotos.LOG.warn(
+                "Uzgadnianie magazynu zdjęć z bazą przerwane: {}", ex.getMessage(), ex
+            );
         }
     }
 
