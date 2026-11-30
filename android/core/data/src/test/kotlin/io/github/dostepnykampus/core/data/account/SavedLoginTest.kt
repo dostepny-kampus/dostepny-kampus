@@ -93,7 +93,11 @@ class SavedLoginTest {
             assertEquals("konto po ponowieniu", Account.Guest, session.account.value)
         }
 
-    /** Odnowiony token budzi kolejkę jak zalogowanie, więc wysyłka czekająca po 401 rusza sama (BR-26). */
+    /**
+     * Odnowiony token budzi kolejkę jak zalogowanie, więc wysyłka czekająca po 401 rusza sama.
+     *
+     * Wymagania: BR-26
+     */
     @Test
     fun wakesQueueAfterRenewal() =
         runTest {
