@@ -42,7 +42,11 @@ class BlockedPathStyleTest {
      */
     @Test
     fun dashesBlockedPathInside() {
-        val ids = style.getValue("layers").jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content }
+        val ids =
+            style
+                .getValue("layers")
+                .jsonArray
+                .map { it.jsonObject.getValue("id").jsonPrimitive.content }
         assertEquals(ids.indexOf(PATH_INSIDE_LAYER) + 1, ids.indexOf(PATH_BLOCKED_LAYER), "kreski nad wnętrzem: $ids")
         val layer = style.layerById(PATH_BLOCKED_LAYER)
         assertEquals("\"$PATHS_SOURCE\"", layer.getValue("source").toString(), "źródło ścieżek")
@@ -62,7 +66,8 @@ class BlockedPathStyleTest {
     fun marksOnlyBlockedPathInSource() {
         val source = Json.parseToJsonElement(data.sourceTexts().getValue(PATHS_SOURCE)).jsonObject
         val properties = source.getValue("features").jsonArray.map { it.jsonObject.getValue("properties").jsonObject }
-        assertEquals(mapOf(BLOCKED to "true", FREE to "false"), properties.associate(::blockedOf))
+        val blocked = properties.associate(::blockedOf)
+        assertEquals(mapOf(BLOCKED to "true", FREE to "false"), blocked, "zablokowany tylko odcinek z Blokadą")
     }
 
     private fun blockedOf(properties: JsonObject): Pair<String, String> =

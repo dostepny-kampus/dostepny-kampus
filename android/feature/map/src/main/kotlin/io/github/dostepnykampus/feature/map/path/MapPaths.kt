@@ -32,9 +32,9 @@ const val PATH_ID = "id"
  */
 fun CampusMapData.withPaths(network: PathNetwork, blocked: Set<String> = emptySet()): CampusMapData {
     val paths =
-        network.paths.map {
-            val properties = JsonObject(idOf(it.id) + (PATH_BLOCKED to JsonPrimitive(it.id in blocked)))
-            Feature(LineString(it.line.map { point -> point.toPosition() }), properties)
+        network.paths.map { path ->
+            val properties = JsonObject(idOf(path.id) + (PATH_BLOCKED to JsonPrimitive(path.id in blocked)))
+            Feature(LineString(path.line.map { point -> point.toPosition() }), properties)
         }
     val ramps = network.ramps.map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
     val remarks =
