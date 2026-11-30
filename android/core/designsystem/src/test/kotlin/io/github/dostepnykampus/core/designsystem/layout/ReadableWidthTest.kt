@@ -12,7 +12,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.DpRect
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,9 +32,13 @@ class ReadableWidthTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun check(width: Float, left: Float) {
+    private fun show(): DpRect {
         compose.setContent { Box(Modifier.readableWidth()) { Box(Modifier.fillMaxSize().testTag("column")) } }
-        val bounds = compose.onNodeWithTag("column").getUnclippedBoundsInRoot()
+        return compose.onNodeWithTag("column").getUnclippedBoundsInRoot()
+    }
+
+    private fun check(width: Float, left: Float) {
+        val bounds = show()
         assertEquals("Reading column width", width, (bounds.right - bounds.left).value, 1f)
         assertEquals("Centered column position", left, bounds.left.value, 1f)
     }
@@ -42,10 +48,20 @@ class ReadableWidthTest {
         check(width = 560f, left = 140f)
     }
 
+    /** Czcionka 200%: kolumna ma tyle samo znaków co przy zwykłej, więc w oknie 840 dp zajmuje całą szerokość. */
     @Test
     @Config(fontScale = 2f)
-    fun keepsActionsAlignedAtFont200() {
-        check(width = 560f, left = 140f)
+    fun widensWithLargeFont() {
+        check(width = 840f, left = 0f)
+    }
+
+    /** Czcionka 130%: kolumna rośnie z tekstem, ale nadal stoi pośrodku z marginesami. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun growsWithFontScale() {
+        val bounds = show()
+        val width = (bounds.right - bounds.left).value
+        assertTrue("kolumna szersza niż 560 dp i węższa niż okno: $width", width > 560f && width < 840f)
     }
 
     @Test
