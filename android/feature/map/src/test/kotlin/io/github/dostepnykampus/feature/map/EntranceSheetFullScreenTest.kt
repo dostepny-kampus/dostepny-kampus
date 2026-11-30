@@ -36,10 +36,10 @@ private val ZoomIn = hasContentDescription("Powiększ")
 private val Attribution = hasText("© OpenStreetMap", substring = true)
 
 /**
- * Arkusz wejścia na cały ekran, bez mapy: przy dużej czcionce, w szerokim oknie i po wejściu z karty otwartej od razu
- * na cały ekran.
+ * Arkusz wejścia na cały ekran, bez mapy: przy dużej czcionce, w szerokim oknie bez 320 dp mapy obok arkusza,
+ * w niskim i wąskim oknie oraz po wejściu z karty otwartej od razu na cały ekran.
  *
- * Wymagania: NFR-18, NFR-19, NFR-20, NFR-51, US3.3
+ * Wymagania: NFR-18, NFR-19, NFR-20, NFR-22, NFR-51, US3.3
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -78,10 +78,20 @@ class EntranceSheetFullScreenTest {
         compose.onNode(ZoomIn).assertExists()
     }
 
-    /** Wiersz: okno szerokie na co najmniej 600 dp → arkusz na cały ekran. Wymagania: NFR-51 */
+    /** Wiersz: okno szerokie na 600 dp, obok arkusza 360 dp zostałoby mniej niż 320 dp mapy → cały ekran. */
     @Test
     @Config(qualifiers = "w600dp-h960dp-xhdpi")
     fun coversMapInWideWindow() {
+        start()
+        compose.runOnIdle { map.touchSign(TouchSign.ENTRANCE, "node/1") }
+
+        assertFullSheet()
+    }
+
+    /** Wiersz: okno niskie i wąskie, np. 560 × 360 dp → arkusz na cały ekran. Wymagania: NFR-22 */
+    @Test
+    @Config(qualifiers = "w560dp-h360dp-xhdpi")
+    fun coversMapInLowNarrowWindow() {
         start()
         compose.runOnIdle { map.touchSign(TouchSign.ENTRANCE, "node/1") }
 

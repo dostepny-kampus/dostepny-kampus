@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
@@ -77,7 +78,7 @@ internal fun RoomCardLayer(
                         exits = exits,
                         modifier = modifier,
                         onReport = actions.onPlanReport,
-                        isFullScreen = onShowMap != null,
+                        placement = if (onShowMap != null) SheetPlacement.Full else SheetPlacement.Bottom,
                     )
                 }
             }
@@ -115,7 +116,8 @@ private fun RoomEntranceDetails(
             barriers = barriers.barriers.filter { it.entranceId == entrance.id },
             lift = actions.lift?.takeIf { it.entranceId == entrance.id },
         )
-    EntranceSheet(shown = shown, exits = exits, actions = actions, modifier = modifier, isFull = isFull)
+    val placement = if (isFull) SheetPlacement.Full else SheetPlacement.Bottom
+    EntranceSheet(shown = shown, exits = exits, actions = actions, modifier = modifier, placement = placement)
 }
 
 private fun RoomWay.Steps.liftSign(building: String): PlanSign? {

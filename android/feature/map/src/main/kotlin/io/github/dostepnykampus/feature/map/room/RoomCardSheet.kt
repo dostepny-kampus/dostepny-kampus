@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
 import io.github.dostepnykampus.feature.map.overlay.MapSheet
@@ -31,7 +32,8 @@ internal fun RoomCardSheet(
     val (card, onClose, onStep) = room
     val found = card.found
     val title = stringResource(R.string.mapa_sala, found.room.number.orEmpty())
-    MapSheet(modifier = modifier, isFull = onShowMap != null) {
+    val placement = if (onShowMap != null) SheetPlacement.Full else SheetPlacement.Bottom
+    MapSheet(modifier = modifier, placement = placement) {
         if (onShowMap == null) {
             MapSheetHeader(title = title, onClose = onClose)
         } else {

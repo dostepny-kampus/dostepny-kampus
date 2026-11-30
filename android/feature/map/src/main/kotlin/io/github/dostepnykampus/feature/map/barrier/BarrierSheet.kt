@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.campusDay
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.marking.BarrierPhoto
 import io.github.dostepnykampus.core.designsystem.marking.SeverityLabel
@@ -48,10 +49,16 @@ import io.github.dostepnykampus.feature.map.overlay.SheetExits
  * @param chosen bariera z budynkiem i wejściem
  * @param exits „Zamknij” i wiersz budynku
  * @param modifier położenie arkusza na mapie
+ * @param placement od dołu albo z boku mapy
  */
 @Composable
-internal fun BarrierSheet(chosen: ChosenBarrier, exits: SheetExits, modifier: Modifier = Modifier) {
-    MapSheet(modifier) {
+internal fun BarrierSheet(
+    chosen: ChosenBarrier,
+    exits: SheetExits,
+    modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
+) {
+    MapSheet(modifier = modifier, placement = placement) {
         SheetTop(chosen.barrier.severity, exits.onClose)
         chosen.building?.let { building ->
             BuildingLink(building.symbol, onClick = { exits.onBuilding(building.symbol) })
