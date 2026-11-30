@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Obramowania
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 
 /**
  * Przycisk wypełniony czynności głównej w treści ekranu z treścią [content] w wierszu: wysokość co najmniej
@@ -34,11 +35,12 @@ public fun PrimaryAction(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDarkTheme = DostepnyKampusTheme.isDark
+    val shape = MaterialTheme.shapes.extraLarge
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = CeleDotyku.przycisk),
+        modifier = modifier.focusRing(colorScheme.primary, shape).heightIn(min = CeleDotyku.przycisk),
         enabled = enabled,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = shape,
         colors =
             if (isDarkTheme) {
                 ButtonDefaults.buttonColors(

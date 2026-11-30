@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 
 /**
  * Przycisk obrysowany w treści ekranu z treścią [content] w wierszu: ramka [Obramowania.ramka] w kolorze `outline`,
@@ -32,11 +33,12 @@ public fun OutlinedAction(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(Zaokraglenia.kapsula)
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = CeleDotyku.minimum),
+        modifier = modifier.focusRing(MaterialTheme.colorScheme.primary, shape).heightIn(min = CeleDotyku.minimum),
         enabled = enabled,
-        shape = RoundedCornerShape(Zaokraglenia.kapsula),
+        shape = shape,
         border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         content = content,
