@@ -64,7 +64,7 @@ Błędy serwer zwraca w jednym formacie (`application/problem+json`, RFC 9457), 
 | Decyzja | Dlaczego |
 | --- | --- |
 | Import budynków migracją bazy, a nie osobnym narzędziem | ten sam plik danych trafia do każdej bazy automatycznie, bez ręcznego kroku przy wdrożeniu |
-| RustFS zamiast MinIO jako magazyn zdjęć | obrazów MinIO nie dało się już pobrać z Docker Hub ani z quay.io (sprawdzone 3.11.2026). RustFS działa z tym samym protokołem S3 i uruchamia się tak samo, więc kod serwera się nie zmienił |
+| RustFS zamiast MinIO jako magazyn zdjęć | obrazów MinIO nie dało się już pobrać z Docker Hub ani z quay.io, co sprawdziliśmy 3 listopada 2026. RustFS działa z tym samym protokołem S3. Uruchamia się tak samo, więc kod serwera się nie zmienił |
 | Testy integracyjne z prawdziwą bazą w kontenerze (Testcontainers) | zapytania przestrzenne sprawdzamy na PostGIS, a nie na bazie zastępczej |
 
 ## 3. Aplikacja
