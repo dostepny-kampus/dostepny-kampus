@@ -282,7 +282,7 @@ Zestaw [makiet low-fi V4](../makiety/odwiedzajacy.md#v4-zgoszenie-szybkie).
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Krok 2 z 3: pytanie „Czego dotyczy bariera?” i sześć dużych przycisków: Wejście i drzwi, Schody i windy, Przejścia i chodniki, Toalety, Napisy i oznaczenia, Coś innego](obrazy/m-v4-krok-2-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-jasny.webp) | [![Ten sam krok 2 w motywie ciemnym](obrazy/m-v4-krok-2-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-ciemny.webp) | [![Ten sam krok 2 przy czcionce 200%](obrazy/m-v4-krok-2-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-jasny-200.webp) |
+| [![Krok 2 po powrocie. Pytanie „Czego dotyczy bariera?” i sześć kart z kółkiem jednej opcji. „Toalety” mają zaznaczone kółko i grubszą obwódkę.](obrazy/m-v4-krok-2-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-jasny.webp) | [![Motyw ciemny. W grupie sześciu kart zaznaczona jest opcja „Toalety”.](obrazy/m-v4-krok-2-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-ciemny.webp) | [![Czcionka 200%. Opcja „Toalety” jest zaznaczona, a dłuższe nazwy grup zajmują dwa wiersze.](obrazy/m-v4-krok-2-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-jasny-200.webp) |
 
 ### V4: krok 2, na którym piętrze
 
