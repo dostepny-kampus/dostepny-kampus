@@ -51,7 +51,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | List item card | `card/ListItemCard` |
 | Information panel | `card/InfoPanel` |
 | Section title (a heading for TalkBack) | `SectionTitle` |
-| Group with a title and a frame | `GroupContainer`, `GroupFrame` |
+| Group with a title and a frame | `card/GroupContainer`, `card/GroupFrame` |
 | Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |
 | Loading state | `LoadingMessage` |
 | Step indicator "Krok N z M" with a segmented bar | `step/StepProgress` |
@@ -67,6 +67,7 @@ A new shared element is added to this table in the same change that adds its com
 ## 7. Card and section style
 
 Preserve InfoPanel, GroupFrame, and ListItemCard with their generated spacing, shapes, and colors.
+All three draw one surface, `card/CardSurface`: a new full-width card changes its look there.
 Do not introduce another card style for wide windows.
 Section titles use SectionTitle (titleLarge, a heading for TalkBack); screens do not restyle a
 plain Text as a section title.
