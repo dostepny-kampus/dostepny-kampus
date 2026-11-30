@@ -15,6 +15,7 @@ import io.github.dostepnykampus.core.network.SubmissionServer.Companion.quick
 import io.github.dostepnykampus.core.network.building.BuildingsApi
 import io.github.dostepnykampus.core.network.building.decodeBuildingDetails
 import io.github.dostepnykampus.core.network.building.decodeBuildingList
+import io.github.dostepnykampus.core.network.building.decodeBuildingPlan
 import io.github.dostepnykampus.core.network.building.decodeFloorList
 import io.github.dostepnykampus.core.network.building.decodeLocateResult
 import io.github.dostepnykampus.core.network.di.NetworkModule
@@ -84,6 +85,7 @@ class DtoContractTest {
                 "BuildingList" to json::decodeBuildingList,
                 "BuildingDetails" to json::decodeBuildingDetails,
                 "FloorList" to json::decodeFloorList,
+                "BuildingPlan" to json::decodeBuildingPlan,
                 "LocateResult" to json::decodeLocateResult,
             )
         val problems =

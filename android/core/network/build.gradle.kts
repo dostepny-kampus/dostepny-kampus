@@ -42,7 +42,7 @@ val generateContractModels =
             listOf(
                 "BuildingList", "BuildingDetails", "LocateResult", "FloorList", "RoomList", "RoomSearchResults",
                 "SubmissionContent", "Submission", "VersionConflictProblem", "BuildingProgress", "SyncPullResponse",
-                "AccessiblePathList", "SpeechTranscription",
+                "AccessiblePathList", "SpeechTranscription", "BuildingPlan",
             )
         generateRecursiveDependentModels = true
         generateModelDocumentation = false
