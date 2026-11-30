@@ -41,24 +41,8 @@ val generatedDiClasses =
 /** Modele JSON generowane przy budowie z `api/openapi.yaml`; zgodność z kontraktem daje generator. */
 val generatedContractClasses = arrayOf("io.github.dostepnykampus.core.network.json.*")
 
-/**
- * Wariant raportu z klas, które wykonują testy jednostkowe: `debug` w modułach Androida i `jvm` w modułach JVM.
- * Raport łączny zbiera też wariant release, którego testy nie uruchamiają, i wymusza jego kompilację.
- */
-val unitTestVariant = "jednostkowe"
-
 kover {
-    currentProject {
-        createVariant(unitTestVariant) {
-            add("debug", "jvm", optional = true)
-        }
-    }
     reports {
-        total {
-            verify {
-                onCheck.set(false)
-            }
-        }
         filters {
             excludes {
                 classes("*ComposableSingletons*", "*.BuildConfig", "*.R", "*.R$*")
@@ -84,13 +68,8 @@ pluginManager.withPlugin("com.android.application") {
             "Moduły bez convention plugins (Kover, detekt): ${missing.joinToString { it.path }}"
         }
     }
-    kover.reports.variant(unitTestVariant) {
-        verify {
-            onCheck.set(true)
-            rule {
-                minBound(80, CoverageUnit.LINE)
-                minBound(70, CoverageUnit.BRANCH)
-            }
-        }
+    kover.reports.verify.rule {
+        minBound(80, CoverageUnit.LINE)
+        minBound(70, CoverageUnit.BRANCH)
     }
 }
