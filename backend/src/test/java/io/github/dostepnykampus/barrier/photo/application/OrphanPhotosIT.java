@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.barrier.photo.application;
@@ -9,7 +9,6 @@ import io.github.dostepnykampus.IntegrationTest;
 import io.github.dostepnykampus.barrier.photo.PhotoStore;
 import io.github.dostepnykampus.barrier.photo.storage.PhotoSettings;
 import io.github.dostepnykampus.barrier.photo.storage.S3PhotoStore;
-import io.github.dostepnykampus.barrier.review.ReviewRepository;
 import io.github.dostepnykampus.barrier.submission.EditResult;
 import io.github.dostepnykampus.barrier.submission.NewSubmission;
 import io.github.dostepnykampus.barrier.submission.Submission;
@@ -25,6 +24,7 @@ import io.github.dostepnykampus.barrier.submission.content.SubmissionFloor;
 import io.github.dostepnykampus.barrier.submission.content.SubmissionKind;
 import io.github.dostepnykampus.barrier.submission.content.SubmissionPlace;
 import io.github.dostepnykampus.barrier.submission.content.SubmissionPoint;
+import io.github.dostepnykampus.barrier.submission.retention.SubmissionsPurged;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
@@ -42,28 +42,29 @@ import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 
 /**
- * Po zapisanej edycji zdjęcia spoza nowej listy photoIds znikają
- * z magazynu RustFS, a błąd magazynu nie zmienia wyniku edycji.
+ * Porządki magazynu RustFS według bieżącego stanu bazy: pliki spoza photoIds bieżącej
+ * wersji i pliki usuniętego zgłoszenia znikają, spóźnione porządki starej edycji nie
+ * usuwają zdjęcia nowszej, a błąd magazynu nie wychodzi poza porządki.
  *
- * <p>Wymagania: BR-8</p>
+ * <p>Wymagania: BR-7, BR-8, NFR-29</p>
  *
  * @since 0.1.0
  */
 @IntegrationTest
-final class SubmissionPhotosPruneIT {
+final class OrphanPhotosIT {
 
     @Test
     void removesPhotoDroppedByEdit(final ApplicationContext context) {
         final PhotoStore store = context.getBean(PhotoStore.class);
         final UUID submission = UUID.randomUUID();
         final UUID kept = UUID.randomUUID();
+        OrphanPhotosIT.create(context, submission, kept);
         store.put(submission, kept, new byte[] {1});
         store.put(submission, UUID.randomUUID(), new byte[] {2});
-        context.getBean(SubmissionPhotos.class)
-            .prune(SubmissionPhotosPruneIT.saved(submission, kept));
+        context.getBean(OrphanPhotos.class).edited(OrphanPhotosIT.saved(submission, kept));
         MatcherAssert.assertThat(
-            "Zdjęcie spoza nowej listy photoIds zostało w magazynie",
-            store.stored(submission),
+            "Zdjęcie spoza listy photoIds zgłoszenia zostało w magazynie",
+            OrphanPhotosIT.left(context, submission),
             Matchers.contains(kept)
         );
     }
@@ -75,51 +76,89 @@ final class SubmissionPhotosPruneIT {
         final UUID submission = UUID.randomUUID();
         final UUID kept = UUID.randomUUID();
         final UUID dropped = UUID.randomUUID();
-        service.create(
-            new NewSubmission(
-                submission, SubmissionPhotosPruneIT.content(kept, dropped), "konto", Set.of()
-            )
-        );
+        OrphanPhotosIT.create(context, submission, kept, dropped);
         store.put(submission, kept, new byte[] {1});
         store.put(submission, dropped, new byte[] {2});
-        service.update(
-            new SubmissionEdit(submission, 1, SubmissionPhotosPruneIT.content(kept))
-        );
-        final List<UUID> left = store.stored(submission);
-        context.getBean(JdbcClient.class)
-            .sql("DELETE FROM submissions WHERE id = :id")
-            .param("id", submission)
-            .update();
+        service.update(new SubmissionEdit(submission, 1, OrphanPhotosIT.content(kept)));
         MatcherAssert.assertThat(
             "Zatwierdzona edycja nie usunęła zdjęcia spoza nowej listy photoIds",
-            left,
+            OrphanPhotosIT.left(context, submission),
             Matchers.contains(kept)
         );
     }
 
     @Test
-    void keepsEditWhenStoreFails(final ApplicationContext context) {
-        final SubmissionPhotos photos = new SubmissionPhotos(
+    void keepsPhotoOfNewerEditWhenOldCleanupComesLate(final ApplicationContext context) {
+        final UUID submission = UUID.randomUUID();
+        final UUID first = UUID.randomUUID();
+        final UUID added = UUID.randomUUID();
+        final SubmissionService service = context.getBean(SubmissionService.class);
+        final PhotoStore store = context.getBean(PhotoStore.class);
+        OrphanPhotosIT.create(context, submission, first);
+        store.put(submission, first, new byte[] {1});
+        service.update(new SubmissionEdit(submission, 1, OrphanPhotosIT.content(first, added)));
+        store.put(submission, added, new byte[] {2});
+        context.getBean(OrphanPhotos.class).edited(OrphanPhotosIT.saved(submission, first));
+        MatcherAssert.assertThat(
+            "Spóźnione porządki starej edycji usunęły zdjęcie nowszej wersji",
+            OrphanPhotosIT.left(context, submission),
+            Matchers.containsInAnyOrder(first, added)
+        );
+    }
+
+    @Test
+    void removesPhotosOfPurgedSubmission(final ApplicationContext context) {
+        final PhotoStore store = context.getBean(PhotoStore.class);
+        final UUID submission = UUID.randomUUID();
+        store.put(submission, UUID.randomUUID(), new byte[] {1});
+        context.getBean(OrphanPhotos.class)
+            .purged(new SubmissionsPurged(List.of(submission)));
+        MatcherAssert.assertThat(
+            "Zdjęcia usuniętego zgłoszenia zostały w magazynie",
+            store.stored(submission),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void keepsGoingWhenStoreFails(final ApplicationContext context) {
+        final OrphanPhotos photos = new OrphanPhotos(
             context.getBean(SubmissionFinder.class),
             new S3PhotoStore(
-                new SubmissionPhotosPruneIT.NoBucket(),
+                new OrphanPhotosIT.NoBucket(),
                 new PhotoSettings(URI.create("http://magazyn"), "brak-kubelka", "", "")
             ),
-            context.getBean(SubmissionService.class),
-            context.getBean(ReviewRepository.class)
+            context.getBean(SubmissionService.class)
         );
         final UUID submission = UUID.randomUUID();
         Assertions.assertDoesNotThrow(
-            () -> photos.prune(SubmissionPhotosPruneIT.saved(submission, submission)),
-            "Błąd magazynu przy usuwaniu zdjęć wyszedł poza zapisaną edycję"
+            () -> photos.purged(new SubmissionsPurged(List.of(submission, submission))),
+            "Błąd magazynu wyszedł poza porządki zdjęć"
         );
+    }
+
+    private static void create(
+        final ApplicationContext context, final UUID submission, final UUID... photos
+    ) {
+        context.getBean(SubmissionService.class).create(
+            new NewSubmission(submission, OrphanPhotosIT.content(photos), "konto", Set.of())
+        );
+    }
+
+    private static List<UUID> left(final ApplicationContext context, final UUID submission) {
+        final List<UUID> left = context.getBean(PhotoStore.class).stored(submission);
+        context.getBean(JdbcClient.class)
+            .sql("DELETE FROM submissions WHERE id = :id")
+            .param("id", submission)
+            .update();
+        return left;
     }
 
     private static EditResult.Saved saved(final UUID submission, final UUID photo) {
         return new EditResult.Saved(
             new Submission(
                 submission, 2, SubmissionStatus.SENT, Instant.EPOCH,
-                SubmissionPhotosPruneIT.content(photo)
+                OrphanPhotosIT.content(photo)
             )
         );
     }

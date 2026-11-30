@@ -10,7 +10,6 @@ import io.github.dostepnykampus.barrier.photo.PhotoStorageException;
 import io.github.dostepnykampus.barrier.photo.PhotoStore;
 import io.github.dostepnykampus.barrier.photo.PhotoUpload;
 import io.github.dostepnykampus.barrier.review.ReviewRepository;
-import io.github.dostepnykampus.barrier.submission.EditResult;
 import io.github.dostepnykampus.barrier.submission.Reader;
 import io.github.dostepnykampus.barrier.submission.Submission;
 import io.github.dostepnykampus.barrier.submission.SubmissionFinder;
@@ -20,12 +19,10 @@ import io.github.dostepnykampus.shared.error.ForbiddenChange;
 import io.github.dostepnykampus.shared.error.InvalidInput;
 import io.github.dostepnykampus.shared.error.MissingResource;
 import java.io.IOException;
-import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * Zdjęcia zgłoszeń: zapis zdjęcia z listy photoIds i odczyt
@@ -144,28 +141,6 @@ public final class SubmissionPhotos {
             .filter(item -> item.content().photoIds().contains(photo))
             .flatMap(item -> this.photos.get(submission, photo))
             .orElseThrow(() -> new MissingResource("Nie ma takiego zdjęcia zgłoszenia"));
-    }
-
-    /**
-     * Usuwa z magazynu zdjęcia spoza listy photoIds zapisanej edycji. Działa
-     * po zatwierdzeniu transakcji; błąd magazynu nie cofa edycji, trafia do
-     * logu.
-     *
-     * @param saved Zapisana edycja zgłoszenia
-     */
-    @TransactionalEventListener
-    void prune(final EditResult.Saved saved) {
-        final Submission submission = saved.submission();
-        final List<UUID> kept = submission.content().photoIds();
-        try {
-            this.photos.stored(submission.id()).stream()
-                .filter(photo -> !kept.contains(photo))
-                .forEach(photo -> this.photos.delete(submission.id(), photo));
-        } catch (final PhotoStorageException ex) {
-            SubmissionPhotos.LOG.warn(
-                String.format("Nie usunięto starych zdjęć zgłoszenia %s", submission.id()), ex
-            );
-        }
     }
 
     private void write(
