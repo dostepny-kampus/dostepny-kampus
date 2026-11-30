@@ -45,7 +45,7 @@ final class BuildingPlanContractIT {
 
     @Test
     void listsFloorsWithRoomsInOneReply(final WebApplicationContext context) throws Exception {
-        BuildingPlanContractIT.insertPlan(context);
+        FloorRoomsContractIT.insertPlan(context);
         final ObjectMapper mapper = context.getBean(ObjectMapper.class);
         MatcherAssert.assertThat(
             "Odpowiedź planu budynku nie zgadza się ze schematem BuildingPlan",
@@ -75,7 +75,7 @@ final class BuildingPlanContractIT {
 
     @Test
     void answersNotModifiedForCurrentTag(final WebApplicationContext context) throws Exception {
-        BuildingPlanContractIT.insertPlan(context);
+        FloorRoomsContractIT.insertPlan(context);
         final String tag = BuildingPlanContractIT.reply(context, "G-960", "")
             .getHeader(HttpHeaders.ETAG);
         final MockHttpServletResponse again = BuildingPlanContractIT.reply(context, "G-960", tag);
@@ -91,7 +91,7 @@ final class BuildingPlanContractIT {
 
     @Test
     void sendsNewPlanAfterChange(final WebApplicationContext context) throws Exception {
-        BuildingPlanContractIT.insertPlan(context);
+        FloorRoomsContractIT.insertPlan(context);
         final String tag = BuildingPlanContractIT.reply(context, "G-960", "")
             .getHeader(HttpHeaders.ETAG);
         context.getBean(JdbcClient.class).sql(
@@ -156,31 +156,5 @@ final class BuildingPlanContractIT {
             request.header(HttpHeaders.IF_NONE_MATCH, tag);
         }
         return context.getBean(MockMvc.class).perform(request).andReturn().getResponse();
-    }
-
-    private static void insertPlan(final WebApplicationContext context) {
-        final JdbcClient jdbc = context.getBean(JdbcClient.class);
-        new SampleBuilding("G-960", "Budynek z planem", "DETAILED")
-            .wkt(jdbc, "POLYGON((0 0,0.001 0,0.001 0.001,0 0.001,0 0))");
-        jdbc.sql(
-            """
-            INSERT INTO floors (building_symbol, id, label, sort_order, outline) VALUES
-                ('G-960', 'P1', '1 piętro', 1, NULL),
-                ('G-960', 'P0', 'Parter', 0, 'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))');
-            INSERT INTO rooms (
-                building_symbol, floor_id, id, number, function, category, outline,
-                label_point, labelled, lift_id
-            ) VALUES
-                ('G-960', 'P1', '9', NULL, 'Winda', 'ELEVATOR',
-                    'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))', 'SRID=4326;POINT(0.5 0.25)',
-                    FALSE, 'P0/1'),
-                ('G-960', 'P0', '1', '101', 'Winda', 'ELEVATOR',
-                    'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))', 'SRID=4326;POINT(0.5 0.25)',
-                    TRUE, 'P0/1'),
-                ('G-960', 'P0', '2', NULL, 'Korytarz', 'CORRIDOR',
-                    'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))', 'SRID=4326;POINT(0.5 0.25)',
-                    FALSE, NULL)
-            """
-        ).update();
     }
 }

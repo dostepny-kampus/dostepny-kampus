@@ -85,7 +85,7 @@ final class FloorRoomsContractIT {
             .andReturn().getResponse();
     }
 
-    private static void insertPlan(final WebApplicationContext context) {
+    static void insertPlan(final WebApplicationContext context) {
         final JdbcClient jdbc = context.getBean(JdbcClient.class);
         new SampleBuilding("G-960", "Budynek z planem", "DETAILED")
             .wkt(jdbc, "POLYGON((0 0,0.001 0,0.001 0.001,0 0.001,0 0))");
