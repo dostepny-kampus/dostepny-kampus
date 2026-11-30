@@ -9,10 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNode
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithText
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import org.junit.Rule
@@ -45,17 +45,17 @@ class StaffResultMessageTest {
 
     /** Wynik z ogłoszeniem jest regionem na żywo z uprzejmym ogłoszeniem. */
     @Test
-    fun marksAnnouncedResultAsPoliteLiveRegion() {
+    fun announcedResultIsLiveRegion() {
         show { StaffResultMessage(title = TITLE, message = MESSAGE) }
-        compose.onNode(politeLiveRegion()).assertExists("wynik z ogłoszeniem ma region na żywo")
+        compose.onAllNodes(politeLiveRegion()).assertCountEquals(1, "wynik z ogłoszeniem ma region na żywo")
     }
 
     /** Wynik bez ogłoszenia nie jest regionem na żywo, ale tytuł nadal jest widoczny. */
     @Test
-    fun leavesSilentResultOutOfLiveRegion() {
+    fun silentResultNotLiveRegion() {
         show { StaffResultMessage(title = TITLE, isAnnounced = false) }
         compose.onNodeWithText(TITLE).assertExists("tytuł wyniku bez ogłoszenia jest widoczny")
-        compose.onNode(politeLiveRegion()).assertDoesNotExist("wynik bez ogłoszenia nie ma regionu na żywo")
+        compose.onAllNodes(politeLiveRegion()).assertCountEquals(0, "wynik bez ogłoszenia nie ma regionu na żywo")
     }
 
     private fun politeLiveRegion() =

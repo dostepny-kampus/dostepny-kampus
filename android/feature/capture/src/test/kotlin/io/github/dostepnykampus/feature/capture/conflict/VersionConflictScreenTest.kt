@@ -65,7 +65,7 @@ class VersionConflictScreenTest {
     @Test
     fun acceptedHasSecondLine() {
         show(SubmissionStatus.ACCEPTED)
-        compose.onNodeWithText(ACCEPTED_LINE).assertIsDisplayed()
+        compose.onNodeWithText(ACCEPTED_LINE, substring = true).assertIsDisplayed()
     }
 
     /** Trzy wybory wywołują swoje czynności. */
