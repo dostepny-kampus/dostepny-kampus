@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.ProvideTextStyle
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 
 /**
  * Karta wyboru jednej opcji z grupy: kółko wyboru i [title] w wierszu co [Odstepy.s], pod nimi [details], wcięcie
@@ -43,8 +45,14 @@ public fun ChoiceOption(
     details: @Composable ColumnScope.() -> Unit = {},
     title: @Composable RowScope.() -> Unit,
 ) {
+    val shape = CardDefaults.outlinedShape
     OutlinedCard(
-        modifier = modifier.fillMaxWidth().selectable(selected = isChosen, role = Role.RadioButton, onClick = onChoose),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .focusRing(MaterialTheme.colorScheme.primary, shape)
+                .selectable(selected = isChosen, role = Role.RadioButton, onClick = onChoose),
+        shape = shape,
         border =
             BorderStroke(
                 width = if (isChosen) Obramowania.wybrane else Obramowania.ramka,
