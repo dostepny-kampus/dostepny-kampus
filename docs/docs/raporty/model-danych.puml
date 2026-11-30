@@ -1,0 +1,112 @@
+@startuml model-danych
+!pragma layout smetana
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #52514e
+skinparam packageBorderColor #b5b4ae
+hide empty methods
+hide empty fields
+title Model danych aplikacji (moduł core:model)
+package "Budynki" {
+  class "Building (budynek)" as B {
+    symbol: String
+    name: String?
+    outline: GeoArea
+  }
+  class "Entrance (wejście)" as E {
+    id, name
+    isMain: Boolean
+    location: GeoPoint
+    marking: EntranceMarking
+    doorWidthCm, approach
+    floorId: String?
+  }
+  enum "EntranceMarking" as M {
+    ACCESSIBLE
+    INACCESSIBLE
+    NO_DATA
+  }
+  class "EvacuationExit (wyjście ewakuacyjne)" as X {
+    location, doorWidthCm
+  }
+  class "Floor (piętro)" as F {
+    id, label, order
+  }
+  class "Room (sala)" as R {
+    number, function
+    category: RoomCategory
+  }
+  class "AccessiblePath, Ramp (ścieżki i pochylnie)" as P
+}
+package "Zgłoszenia" {
+  class "Submission (zgłoszenie)" as S {
+    id: String
+    version: Int
+    status: SubmissionStatus
+    createdAt, verifiedAt
+    rejectionReason: String?
+  }
+  class "SubmissionContent (treść)" as C {
+    kind: SubmissionKind
+    location: GeoPoint
+    accuracyMeters: Double?
+    photoIds: List<String>
+    buildingSymbol, floor
+    barrierGroup / barrierType
+    severity: Int?
+    replacesSubmissionId
+  }
+  enum "SubmissionStatus" as St {
+    SENT
+    IN_REVIEW
+    ACCEPTED
+    REJECTED
+    ARCHIVED
+  }
+  enum "BarrierType (TB-1 … TB-30)" as T
+}
+package "Weryfikacja" {
+  interface "ReviewDecision (decyzja)" as D
+  class "Accept, AcceptQuick, Reject, RejectDuplicate" as DD
+  class "SimilarSubmission (podobne do 10 m)" as Sim {
+    distanceMeters: Double
+  }
+}
+package "Inwentaryzacja" {
+  class "BuildingProgress (postęp)" as BP {
+    coverage: piętra obejrzane / wszystkie
+    pendingSubmissions, acceptedSubmissions
+    entrancesCheckedOnSite
+  }
+  class "InspectionMarker (obejrzane piętro)" as IM
+}
+package "Konto" {
+  interface "Account" as A
+  class "Guest" as G
+  class "SignedIn" as SI {
+    staffRoles: Set<StaffRole>
+  }
+  enum "StaffRole" as SR {
+    COLLECTOR
+    VERIFIER
+    COORDINATOR
+  }
+}
+B "1" -- "*" E
+B "1" -- "*" X
+B "1" -- "*" F
+F "1" -- "*" R
+E --> M
+S *-- C
+S --> St
+C --> T
+D <|.. DD
+Sim --> S
+DD ..> S : wersja
+BP --> B
+IM --> F
+A <|.. G
+A <|.. SI
+SI --> SR
+@enduml

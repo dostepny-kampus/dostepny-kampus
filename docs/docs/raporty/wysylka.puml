@@ -1,0 +1,32 @@
+@startuml wysylka
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+title Droga zgłoszenia z telefonu na serwer
+actor "Zbierający" as U
+participant "Formularz\n(C1, C2 albo V4)" as F
+database "Kolejka w telefonie\n(Room)" as Q
+participant "Zadanie w tle\n(WorkManager)" as W
+participant "Serwer\n(Spring Boot)" as S
+database "PostGIS +\nmagazyn zdjęć" as DB
+U -> F : pomiar pozycji, zdjęcie, typ bariery
+F -> Q : zapis ze stanem „W telefonie”\n(identyfikator nadany w telefonie)
+F -> W : zaplanuj wysyłkę (gdy jest sieć)
+note over Q : działa bez internetu;\nosoba widzi zgłoszenie na liście „Moje zgłoszenia”
+...gdy wróci internet...
+W -> Q : weź najstarsze zgłoszenie
+W -> S : POST /submissions (treść)
+S -> DB : zapis; ten sam identyfikator\nnie tworzy drugiego zgłoszenia
+S --> W : 201
+W -> S : PUT /submissions/{id}/photos/{photoId}
+S -> DB : zdjęcie bez metadanych
+W -> Q : stan „Wysłane”
+alt brak sieci albo błąd serwera
+  W -> W : ponów później
+else sesja wygasła (401)
+  W -> U : prośba o ponowne logowanie
+else edycja starszej wersji
+  S --> W : 409 i wersja z serwera
+  W -> U : ekran wyboru wersji:\n„moja” albo „z serwera”
+end
+@enduml
