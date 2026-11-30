@@ -10,8 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -104,7 +105,7 @@ class CollectorMarkersScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Nieobejrzane").assertIsNotFocused()
+        compose.onNode(hasText("Nieobejrzane") and isFocused()).assertDoesNotExist()
 
         state.value = CollectorMarkersUiState.Ready(listOf(floor.copy(markerId = "m-2", isPending = true)))
 

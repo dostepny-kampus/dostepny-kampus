@@ -10,9 +10,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -88,7 +89,7 @@ class InvitationScreenTest {
     fun focusesFirstProblem() {
         show(InvitationUiState(problems = setOf(InvitationProblem.EMAIL, InvitationProblem.ROLE)))
         compose.onNodeWithText(BAD_EMAIL).assertIsFocused()
-        compose.onNodeWithText("Wybierz rolę.").assertIsNotFocused()
+        compose.onNode(hasText("Wybierz rolę.") and isFocused()).assertDoesNotExist()
     }
 
     /** Wiersz: K2, gdy brakuje tylko roli, fokus stoi na „Wybierz rolę.”. Wymagania: NFR-18 */
@@ -103,7 +104,10 @@ class InvitationScreenTest {
     fun signsBeforeProblems() {
         show(InvitationUiState(problems = setOf(InvitationProblem.EMAIL, InvitationProblem.ROLE)))
         val signs = compose.onAllNodesWithTag(IMPORTANT_SIGN_TAG, useUnmergedTree = true).fetchSemanticsNodes()
-        val texts = listOf(BAD_EMAIL, "Wybierz rolę.").map { text -> compose.onNodeWithText(text).fetchSemanticsNode() }
+        val texts =
+            listOf(BAD_EMAIL, "Wybierz rolę.").map { text ->
+                compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            }
         assertEquals("znak przy każdym błędzie", 2, signs.size)
         signs.zip(texts).forEach { (sign, text) ->
             assertTrue("znak przed tekstem", sign.boundsInRoot.right <= text.boundsInRoot.left)

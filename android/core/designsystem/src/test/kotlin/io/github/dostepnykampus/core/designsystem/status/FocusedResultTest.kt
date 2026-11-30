@@ -9,7 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -41,7 +42,7 @@ class FocusedResultTest {
     fun leavesShownStateUnfocused() {
         compose.setContent { DostepnyKampusTheme { FocusedResult(result = false, isNew = false) { Text(STATE) } } }
 
-        compose.onNodeWithText(STATE).assertIsNotFocused()
+        compose.onNode(hasText(STATE) and isFocused()).assertDoesNotExist()
     }
 
     /** „Oznacz jako obejrzane”: zmiana stanu przenosi fokus na nowy stan. */

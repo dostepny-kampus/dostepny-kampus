@@ -184,12 +184,7 @@ private fun EmailField(email: String, isWrong: Boolean, onEdit: (String) -> Unit
 }
 
 @Composable
-private fun Roles(
-    chosen: StaffRole?,
-    isMissing: Boolean,
-    isFirstProblem: Boolean,
-    onChoose: (StaffRole) -> Unit,
-) {
+private fun Roles(chosen: StaffRole?, isMissing: Boolean, isFirstProblem: Boolean, onChoose: (StaffRole) -> Unit) {
     Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         SectionTitle(stringResource(R.string.zaproszenie_rola))
         if (isMissing) {
