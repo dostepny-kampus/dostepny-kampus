@@ -165,6 +165,7 @@ class NullabilityArchitectureTest {
                 "Entrance.type" to "wejście spoza danych OpenStreetMap nie ma tagu entrance",
                 "Entrance.assessment" to "wejście z pliku konturów nie ma dnia i źródła oznaczenia, US17.3",
                 "Entrance.floorId" to "dane PWr nie podają piętra każdego wejścia, US16.1",
+                "Entrance.path" to "$OPTIONAL, nie do każdego wejścia prowadzi ścieżka dostosowana, BR-G6",
                 "Room.number" to "$OPTIONAL, plan PWr nie podaje numeru korytarza ani klatki, US16.1",
                 "Room.liftId" to "$OPTIONAL, szyb windy ma tylko pomieszczenie windy, US16.1",
                 "Submission.rejectionReason" to "$BY_STATUS, BR-16",

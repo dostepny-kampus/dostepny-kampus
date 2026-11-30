@@ -131,8 +131,7 @@ class EntranceCardFlowTest {
 
         compose.onNode(hasText("Dojście") and isHeading()).assertExists("część „Dojście”")
         val path = "Prowadzi tu ścieżka dostosowana. Uwaga na ścieżce: Rampa przed wejściem."
-        compose.onNodeWithText("Do wejścia prowadzą schody.
-$path").assertExists("zdania o ścieżce na końcu")
+        compose.onNodeWithText("Do wejścia prowadzą schody.\n$path").assertExists("zdania o ścieżce na końcu")
     }
 
     /**
