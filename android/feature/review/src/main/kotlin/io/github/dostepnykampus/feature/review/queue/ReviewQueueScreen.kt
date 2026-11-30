@@ -131,6 +131,7 @@ private fun ClaimRefusal.titleRes(): Int =
         ClaimRefusal.TAKEN -> R.string.kolejka_zajete
         ClaimRefusal.OWN -> R.string.kolejka_wlasne
         ClaimRefusal.TRY_LATER -> R.string.kolejka_nie_wzieto
+        ClaimRefusal.PHOTOS_MISSING -> R.string.kolejka_bez_zdjec
     }
 
 @StringRes
@@ -139,6 +140,7 @@ private fun ClaimRefusal.messageRes(): Int =
         ClaimRefusal.TAKEN -> R.string.kolejka_zajete_wybierz
         ClaimRefusal.OWN -> R.string.kolejka_wlasne_wybierz
         ClaimRefusal.TRY_LATER -> R.string.kolejka_za_chwile
+        ClaimRefusal.PHOTOS_MISSING -> R.string.kolejka_bez_zdjec_pozniej
     }
 
 @Composable

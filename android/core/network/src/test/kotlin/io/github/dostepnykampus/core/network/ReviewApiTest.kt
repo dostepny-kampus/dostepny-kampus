@@ -72,6 +72,13 @@ class ReviewApiTest {
     }
 
     @Test
+    fun claimWithoutPhotos() {
+        enqueue(code = 409, body = """{"type":"urn:dostepny-kampus:brak-zdjecia","status":409}""")
+        val result = blocking { claim(ID) }
+        assertEquals(ApiResult.Success(ReviewClaim.PhotosMissing), result, "409 brak-zdjecia to brak zdjęć")
+    }
+
+    @Test
     fun sendsAccept() {
         enqueue(code = 200, body = body(ACCEPTED_STATUS))
         val accept = ReviewDecision.AcceptQuick(version = 2, barrierType = "TB-3", severity = 2)

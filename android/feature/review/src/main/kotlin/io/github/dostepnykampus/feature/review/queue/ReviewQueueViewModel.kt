@@ -46,7 +46,7 @@ sealed interface ReviewQueueUiState {
 /**
  * Odmowa wzięcia jednego zgłoszenia z R1. Lista zostaje, a komunikat mówi tylko o tym zgłoszeniu.
  *
- * Wymagania: BR-4, BR-11, NFR-34
+ * Wymagania: BR-4, BR-11, NFR-34, BR-7, BR-8
  */
 enum class ClaimRefusal {
     /** Zgłoszenie wziął już ktoś inny; znika z listy. */
@@ -57,6 +57,9 @@ enum class ClaimRefusal {
 
     /** Serwer ogranicza zapytania (429); zgłoszenie zostaje na liście do ponownej próby. */
     TRY_LATER,
+
+    /** Serwer nie ma jeszcze wszystkich zdjęć zgłoszenia; zostaje na liście do późniejszej próby. */
+    PHOTOS_MISSING,
 }
 
 /**
@@ -160,11 +163,15 @@ internal fun ReviewQueueUiState.Ready.after(claim: ReviewClaim, submissionId: St
     return when (claim) {
         is ReviewClaim.Claimed -> copy(waiting = left, mine = mine + claim.submission, refusal = null)
         ReviewClaim.Taken -> refused(ClaimRefusal.TAKEN, submissionId)
+        ReviewClaim.PhotosMissing -> refused(ClaimRefusal.PHOTOS_MISSING, submissionId)
     }
 }
 
-/** Lista po odmowie [refusal] wzięcia [submissionId]: zajęte i własne znika, przy limicie zapytań zostaje. */
+/** Lista po odmowie [refusal] wzięcia [submissionId]: zajęte i własne znika, przy ponownej próbie zostaje. */
 internal fun ReviewQueueUiState.Ready.refused(refusal: ClaimRefusal, submissionId: String): ReviewQueueUiState.Ready {
-    val left = if (refusal == ClaimRefusal.TRY_LATER) waiting else waiting.filterNot { it.id == submissionId }
+    val left = if (refusal.isRetried) waiting else waiting.filterNot { it.id == submissionId }
     return copy(waiting = left, refusal = refusal)
 }
+
+private val ClaimRefusal.isRetried: Boolean
+    get() = this == ClaimRefusal.TRY_LATER || this == ClaimRefusal.PHOTOS_MISSING
