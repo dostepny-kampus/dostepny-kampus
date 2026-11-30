@@ -125,10 +125,14 @@ public final class ReviewController {
         try {
             result = operation.get();
         } catch (final ReviewConflict refused) {
-            final ConflictingState conflict = new ConflictingState(
-                Objects.requireNonNull(refused.getMessage()), "serverSubmission",
-                new SubmissionResponse(refused.current())
-            );
+            final String detail = Objects.requireNonNull(refused.getMessage());
+            final SubmissionResponse current = new SubmissionResponse(refused.current());
+            final ConflictingState conflict;
+            if (refused.missingPhotos()) {
+                conflict = new MissingPhotos(detail, current);
+            } else {
+                conflict = new ConflictingState(detail, "serverSubmission", current);
+            }
             conflict.initCause(refused);
             throw conflict;
         }

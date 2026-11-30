@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.building
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -62,6 +63,15 @@ class EntranceMarkingChangeTest {
         buttons.assertCountEquals(ENTRANCES.size)
         ENTRANCES.indices.forEach { buttons[it].performClick() }
         assertEquals("każdy przycisk zmienia swoje wejście", ENTRANCES.map { "change ${it.id}" }, calls)
+    }
+
+    /** Wiersz: TalkBack czyta przycisk z nazwą wejścia, np. „Zmień oznaczenie: Główne”. Wymagania: NFR-18 */
+    @Test
+    fun namesChangeWithEntrance() {
+        group { calls += "change $it" }
+        listOf("Główne", "Boczne").forEach { name ->
+            compose.onNode(hasContentDescription("$CHANGE: $name") and hasClickAction()).assertExists()
+        }
     }
 
     /**

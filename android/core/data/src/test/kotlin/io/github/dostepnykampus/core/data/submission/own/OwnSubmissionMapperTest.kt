@@ -56,6 +56,13 @@ class OwnSubmissionMapperTest {
         assertEquals(RefusalReason.NOT_ACCEPTED, other, "inny problem 400 to nieprzyjęte")
     }
 
+    /** 409 zgłoszenia, którego serwer jeszcze nie miał, to zmieniane zgłoszenie już nieprzyjęte. Wymagania: BR-23 */
+    @Test
+    fun mapsCreateConflict() {
+        val reason = refusalReasonOf(OwnSubmissionState.REFUSED, 409, isOnServer = false)
+        assertEquals(RefusalReason.TARGET_NOT_ACCEPTED, reason, "409 przy wysłaniu zmiany przyjętego zgłoszenia")
+    }
+
     @Test
     fun takesVersionFromReply() {
         val versions =

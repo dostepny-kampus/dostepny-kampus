@@ -47,6 +47,9 @@ public enum class RefusalReason {
 
     /** Konflikt wersji (409): ktoś zmienił zgłoszenie na serwerze po rozpoczęciu poprawki. Wymagania: US9.3, BR-10 */
     CHANGED_ON_SERVER,
+
+    /** 409 przy wysłaniu zmiany przyjętego zgłoszenia: zmieniane zgłoszenie nie jest już przyjęte. Wymagania: BR-23 */
+    TARGET_NOT_ACCEPTED,
 }
 
 /**
@@ -125,7 +128,13 @@ internal fun OwnSubmissionEntity.toOwnSubmission(isQueued: Boolean = false): Own
         buildingSymbol = buildingSymbol,
         floorNumber = floorNumber,
         state = SendState.valueOf(state.name),
-        refusal = refusalReasonOf(state = state, code = refusalCode, problem = refusalProblem),
+        refusal =
+            refusalReasonOf(
+                state = state,
+                code = refusalCode,
+                problem = refusalProblem,
+                isOnServer = serverVersion != null,
+            ),
         serverStatus = SubmissionStatus.entries.find { it.name == serverStatus },
         rejectionReason = rejectionReason,
         isChangeWaiting = isQueued && state == OwnSubmissionState.SENT,

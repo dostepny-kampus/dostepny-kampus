@@ -135,7 +135,7 @@ private fun FloorCard(
         } else {
             if (isUnsaved) Text(stringResource(R.string.zbierajacy_blad_zapisu))
             val action = if (isUnsaved) DesignR.string.sprobuj_ponownie else R.string.zbierajacy_oznacz
-            CardAction(text = stringResource(action), onClick = { actions.onMark(row.place) })
+            CardAction(text = stringResource(action), onClick = { actions.onMark(row.place) }, itemName = name)
         }
     }
 }
@@ -177,7 +177,11 @@ private fun Inspected(
             }
         } else {
             val markerId = row.markerId ?: return
-            CardAction(text = stringResource(R.string.znaczniki_cofnij), onClick = { actions.onAsk(markerId) })
+            CardAction(
+                text = stringResource(R.string.znaczniki_cofnij),
+                onClick = { actions.onAsk(markerId) },
+                itemName = row.label ?: stringResource(R.string.znaczniki_caly_budynek),
+            )
         }
     }
 }

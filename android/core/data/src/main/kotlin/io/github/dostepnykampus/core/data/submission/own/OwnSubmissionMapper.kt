@@ -82,17 +82,29 @@ internal fun refusalProblemOf(result: ServerReply<*>): String? = (result as? Ser
 /**
  * Powód „Nie wysłano” z kodu odmowy i typu problemu zapisanych w historii obok [refusalCodeOf], jedyne miejsce,
  * które zna ich znaczenie: problem `poza-terenem-pwr` to miejsce poza terenem PWr, 403 to brak uprawnień, 409
- * konflikt wersji, brak kodu to zgłoszenie, którego telefon nie odczytał, a inne kody, także 404, to „Serwer nie
- * przyjął zgłoszenia”.
+ * konflikt wersji, a 409 zgłoszenia, którego serwer jeszcze nie miał (zmiana przyjętego zgłoszenia), to zmieniane
+ * zgłoszenie już nieprzyjęte. Brak kodu to zgłoszenie, którego telefon nie odczytał, a inne kody, także 404, to
+ * „Serwer nie przyjął zgłoszenia”.
  *
- * Wymagania: US4.9, US9.5, BR-10, BR-26
+ * Wymagania: US4.9, US9.5, BR-10, BR-23, BR-26
+ *
+ * @param state stan zgłoszenia w historii
+ * @param code kod HTTP odmowy; `null`, gdy telefon nie odczytał zgłoszenia
+ * @param problem typ problemu z odpowiedzi odmowy; `null`, gdy serwer go nie podał
+ * @param isOnServer czy serwer miał już to zgłoszenie (zna jego wersję)
  */
-internal fun refusalReasonOf(state: OwnSubmissionState, code: Int?, problem: String? = null): RefusalReason? =
+internal fun refusalReasonOf(
+    state: OwnSubmissionState,
+    code: Int?,
+    problem: String? = null,
+    isOnServer: Boolean = true,
+): RefusalReason? =
     when {
         state != OwnSubmissionState.REFUSED -> null
         problem == OUTSIDE_CAMPUS -> RefusalReason.OUTSIDE_CAMPUS
         code == null -> RefusalReason.UNREADABLE
         code == HTTP_FORBIDDEN -> RefusalReason.NO_PERMISSION
+        code == HTTP_CONFLICT && !isOnServer -> RefusalReason.TARGET_NOT_ACCEPTED
         code == HTTP_CONFLICT -> RefusalReason.CHANGED_ON_SERVER
         else -> RefusalReason.NOT_ACCEPTED
     }

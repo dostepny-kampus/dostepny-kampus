@@ -135,6 +135,7 @@
     <string name="moje_dwie_wersje">Dwie wersje: wybierz jedną</string>
     <string name="moje_nie_przyjal">Serwer nie przyjął zgłoszenia. Otwórz je, popraw i zapisz ponownie.</string>
     <string name="moje_poza_terenem">Miejsce zgłoszenia leży poza terenem PWr. Otwórz je i wybierz miejsce na terenie uczelni.</string>
+    <string name="moje_zmieniane_nieprzyjete">Zgłoszenie, które zmieniasz, nie jest już przyjęte. Sprawdź jego obecną wersję.</string>
     <string name="moje_otworz">Otwórz</string>
     <string name="moje_zmiana_czeka">Zmiana czeka na wysłanie</string>
     <string name="moje_powod_odrzucenia">Powód odrzucenia: %1$s</string>

@@ -17,11 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -244,6 +246,14 @@ class SubmissionCardTest {
         show(item(id = "a", state = SendState.LOCAL))
         compose.onNodeWithText("Otwórz").performClick()
         assertEquals(1, opened)
+    }
+
+    /** Wiersz: C3 → TalkBack czyta „Otwórz” z typem bariery po dwukropku. Wymagania: NFR-18 */
+    @Test
+    fun namesOpenWithItem() {
+        show(item(id = "a", state = SendState.LOCAL))
+        compose.onNodeWithContentDescription("Otwórz: Schody przy wejściu").assertHasClickAction()
+        compose.onNodeWithText("Otwórz").assertIsDisplayed()
     }
 
     /** Wiersz: C3 bez poprawki w C2 → pozycja bez „Otwórz”. Wymagania: US8.3 */

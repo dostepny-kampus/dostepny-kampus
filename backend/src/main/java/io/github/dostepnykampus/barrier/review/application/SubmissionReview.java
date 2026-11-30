@@ -144,7 +144,7 @@ public class SubmissionReview {
 
     private void complete(final Submission current) {
         if (!this.photos.complete(current)) {
-            throw new ReviewConflict("Serwer nie ma jeszcze wszystkich zdjęć zgłoszenia", current);
+            throw ReviewConflict.photosMissing(current);
         }
     }
 

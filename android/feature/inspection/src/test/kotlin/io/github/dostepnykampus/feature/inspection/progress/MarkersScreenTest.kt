@@ -13,6 +13,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -105,6 +106,13 @@ class MarkersScreenTest {
         show(MarkersUiState.Ready(BUILDING), actions(onAsk = { asked.add(it) }))
         compose.onNodeWithText(REVOKE).performClick()
         assertEquals("pytanie o znacznik", listOf(MARKER_ID), asked)
+    }
+
+    /** „Cofnij znacznik” TalkBack czyta z miejscem znacznika. Wymagania: NFR-18 */
+    @Test
+    fun namesRevokeWithPlace() {
+        show(MarkersUiState.Ready(BUILDING))
+        compose.onNodeWithContentDescription("$REVOKE: $FLOOR").assertIsDisplayed()
     }
 
     /**
