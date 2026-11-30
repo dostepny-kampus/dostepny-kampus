@@ -204,6 +204,16 @@ Nad kartą zostają przyciski mapy, a zaznaczony budynek mieści się w części
 | --- | --- | --- |
 | [![Karta budynku A-1 u Zbierającego: przy każdym wejściu własna data i źródło (wejście zalecane Sprawdzone na miejscu 23.10.2026) i przycisk Zmień oznaczenie, przy każdej barierze przycisk Zgłoś, że bariery nie ma, pod piętrami Oznacz obejrzane piętra, w pasku dolnym Konto i praca](obrazy/m-v2-karta-budynku-zbierajacy-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-jasny.webp) | [![Ten sam widok Zbierającego w motywie ciemnym](obrazy/m-v2-karta-budynku-zbierajacy-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-ciemny.webp) | [![Ten sam widok Zbierającego przy czcionce 200%: przy wejściu zalecanym źródło Sprawdzone na miejscu 23.10.2026 i Zmień oznaczenie](obrazy/m-v2-karta-budynku-zbierajacy-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-jasny-200.webp) |
 
+### V2: rozwinięte piętro
+
+`m-v2-karta-budynku-pietro`
+
+Wiersz w „Na tym piętrze” otwiera ten sam arkusz co znak na planie piętra, a numer sali otwiera kartę sali ([obiekty mapy bez mapy](../wymagania-ekranow.md#obiekty-bez-mapy)).
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Karta budynku A-1 przewinięta do grupy Piętra z rozwiniętym parterem: pod opisem „Portiernia, aula.” część Na tym piętrze z wierszami Winda (pod nią „Jedzie na: Piwnica – 3 piętro”), Schody 1 i Schody 2, każdy ze strzałką w prawo, niżej Sale piętra z obrysowanymi przyciskami numerów 1, 2, 3 i 7 oraz Pokaż na planie](obrazy/m-v2-karta-budynku-pietro-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-jasny.webp) | [![Ta sama karta z rozwiniętym parterem w motywie ciemnym](obrazy/m-v2-karta-budynku-pietro-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-ciemny.webp) | [![Ta sama karta przy czcionce 200%: zdanie Jedzie na łamie się po słowach, przyciski numerów sal mieszczą się w jednym rzędzie](obrazy/m-v2-karta-budynku-pietro-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-jasny-200.webp) |
+
 ## V1 i V2 w niskim i szerokim oknie {#niskie-okno}
 
 Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiety mają okno 800 × 360 dp telefonu obróconego poziomo i zwykłą czcionkę. Arkusze nad mapą i karta V2 stoją z boku, bo obok zostaje co najmniej 320 dp mapy.
