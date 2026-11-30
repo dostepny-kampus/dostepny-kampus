@@ -5,7 +5,8 @@
  */
 
 /**
- * Składanie pobrania zmian od kursora z API modułów właścicieli danych.
+ * Składanie pobrania zmian od kursora i zapis operacji zgłoszeń z paczki przez API modułów
+ * właścicieli danych.
  *
  * @since 0.1.0
  */

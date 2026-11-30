@@ -5,7 +5,7 @@
  */
 
 /**
- * Operacja HTTP pobrania zmian do telefonu i jej odpowiedź.
+ * Operacje HTTP pobrania zmian do telefonu i wysyłki zmian z telefonu oraz ich odpowiedzi.
  *
  * @since 0.1.0
  */

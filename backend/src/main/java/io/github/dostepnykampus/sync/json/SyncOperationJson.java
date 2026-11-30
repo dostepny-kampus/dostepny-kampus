@@ -3,11 +3,10 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.inspection.json;
+package io.github.dostepnykampus.sync.json;
 
-import io.github.dostepnykampus.inspection.domain.MarkerPlace;
-import io.github.dostepnykampus.inspection.domain.NewMarker;
 import io.github.dostepnykampus.shared.error.InvalidInput;
+import io.github.dostepnykampus.sync.domain.PushedMarker;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -101,7 +100,7 @@ public record SyncOperationJson(
      * @param author Identyfikator konta z tokenu
      * @return Znacznik z pola marker
      */
-    public NewMarker toMarker(final String author) {
+    public PushedMarker toMarker(final String author) {
         if (this.marker == null) {
             throw new InvalidInput("Brak znacznika w polu marker");
         }
@@ -137,20 +136,22 @@ public record SyncOperationJson(
     ) {
 
         /**
-         * Przenosi znacznik z żądania do komendy domeny.
+         * Przenosi znacznik z żądania do znacznika paczki.
          *
          * @param author Identyfikator konta z tokenu
          * @return Znacznik do zapisu
          */
-        public NewMarker toCommand(final String author) {
+        public PushedMarker toCommand(final String author) {
             if (this.id == null || this.buildingSymbol == null || this.buildingSymbol.isBlank()) {
                 throw new InvalidInput("Znacznik wymaga pól marker.id i marker.buildingSymbol");
             }
-            MarkerPlace place = new MarkerPlace.Building(this.buildingSymbol);
+            PushedMarker marker = new PushedMarker.Building(this.id, this.buildingSymbol, author);
             if (this.floorId != null) {
-                place = new MarkerPlace.Floor(this.buildingSymbol, this.floorId);
+                marker = new PushedMarker.Floor(
+                    this.id, this.buildingSymbol, this.floorId, author
+                );
             }
-            return new NewMarker(this.id, place, author);
+            return marker;
         }
     }
 }

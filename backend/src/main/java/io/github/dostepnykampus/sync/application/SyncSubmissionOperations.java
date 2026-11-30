@@ -3,18 +3,18 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.inspection.application;
+package io.github.dostepnykampus.sync.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites;
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites.Actor;
-import io.github.dostepnykampus.inspection.domain.SubmissionOperationResults;
 import io.github.dostepnykampus.shared.error.ConflictingState;
 import io.github.dostepnykampus.shared.error.ForbiddenChange;
 import io.github.dostepnykampus.shared.error.InvalidInput;
 import io.github.dostepnykampus.shared.error.MissingResource;
+import io.github.dostepnykampus.sync.domain.SubmissionOperationResults;
 import java.net.URI;
 import java.util.Objects;
 import java.util.UUID;

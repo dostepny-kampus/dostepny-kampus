@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.inspection.json;
+package io.github.dostepnykampus.sync.json;
 
 import io.github.dostepnykampus.shared.error.InvalidInput;
 import java.util.Objects;
