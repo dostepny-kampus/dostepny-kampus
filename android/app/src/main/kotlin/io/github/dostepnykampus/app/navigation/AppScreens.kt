@@ -12,21 +12,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.NonRestartableComposable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import io.github.dostepnykampus.core.designsystem.bar.SideBarWidth
 import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.SheetKind
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
-import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.WindowLayout
+import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.layout.hasSideNavigation
-import io.github.dostepnykampus.core.designsystem.layout.sheetPlacement
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -50,8 +50,8 @@ import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCheckRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCoverRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewQueueRoute
-import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 
 /** Tryb karty z trasy: `Large` przy dużej czcionce trybu [fit], inaczej `Expanded`. Wymagania: US2.9, NFR-20 */
 internal fun cardModeFor(fit: LayoutFit): CardMode = if (fit.isLargeText) CardMode.Large else CardMode.Expanded
@@ -82,16 +82,15 @@ internal val CardWindow.placement: SheetPlacement
     get() {
         val width = widthDp.dp
         val bar = if (hasSideNavigation(windowWidth = width, fit = fit)) SideBarWidth else 0.dp
-        return sheetPlacement(fit = fit, windowWidth = width, mapWidth = width - bar, isFullWithLargeText = false)
+        return WindowLayout(fit = fit, width = width, height = 0.dp, mapWidth = width - bar).placement(SheetKind.Card)
     }
 
 /** Bieżące okno z kompozycji, więc tryb karty idzie za obrotem i zmianą czcionki w trakcie (UI-05). */
 @Composable
+@ReadOnlyComposable
 internal fun currentCardWindow(): CardWindow {
-    val density = LocalDensity.current
-    val window = LocalWindowInfo.current.containerSize
-    val widthDp = with(density) { window.width.toDp() }.value.roundToInt()
-    return CardWindow(currentLayoutFit(), widthDp)
+    val window = currentWindowLayout()
+    return CardWindow(window.fit, window.width.value.roundToInt())
 }
 
 /**

@@ -23,6 +23,7 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -63,9 +65,12 @@ import io.github.dostepnykampus.core.designsystem.bar.BottomBarItem
 import io.github.dostepnykampus.core.designsystem.bar.BottomBarItems
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.bar.SideBar
+import io.github.dostepnykampus.core.designsystem.bar.SideBarWidth
+import io.github.dostepnykampus.core.designsystem.layout.LocalWindowLayout
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.hasSideNavigation
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
+import io.github.dostepnykampus.core.designsystem.layout.windowLayout
 import io.github.dostepnykampus.core.model.hasStaffRole
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
 import io.github.dostepnykampus.feature.capture.report.ReportDraft
@@ -130,25 +135,28 @@ fun AppShell(
         val isWide = hasSideNavigation(windowWidth = maxWidth, fit = currentLayoutFit())
         val selected = selectedItem(navigator.current)?.ordinal
         var bar by remember { mutableStateOf(IntSize.Zero) }
-        NavigationSuiteScaffoldLayout(
-            navigationSuite = {
-                if (selected != null) {
-                    ShellBar(items = items, selected = selected, isWide = isWide, navigator = navigator) { bar = it }
-                }
-            },
-            navigationSuiteType = if (isWide) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar,
-            content = {
-                NavDisplay(
-                    entries = entries,
-                    modifier =
-                        Modifier
-                            .consumeWindowInsets(insetsTakenByBar(bar, selected != null, isWide))
-                            .windowInsetsPadding(wideNavigationInsets(isWide)),
-                    sceneStrategies = currentCardWindow().sceneStrategies(navigator.rememberSheetStrategy()),
-                    onBack = { navigator.back() },
-                )
-            },
-        )
+        val window = windowLayout(sideBar = if (isWide) SideBarWidth else 0.dp)
+        CompositionLocalProvider(LocalWindowLayout provides window) {
+            NavigationSuiteScaffoldLayout(
+                navigationSuite = {
+                    if (selected != null) {
+                        ShellBar(items = items, selected = selected, isWide = isWide, navigator = navigator) { bar = it }
+                    }
+                },
+                navigationSuiteType = if (isWide) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar,
+                content = {
+                    NavDisplay(
+                        entries = entries,
+                        modifier =
+                            Modifier
+                                .consumeWindowInsets(insetsTakenByBar(bar, selected != null, isWide))
+                                .windowInsetsPadding(wideNavigationInsets(isWide)),
+                        sceneStrategies = currentCardWindow().sceneStrategies(navigator.rememberSheetStrategy()),
+                        onBack = { navigator.back() },
+                    )
+                },
+            )
+        }
     }
 }
 
