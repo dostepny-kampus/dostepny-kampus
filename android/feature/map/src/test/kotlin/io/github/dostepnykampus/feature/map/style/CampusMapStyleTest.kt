@@ -12,6 +12,9 @@ import io.github.dostepnykampus.core.map.style.BASEMAP_TILES
 import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
 import io.github.dostepnykampus.core.map.style.PATH_EDGE_LAYER
 import io.github.dostepnykampus.core.map.style.PATH_INSIDE_LAYER
+import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
+import io.github.dostepnykampus.core.map.style.RAMP_SIGNS_LAYER
+import io.github.dostepnykampus.core.map.style.RAMP_WORDS_LAYER
 import io.github.dostepnykampus.core.map.style.basemapNameLayers
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.feature.map.campus.MapSelection
@@ -40,7 +43,7 @@ class CampusMapStyleTest {
     fun drawsOutlinesOverBasemap() {
         val layers = style.array("layers").map { it.jsonObject }
         val below = listOf("lad") + basemapShapesPathsNames() + listOf(BUILDINGS_LAYER, "kontury") + PLAN + SELECTED
-        val marks = listOf(ENTRANCES_LAYER, BARRIER_WORDS_LAYER, BARRIERS_LAYER, "podpisy")
+        val marks = RAMPS + listOf(ENTRANCES_LAYER, BARRIER_WORDS_LAYER, BARRIERS_LAYER, "podpisy")
         val expected = below + marks + listOf(ENTRANCE_PIN_LAYER, ENTRANCE_CAPTION_LAYER, ROOM_STEPS_LAYER)
         assertEquals(expected, layers.map { it.text("id") })
         assertEquals("#E8EDEE", layers.first().obj("paint").text("background-color"))
@@ -157,12 +160,13 @@ class CampusMapStyleTest {
     fun ordersOptionalLayers() {
         val bare = Json.parseToJsonElement(styled(MapSelection()))
         val base = listOf("lad") + basemapShapesPathsNames() + listOf(BUILDINGS_LAYER, "kontury") + PLAN
-        val marks = listOf(ENTRANCES_LAYER, BARRIER_WORDS_LAYER, BARRIERS_LAYER, "podpisy")
+        val marks = RAMPS + listOf(ENTRANCES_LAYER, BARRIER_WORDS_LAYER, BARRIERS_LAYER, "podpisy")
         val top = listOf(ENTRANCE_PIN_LAYER, ENTRANCE_CAPTION_LAYER, ROOM_STEPS_LAYER)
         val bareIds = bare.jsonObject.array("layers").map { it.jsonObject.text("id") }
         assertEquals(base + SELECTED + marks + top, bareIds)
         val sources =
-            setOf(BASEMAP, "budynki", "podpisy", "wejscia", "bariery", PATHS_SOURCE, CHOSEN_SOURCE, PLAN_SOURCE)
+            setOf(BASEMAP, "budynki", "podpisy", "wejscia", "bariery", PATHS_SOURCE, RAMPS_SOURCE, CHOSEN_SOURCE) +
+                PLAN_SOURCE
         assertEquals(sources + ROOM_STEPS_SOURCE, bare.jsonObject.obj("sources").keys)
         val entrance = SelectedEntrance(id = "w1", location = STYLE_ORIGIN, label = "Główne", buildingSymbol = "C-13")
         val full = Json.parseToJsonElement(styled(data.selection(building = "C-13", entrance = entrance)))
@@ -203,6 +207,8 @@ private val PLAN =
 private val SELECTED = listOf(SELECTED_LAYER, SELECTED_PLAN_LAYER)
 
 private val PATHS = listOf(PATH_EDGE_LAYER, PATH_INSIDE_LAYER)
+
+private val RAMPS = listOf(RAMP_WORDS_LAYER, RAMP_SIGNS_LAYER)
 
 private fun basemapShapesPathsNames(): List<String> {
     val names = basemapNameLayers(checkNotNull(styleColors().basemap), minZoom = 0.0, textSize = 1.0)
