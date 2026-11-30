@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Żądania bez logowania mają limit 60 na minutę z jednego adresu: 61. żądanie dostaje 429
+ * Limit żądań bez logowania to 60 na minutę z jednego adresu: 61. żądanie dostaje 429
  * {@code application/problem+json} z nagłówkiem Retry-After, także z obcym nagłówkiem
  * Authorization, a inny adres, ważne logowanie i adres z listy wyjątków liczą się osobno
  * albo wcale. Odczyty danych publicznych mają osobną, większą pulę (w testach 100), a adresy
@@ -129,7 +129,7 @@ final class PublicRateLimitHttpIT {
     }
 
     @Test
-    void sharesPoolWithinIpv6Prefix(final WebApplicationContext context) throws Exception {
+    void sharesPoolWithinNetworkPrefix(final WebApplicationContext context) throws Exception {
         final List<Integer> statuses = new ArrayList<>(60);
         for (int idx = 0; idx < 60; idx += 1) {
             statuses.add(

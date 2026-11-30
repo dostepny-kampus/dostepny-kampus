@@ -23,7 +23,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 final class PublicReads implements RequestMatcher {
 
     /**
-     * Ścieżki odczytu danych publicznych.
+     * Lista ścieżek odczytu danych publicznych.
      */
     private static final List<String> PATHS = List.of(
         "/buildings", "/buildings/locate", "/buildings/{symbol}",
@@ -42,7 +42,8 @@ final class PublicReads implements RequestMatcher {
             new OrRequestMatcher(
                 PublicReads.PATHS.stream()
                     .<RequestMatcher>map(
-                        path -> PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, path)
+                        path -> PathPatternRequestMatcher.withDefaults()
+                            .matcher(HttpMethod.GET, path)
                     )
                     .toList()
             )

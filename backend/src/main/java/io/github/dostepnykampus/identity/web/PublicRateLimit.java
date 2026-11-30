@@ -55,7 +55,7 @@ final class PublicRateLimit extends OncePerRequestFilter {
 
     PublicRateLimit(final RateLimitSettings settings, final JsonMapper mapper) {
         this(
-            settings, new PublicReads(), new MinuteBuckets(settings.publicReadPerMinute()),
+            settings, new PublicReads(), new MinuteBuckets(settings.readsPerMinute()),
             new MinuteBuckets(settings.publicPerMinute()), new TooManyRequests(mapper)
         );
     }

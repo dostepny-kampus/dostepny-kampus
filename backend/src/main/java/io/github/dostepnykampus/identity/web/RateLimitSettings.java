@@ -17,7 +17,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * <p>Wymagania: NFR-34</p>
  *
- * @param publicReadPerMinute Największa liczba odczytów danych publicznych bez logowania z jednego
+ * @param readsPerMinute Największa liczba odczytów danych publicznych bez logowania z jednego
  *  adresu na minutę
  * @param publicPerMinute Największa liczba pozostałych żądań bez logowania z jednego adresu na
  *  minutę
@@ -27,17 +27,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("dk.rate-limit")
 public record RateLimitSettings(
-    int publicReadPerMinute, int publicPerMinute, int writesPerMinute, List<String> exempt
+    int readsPerMinute, int publicPerMinute, int writesPerMinute, List<String> exempt
 ) {
 
     /**
      * Sprawdza limity i kopiuje listę adresów.
      */
     public RateLimitSettings {
-        if (publicReadPerMinute < 1) {
+        if (readsPerMinute < 1) {
             throw new IllegalArgumentException(
-                "dk.rate-limit.public-read-per-minute: limit mniejszy niż 1: %d"
-                    .formatted(publicReadPerMinute)
+                "dk.rate-limit.reads-per-minute: limit mniejszy niż 1: %d"
+                    .formatted(readsPerMinute)
             );
         }
         if (publicPerMinute < 1) {

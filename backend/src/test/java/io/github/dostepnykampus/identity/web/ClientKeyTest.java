@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 final class ClientKeyTest {
 
     @Test
-    void keepsWholeIpv4Address() {
+    void keepsWholeShortAddress() {
         MatcherAssert.assertThat(
             "Adres IPv4 nie jest kluczem w całości",
             new ClientKey("198.51.100.7").value(),
@@ -28,7 +28,7 @@ final class ClientKeyTest {
     }
 
     @Test
-    void groupsIpv6AddressesByPrefix() {
+    void groupsLongAddressesByPrefix() {
         MatcherAssert.assertThat(
             "Adresy z jednego /64 mają różne klucze albo różne /64 ten sam",
             new String[] {

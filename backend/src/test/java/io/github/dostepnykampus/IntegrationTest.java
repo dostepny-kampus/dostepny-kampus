@@ -33,7 +33,7 @@ import org.springframework.context.annotation.Import;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
         "dk.rate-limit.exempt=127.0.0.1", "dk.rate-limit.writes-per-minute=1000000",
-        "dk.rate-limit.public-read-per-minute=100"
+        "dk.rate-limit.reads-per-minute=100"
     }
 )
 @Import(
