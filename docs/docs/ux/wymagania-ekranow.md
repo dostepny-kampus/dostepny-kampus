@@ -131,6 +131,7 @@ Arkusz z boku i arkusz na cały ekran mają „Zamknij” w nagłówku. Kamera, 
 | N5 | Mapa w treści ekranu, na C1 i R1, ma w niskim oknie najwyżej 60% wysokości okna, a przyciski mapy w układzie z N4. | NFR-22, NFR-53 |
 | N6 | Okno dialogowe, które nie mieści się w oknie, przewija tekst razem z przyciskami. Przyciski stoją pod tekstem, jeden pod drugim, czynność główna wyżej. Nie są przypięte jak w oknie Material, bo przy dużej czcionce zasłoniłyby pytanie. | US7.4, NFR-20; WCAG 1.4.10 [10] |
 | N7 | Obrót, zmiana okna i zmiana czcionki nie zamykają otwartego arkusza, karty ani okna dialogowego. Arkusz przyjmuje sposób pokazania nowego okna z tabeli, a karta V2 od dołu wraca na wysokość sprzed zmiany. Zostają wybrane piętro, wynik wyszukiwania, wpisany tekst, zrobione zdjęcie i cel „Wstecz”. | NFR-22, NFR-51, NFR-54 |
+| N8 | W szerokim oknie lista kart stoi w kolumnach o szerokości co najmniej 20,5 em tekstu podstawowego, czyli 328 dp przy zwykłej czcionce. Dotyczy to list budynków V1 i K1, zgłoszeń C3, pięter C5 i kolejki R1, a nie formularzy, tekstu ani arkuszy. Telefon w poziomie ma więc 2 kolumny, tablet więcej, a przy skali czcionki 2,0 telefon ma jedną. Każda kolejna karta staje w krótszej kolumnie, przy równej wysokości w lewej, a nagłówek sekcji zajmuje całą szerokość. Karta ma wysokość swojej treści, a TalkBack i klawiatura idą w kolejności listy. | US1.8, NFR-19, NFR-51, NFR-22 |
 
 WCAG wyłącza z przelewania treści samą mapę, ale nie nagłówki, pola i arkusze wokół niej [10].
 
