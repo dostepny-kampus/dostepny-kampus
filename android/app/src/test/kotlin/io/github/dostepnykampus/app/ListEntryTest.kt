@@ -8,7 +8,9 @@ package io.github.dostepnykampus.app
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -31,8 +33,17 @@ import org.robolectric.annotation.Config
 /** Przycisk pełnego ekranu V2 otwartego od razu. Wymagania: US2.9 */
 internal const val BUILDING_ON_MAP = "Pokaż budynek na mapie"
 
+/** Karta budynku [symbol] na liście albo w wynikach: nazwa dla TalkBack ma „Budynek [symbol]” jako osobną część. */
+internal fun listedBuilding(symbol: String): SemanticsMatcher {
+    val part = Regex("(^|, )Budynek ${Regex.escape(symbol)}(,|$)")
+    return SemanticsMatcher("karta budynku $symbol") { node ->
+        val spoken = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+        spoken.any { part.containsMatchIn(it) }
+    }
+}
+
 /** Budynek A-1 na liście V1 z katalogu w zasobach aplikacji. Wymagania: NFR-19 */
-internal val ListedA1 = hasContentDescription("A-1, ", substring = true)
+internal val ListedA1 = listedBuilding("A-1")
 
 private const val OSM = "© OpenStreetMap"
 

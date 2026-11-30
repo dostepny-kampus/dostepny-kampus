@@ -75,7 +75,7 @@ class SearchFieldTest {
             compose.onAllNodes(hasContentDescription("Budynek testowy", substring = true)).fetchSemanticsNodes().map {
                 it.config[SemanticsProperties.ContentDescription].single()
             }
-        assertEquals("podpowiedzi", listOf("A-1", "A-2", "A-10").map { "$it, Budynek testowy" }, shown)
+        assertEquals("podpowiedzi", listOf("A-1", "A-2", "A-10").map { "Budynek testowy, Budynek $it" }, shown)
         compose.onNodeWithText("Nie znaleźliśmy budynku", substring = true).assertDoesNotExist()
     }
 
@@ -95,7 +95,7 @@ class SearchFieldTest {
         compose.setContent { Search(onBuildingClick = { opened += it }, catalog = catalog) }
         compose.onNode(hasSetTextAction()).performTextInput("glow")
         compose.onNodeWithContentDescription(RESULT).assertDoesNotExist()
-        compose.onNodeWithContentDescription("A-1, Budynek główny").performClick()
+        compose.onNodeWithContentDescription("Budynek główny, Budynek A-1").performClick()
 
         assertEquals("otwarty budynek", listOf("A-1"), opened)
     }
@@ -162,6 +162,6 @@ class SearchFieldTest {
         BuildingCatalog(symbols.map(::unitSquareBuilding), entrances = emptyList(), attribution = "")
 
     private companion object {
-        const val RESULT = "C-13, Budynek testowy"
+        const val RESULT = "Budynek testowy, Budynek C-13"
     }
 }

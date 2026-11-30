@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import io.github.dostepnykampus.app.EXPAND_HANDLE
 import io.github.dostepnykampus.app.grounds.PwrMapFixture
+import io.github.dostepnykampus.app.listedBuilding
 import io.github.dostepnykampus.app.sheetHandle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,7 +50,7 @@ class NoBarrierDataTest : PwrMapFixture() {
         compose.waitUntil("lista budynków po przełączeniu z mapy", timeoutMillis = WAIT_MS) {
             compose.onAllNodes(mainArea).fetchSemanticsNodes().isNotEmpty()
         }
-        val building = hasContentDescription("C-13")
+        val building = listedBuilding("C-13")
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(building)
         compose.waitForIdle()
         compose.onNode(building).assertIsDisplayed()

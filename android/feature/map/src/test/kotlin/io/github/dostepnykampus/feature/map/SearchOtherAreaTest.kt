@@ -64,7 +64,8 @@ class SearchOtherAreaTest {
     fun notesOtherArea() {
         compose.setContent { Search() }
         compose.onNode(hasSetTextAction()).performTextInput("t15")
-        compose.onNodeWithContentDescription("T-15, Budynek testowy, teren Wittigowo, inny teren").assertExists()
+        val spoken = "Budynek testowy, Budynek T-15, teren Wittigowo, inny teren"
+        compose.onNodeWithContentDescription(spoken).assertExists()
         compose.onNodeWithText("Wittigowo · inny teren", useUnmergedTree = true).assertExists()
     }
 
@@ -73,7 +74,7 @@ class SearchOtherAreaTest {
     fun keepsShownAreaPlain() {
         compose.setContent { Search() }
         compose.onNode(hasSetTextAction()).performTextInput("a1")
-        compose.onNodeWithContentDescription("A-1, Budynek testowy").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1").assertExists()
     }
 
     @Test

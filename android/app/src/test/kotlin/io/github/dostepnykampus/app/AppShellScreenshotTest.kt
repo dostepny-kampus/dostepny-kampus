@@ -23,7 +23,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -135,8 +134,9 @@ class AppShellScreenshotTest {
         compose.waitForIdle()
         val list = compose.onNode(hasText("Pokaż listę"))
         if (isList) list.performSemanticsAction(OnClick)
-        val isFromList = compose.onAllNodes(hasContentDescription("C-13")).fetchSemanticsNodes().isNotEmpty()
-        if (isSheetOpen && isFromList) compose.onNodeWithContentDescription("C-13").performSemanticsAction(OnClick)
+        val listed = hasContentDescription(LISTED_C13)
+        val isFromList = compose.onAllNodes(listed).fetchSemanticsNodes().isNotEmpty()
+        if (isSheetOpen && isFromList) compose.onNode(listed).performSemanticsAction(OnClick)
         if (isSheetOpen && !isFromList) compose.runOnUiThread { touch(listOf("C-13")) }
         query?.let { compose.onNode(hasSetTextAction()).performTextInput(it) }
         if (isKeyboardOpen) compose.runOnUiThread { dispatchKeyboard(compose.activity, isOpen = true) }
@@ -231,3 +231,5 @@ private fun KeyboardPlaceholder(modifier: Modifier = Modifier) {
         Text(text = "klawiatura", color = MaterialTheme.colorScheme.inverseOnSurface)
     }
 }
+
+private const val LISTED_C13 = "Budynek C-13"

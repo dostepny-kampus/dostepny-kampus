@@ -798,8 +798,8 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         compose.onNode(showList).performClick()
         compose.onNode(showMap).assertExists()
         compose.onNodeWithContentDescription("Powiększ").assertDoesNotExist()
-        compose.onNodeWithContentDescription("C-13, Budynek testowy").assertExists()
-        compose.onNodeWithContentDescription("C-14, Budynek testowy").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").performClick()
         assertEquals(listOf("C-14"), opened)
         sheet = 400.dp
         compose.onNodeWithText("© OpenStreetMap").assertExists()

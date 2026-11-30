@@ -188,7 +188,7 @@ class CampusAreasPwrTest {
     fun searchesOtherPwrArea() {
         showApp()
         compose.onNode(hasSetTextAction()).performTextInput("T-15")
-        compose.onNodeWithContentDescription("T-15, ", substring = true).performClick()
+        compose.onNodeWithContentDescription("Budynek T-15", substring = true).performClick()
         compose.waitForIdle()
         assertEquals("T-15", selection.building)
         assertShowsArea(name = "Wittigowo", symbol = "T-15", hasSwitch = false)
@@ -214,7 +214,7 @@ class CampusAreasPwrTest {
 
     private fun searchT15AndGoBack() {
         compose.onNode(hasSetTextAction()).performTextInput("T-15")
-        compose.onNodeWithContentDescription("T-15, ", substring = true).performClick()
+        compose.onNodeWithContentDescription("Budynek T-15", substring = true).performClick()
         compose.waitForIdle()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
@@ -265,7 +265,7 @@ class CampusAreasPwrTest {
         choice.savedChoice.value = true
         showApp(waitForMap = false)
         val wittigowo = hasContentDescription("Wittigowo, ", substring = true) and AreaHeading
-        val t15 = hasContentDescription("T-15, ", substring = true)
+        val t15 = hasContentDescription("Budynek T-15", substring = true)
         compose.waitUntil(timeoutMillis = DATA_TIMEOUT) {
             compose.onAllNodes(AreaHeading).fetchSemanticsNodes().isNotEmpty()
         }
