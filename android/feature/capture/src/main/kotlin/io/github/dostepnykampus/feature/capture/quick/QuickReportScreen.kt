@@ -8,15 +8,9 @@ package io.github.dostepnykampus.feature.capture.quick
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,8 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
@@ -72,47 +65,47 @@ fun QuickReportScreen(
     modifier: Modifier = Modifier,
     models: QuickReportModels = QuickReportModels(),
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
-        var isLeaving by rememberSaveable { mutableStateOf(false) }
-        BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
-        val back: () -> Unit = {
-            if (isPhotoTaken) {
-                isLeaving = true
-            } else {
-                actions.onBack()
-            }
+    val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
+    var isLeaving by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
+    val back: () -> Unit = {
+        if (isPhotoTaken) {
+            isLeaving = true
+        } else {
+            actions.onBack()
         }
-        val slot = remember { QuickPinnedSlot() }
-        AdaptiveScreen(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.szybkie_naglowek), onBack = back) },
-            actions = { slot.content?.let { PinnedActionBar(content = it) } },
+    }
+    val slot = remember { QuickPinnedSlot() }
+
+    ActionScreenFrame(
+        title = stringResource(R.string.szybkie_naglowek),
+        onBack = back,
+        modifier = modifier,
+        actions = { slot.content?.let { PinnedActionBar(content = it) } },
+    ) {
+        if (route.step == ReportStep.SENT && route.isSavedOffline) QuickOfflineLine(models.offline)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
+            verticalArrangement = Arrangement.spacedBy(Odstepy.m),
         ) {
-            if (route.step == ReportStep.SENT && route.isSavedOffline) QuickOfflineLine(models.offline)
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
-                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-            ) {
-                when {
-                    route.step == ReportStep.SENT -> {
-                        QuickSentMessage(isSavedOffline = route.isSavedOffline)
-                        MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
-                    }
+            when {
+                route.step == ReportStep.SENT -> {
+                    QuickSentMessage(isSavedOffline = route.isSavedOffline)
+                    MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
+                }
 
-                    isLeaving -> {
-                        QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
-                    }
+                isLeaving -> {
+                    QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
+                }
 
-                    else -> {
-                        QuickSteps(
-                            route = route,
-                            actions = actions,
-                            models = models,
-                            slot = slot,
-                            onGiveUp = { isLeaving = true },
-                        )
-                    }
+                else -> {
+                    QuickSteps(
+                        route = route,
+                        actions = actions,
+                        models = models,
+                        slot = slot,
+                        onGiveUp = { isLeaving = true },
+                    )
                 }
             }
         }

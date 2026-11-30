@@ -7,17 +7,12 @@ package io.github.dostepnykampus.feature.inspection.invitation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,8 +25,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
@@ -94,18 +88,17 @@ fun InvitationContent(
     modifier: Modifier = Modifier,
 ) {
     val problem = problemOf(state.stage)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        AdaptiveScreen(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.zaproszenie_naglowek), onBack = onBack) },
-            actions = { if (problem == null) PinnedActionBar { SendButton(onSend) } },
-        ) {
-            if (problem != null) {
-                val onAction = if (problem == StaffProblem.FORBIDDEN) onLeave else onSend
-                StaffProblemMessage(problem = problem, onAction = onAction)
-            } else {
-                InvitationBody(state = state, onEdit = onEdit, onChoose = onChoose)
-            }
+    ActionScreenFrame(
+        title = stringResource(R.string.zaproszenie_naglowek),
+        onBack = onBack,
+        modifier = modifier,
+        actions = { if (problem == null) PinnedActionBar { SendButton(onSend) } },
+    ) {
+        if (problem != null) {
+            val onAction = if (problem == StaffProblem.FORBIDDEN) onLeave else onSend
+            StaffProblemMessage(problem = problem, onAction = onAction)
+        } else {
+            InvitationBody(state = state, onEdit = onEdit, onChoose = onChoose)
         }
     }
 }

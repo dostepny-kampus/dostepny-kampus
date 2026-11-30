@@ -10,13 +10,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -36,15 +32,13 @@ import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind.Outlined
 import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -75,26 +69,25 @@ fun HelpScreen(isFirstLaunch: Boolean, onOpenMap: () -> Unit, onLeave: () -> Uni
     }
     val onNext: () -> Unit = { if (isLast) onOpenMap() else step++ }
     BackHandler(enabled = step > 0, onBack = onBack)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        AdaptiveScreen(
-            modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.pomoc_tytul), onBack = onBack) },
-            actions = { NextAndSkipButtons(isLast = isLast, onNext = onNext, onOpenMap = onOpenMap) },
-            contentKey = step,
-            scrollingActions = ScrollingActions.AFTER_CONTENT,
-        ) {
-            key(step) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
-                    verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-                ) {
-                    StepProgress(
-                        step = step + 1,
-                        count = HelpSteps.size,
-                        label = stringResource(R.string.pomoc_krok, step + 1, HelpSteps.size),
-                    )
-                    StepTitleTextAndImage(HelpSteps[step])
-                }
+    ActionScreenFrame(
+        title = stringResource(R.string.pomoc_tytul),
+        onBack = onBack,
+        modifier = modifier,
+        actions = { NextAndSkipButtons(isLast = isLast, onNext = onNext, onOpenMap = onOpenMap) },
+        contentKey = step,
+        scrollingActions = ScrollingActions.AFTER_CONTENT,
+    ) {
+        key(step) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
+                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            ) {
+                StepProgress(
+                    step = step + 1,
+                    count = HelpSteps.size,
+                    label = stringResource(R.string.pomoc_krok, step + 1, HelpSteps.size),
+                )
+                StepTitleTextAndImage(HelpSteps[step])
             }
         }
     }

@@ -34,7 +34,7 @@ Help resets scroll position when its step changes.
 
 ## 6. Component system
 
-Reuse `core:designsystem`: BackHeader, PinnedActionBar, PinnedButton, and the shared card actions.
+Reuse `core:designsystem`: a screen with "Wstecz" starts from ListScreenFrame or ActionScreenFrame, not its own Surface and BackHeader; PinnedActionBar, PinnedButton, and the shared card actions.
 Screen code owns navigation and state; shared components own presentation and layout.
 
 Each element described in `docs/docs/ux/wymagania-ekranow.md` has one component, so a change of its look
@@ -43,7 +43,9 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Element in the requirements | Component |
 | --- | --- |
 | Header with "Wstecz" | `bar/BackHeader` |
-| Form or step frame, pinned elements within 25% of the window (rule 10) | `bar/AdaptiveScreen` |
+| Screen frame of a list screen: background, insets, reading column, header with "Wstecz" | `bar/ListScreenFrame` |
+| Screen frame of a form, step or decision screen; header and actions laid out by `AdaptiveScreen` | `bar/ActionScreenFrame` |
+| Pinned elements within 25% of the window (rule 10), used inside the frames | `bar/AdaptiveScreen` |
 | Pinned action bar and its buttons | `bar/PinnedActionBar`, `PinnedButton` |
 | Compact outlined button in content | `card/OutlinedAction` |
 | Action in a list item card | `card/CardAction` |

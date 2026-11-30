@@ -8,14 +8,9 @@ package io.github.dostepnykampus.feature.capture.mine
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
@@ -83,12 +78,9 @@ fun MySubmissionsContent(
     onRetry: () -> Unit = {},
     hasJustSaved: Boolean = false,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.moje_naglowek), onBack = actions.onBack)
-            if (state is MySubmissionsUiState.Ready) {
-                SubmissionList(state = state, actions = actions, onRetry = onRetry, hasJustSaved = hasJustSaved)
-            }
+    ListScreenFrame(title = stringResource(R.string.moje_naglowek), onBack = actions.onBack, modifier = modifier) {
+        if (state is MySubmissionsUiState.Ready) {
+            SubmissionList(state = state, actions = actions, onRetry = onRetry, hasJustSaved = hasJustSaved)
         }
     }
 }

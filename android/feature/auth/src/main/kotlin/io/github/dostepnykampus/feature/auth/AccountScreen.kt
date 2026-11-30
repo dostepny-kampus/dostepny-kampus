@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -26,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -54,11 +50,10 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.account.nameRes
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.linkStyles
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
@@ -98,23 +93,24 @@ fun AccountScreen(account: Account.SignedIn, actions: AccountActions, modifier: 
     var view by rememberSaveable { mutableStateOf(AccountView.MENU) }
     val returnToMenu = { view = AccountView.MENU }
     BackHandler(enabled = view != AccountView.MENU, onBack = returnToMenu)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(stringResource(title), onBack = if (view == AccountView.MENU) actions.onBack else returnToMenu)
-            key(view) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m)) {
-                    when (view) {
-                        AccountView.MENU -> {
-                            AccountMenu(account = account, actions = actions) { view = it }
-                        }
+    ListScreenFrame(
+        title = stringResource(title),
+        onBack = if (view == AccountView.MENU) actions.onBack else returnToMenu,
+        modifier = modifier,
+    ) {
+        key(view) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m)) {
+                when (view) {
+                    AccountView.MENU -> {
+                        AccountMenu(account = account, actions = actions) { view = it }
+                    }
 
-                        AccountView.PRIVACY_NOTICE -> {
-                            AccountPrivacyNotice()
-                        }
+                    AccountView.PRIVACY_NOTICE -> {
+                        AccountPrivacyNotice()
+                    }
 
-                        AccountView.WITHDRAW_CONSENT -> {
-                            AccountWithdrawConsent(onWithdraw = actions.onSignOut, onKeep = returnToMenu)
-                        }
+                    AccountView.WITHDRAW_CONSENT -> {
+                        AccountWithdrawConsent(onWithdraw = actions.onSignOut, onKeep = returnToMenu)
                     }
                 }
             }
