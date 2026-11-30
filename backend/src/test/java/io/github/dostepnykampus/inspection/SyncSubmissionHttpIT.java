@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.UUID;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -28,7 +27,6 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * @since 0.1.0
  */
-@Disabled("TODO(#2139): zapis zgłoszeń w paczce")
 @IntegrationTest
 final class SyncSubmissionHttpIT {
 

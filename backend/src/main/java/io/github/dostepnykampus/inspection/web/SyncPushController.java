@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.inspection.web;
 
 import io.github.dostepnykampus.inspection.application.MarkerService;
+import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations;
+import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations.Operation;
 import io.github.dostepnykampus.inspection.json.ReadOperation;
 import io.github.dostepnykampus.inspection.json.SyncOperationJson;
 import io.github.dostepnykampus.inspection.json.SyncOperationReader;
@@ -23,10 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Wysyłka zmian z telefonu: serwer zapisuje i cofa znaczniki piętra obejrzanego, a pozostałe
- * rodzaje zmian odrzuca jako jeszcze nieobsługiwane.
- *
- * <p>TODO(#2139): przyjmować operacje CREATE_SUBMISSION i UPDATE_SUBMISSION.</p>
+ * Wysyłka zmian z telefonu: zapis zgłoszeń oraz zapis i cofanie znaczników piętra.
  *
  * <p>Wymagania: US15.1, US15.2, US15.3, BR-9, BR-20</p>
  *
@@ -45,13 +44,20 @@ public final class SyncPushController {
      */
     private final SyncOperationReader reader;
 
-    SyncPushController(final MarkerService service, final SyncOperationReader reader) {
+    /** Operacje zapisujące zgłoszenia. */
+    private final SyncSubmissionOperations submissions;
+
+    SyncPushController(
+        final MarkerService service, final SyncOperationReader reader,
+        final SyncSubmissionOperations submissions
+    ) {
         this.service = service;
         this.reader = reader;
+        this.submissions = submissions;
     }
 
     /**
-     * Zapisuje znaczniki z paczki w jednej transakcji, raz na identyfikator; wynik każdej
+     * Zapisuje zgłoszenia i znaczniki z paczki. Wynik każdej
      * operacji jest osobny, a błąd danych jednej daje jej REJECTED 400. Cofnięcia idą po
      * zapisach: własny znacznik, także powtórnie, jest cofnięty, cudzy albo nieistniejący
      * odrzucony. Znacznik i jego cofnięcie od konta bez roli Zbierającego dostają 403. 400 dla
@@ -90,6 +96,8 @@ public final class SyncPushController {
                     case ReadOperation.Broken broken -> SyncResultResponse.rejected(
                         broken.id(), HttpStatus.BAD_REQUEST, broken.detail()
                     );
+                    case ReadOperation.Valid valid when valid.operation().writesSubmission() ->
+                        this.submission(valid.operation(), author, request);
                     case ReadOperation.Valid valid -> SyncPushController.allowed(
                         valid.operation(), collector
                     ).orElseGet(
@@ -98,6 +106,18 @@ public final class SyncPushController {
                     case null -> throw new IllegalStateException("Brak odczytanej operacji");
                 }
             ).toList()
+        );
+    }
+
+    private SyncResultResponse submission(
+        final SyncOperationJson operation, final String author, final HttpServletRequest request
+    ) {
+        final Operation write = new Operation(
+            operation.operation(), "CREATE_SUBMISSION".equals(operation.type()),
+            operation.submissionId(), operation.submissionBody()
+        );
+        return SyncResultResponse.submission(
+            write.id(), this.submissions.apply(write, author, request::isUserInRole)
         );
     }
 
