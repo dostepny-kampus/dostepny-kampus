@@ -278,8 +278,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy to wejście zostaje zalecane, a zdanie pod wierszem o wejściach kończy się „Przy wejściu jest bariera: tylko z pomocą.”
     Oraz wiersz tego wejścia na liście „Wejścia” ma pod szerokością drzwi „Tylko z pomocą: ciężkie drzwi”
 
-  # @do-zrobienia #4297: brak typu bariery „wejście zamknięte” w TB-1…TB-29 w słowniku.
-  @US3.1 @BR-25 @aplikacja @do-zrobienia
+  @US3.1 @BR-25 @aplikacja
   Szablon scenariusza: Wejście z blokadą nie jest zalecane, a jego oznaczenie zostaje
     Zakładając, że w budynku C-13 <inne> wejścia dostępnego bez blokady
     Oraz przy wejściu dostępnym C-13 jest przyjęta bariera „Blokada” typu „wejście zamknięte”

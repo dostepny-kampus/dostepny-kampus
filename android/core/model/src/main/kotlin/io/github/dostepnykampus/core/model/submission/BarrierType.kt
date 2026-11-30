@@ -6,7 +6,7 @@
 package io.github.dostepnykampus.core.model.submission
 
 /**
- * Typ bariery z klasyfikacji TB-1…TB-29 w słowniku projektu, przypisany do jednej z sześciu grup barier.
+ * Typ bariery z klasyfikacji TB-1…TB-30 w słowniku projektu, przypisany do jednej z sześciu grup barier.
  * Nazwy dla ludzi są w zasobach ekranów; tu jest tylko kod kontraktu i grupa.
  *
  * Wymagania: BR-7
@@ -101,6 +101,9 @@ public enum class BarrierType(public val code: String, public val group: Barrier
 
     /** Inna bariera. */
     OTHER_BARRIER("TB-29", BarrierGroup.OTHER),
+
+    /** Wejście zamknięte. */
+    CLOSED_ENTRANCE("TB-30", BarrierGroup.ENTRANCE_AND_DOORS),
     ;
 
     /** Opis jest obowiązkowy tylko przy TB-29 „inna bariera”. Wymagania: US7.3 */

@@ -33,7 +33,7 @@ import androidx.room.PrimaryKey
  * @property floorNumber numer piętra budynku podstawowego
  * @property isMezzanine dopisek „półpiętro”
  * @property barrierGroup grupa barier
- * @property barrierType typ bariery TB-1…TB-29
+ * @property barrierType typ bariery TB-1…TB-30
  * @property severity uciążliwość 1–3
  * @property description opis
  * @property replacesSubmissionId zgłoszenie przyjęte, które ta zmiana zastąpi

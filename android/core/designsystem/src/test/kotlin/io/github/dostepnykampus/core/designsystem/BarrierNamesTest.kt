@@ -29,7 +29,8 @@ class BarrierNamesTest {
         assertEquals(BarrierType.entries.size, names.toSet().size)
         assertEquals("Schody przy wejściu", names.first())
         assertEquals("Próg", context.getString(BarrierType.THRESHOLD.nameRes()))
-        assertEquals("Inna bariera", names.last())
+        assertEquals("Inna bariera", context.getString(BarrierType.OTHER_BARRIER.nameRes()))
+        assertEquals("Wejście zamknięte", names.last())
     }
 
     @Test
