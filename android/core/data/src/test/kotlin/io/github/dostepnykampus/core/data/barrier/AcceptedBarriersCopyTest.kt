@@ -100,6 +100,25 @@ class AcceptedBarriersCopyTest {
             )
         }
 
+    /**
+     * Wiersz: przyjęta bariera zna dokładność pomiaru i ręczną poprawkę miejsca z odpowiedzi i z kopii.
+     *
+     * Wymagania: BR-18, US6.5
+     */
+    @Test
+    fun keepsAccuracy() =
+        runBlocking {
+            val measured = precise(type = null, symbol = "A-1").copy(accuracyMeters = 1.0, isManualCorrection = true)
+            val online = source { ServerReply.Ok(listOf(submission(id = "z1", content = measured))) }.barriers()
+            val offline = source { OFFLINE }.barriers()
+
+            assertEquals(
+                listOf(1.0 to true, 1.0 to true),
+                (online + offline).map { it.accuracyMeters to it.isManualCorrection },
+                "dokładność i poprawka z serwera i z kopii",
+            )
+        }
+
     /** Wiersz: bez kopii i przy zepsutej kopii brak odpowiedzi serwera daje pustą listę. Wymagania: NFR-11 */
     @Test
     fun givesEmptyWithoutCopy() =
