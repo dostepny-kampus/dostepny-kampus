@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -79,6 +81,21 @@ class InvitationScreenTest {
         show(InvitationUiState(problems = setOf(InvitationProblem.EMAIL, InvitationProblem.ROLE)))
         compose.onNodeWithText(BAD_EMAIL).assertIsDisplayed()
         compose.onNodeWithText("Wybierz rolę.").assertIsDisplayed()
+    }
+
+    /** Wiersz: K2, po wysłaniu z błędami fokus stoi na pierwszym błędzie, adresie e-mail. Wymagania: NFR-18 */
+    @Test
+    fun focusesFirstProblem() {
+        show(InvitationUiState(problems = setOf(InvitationProblem.EMAIL, InvitationProblem.ROLE)))
+        compose.onNodeWithText(BAD_EMAIL).assertIsFocused()
+        compose.onNodeWithText("Wybierz rolę.").assertIsNotFocused()
+    }
+
+    /** Wiersz: K2, gdy brakuje tylko roli, fokus stoi na „Wybierz rolę.”. Wymagania: NFR-18 */
+    @Test
+    fun focusesMissingRole() {
+        show(InvitationUiState(problems = setOf(InvitationProblem.ROLE)))
+        compose.onNodeWithText("Wybierz rolę.").assertIsFocused()
     }
 
     /** Przed każdym błędem pola stoi znak „!” w kole. Wymagania: NFR-21 */

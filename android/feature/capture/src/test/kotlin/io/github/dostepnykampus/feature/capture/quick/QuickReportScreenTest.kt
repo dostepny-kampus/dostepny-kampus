@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -35,6 +36,7 @@ import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
 import io.github.dostepnykampus.feature.capture.navigation.ReportStep
 import io.github.dostepnykampus.feature.capture.report.ReportSaver
+import java.time.Instant
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
@@ -48,7 +50,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Instant
 
 /**
  * Ekran V4: krok 2 przekazuje grupę i piętro dalej, a potwierdzenie prowadzi do mapy.
@@ -148,6 +149,13 @@ class QuickReportScreenTest {
         show(atGroup)
         compose.onNodeWithText("Coś innego").performClick()
         assertEquals(listOf(atGroup.copy(group = BarrierGroup.OTHER)), next)
+    }
+
+    /** Wiersz: V4, po „Wyślij” potwierdzenie dostaje fokus, więc TalkBack czyta je od razu. Wymagania: NFR-18 */
+    @Test
+    fun focusesConfirmation() {
+        show(ReportRoute(step = ReportStep.SENT))
+        compose.onNodeWithText("Dziękujemy", substring = true).assertIsFocused()
     }
 
     @Test

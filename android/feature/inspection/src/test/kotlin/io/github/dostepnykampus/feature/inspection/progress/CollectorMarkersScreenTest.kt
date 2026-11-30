@@ -6,8 +6,11 @@
 package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -79,6 +82,33 @@ class CollectorMarkersScreenTest {
         compose.onNodeWithText("Nieobejrzane").assertIsDisplayed()
         compose.onNodeWithText("Oznacz jako obejrzane").performClick()
         assertEquals("oznaczone piętro", listOf<MarkerPlace>(MarkerPlace.Floor("p1")), marked)
+    }
+
+    /**
+     * Wiersz: C5, po „Oznacz jako obejrzane” przycisk znika, a fokus przechodzi na nowy stan „Obejrzane”, więc
+     *   TalkBack czyta wynik. Przy otwarciu ekranu stan piętra fokusu nie zabiera.
+     *
+     * Wymagania: US15.1, NFR-18
+     */
+    @Test
+    fun focusesStateAfterMarking() {
+        val floor = FloorRow(place = MarkerPlace.Floor("p1"), label = "1 piętro")
+        val state = mutableStateOf(CollectorMarkersUiState.Ready(listOf(floor)))
+        compose.setContent {
+            DostepnyKampusTheme {
+                CollectorMarkersContent(
+                    symbol = "A-1",
+                    state = state.value,
+                    actions = CollectorMarkerActions(),
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Nieobejrzane").assertIsNotFocused()
+
+        state.value = CollectorMarkersUiState.Ready(listOf(floor.copy(markerId = "m-2", isPending = true)))
+
+        compose.onNodeWithText("Obejrzane").assertIsFocused()
     }
 
     /**
