@@ -92,6 +92,66 @@ final class SyncSubmissionHttpIT {
         );
     }
 
+    @Test
+    void rejectsUpdateWithoutCollector(final WebApplicationContext context) throws Exception {
+        final JsonNode result = SyncSubmissionHttpIT.send(
+            context, "VISITOR.sync-visitor",
+            SyncSubmissionHttpIT.edit(UUID.randomUUID(), UUID.randomUUID())
+        ).path(0);
+        MatcherAssert.assertThat(
+            "Edycja bez roli Zbierającego nie dostała odmowy 403",
+            List.of(
+                result.path("outcome").asString(), result.path("problem").path("status").asInt()
+            ),
+            Matchers.contains("REJECTED", 403)
+        );
+    }
+
+    @Test
+    void rejectsBrokenIdAndKeepsBatch(final WebApplicationContext context) throws Exception {
+        final String broken = """
+            {"clientOperationId":"%s","type":"UPDATE_SUBMISSION","submissionId":"nie-uuid",
+            "submissionUpdate":{"version":1,%s}}
+            """.formatted(UUID.randomUUID(), SyncSubmissionHttpIT.CONTENT);
+        final JsonNode results = SyncSubmissionHttpIT.send(
+            context, "COLLECTOR.sync-owner", broken,
+            SyncSubmissionHttpIT.create(UUID.randomUUID(), UUID.randomUUID())
+        );
+        MatcherAssert.assertThat(
+            "Zły identyfikator edycji nie dał odmowy 400 albo zatrzymał paczkę",
+            List.of(
+                results.path(0).path("outcome").asString(),
+                results.path(0).path("problem").path("status").asInt(),
+                results.path(1).path("outcome").asString()
+            ),
+            Matchers.contains("REJECTED", 400, "APPLIED")
+        );
+    }
+
+    @Test
+    void remembersRejectionFromService(final WebApplicationContext context) throws Exception {
+        final String outside = """
+            {"clientOperationId":"%s","type":"CREATE_SUBMISSION",
+            "newSubmission":{"id":"%s","kind":"QUICK","barrierGroup":"OTHER",
+            "location":{"type":"Point","coordinates":[17.0453,51.108]},
+            "photoIds":["5d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d"]}}
+            """.formatted(UUID.randomUUID(), UUID.randomUUID());
+        final JsonNode first = SyncSubmissionHttpIT.send(
+            context, "COLLECTOR.sync-owner", outside,
+            SyncSubmissionHttpIT.create(UUID.randomUUID(), UUID.randomUUID())
+        );
+        final JsonNode retry = SyncSubmissionHttpIT.send(context, "COLLECTOR.sync-owner", outside);
+        MatcherAssert.assertThat(
+            "Odmowa z zapisu zgłoszenia wycofała paczkę albo nie została zapamiętana",
+            List.of(
+                first.path(0).path("problem").path("status").asInt(),
+                first.path(1).path("outcome").asString(),
+                first.path(0).equals(retry.path(0))
+            ),
+            Matchers.contains(400, "APPLIED", true)
+        );
+    }
+
     private static String create(final UUID operation, final UUID id) {
         return """
             {"clientOperationId":"%s","type":"CREATE_SUBMISSION",
