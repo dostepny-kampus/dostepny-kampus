@@ -332,16 +332,18 @@ private fun MapArea(
         Modifier
             .fillMaxSize()
             .releasesSearchOnTouch(search)
-            .then(if (sheet.isFullOverMap || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
+            .then(if (sheet.isSignFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
             .alpha(if (hidden.isUnderList) 0f else 1f)
     Box(modifier) {
         content(shown)
-        BarrierDescriptions(
-            barriers = shown,
-            planBuilding = plan,
-            selected = sheet.signs.barrierId,
-            onOpen = { sheet.signs.open(sign = TouchSign.BARRIER, id = it) },
-        )
+        if (!sheet.link.isFull) {
+            BarrierDescriptions(
+                barriers = shown,
+                planBuilding = plan,
+                selected = sheet.signs.barrierId,
+                onOpen = { sheet.signs.open(sign = TouchSign.BARRIER, id = it) },
+            )
+        }
     }
 }
 
