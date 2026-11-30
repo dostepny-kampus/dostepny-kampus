@@ -318,6 +318,7 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
                 )
             },
         )
+    var wasFocused by remember { mutableStateOf(false) }
     val name = stringResource(R.string.mapa_szukaj_podpowiedz)
     BasicTextField(
         state = state,
@@ -325,7 +326,10 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = OutlinedTextFieldDefaults.MinHeight)
-                .onFocusChanged { if (!it.isFocused) onLeave() }
+                .onFocusChanged { focus ->
+                    if (wasFocused && !focus.isFocused) onLeave()
+                    wasFocused = focus.isFocused
+                }
                 .semantics { contentDescription = name },
         textStyle = textStyle,
         keyboardOptions =
