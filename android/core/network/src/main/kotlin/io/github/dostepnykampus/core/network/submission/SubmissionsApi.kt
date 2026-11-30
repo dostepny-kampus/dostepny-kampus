@@ -13,7 +13,6 @@ import io.github.dostepnykampus.core.network.decodedResult
 import io.github.dostepnykampus.core.network.exchange
 import io.github.dostepnykampus.core.network.exchangeBody
 import io.github.dostepnykampus.core.network.exchangeResponse
-import io.github.dostepnykampus.core.network.problemResult
 import io.github.dostepnykampus.core.network.unexpectedResult
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
@@ -34,8 +33,8 @@ import java.util.concurrent.TimeUnit
  * Klient HTTP zgłoszeń: wysłanie, edycja z kontrolą wersji, zdjęcia i zgłoszenia przyjęte (`/submissions`).
  *
  * Wynik to [ApiResult]: błąd sieci i zła treść nie wychodzą jako wyjątek. Odpowiedź z kodem spoza kontraktu,
- * np. 400 przy złamanej regule zgłoszenia, to [ApiResult.ServerError] z tym kodem; wysłanie i edycja dodają pole
- * `type` problemu, np. `urn:dostepny-kampus:poza-terenem-pwr` dla miejsca poza terenem PWr. Anulowanie korutyny
+ * np. 400 przy złamanej regule zgłoszenia, to [ApiResult.ServerError] z tym kodem i polem `type` problemu,
+ * np. `urn:dostepny-kampus:poza-terenem-pwr` dla miejsca poza terenem PWr. Anulowanie korutyny
  * wywołującej każdą funkcję `suspend`, także wysyłkę zdjęcia, przerywa jej żądanie HTTP, również w trakcie
  * czytania odpowiedzi, i kończy się [kotlinx.coroutines.CancellationException], nie [ApiResult.NetworkError].
  *
@@ -79,7 +78,7 @@ public class SubmissionsApi(private val http: OkHttpClient, private val json: Js
             if (code == HTTP_OK || code == HTTP_CREATED) {
                 decodedResult(code) { json.decodeSubmission(body) }
             } else {
-                json.problemResult(code, body)
+                unexpectedResult(code)
             }
         }
     }
@@ -107,7 +106,7 @@ public class SubmissionsApi(private val http: OkHttpClient, private val json: Js
             when (code) {
                 HTTP_OK -> decodedResult(code) { SubmissionEdit.Saved(json.decodeSubmission(body)) }
                 HTTP_CONFLICT -> decodedResult(code) { SubmissionEdit.Conflict(json.decodeConflict(body)) }
-                else -> json.problemResult(code, body)
+                else -> unexpectedResult(code)
             }
         }
     }
