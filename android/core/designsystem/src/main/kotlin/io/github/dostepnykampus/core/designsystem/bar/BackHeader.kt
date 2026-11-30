@@ -39,6 +39,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.iconSizeLikeText
 import io.github.dostepnykampus.core.designsystem.pathIcon
 
@@ -91,10 +92,11 @@ public fun BackHeader(
 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
+    val shape = RoundedCornerShape(Zaokraglenia.kapsula)
     OutlinedButton(
         onClick = onBack,
-        modifier = Modifier.heightIn(min = CeleDotyku.minimum),
-        shape = RoundedCornerShape(Zaokraglenia.kapsula),
+        modifier = Modifier.focusRing(MaterialTheme.colorScheme.primary, shape).heightIn(min = CeleDotyku.minimum),
+        shape = shape,
         border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
