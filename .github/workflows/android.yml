@@ -167,6 +167,10 @@ jobs:
           # Artefakt zachowuje strukturę katalogów od najbliższego wspólnego przodka, więc pliki szukamy po nazwie.
           find "$RUNNER_TEMP/apk" -name '*.apk' -print
           adb install -r -t "$(find "$RUNNER_TEMP/apk" -name app-debug.apk | head -n 1)"
+          # Po `adb install` aplikacja zostaje bez dexopt (`run-from-apk`): każdy zimny start rozpakowuje i weryfikuje dex
+          # na wątku głównym, a test po `pm clear` łapie ANR (#2798). Weryfikacja raz po instalacji usuwa ten koszt.
+          adb shell cmd package compile -m verify -f io.github.dostepnykampus
+          adb shell dumpsys package dexopt | grep -A2 '\[io.github.dostepnykampus\]' || true
           testy=app-debug-androidTest.apk
           if [[ $ZESTAW == system ]]; then
             testy=systemtest-debug.apk
