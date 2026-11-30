@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +32,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -155,10 +155,7 @@ internal fun EntranceSheet(
 
 @Composable
 @ReadOnlyComposable
-private fun halfWindow(): Dp {
-    val height = LocalWindowInfo.current.containerSize.height
-    return with(LocalDensity.current) { height.toDp() } / 2
-}
+private fun halfWindow(): Dp = currentWindowLayout().height / 2
 
 @Composable
 private fun SheetButton(text: String, spoken: String, onClick: () -> Unit) {
