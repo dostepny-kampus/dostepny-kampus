@@ -121,7 +121,9 @@ final class SecurityContractIT {
     /**
      * Nieważny token na trasie publicznej daje 401, a bez tokenu ta sama trasa odpowiada.
      * Dlatego aplikacja nie dołącza tokenu do operacji {@code security: []}: stary token
-     * zepsułby dane mapy (NFR-35).
+     * zepsułby dane mapy.
+     *
+     * <p>Wymagania: NFR-35</p>
      *
      * @param context Kontekst aplikacji z portem serwera
      * @throws Exception Gdy wywołanie się nie uda
