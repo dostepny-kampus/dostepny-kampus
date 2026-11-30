@@ -102,7 +102,7 @@ internal fun ServerReply<*>.checkFailure(): CheckUiState =
  * Komunikat nad formularzem po odmowie decyzji z kodem [code]: 403 to zgłoszenie u innego Weryfikatora, 400 decyzja
  * łamiąca regułę. Formularz zostaje; inne kody dają stany wspólne.
  *
- * Wymagania: BR-11, BR-14, PW-10
+ * Wymagania: BR-11, BR-14
  *
  * @return komunikat; `null` dla kodu bez komunikatu przy decyzji
  */

@@ -228,7 +228,7 @@ class ReviewCheckViewModelTest {
     /**
      * Odmowa decyzji 403 i 400 zostawia formularz ze zgłoszeniem i daje komunikat; 500 to nadal błąd serwera.
      *
-     * Wymagania: BR-11, BR-14, PW-10
+     * Wymagania: BR-11, BR-14
      */
     @Test
     fun refusedDecisionKeepsForm() {

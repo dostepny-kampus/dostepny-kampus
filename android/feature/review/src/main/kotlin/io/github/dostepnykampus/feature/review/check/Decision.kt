@@ -177,7 +177,7 @@ private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose:
     }
 }
 
-/** Komunikat po odmowie decyzji przez serwer; formularz pod nim zostaje. Wymagania: BR-11, BR-14, PW-10 */
+/** Komunikat po odmowie decyzji przez serwer; formularz pod nim zostaje. Wymagania: BR-11, BR-14 */
 @Composable
 private fun RefusedDecision(notice: CheckNotice?) {
     val (title, message) =
