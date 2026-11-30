@@ -80,10 +80,9 @@ final class OrphanPhotosIT {
         store.put(submission, kept, new byte[] {1});
         store.put(submission, dropped, new byte[] {2});
         service.update(new SubmissionEdit(submission, 1, OrphanPhotosIT.content(kept)));
-        final List<UUID> left = OrphanPhotosIT.left(context, submission);
         MatcherAssert.assertThat(
             "Zatwierdzona edycja nie usunęła zdjęcia spoza nowej listy photoIds",
-            left,
+            OrphanPhotosIT.left(context, submission),
             Matchers.contains(kept)
         );
     }
@@ -100,10 +99,9 @@ final class OrphanPhotosIT {
         service.update(new SubmissionEdit(submission, 1, OrphanPhotosIT.content(first, added)));
         store.put(submission, added, new byte[] {2});
         context.getBean(OrphanPhotos.class).edited(OrphanPhotosIT.saved(submission, first));
-        final List<UUID> left = OrphanPhotosIT.left(context, submission);
         MatcherAssert.assertThat(
             "Spóźnione porządki starej edycji usunęły zdjęcie nowszej wersji",
-            left,
+            OrphanPhotosIT.left(context, submission),
             Matchers.containsInAnyOrder(first, added)
         );
     }
