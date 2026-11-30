@@ -198,7 +198,7 @@ class BuildingCardHeaderTest {
     }
 
     /**
-     * Reguła N1: w niskim oknie pasek „Wstecz” karty otwartej z listy chowa się przy przewijaniu w dół i wraca
+     * W niskim oknie pasek „Wstecz” karty otwartej z listy chowa się przy przewijaniu w dół i wraca
      * przy przewijaniu w górę.
      *
      * Wymagania: NFR-52, NFR-22
