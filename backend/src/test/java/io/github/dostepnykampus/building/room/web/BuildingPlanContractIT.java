@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -32,23 +33,17 @@ import tools.jackson.databind.ObjectMapper;
 @Transactional
 final class BuildingPlanContractIT {
 
-    /**
-     * Kształt pomieszczeń i obrysu z danych przykładowych.
-     */
-    private static final String SHAPE =
-        "{\"type\":\"MultiPolygon\",\"coordinates\":[[[[0,0],[1,0],[1,1],[0,0]]]]}";
-
-    /**
-     * Punkt podpisu pomieszczeń z danych przykładowych.
-     */
-    private static final String LABEL = "{\"type\":\"Point\",\"coordinates\":[0.5,0.25]}";
-
     @Test
-    void listsFloorsWithRoomsInOneReply(final WebApplicationContext context) throws Exception {
+    void listsFloorsWithTheirRoomsInOneReply(final WebApplicationContext context)
+        throws Exception {
         FloorRoomsContractIT.insertPlan(context);
         final ObjectMapper mapper = context.getBean(ObjectMapper.class);
+        final JsonNode ground =
+            BuildingPlanContractIT.json(context, "/buildings/G-960/floors/P0/rooms");
+        final JsonNode upper =
+            BuildingPlanContractIT.json(context, "/buildings/G-960/floors/P1/rooms");
         MatcherAssert.assertThat(
-            "Odpowiedź planu budynku nie zgadza się ze schematem BuildingPlan",
+            "Plan budynku nie składa się z pięter od najniższego i pomieszczeń z listFloorRooms",
             mapper.readTree(
                 BuildingPlanContractIT.reply(context, "G-960", "")
                     .getContentAsString(StandardCharsets.UTF_8)
@@ -57,17 +52,12 @@ final class BuildingPlanContractIT {
                 mapper.readTree(
                     """
                     {"source":"Politechnika Wrocławska","floors":[
-                    {"id":"P0","label":"Parter","order":0,"floorOutline":%1$s,"rooms":[
-                    {"id":"1","number":"101","function":"Winda","category":"ELEVATOR",
-                    "geometry":%1$s,"labelPoint":%2$s,"labelled":true,
-                    "liftId":"P0/1","liftFloors":["P0","P1"]},
-                    {"id":"2","function":"Korytarz","category":"CORRIDOR","geometry":%1$s,
-                    "labelPoint":%2$s,"labelled":false}]},
-                    {"id":"P1","label":"1 piętro","order":1,
-                    "floorOutline":{"type":"MultiPolygon","coordinates":[]},"rooms":[
-                    {"id":"9","function":"Winda","category":"ELEVATOR","geometry":%1$s,
-                    "labelPoint":%2$s,"labelled":false,"liftId":"P0/1","liftFloors":["P0","P1"]}]}]}
-                    """.formatted(BuildingPlanContractIT.SHAPE, BuildingPlanContractIT.LABEL)
+                    {"id":"P0","label":"Parter","order":0,"floorOutline":%s,"rooms":%s},
+                    {"id":"P1","label":"1 piętro","order":1,"floorOutline":%s,"rooms":%s}]}
+                    """.formatted(
+                        ground.get("floorOutline"), ground.get("rooms"),
+                        upper.get("floorOutline"), upper.get("rooms")
+                    )
                 )
             )
         );
@@ -156,5 +146,13 @@ final class BuildingPlanContractIT {
             request.header(HttpHeaders.IF_NONE_MATCH, tag);
         }
         return context.getBean(MockMvc.class).perform(request).andReturn().getResponse();
+    }
+
+    private static JsonNode json(final WebApplicationContext context, final String path)
+        throws Exception {
+        return context.getBean(ObjectMapper.class).readTree(
+            context.getBean(MockMvc.class).perform(MockMvcRequestBuilders.get(path)).andReturn()
+                .getResponse().getContentAsString(StandardCharsets.UTF_8)
+        );
     }
 }
