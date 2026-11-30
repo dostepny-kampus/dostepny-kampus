@@ -23,12 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import io.github.dostepnykampus.core.designsystem.FloorOption
-import io.github.dostepnykampus.core.designsystem.FloorOptions
-import io.github.dostepnykampus.core.designsystem.FloorPicker
-import io.github.dostepnykampus.core.designsystem.FloorPickerLayout
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.SectionTitle
+import io.github.dostepnykampus.core.designsystem.map.FloorOption
+import io.github.dostepnykampus.core.designsystem.map.FloorOptions
+import io.github.dostepnykampus.core.designsystem.map.FloorPicker
+import io.github.dostepnykampus.core.designsystem.map.FloorPickerLayout
+import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.feature.capture.R
 
 /**

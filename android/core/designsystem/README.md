@@ -8,14 +8,18 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 
 ## Pakiety
 
-- `core.designsystem` — motyw, skala czcionki, kontener grupy, wybór piętra, ikony, plakietka i linia braku sieci, znak „!” w kole i komunikat błędu z nim oraz zapis dnia.
+- `core.designsystem` — motyw, skala czcionki i tokeny wyglądu, w tym progi powiększenia mapy.
 - `core.designsystem.account` — nazwy ról pracowniczych.
 - `core.designsystem.bar` — układ z budżetem wysokości nagłówka i czynności oraz wyborem miejsca przewijanych czynności, nagłówek z powrotem, dolny pasek i przypięte przyciski.
 - `core.designsystem.card` — karta pozycji listy, jej czynność, panel informacyjny, grupa z nagłówkiem i jej ramka, wynik czynności pracownika w panelu i przycisk obrysowany w treści ekranu.
 - `core.designsystem.submission` — zgłoszenie: słowa, ikony i wiersz statusów oraz nazwy pól treści.
 - `core.designsystem.marking` — oznaczenie wejścia i bariery: etykieta, obraz, dzień i źródło oznaczenia, znak uciążliwości ze słowem, wybór uciążliwości, nazwy, wybór typu, zdjęcie i miejsce bariery słowami.
 - `core.designsystem.layout` — próg szerokiego okna, kolumna czytania o ograniczonej szerokości i tryb układu (niskie okno, duża czcionka).
-- `core.designsystem.status` — wspólne stany ekranów pracownika: brak sieci, błąd serwera i brak uprawnień z przyciskiem.
+- `core.designsystem.status` — wczytywanie, błędy, stan połączenia i wspólne komunikaty ekranów pracownika.
+- `core.designsystem.icon` — budowa ikony ze ścieżki wektorowej.
+- `core.designsystem.map` — wybór piętra na mapie i w formularzach.
+- `core.designsystem.text` — nagłówki grup i pozycji oraz styl odnośników w tekście.
+- `core.designsystem.time` — zapis dnia i chwili w strefie kampusu.
 - `core.designsystem.expand` — stan rozwinięcia przycisku, który rozwija treść pod sobą, dla TalkBack.
 - `core.designsystem.step` — wskaźnik kroków: napis „Krok N z M” i pasek odcinków z postępem dla TalkBack.
 - `core.designsystem.focus` — wskaźnik fokusu klawiatury: ramka wokół elementu z fokusem.

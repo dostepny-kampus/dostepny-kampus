@@ -12,7 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.SectionTitle
+import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 
 /**
  * Grupa na arkuszu, np. „Wejścia” albo „Bariery w budynku”: nagłówek grupy i kontener z jej treścią.

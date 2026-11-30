@@ -22,13 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.OfflinePill
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.marking.BarrierTypeField
 import io.github.dostepnykampus.core.designsystem.marking.SeverityChoice
+import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
+import io.github.dostepnykampus.core.designsystem.status.OfflinePill
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.submission.nameRes

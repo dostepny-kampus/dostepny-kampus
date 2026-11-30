@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.core.designsystem
+package io.github.dostepnykampus.core.designsystem.status
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

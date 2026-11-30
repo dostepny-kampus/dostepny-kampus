@@ -52,16 +52,16 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Text button | `card/TextAction` |
 | List item card | `card/ListItemCard` |
 | Information panel | `card/InfoPanel` |
-| Section title (a heading for TalkBack) | `SectionTitle` |
-| Item title: list card, building above its list (titleMedium, a heading for TalkBack) | `ItemTitle` |
-| Link in text: underlined `primary`; bold only when it stands alone on its line after a label | `linkStyles` |
+| Section title (a heading for TalkBack) | `text/SectionTitle` |
+| Item title: list card, building above its list (titleMedium, a heading for TalkBack) | `text/ItemTitle` |
+| Link in text: underlined `primary`; bold only when it stands alone on its line after a label | `text/linkStyles` |
 | Group with a title and a frame | `card/GroupContainer`, `card/GroupFrame` |
-| Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |
-| Loading state | `LoadingMessage` |
+| Validation error with the "!" sign | `status/ProblemText`, sign `status/ImportantSign` |
+| Loading state | `status/LoadingMessage` |
 | Step indicator "Krok N z M" with a segmented bar | `step/StepProgress` |
-| Shared staff states: offline, server error, no permission | `StaffProblemMessage` |
-| Offline line and pill | `OfflineLine`, `OfflinePill` |
-| Floor choice on V4 and C2 | `FloorPicker` |
+| Shared staff states: offline, server error, no permission | `status/StaffProblemMessage` |
+| Offline line and pill | `status/OfflineLine`, `status/OfflinePill` |
+| Floor choice on V4 and C2 | `map/FloorPicker` |
 | Choice of one option in a group (radio card) | `choice/ChoiceOption` |
 | Severity choice and barrier type field | `marking/SeverityChoice`, `marking/BarrierTypeField` |
 | Expanded or collapsed state of a button that reveals content, for TalkBack | `expand/expandStateDescription` |

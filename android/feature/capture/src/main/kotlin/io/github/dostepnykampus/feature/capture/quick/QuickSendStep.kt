@@ -13,8 +13,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.OfflineLine
-import io.github.dostepnykampus.core.designsystem.ProblemText
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
+import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.capture.R

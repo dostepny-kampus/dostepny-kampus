@@ -21,6 +21,7 @@ export	temat	eksport	Eksport barier dla Koordynatora do pliku.
 focus	temat	fokus	Wskaźnik fokusu klawiatury na elementach, które mogą mieć fokus.
 form	ścieżka	formularz zgłoszenia	Pełny formularz nowego zgłoszenia.
 geo	temat	geometria	Punkty, obszary i układy współrzędnych.
+icon	temat	ikona	Budowa ikon ze ścieżek wektorowych.
 inspection	temat	obejrzenie piętra	Znacznik piętra obejrzanego i zmiany znaczników czekające na wysłanie.
 invitation	temat	zaproszenie	Zaproszenie osoby z rolą pracowniczą przez Koordynatora.
 layout	temat	układ	Wymiary okna: próg szerokiego okna, kolumna czytania i tryb układu od wysokości okna i skali czcionki.
@@ -52,5 +53,7 @@ step	temat	krok	Wskaźnik kroków ścieżki z kilku kroków.
 style	temat	styl mapy	Warstwy, kolory i obrazy mapy.
 submission	temat	zgłoszenie	Zgłoszenie bariery i jego cykl życia.
 sync	temat	synchronizacja	Wysyłanie zgłoszeń i pobieranie wyników w tle.
+text	temat	tekst	Nagłówki grup i pozycji oraz styl odnośników w tekście.
 tiles	temat	kafelki mapy	Pobieranie kafelków podkładu mapy z serwera kafelków z nagłówkiem aplikacji.
+time	temat	czas	Zapis dnia i chwili w strefie kampusu.
 trace	temat	ślad systemowy	Sekcje śladu Perfetto do pomiaru wydajności.

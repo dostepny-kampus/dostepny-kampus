@@ -38,11 +38,11 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.FloorOption
-import io.github.dostepnykampus.core.designsystem.FloorOptions
-import io.github.dostepnykampus.core.designsystem.FloorPicker
-import io.github.dostepnykampus.core.designsystem.FloorPickerLayout
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.map.FloorOption
+import io.github.dostepnykampus.core.designsystem.map.FloorOptions
+import io.github.dostepnykampus.core.designsystem.map.FloorPicker
+import io.github.dostepnykampus.core.designsystem.map.FloorPickerLayout
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.area
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.twoAreas
 import io.github.dostepnykampus.feature.map.area.center

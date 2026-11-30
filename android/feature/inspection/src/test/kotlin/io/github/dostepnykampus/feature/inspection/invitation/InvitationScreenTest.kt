@@ -17,7 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.IMPORTANT_SIGN_TAG
+import io.github.dostepnykampus.core.designsystem.status.IMPORTANT_SIGN_TAG
 import io.github.dostepnykampus.core.model.StaffRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

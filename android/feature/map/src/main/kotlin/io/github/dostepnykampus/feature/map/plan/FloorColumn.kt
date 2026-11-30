@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.dostepnykampus.core.designsystem.FloorOption
-import io.github.dostepnykampus.core.designsystem.FloorOptions
-import io.github.dostepnykampus.core.designsystem.FloorPicker
-import io.github.dostepnykampus.core.designsystem.FloorPickerLayout
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.map.FloorOption
+import io.github.dostepnykampus.core.designsystem.map.FloorOptions
+import io.github.dostepnykampus.core.designsystem.map.FloorPicker
+import io.github.dostepnykampus.core.designsystem.map.FloorPickerLayout
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 
 /**
