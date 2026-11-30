@@ -348,6 +348,25 @@ class MigrationTest {
                 assertEquals("odmowa zostaje bez typu problemu", 1, history)
             }
     }
+
+    /** Wersja 16→17: kopie pięter zostają, plany nie mają jeszcze znacznika. Wymagania: NFR-34, NFR-48 */
+    @Test
+    fun keepsFloorPlansFrom16To17() {
+        helper.createDatabase(DB_NAME, 16).use { sixteenth ->
+            sixteenth.execSQL(
+                "INSERT INTO floor_plans (building_symbol, floor_id, label, sort_order, source, outline_json, " +
+                    "synced_at) VALUES ('C-13', 'P0', 'Parter', 0, 'PWr', '{}', 7)",
+            )
+        }
+
+        helper
+            .runMigrationsAndValidate(DB_NAME, 17, true, MIGRATION_16_17)
+            .use { seventeenth ->
+                val kept = seventeenth.query("SELECT COUNT(*) FROM floor_plans").use { row -> readCount(row) }
+                val tags = seventeenth.query("SELECT COUNT(*) FROM floor_plan_tags").use { row -> readCount(row) }
+                assertEquals("kopia piętra zostaje, a znaczników planów nie ma", listOf(1, 0), listOf(kept, tags))
+            }
+    }
 }
 
 private fun databaseAfterFirstAccount(): DkDatabase {

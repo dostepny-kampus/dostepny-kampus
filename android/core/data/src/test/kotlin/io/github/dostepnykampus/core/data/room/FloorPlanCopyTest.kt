@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
 import io.github.dostepnykampus.core.database.room.FloorPlanEntity
+import io.github.dostepnykampus.core.database.room.FloorPlanTagEntity
 import io.github.dostepnykampus.core.database.room.FloorRoomEntity
 import io.github.dostepnykampus.core.database.room.FloorRoomFact
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
@@ -16,9 +17,12 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
+import io.github.dostepnykampus.core.model.room.BuildingPlan
+import io.github.dostepnykampus.core.model.room.FloorPlan
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.core.network.building.PlanReply
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -31,9 +35,10 @@ import java.io.File
 import kotlin.coroutines.EmptyCoroutineContext
 
 /**
- * Kopia planu budynku: pobranie całości z piętrami windy, odczyt bez sieci, stara kopia przy błędzie.
+ * Kopia planu budynku: pobranie całości z piętrami windy, odczyt bez sieci, stara kopia przy błędzie i 429,
+ * zapytanie warunkowe ze znacznikiem kopii.
  *
- * Wymagania: US16.1, NFR-10
+ * Wymagania: US16.1, NFR-10, NFR-34, NFR-48
  */
 class FloorPlanCopyTest {
     @TempDir
@@ -166,6 +171,68 @@ class FloorPlanCopyTest {
             assertEquals(listOf(true, false, true, true, true), hasPlans, "Plany pozostałych budynków")
         }
 
+    /** Wiersz: drugi start z niezmienionymi planami pyta raz o każdy budynek ze znacznikiem i nic nie zapisuje. */
+    @Test
+    fun skipsUnchangedPlansOnRestart() =
+        runBlocking {
+            val dao = FakeFloorPlanDao()
+            val asked = mutableListOf<Pair<String, String?>>()
+            val server: suspend (String, String?) -> ServerReply<PlanReply> = { symbol, tag ->
+                asked += symbol to tag
+                val fresh = PlanReply.Changed(plan = BuildingPlan(SOURCE, FLOORS.floors.map(::floorPlan)), "t-$symbol")
+                ServerReply.Ok(if (tag == "t-$symbol") PlanReply.Unchanged else fresh)
+            }
+            val symbols = (1..26).map { "B-$it" }
+            dao.copy(plan = server).importAll(symbols)
+            val written = dao.writes
+            asked.clear()
+            val second = dao.copy(plan = server)
+            val report = second.importAll(symbols)
+            assertEquals(symbols.map { it to "t-$it" }, asked, "Drugi start nie pyta warunkowo raz o każdy budynek")
+            assertEquals(listOf(emptyList<String>(), written), listOf(report.failed, dao.writes), "Zapis albo błąd")
+            assertEquals(plan("P1"), second.rooms(symbol = "B-26", floor = "P1"), "Kopia planu bez zmian zniknęła")
+        }
+
+    @Test
+    fun keepsCopyWhenThrottled() =
+        runBlocking {
+            val dao = FakeFloorPlanDao()
+            dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) }).importAll(BUILDINGS)
+            val throttled =
+                dao.copy(plan = { symbol, _ -> if (symbol == C13) ServerReply.Fault(THROTTLED) else UNCHANGED })
+            val report = throttled.importAll(BUILDINGS)
+            assertEquals(listOf(C13), report.failed, "429 nie trafił do raportu albo zatrzymał pozostałe budynki")
+            val left = listOf(throttled.isDamaged(C13), throttled.rooms(symbol = C13, floor = "P0"))
+            assertEquals(listOf(false, plan("P0")), left, "429 oznaczył plan jako uszkodzony albo zmienił kopię")
+        }
+
+    private fun floorPlan(floor: Floor): FloorPlan = FloorPlan(floor = floor, rooms = plan(floor.id))
+
+    private suspend fun composedPlan(
+        symbol: String,
+        floors: suspend (String) -> ServerReply<FloorList>,
+        rooms: suspend (String, String) -> ServerReply<RoomList>,
+    ): ServerReply<PlanReply> {
+        val listed = floors(symbol)
+        if (listed !is ServerReply.Ok) return listed.failure()
+        val replies = listed.value.floors.map { it to rooms(symbol, it.id) }
+        val failed = replies.firstOrNull { it.second !is ServerReply.Ok }?.second
+        return failed?.failure() ?: run {
+            val planned = replies.map { (floor, reply) -> FloorPlan(floor, reply.value()) }
+            ServerReply.Ok(PlanReply.Changed(plan = BuildingPlan(listed.value.source, planned), tag = null))
+        }
+    }
+
+    private fun ServerReply<*>.failure(): ServerReply<Nothing> =
+        when (this) {
+            is ServerReply.Ok -> error("Odpowiedź udana nie jest błędem")
+            ServerReply.Offline -> ServerReply.Offline
+            ServerReply.Missing -> ServerReply.Missing
+            is ServerReply.Fault -> this
+        }
+
+    private fun <T> ServerReply<T>.value(): T = (this as ServerReply.Ok<T>).value
+
     private fun damagedFloor(floor: String): ServerReply<RoomList> =
         if (floor == "P1") ServerReply.Fault(200) else ServerReply.Ok(plan(floor))
 
@@ -187,12 +254,14 @@ class FloorPlanCopyTest {
     private fun FakeFloorPlanDao.copy(
         floors: suspend (String) -> ServerReply<FloorList> = { ServerReply.Ok(FLOORS) },
         rooms: suspend (String, String) -> ServerReply<RoomList> = { _, _ -> ServerReply.Offline },
+        plan: suspend (String, String?) -> ServerReply<PlanReply> = { symbol, _ ->
+            composedPlan(symbol, floors, rooms)
+        },
     ): FloorPlans =
         FloorPlanCopy(
             dao = this,
             damage = damageStore(),
-            fetchFloors = floors,
-            fetchRooms = rooms,
+            fetchPlan = plan,
             ioContext = EmptyCoroutineContext,
             now = { 42 },
         )
@@ -232,6 +301,8 @@ class FloorPlanCopyTest {
     private companion object {
         const val SOURCE = "Politechnika Wrocławska"
         const val C13 = "C-13"
+        const val THROTTLED = 429
+        val UNCHANGED = ServerReply.Ok(PlanReply.Unchanged)
         val BUILDINGS = listOf("A-1", "B-1", C13, "D-1", "D-2")
         val FLOORS = FloorList(source = SOURCE, floors = listOf(floor(0, "Parter"), floor(1, "1 piętro")))
         val EMPTY = RoomList(SOURCE, GeoMultiPolygon(emptyList()), emptyList())
@@ -250,6 +321,18 @@ class FloorPlanCopyTest {
 private class FakeFloorPlanDao : FloorPlanDao {
     val plans = mutableListOf<FloorPlanEntity>()
     val rooms = mutableListOf<FloorRoomEntity>()
+    val tags = mutableMapOf<String, String>()
+    var writes = 0
+
+    override suspend fun tag(building: String): String? = tags[building]
+
+    override suspend fun deleteTag(building: String) {
+        tags.remove(building)
+    }
+
+    override suspend fun insertTag(tag: FloorPlanTagEntity) {
+        tags[tag.building] = tag.tag
+    }
 
     override suspend fun floors(building: String): List<FloorPlanEntity> =
         plans.filter { it.building == building }.sortedBy { it.order }
@@ -283,6 +366,7 @@ private class FakeFloorPlanDao : FloorPlanDao {
     }
 
     override suspend fun deletePlans(building: String) {
+        writes += 1
         plans.removeAll { it.building == building }
     }
 
