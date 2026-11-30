@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map.style
 
+import io.github.dostepnykampus.core.map.style.BESIDE_SIGN
 import io.github.dostepnykampus.core.map.style.OVERLAP
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
@@ -129,6 +130,7 @@ internal fun barrierLayers(
             "icon-anchor" to JsonPrimitive("left"),
             ICON_OFFSET to beside.wordOffset(),
             "symbol-avoid-edges" to JsonPrimitive(true),
+            BESIDE_SIGN,
         )
     val signs =
         symbolLayer(
