@@ -9,7 +9,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -76,7 +75,7 @@ internal fun QuickGroupQuestion(selected: BarrierGroup? = null, onGroup: (Barrie
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
             BarrierGroup.entries.forEach { group ->
                 ChoiceOption(isChosen = group == selected, onChoose = { onGroup(group) }) {
-                    Text(stringResource(group.quickLabel()), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(group.quickLabel()))
                 }
             }
         }

@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
-import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.submission.Severity
@@ -59,6 +58,6 @@ private fun SeverityOption(option: Severity, isChosen: Boolean, isError: Boolean
         details = { Text(stringResource(option.descriptionRes())) },
     ) {
         SeverityIcon(severity = option, modifier = Modifier.testTag(SEVERITY_SIGN_TAG))
-        Text(text = stringResource(option.nameRes()), fontWeight = Typografia.wyroznienieWaga)
+        Text(text = stringResource(option.nameRes()))
     }
 }

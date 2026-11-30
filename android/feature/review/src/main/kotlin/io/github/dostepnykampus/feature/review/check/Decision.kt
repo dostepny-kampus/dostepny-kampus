@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
@@ -173,7 +172,7 @@ private fun Earlier(similar: SimilarReports, chosen: String?, onChoose: (String)
 @Composable
 private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose: () -> Unit) {
     ChoiceOption(isChosen = isChosen, onChoose = onChoose, isError = isError) {
-        Text(text = label, fontWeight = Typografia.wyroznienieWaga)
+        Text(text = label)
     }
 }
 

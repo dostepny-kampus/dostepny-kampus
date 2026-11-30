@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
@@ -205,10 +203,6 @@ private fun Roles(chosen: StaffRole?, isMissing: Boolean, isFirstProblem: Boolea
 @Composable
 private fun RoleOption(role: StaffRole, isChosen: Boolean, isMissing: Boolean, onClick: () -> Unit) {
     ChoiceOption(isChosen = isChosen, onChoose = onClick, isError = isMissing) {
-        Text(
-            text = stringResource(nameOf(role)),
-            fontWeight = Typografia.wyroznienieWaga,
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Text(stringResource(nameOf(role)))
     }
 }
