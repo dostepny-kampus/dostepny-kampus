@@ -29,10 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
@@ -47,7 +45,7 @@ import io.github.dostepnykampus.feature.map.barrier.ListedBarriers
 import io.github.dostepnykampus.feature.map.barrier.listedBarriersText
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
 import io.github.dostepnykampus.feature.map.overlay.MapSheet
-import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
+import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
 
 /**
  * Arkusz „Który budynek?” na dole mapy po dotknięciu dwóch konturów w zasięgu 24 dp albo konturu wspólnego z planami.
@@ -71,20 +69,13 @@ internal fun BuildingChoiceSheet(
 ) {
     BackHandler(onBack = onClose)
     MapSheet(modifier = modifier, placement = placement) {
-        SheetHeader(onClose)
-        content()
-    }
-}
-
-@Composable
-private fun SheetHeader(onClose: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(R.string.mapa_ktory_budynek),
-            modifier = Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
+        MapSheetHeader(
+            title = stringResource(R.string.mapa_ktory_budynek),
+            onClose = onClose,
+            titleStyle = MaterialTheme.typography.titleLarge,
+            titleWeight = null,
         )
-        SheetCloseButton(onClose)
+        content()
     }
 }
 

@@ -7,8 +7,6 @@ package io.github.dostepnykampus.feature.map.area
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,18 +22,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
@@ -45,7 +36,7 @@ import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
-import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
+import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
 import io.github.dostepnykampus.feature.map.overlay.mapControlBorder
 
 private const val TEN = 10
@@ -114,7 +105,13 @@ internal fun AreaPanelContent(
     HeaderedPane(
         header = {
             Column {
-                AreaPanelHeader(onClose)
+                MapSheetHeader(
+                    title = stringResource(R.string.mapa_teren_panel),
+                    onClose = onClose,
+                    modifier = Modifier.padding(horizontal = Odstepy.m, vertical = Odstepy.s),
+                    titleStyle = MaterialTheme.typography.titleMedium,
+                    titleWeight = null,
+                )
                 HorizontalDivider()
             }
         },
@@ -124,29 +121,6 @@ internal fun AreaPanelContent(
         Column(list.padding(Odstepy.s)) {
             areas.choices.forEach { choice -> AreaRow(choice) { onChoose(choice.name) } }
         }
-    }
-}
-
-@Composable
-private fun AreaPanelHeader(onClose: () -> Unit) {
-    val header = remember { FocusRequester() }
-    LaunchedEffect(header) { withFrameMillis { header.requestFocus() } }
-    Row(
-        modifier = Modifier.padding(horizontal = Odstepy.m, vertical = Odstepy.s),
-        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.mapa_teren_panel),
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .focusRequester(header)
-                    .focusable()
-                    .semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        SheetCloseButton(onClose)
     }
 }
 
