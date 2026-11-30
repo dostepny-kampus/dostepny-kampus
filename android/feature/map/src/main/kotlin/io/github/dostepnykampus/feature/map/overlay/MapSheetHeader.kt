@@ -32,7 +32,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 
 /**
- * Nagłówek arkusza albo panelu na mapie: treść [title] obok obrysowanego „Zamknij”, które wywołuje [onClose]
+ * Nagłówek arkusza albo panelu na mapie: treść [content] obok obrysowanego „Zamknij”, które wywołuje [onClose]
  * (brak przycisku przy `null`). Przy dużej czcionce „Zamknij” stoi nad treścią, żeby treść miała całą szerokość
  * arkusza.
  *
@@ -44,7 +44,7 @@ internal fun MapSheetHeader(
     modifier: Modifier = Modifier,
     back: SheetBack? = null,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    title: @Composable RowScope.() -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) {
     val isLarge = currentLayoutFit().isLargeText
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
@@ -54,7 +54,7 @@ internal fun MapSheetHeader(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.s), verticalAlignment = verticalAlignment) {
-            title()
+            content()
             if (!isLarge && onClose != null) SheetCloseButton(onClose = onClose, back = back)
         }
     }

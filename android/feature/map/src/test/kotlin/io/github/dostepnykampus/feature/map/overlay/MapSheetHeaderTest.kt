@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Wspólny nagłówek arkuszy i paneli mapy: fokus początkowy na tytule oraz przycisk „Zamknij” nad tytułem przy
@@ -32,6 +33,7 @@ import org.robolectric.annotation.Config
  * Wymagania: NFR-17, NFR-18, NFR-20, NFR-53
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp")
 class MapSheetHeaderTest {
     @get:Rule
