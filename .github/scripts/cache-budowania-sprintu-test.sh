@@ -47,10 +47,12 @@ przypadek "pomija przebieg bez artefaktu (wygasł)" wpis-8 "przebiegu 8" "9 8" "
 przypadek "pomija własny przebieg" wpis-8 "przebiegu 8" "3 8" "3 8"
 przypadek "brak artefaktów: zimny cache, kod 0" BRAK "Brak artefaktu cache" "9 8" ""
 przypadek "błąd listy przebiegów: zimny cache, kod 0" BRAK "Nie udało się odczytać" BRAK ""
-przypadek "lista tylko udanych grup kolejki tego sprintu" wpis-9 "przebiegu 9" "9" "9"
-grep -q -- '--event merge_group' "$workdir/f/wywolania" && grep -q -- '--status success' "$workdir/f/wywolania" &&
-  grep -q -- 'startswith("gh-readonly-queue/sprint/4/")' "$workdir/f/wywolania" &&
-  echo "OK: zapytanie ogranicza zdarzenie merge_group, status success i gałęzie kolejki sprintu" ||
-  { echo "BŁĄD: zapytanie o przebiegi: $(cat "$workdir/f/wywolania")"; failures=$((failures + 1)); }
+przypadek "lista tylko udanych grup kolejki i pushy tego sprintu" wpis-9 "przebiegu 9" "9" "9"
+zapytanie="$(grep -- 'run list' "$workdir/f/wywolania" | tail -n 1)"
+[[ $zapytanie == *'--status success'* &&
+  $zapytanie == *'.event == "merge_group" and (.headBranch | startswith("gh-readonly-queue/sprint/4/"))'* &&
+  $zapytanie == *'.event == "push" and .headBranch == "sprint/4"'* && $zapytanie != *pull_request* ]] &&
+  echo "OK: zapytanie ogranicza status success, grupy kolejki sprintu i pushe na gałąź sprintu" ||
+  { echo "BŁĄD: zapytanie o przebiegi: ${zapytanie}"; failures=$((failures + 1)); }
 
 exit $((failures > 0))
