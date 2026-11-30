@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.inspection.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites;
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites.Actor;
 import io.github.dostepnykampus.inspection.domain.SubmissionOperationResults;
@@ -65,7 +67,7 @@ public class SyncSubmissionOperations {
         return this.mapper.readValue(
             this.results.first(
                 author, operation.id(),
-                () -> this.mapper.writeValueAsString(
+                () -> this.mapper.writerFor(Result.class).writeValueAsString(
                     this.execute(operation, new Actor(author, role))
                 )
             ),
@@ -76,23 +78,29 @@ public class SyncSubmissionOperations {
     private Result execute(final Operation operation, final Actor actor) {
         Result result;
         try {
-            result = new Result(
-                this.writes.write(operation.edited(), operation.body(), actor), 200, null, null
+            result = new Result.Applied(
+                this.writes.write(operation.edited(), operation.body(), actor)
             );
         } catch (final ConflictingState error) {
-            result = new Result(
-                this.mapper.writeValueAsString(error.value()), 409, null, null
-            );
+            result = new Result.Conflict(this.mapper.writeValueAsString(error.value()));
         } catch (final ForbiddenChange error) {
-            result = new Result(null, 403, error.getMessage(), null);
+            result = SyncSubmissionOperations.rejected(Refusal.FORBIDDEN, error, null);
         } catch (final MissingResource error) {
-            result = new Result(null, 404, error.getMessage(), null);
+            result = SyncSubmissionOperations.rejected(Refusal.MISSING, error, null);
         } catch (final InvalidInput error) {
-            result = new Result(
-                null, 400, error.getMessage(), error.type().orElse(null)
+            result = SyncSubmissionOperations.rejected(
+                Refusal.INVALID, error, error.type().orElse(null)
             );
         }
         return result;
+    }
+
+    private static Result rejected(
+        final Refusal refusal, final RuntimeException error, final @Nullable URI type
+    ) {
+        return new Result.Rejected(
+            refusal, Objects.requireNonNullElse(error.getMessage(), ""), type
+        );
     }
 
     /**
@@ -120,17 +128,61 @@ public class SyncSubmissionOperations {
     }
 
     /**
-     * Wynik do zapisania przed zwróceniem odpowiedzi.
+     * Wynik operacji zgłoszenia, zapisywany przed zwróceniem odpowiedzi; rodzaj wyniku w
+     * {@code outcome}.
      *
-     * @param submission Zgłoszenie w JSON po zapisie albo w konflikcie, poza tym null
-     * @param status Kod odpowiadający wynikowi zapisu
-     * @param detail Opis odmowy albo null
-     * @param type Rodzaj błędu albo null, gdy domyślny
      * @since 0.1.0
      */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Result(
-        @Nullable String submission, int status, @Nullable String detail, @Nullable URI type
-    ) {
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "outcome")
+    @JsonSubTypes({
+        @JsonSubTypes.Type(value = Result.Applied.class, name = "APPLIED"),
+        @JsonSubTypes.Type(value = Result.Conflict.class, name = "CONFLICT"),
+        @JsonSubTypes.Type(value = Result.Rejected.class, name = "REJECTED")
+    })
+    public sealed interface Result {
+
+        /**
+         * Zgłoszenie zapisane.
+         *
+         * @param submission Zgłoszenie po zapisie w JSON według schematu Submission
+         * @since 0.1.0
+         */
+        record Applied(String submission) implements Result {
+        }
+
+        /**
+         * Konflikt ze stanem na serwerze; nic nie zapisano (BR-10).
+         *
+         * @param submission Zgłoszenie z serwera w JSON według schematu Submission
+         * @since 0.1.0
+         */
+        record Conflict(String submission) implements Result {
+        }
+
+        /**
+         * Odmowa zapisu.
+         *
+         * @param refusal Rodzaj odmowy
+         * @param detail Opis odmowy
+         * @param type Rodzaj błędu albo null, gdy domyślny
+         * @since 0.1.0
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        record Rejected(Refusal refusal, String detail, @Nullable URI type) implements Result {
+        }
+    }
+
+    /**
+     * Rodzaj odmowy zapisu zgłoszenia.
+     *
+     * @since 0.1.0
+     */
+    public enum Refusal {
+        /** Konto nie może tej zmiany. */
+        FORBIDDEN,
+        /** Nie ma zgłoszenia. */
+        MISSING,
+        /** Treść albo miejsce zgłoszenia są niepoprawne. */
+        INVALID
     }
 }
