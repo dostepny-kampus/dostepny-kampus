@@ -27,7 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
+import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
 import io.github.dostepnykampus.feature.map.overlay.entranceTitle
@@ -152,18 +154,34 @@ private fun placeLine(answer: VisitAnswer.Accessible): String {
     }
 }
 
+/**
+ * Etykieta stanu [summary] ze znakiem wejścia, gdy dane określają dostępność.
+ *
+ * Wymagania: US1.8, US3.1, NFR-19, NFR-21
+ */
 @Composable
-private fun EntranceSummaryLine(summary: EntranceSummary) {
+internal fun EntranceSummaryLine(summary: EntranceSummary) {
+    val label = stringResource(summary.labelRes)
     if (summary == EntranceSummary.NoData) {
         Text(
-            text = stringResource(R.string.karta_wiersz_brak_danych),
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
-        EntranceSummaryRow(summary)
+        val marking =
+            if (summary == EntranceSummary.Accessible) EntranceMarking.ACCESSIBLE else EntranceMarking.INACCESSIBLE
+        MarkingSign(marking = marking, label = label)
     }
 }
+
+internal val EntranceSummary.labelRes: Int
+    get() =
+        when (this) {
+            EntranceSummary.Accessible -> R.string.karta_wiersz_dostepne
+            EntranceSummary.NoAccessible -> R.string.karta_wiersz_niedostepne
+            EntranceSummary.NoData -> R.string.karta_wiersz_brak_danych
+        }
 
 internal fun BuildingCardUiState.isWaiting(isFullScreen: Boolean): Boolean =
     this == BuildingCardUiState.Loading && !isFullScreen

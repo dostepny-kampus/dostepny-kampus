@@ -8,12 +8,19 @@ package io.github.dostepnykampus.feature.map.building
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -58,8 +65,10 @@ class BuildingListTest {
     private val catalog =
         BuildingCatalog(
             buildings = listOf("A-1", "T-15", "C-13", "T-16").map(::unitSquareBuilding),
-            entrances = listOf(CESARSKIE),
+            entrances = listOf(CESARSKIE, NIEDOSTEPNE, DOSTEPNE),
             attribution = "",
+            detailed = setOf("A-1", "T-15", "C-13", "T-16"),
+            hasServerList = true,
         )
     private val areas =
         AreaOrder(listOf(area("Wittigowo", "T-15", "T-16"), area("Kampus główny", "A-1", "C-13")))
@@ -79,7 +88,10 @@ class BuildingListTest {
         val second = compose.onNodeWithContentDescription("Kampus główny, 2 budynki")
         first.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         second.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
-        val building = compose.onNodeWithContentDescription("Budynek testowy, Budynek T-16").getUnclippedBoundsInRoot()
+        val building =
+            compose
+                .onNodeWithContentDescription("Budynek testowy, Budynek T-16, Wejście dostępne")
+                .getUnclippedBoundsInRoot()
         assertTrue(first.getUnclippedBoundsInRoot().bottom <= building.top)
         assertTrue(building.bottom <= second.getUnclippedBoundsInRoot().top)
     }
@@ -122,14 +134,16 @@ class BuildingListTest {
         compose.setContent { List(query = "c13") }
         compose.onNodeWithContentDescription("Kampus główny, 2 budynki").assertExists()
         compose.onNodeWithContentDescription("Wittigowo, 2 budynki").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek T-15").assertDoesNotExist()
+        compose
+            .onNodeWithContentDescription("Budynek testowy, Budynek T-15, Brak wejścia dostępnego")
+            .assertDoesNotExist()
     }
 
     /** Wiersz: V1, budynek z innego terenu na liście zgłasza swój symbol. Wymagania: US1.8 */
     @Test
     fun reportsBuildingClick() {
         compose.setContent { List(query = "") }
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1, Wejście dostępne").performClick()
         assertEquals(listOf("A-1"), chosen)
     }
 
@@ -143,14 +157,17 @@ class BuildingListTest {
     fun describesBarriersOnCard() {
         compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         val barrier = "Blokada: schody przy wejściu (Cesarskie, parter)"
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1, $barrier").assertExists()
+        compose
+            .onNodeWithContentDescription("Budynek testowy, Budynek A-1, Brak wejścia dostępnego, $barrier")
+            .assertExists()
     }
 
     /** Wiersz: V1, budynek bez zgłoszeń przyjętych ma na liście „Brak zgłoszonych barier”. Wymagania: US2.5, US2.4 */
     @Test
     fun saysNoReportedBarriers() {
         compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13, Brak zgłoszonych barier").assertExists()
+        val spoken = "Budynek testowy, Budynek C-13, Brak danych o wejściach, Brak zgłoszonych barier"
+        compose.onNodeWithContentDescription(spoken).assertExists()
     }
 
     /**
@@ -162,11 +179,38 @@ class BuildingListTest {
     @Test
     fun saysNothingWithoutBarrierData() {
         compose.setContent { List(query = "", barriers = null) }
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13, Brak danych o wejściach").assertExists()
+    }
+
+    @Test
+    fun showsEntranceStatusOnCard() {
+        compose.setContent { List(query = "") }
+        val statuses =
+            listOf(
+                "T-16" to "Wejście dostępne",
+                "T-15" to "Brak wejścia dostępnego",
+                "C-13" to "Brak danych o wejściach",
+            )
+        statuses.forEach { (symbol, status) ->
+            val card = hasContentDescription("Budynek testowy, Budynek $symbol, $status")
+            compose
+                .onNode(card)
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+                .assertHasClickAction()
+            compose.onNode(hasText(status) and hasAnyAncestor(card), useUnmergedTree = true).assertIsDisplayed()
+            compose.onNodeWithText(status).assertDoesNotExist()
+        }
     }
 
     @Test
     fun matchesLightThemeMockup() {
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
+        compose.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi")
+    fun matchesLandscapeMockup() {
         compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         compose.onRoot().captureRoboImage()
     }
@@ -199,6 +243,9 @@ class BuildingListTest {
                 location = GeoPoint(longitude = 0.5, latitude = 0.5),
                 marking = EntranceMarking.ACCESSIBLE,
             )
+        val NIEDOSTEPNE =
+            CESARSKIE.copy(id = "t15", buildingSymbol = "T-15", marking = EntranceMarking.INACCESSIBLE)
+        val DOSTEPNE = CESARSKIE.copy(id = "t16", buildingSymbol = "T-16")
         val STAIRS =
             AcceptedBarrier(
                 id = "z1",

@@ -107,7 +107,7 @@ class MapSearchCloseTest {
 
         field.assertIsNotFocused()
         field.assertTextEquals("C-13", includeEditableText = true)
-        compose.onNode(hasContentDescription("Budynek C-13") and hasClickAction()).assertExists()
+        compose.onNode(listCard).assertExists()
     }
 
     /** Wiersz listy otwiera budynek, gdy pole szukaj ma fokus. Wymagania: US3.1, NFR-19 */
@@ -118,7 +118,7 @@ class MapSearchCloseTest {
         val field = compose.onNode(hasSetTextAction())
         field.performTextInput("C-13")
         field.assertIsFocused()
-        compose.onNode(hasContentDescription("Budynek C-13") and hasClickAction()).performTouchInput { click() }
+        compose.onNode(listCard).performTouchInput { click() }
 
         field.assertIsNotFocused()
         compose.runOnIdle { assertEquals("Pierwsze dotknięcie wiersza otwiera budynek", listOf("C-13"), opened) }
@@ -130,6 +130,7 @@ class MapSearchCloseTest {
     }
 
     private companion object {
+        val listCard = hasContentDescription("Budynek C-13, Brak danych o wejściach") and hasClickAction()
         const val MAP = "mapa"
     }
 }

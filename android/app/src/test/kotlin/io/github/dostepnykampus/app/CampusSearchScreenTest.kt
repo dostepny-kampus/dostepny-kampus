@@ -170,8 +170,10 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         compose.setContent { Screen() }
         compose.onNode(showList).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("c14")
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").assertExists()
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14, Brak danych o wejściach").assertExists()
+        compose
+            .onNodeWithContentDescription("Budynek testowy, Budynek C-13, Brak danych o wejściach")
+            .assertDoesNotExist()
     }
 
     /** Wiersz: V1, brak wyniku → „Pokaż listę” w karcie czyści pole i pokazuje całą listę (PW-9). Wymagania: UC1 */
@@ -183,6 +185,6 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         compose.onNode(hasText("Pokaż listę") and inCard).performClick()
         compose.onNode(showMap).assertExists()
         compose.onNodeWithText("Nie znaleźliśmy", substring = true).assertDoesNotExist()
-        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13, Brak danych o wejściach").assertExists()
     }
 }

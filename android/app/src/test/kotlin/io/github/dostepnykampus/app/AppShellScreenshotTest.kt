@@ -134,7 +134,7 @@ class AppShellScreenshotTest {
         compose.waitForIdle()
         val list = compose.onNode(hasText("Pokaż listę"))
         if (isList) list.performSemanticsAction(OnClick)
-        val listed = hasContentDescription(LISTED_C13)
+        val listed = listedBuilding("C-13")
         val isFromList = compose.onAllNodes(listed).fetchSemanticsNodes().isNotEmpty()
         if (isSheetOpen && isFromList) compose.onNode(listed).performSemanticsAction(OnClick)
         if (isSheetOpen && !isFromList) compose.runOnUiThread { touch(listOf("C-13")) }
@@ -231,5 +231,3 @@ private fun KeyboardPlaceholder(modifier: Modifier = Modifier) {
         Text(text = "klawiatura", color = MaterialTheme.colorScheme.inverseOnSurface)
     }
 }
-
-private const val LISTED_C13 = "Budynek C-13"
