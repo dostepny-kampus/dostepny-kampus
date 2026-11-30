@@ -164,6 +164,14 @@ Wymagania: [C3 Moje zgłoszenia](../wymagania-ekranow.md#c3-moje-zgoszenia). Nag
 | --- | --- | --- |
 | [![Lista zgłoszeń: Czeka na wysłanie: 2 i przycisk wypełniony Zmierz i zgłoś barierę, potem karty z ramką, w każdej status słowem z ikoną, typ, Budynek i piętro, data: W telefonie, Bariery już nie ma, Niesprawna winda z Otwórz ze strzałką; Odrzucone, Próg z Powód odrzucenia: Zdjęcie nie pokazuje progu i Otwórz; W weryfikacji, Zmiana czeka na wysłanie, Ciężkie drzwi; Wysłane, Próg z jedną czynnością „Dwie wersje: wybierz jedną” ze strzałką; Przyjęte, Schody przy wejściu bez przycisku; Archiwalne, Zmiana oznaczenia wejścia z Nowe oznaczenie: Niedostępne](obrazy/m-c3-moje-zgloszenia-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c3-moje-zgloszenia-jasny.webp) | [![Ta sama lista zgłoszeń w motywie ciemnym](obrazy/m-c3-moje-zgloszenia-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c3-moje-zgloszenia-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, karty na całą szerokość, statusy i daty w kilku wierszach](obrazy/m-c3-moje-zgloszenia-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c3-moje-zgloszenia-jasny-200.webp) |
 
+### C3 w poziomie: lista zgłoszeń
+
+`p-c3-moje-zgloszenia` · [wymagania](../wymagania-ekranow.md#niskie-okno): US8.1, NFR-19, NFR-51
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Moje zgłoszenia w poziomie: u góry w jednym wierszu Wstecz i nazwa ekranu, pod nim Czeka na wysłanie: 2 i przycisk Zmierz i zgłoś barierę na całą szerokość, niżej karty zgłoszeń w dwóch kolumnach: po lewej W telefonie, W weryfikacji i Archiwalne, po prawej Odrzucone, Wysłane i Przyjęte](obrazy/p-c3-moje-zgloszenia-jasny.webp){: width="400" loading="lazy" }](obrazy/p-c3-moje-zgloszenia-jasny.webp) | [![Ten sam ekran w poziomie w motywie ciemnym](obrazy/p-c3-moje-zgloszenia-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-c3-moje-zgloszenia-ciemny.webp) | [![Ten sam ekran w poziomie przy czcionce 200%: karty w jednej kolumnie na całą szerokość](obrazy/p-c3-moje-zgloszenia-jasny-200.webp){: width="400" loading="lazy" }](obrazy/p-c3-moje-zgloszenia-jasny-200.webp) |
+
 ### C3: odrzucone jako „Nieaktualne”
 
 `m-c3-moje-zgloszenia-nieaktualne` · [makieta low-fi](../makiety/zespol-w-terenie.md#odrzucone-jako-nieaktualne) · odwołania: BR-23, BR-24, PW-12, PW-14
