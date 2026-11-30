@@ -5,22 +5,17 @@
  */
 package io.github.dostepnykampus.feature.capture.report.form
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.marking.measuredPlace
 import io.github.dostepnykampus.core.designsystem.marking.nearEntrance
+import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.feature.capture.R
 
 /**
@@ -31,17 +26,11 @@ import io.github.dostepnykampus.feature.capture.R
  */
 @Composable
 internal fun PlaceCard(place: ReportPlace, onChangePlace: () -> Unit) {
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-            Text(
-                text = buildingText(place),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = Typografia.wyroznienieWaga,
-            )
-            Text(placeInWords(place))
-            OutlinedAction(onClick = onChangePlace, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.formularz_zmien_miejsce))
-            }
+    ListItemCard(modifier = Modifier.fillMaxWidth()) {
+        ItemTitle(buildingText(place))
+        Text(placeInWords(place))
+        OutlinedAction(onClick = onChangePlace, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.formularz_zmien_miejsce))
         }
     }
 }
