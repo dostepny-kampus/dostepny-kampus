@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -220,6 +223,24 @@ class MapOverlayControlsTest {
         FLOORS.forEach { compose.onNodeWithContentDescription(it).performScrollTo().assertIsDisplayed() }
         assertNoOverlap()
         compose.onRoot().captureRoboImage()
+    }
+
+    /**
+     * Wiersz: V1 z arkuszem zasłaniającym dół mapy: podpis OpenStreetMap i „ⓘ” pod arkuszem nie są węzłami TalkBack,
+     *   a po zamknięciu arkusza wracają.
+     *
+     * Wymagania: NFR-18, NFR-37
+     */
+    @Test
+    fun hidesCoveredFooter() {
+        var cover by mutableStateOf(300.dp)
+        compose.setContent { Overlay(controlsCover = cover) }
+
+        compose.onNodeWithText(OSM).assertDoesNotExist()
+        compose.onNodeWithContentDescription(INFO).assertDoesNotExist()
+        cover = 0.dp
+        compose.onNodeWithText(OSM).assertExists()
+        compose.onNodeWithContentDescription(INFO).assertExists()
     }
 
     private fun changeArea(name: String) {

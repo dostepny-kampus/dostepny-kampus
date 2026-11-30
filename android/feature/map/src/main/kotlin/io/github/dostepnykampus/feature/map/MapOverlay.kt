@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
@@ -111,7 +112,8 @@ private fun NoticeAndAttribution(
  * @param hasPlan czy na mapie widać plan piętra, którego pozycje pokazuje legenda pod „ⓘ”
  * @param hasMissingPlan czy środek przybliżonej mapy jest nad budynkiem podstawowym bez otwartej karty
  * @param motion ruchy mapy do budynku; nowy napis o zmianie terenu czeka do końca przelotu
- * @param controlsCover część dołu zasłonięta przez arkusz V1, poza obszarem przycisków i kolumny pięter
+ * @param controlsCover część dołu zasłonięta przez arkusz V1, poza obszarem przycisków i kolumny pięter; podpis mapy
+ *  i „ⓘ” pod arkuszem nie są wtedy osiągalne dla TalkBack
  * @param panel otwarty panel z zewnątrz nakładki; `null` trzyma go sama nakładka, przy przyciskach
  * @param start elementy przy lewej krawędzi pod przyciskiem terenu, np. kolumna pięter; nie ma ich przy otwartym
  *  panelu terenu
@@ -176,14 +178,14 @@ internal fun MapOverlay(
             motion = motion,
             hasNotice = hasNotice && inline == null,
             hasInfoButton = hasPanels,
-            modifier = Modifier.align(Alignment.BottomStart),
+            modifier = Modifier.align(Alignment.BottomStart).underSheet(controlsCover),
         )
         if (hasPanels) {
             MapInfo(
                 isOpen = open == MapPanelKind.Info,
                 dataDay = dataDay,
                 onOpenChange = { link.onChange(MapPanelKind.Info.takeIf { _ -> it }) },
-                modifier = Modifier.align(Alignment.BottomEnd),
+                modifier = Modifier.align(Alignment.BottomEnd).underSheet(controlsCover),
                 hasPlan = hasPlan,
                 hasPanel = link.isInline,
             )
@@ -191,6 +193,8 @@ internal fun MapOverlay(
         content()
     }
 }
+
+private fun Modifier.underSheet(cover: Dp): Modifier = if (cover > 0.dp) clearAndSetSemantics {} else this
 
 @Composable
 private fun MissingPlanNotice() {
