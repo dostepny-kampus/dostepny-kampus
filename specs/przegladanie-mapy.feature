@@ -343,6 +343,21 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Jeżeli Zbierający po obchodzie oznaczy to wejście jako „niedostępne”
     Wtedy ścieżki dostosowane nie mają już dojścia do tego wejścia
 
+  # @do-zrobienia #3496: znaku uwagi na ścieżce nie ma jeszcze na mapie.
+  @US1.4 @NFR-17 @aplikacja @do-zrobienia
+  Scenariusz: Dotknięcie znaku uwagi na ścieżce pokazuje uwagę z danych PWr
+    Zakładając, że odcinek ścieżki dostosowanej ma w danych PWr uwagę „Na ścieżkę wystaje krzak”
+    Jeżeli Gość niezalogowany dotknie znaku „Uwaga na ścieżce” w połowie tego odcinka
+    Wtedy widzi arkusz „Uwaga na ścieżce” z treścią „Na ścieżkę wystaje krzak.”
+    Oraz pod treścią widzi „Źródło: Politechnika Wrocławska”
+
+  # @do-zrobienia #3497: arkusz wejścia nie mówi jeszcze o ścieżce.
+  @US3.3 @NFR-19 @BR-G6 @aplikacja @do-zrobienia
+  Scenariusz: Arkusz wejścia mówi tekstem, że prowadzi do niego ścieżka dostosowana
+    Zakładając, że odcinek ścieżki z uwagą „Rampa przed wejściem” ma dojście do wejścia głównego A-1
+    Jeżeli Gość niezalogowany z TalkBack otworzy arkusz tego wejścia z listy „Wejścia” karty A-1
+    Wtedy część „Dojście” kończy się zdaniami „Prowadzi tu ścieżka dostosowana. Uwaga na ścieżce: Rampa przed wejściem.”
+
   @US1.5 @US2.5 @BR-14 @BR-17 @aplikacja
   Scenariusz: Dotknięcie znaku bariery pokazuje jej opis z miejscem
     Zakładając, że Weryfikator przyjął 12.11.2026 zgłoszenie TB-1 „schody przy wejściu” przy wejściu głównym A-1
