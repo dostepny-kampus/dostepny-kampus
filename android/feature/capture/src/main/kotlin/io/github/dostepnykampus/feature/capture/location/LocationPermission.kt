@@ -78,6 +78,10 @@ enum class LocationPermissionState(
     DENIED(R.string.pomiar_zgoda_odmowa, R.string.pomiar_otworz_ustawienia),
 }
 
+/** Czynność przycisku zgody: ustawienia przy odmowie, w pozostałych stanach prośba z [onAllow]. */
+internal fun LocationPermissionState.actionFor(onAllow: () -> Unit, onOpenSettings: () -> Unit): () -> Unit =
+    if (this == LocationPermissionState.DENIED) onOpenSettings else onAllow
+
 /**
  * Pokazuje [content] dopiero ze zgodą na dokładną lokalizację, a bez niej ekran prośby odpowiedni do stanu zgody.
  * Po powrocie z ustawień sprawdza zgodę jeszcze raz.
@@ -163,7 +167,7 @@ fun LocationPermissionContent(
         modifier = modifier,
         actions = {
             PinnedActionBar {
-                val action = if (state == LocationPermissionState.DENIED) onOpenSettings else onAllow
+                val action = state.actionFor(onAllow, onOpenSettings)
                 PinnedButton(text = stringResource(state.actionRes), onClick = action)
             }
         },

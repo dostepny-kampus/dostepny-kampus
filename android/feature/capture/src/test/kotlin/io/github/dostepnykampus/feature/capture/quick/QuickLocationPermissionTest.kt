@@ -60,8 +60,12 @@ class QuickLocationPermissionTest {
     fun asksForLocationBeforeCamera() {
         show()
 
-        expectNotice(message = "Aby wysłać zdjęcie bariery, potrzebujemy jej miejsca.", action = ALLOW)
-        compose.onNodeWithText("Sprawdzimy je tylko teraz i nie będziemy Cię śledzić.").assertIsDisplayed()
+        expectNotice(
+            message =
+                "Aby zapisać miejsce bariery, potrzebujemy lokalizacji. " +
+                    "Sprawdzimy ją tylko teraz i nie będziemy Cię śledzić.",
+            action = ALLOW,
+        )
         compose.onRoot().captureRoboImage()
         compose.onNodeWithText(BACK_TO_MAP).performClick()
         assertEquals("wraca na mapę bez zdjęcia", 1, mapOpens)
@@ -73,7 +77,9 @@ class QuickLocationPermissionTest {
         show(Manifest.permission.ACCESS_COARSE_LOCATION)
 
         expectNotice(
-            message = "Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę.",
+            message =
+                "Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę. " +
+                    "Pozwól na dokładną lokalizację.",
             action = "Pozwól na dokładną lokalizację",
         )
         compose.onNodeWithText(BACK_TO_MAP).performScrollTo().assertIsDisplayed()
@@ -91,8 +97,10 @@ class QuickLocationPermissionTest {
         show()
 
         compose.onNodeWithText(ALLOW).performClick()
-        expectNotice(message = "Bez lokalizacji nie wyślesz zdjęcia bariery.", action = SETTINGS)
-        compose.onNodeWithText("Możesz ją włączyć w ustawieniach telefonu.").assertIsDisplayed()
+        expectNotice(
+            message = "Bez lokalizacji nie zapiszesz miejsca bariery. Możesz ją włączyć w ustawieniach telefonu.",
+            action = SETTINGS,
+        )
         compose.onNodeWithText(SETTINGS).performClick()
         val opened = shadowOf(compose.activity).nextStartedActivity
         assertEquals(

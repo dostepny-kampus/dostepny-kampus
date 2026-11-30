@@ -137,6 +137,7 @@ private fun QuickSteps(
         LocationPermissionGate(
             permission = { state, onAllow, onOpenSettings ->
                 QuickLocationPermission(
+                    slot = slot,
                     state = state,
                     onAllow = onAllow,
                     onOpenSettings = onOpenSettings,
@@ -166,7 +167,7 @@ private fun QuickStep(
     if (route.step == ReportStep.SEND) ObserveQuickSend(stage = where.stage, onComplete = actions.onSent)
     val isEnabled = if (route.isPlaceChosen) true else where.locationEnabled.collectAsStateWithLifecycle().value
     if (isEnabled != true) {
-        if (isEnabled == false) QuickLocationOff(onBackToMap)
+        if (isEnabled == false) QuickLocationOff(slot = slot, onBackToMap = onBackToMap)
         return
     }
     SideEffect { where.start(route.entranceId, route.place) }
