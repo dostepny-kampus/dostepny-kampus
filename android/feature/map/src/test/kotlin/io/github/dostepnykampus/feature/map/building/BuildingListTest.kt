@@ -69,7 +69,7 @@ class BuildingListTest {
         val second = compose.onNodeWithContentDescription("Kampus główny, 2 budynki")
         first.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         second.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
-        val building = compose.onNodeWithContentDescription("T-16, Budynek testowy").getUnclippedBoundsInRoot()
+        val building = compose.onNodeWithContentDescription("Budynek testowy, Budynek T-16").getUnclippedBoundsInRoot()
         assertTrue(first.getUnclippedBoundsInRoot().bottom <= building.top)
         assertTrue(building.bottom <= second.getUnclippedBoundsInRoot().top)
     }
@@ -84,14 +84,14 @@ class BuildingListTest {
         compose.setContent { List(query = "c13") }
         compose.onNodeWithContentDescription("Kampus główny, 2 budynki").assertExists()
         compose.onNodeWithContentDescription("Wittigowo, 2 budynki").assertDoesNotExist()
-        compose.onNodeWithContentDescription("T-15, Budynek testowy").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek T-15").assertDoesNotExist()
     }
 
     /** Wiersz: V1, budynek z innego terenu na liście zgłasza swój symbol. Wymagania: US1.8 */
     @Test
     fun reportsBuildingClick() {
         compose.setContent { List(query = "") }
-        compose.onNodeWithContentDescription("A-1, Budynek testowy").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1").performClick()
         assertEquals(listOf("A-1"), chosen)
     }
 

@@ -366,7 +366,7 @@ class AppShellTest {
     @Config(qualifiers = "w640dp-h360dp-xhdpi", fontScale = 2f)
     fun showsSideBarAtLargeFont() {
         show()
-        val a1 = hasContentDescription("A-1, ", substring = true)
+        val a1 = hasContentDescription("Budynek A-1", substring = true)
         compose.waitUntil { compose.onAllNodes(a1).fetchSemanticsNodes().any() }
         compose.onRoot().captureRoboImage()
         checkSideBar()

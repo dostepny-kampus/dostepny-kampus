@@ -72,7 +72,7 @@ class GuestMapSearchTest : PwrMapFixture() {
 
     private companion object {
         const val RESULT_TIMEOUT = 10_000L
-        const val RESULT_DESC = "A-1, Budynek główny"
+        const val RESULT_DESC = "Budynek główny, Budynek A-1"
         val LOGIN_TEXTS =
             listOf(
                 "Aby zgłosić barierę, potrzebne jest konto.",

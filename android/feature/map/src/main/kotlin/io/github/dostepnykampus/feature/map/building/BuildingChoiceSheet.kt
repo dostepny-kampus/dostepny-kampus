@@ -84,7 +84,7 @@ private fun SheetHeader(onClose: () -> Unit) {
 /**
  * Karta budynku [building] pod polem symbolu i na liście budynków:
  * symbol na plakietce, nazwa z danych, a gdy nazwa jest, pod nią „Budynek C-3”; bez nazwy samo „Budynek C-3”.
- * Cała karta to jeden cel dotyku, a TalkBack czyta „C-3, nazwa” i czynność „otwiera opis budynku”. Wynik
+ * Cała karta to jeden cel dotyku, a TalkBack czyta „nazwa, Budynek C-3” i czynność „otwiera opis budynku”. Wynik
  * wyszukiwania z innego terenu niż pokazany na mapie ma pod spodem dopisek „Wittigowo · inny teren”, a TalkBack
  * dodaje „teren Wittigowo, inny teren”.
  *
@@ -97,13 +97,14 @@ private fun SheetHeader(onClose: () -> Unit) {
 @Composable
 internal fun BuildingChoice(building: Building, otherArea: String? = null, onClick: () -> Unit) {
     val spokenArea = otherArea?.let { stringResource(R.string.mapa_teren_inny_opis, it) }
+    val generic = stringResource(R.string.mapa_budynek, building.symbol)
+    val spoken = listOfNotNull(building.name, generic, spokenArea).joinToString(separator = ", ")
     ResultCard(
         symbol = building.symbol,
-        description = listOfNotNull(building.symbol, building.name, spokenArea).joinToString(separator = ", "),
+        description = spoken,
         action = stringResource(R.string.mapa_otwiera_opis_budynku),
         onClick = onClick,
     ) {
-        val generic = stringResource(R.string.mapa_budynek, building.symbol)
         Text(
             text = building.name ?: generic,
             style = MaterialTheme.typography.titleMedium,
