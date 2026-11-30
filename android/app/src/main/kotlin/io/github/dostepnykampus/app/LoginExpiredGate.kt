@@ -56,28 +56,21 @@ fun LoginExpiredGate(
     Column(modifier = modifier) {
         if (isExpired) {
             Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
-                val inner = Modifier.windowInsetsPadding(top).padding(horizontal = Odstepy.m, vertical = Odstepy.xs)
-                if (currentLayoutFit().isLargeText) {
-                    Column(modifier = inner) { BannerParts(onSignIn) }
-                } else {
-                    FlowRow(
-                        modifier = inner,
-                        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) { BannerParts(onSignIn) }
+                FlowRow(
+                    modifier = Modifier.windowInsetsPadding(top).padding(horizontal = Odstepy.m, vertical = Odstepy.xs),
+                    horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                    maxItemsInEachRow = if (currentLayoutFit().isLargeText) 1 else Int.MAX_VALUE,
+                ) {
+                    Text(
+                        text = stringResource(R.string.logowanie_wygaslo),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    TextAction(onClick = onSignIn) { Text(stringResource(R.string.logowanie_zaloguj)) }
                 }
             }
         }
         val below = if (isExpired) Modifier.consumeWindowInsets(top) else Modifier
         Box(modifier = Modifier.weight(1f).then(below)) { content() }
     }
-}
-
-@Composable
-private fun BannerParts(onSignIn: () -> Unit) {
-    Text(
-        text = stringResource(R.string.logowanie_wygaslo),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    )
-    TextAction(onClick = onSignIn) { Text(stringResource(R.string.logowanie_zaloguj)) }
 }
