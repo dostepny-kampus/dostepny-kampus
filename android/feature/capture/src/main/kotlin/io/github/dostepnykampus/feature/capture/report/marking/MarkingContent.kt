@@ -7,13 +7,11 @@ package io.github.dostepnykampus.feature.capture.report.marking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -50,30 +48,29 @@ private val Choices = listOf(EntranceMarking.ACCESSIBLE, EntranceMarking.INACCES
  */
 @Composable
 fun MarkingContent(state: MarkingUiState, actions: MarkingActions, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        ReportFrame(
-            title = stringResource(R.string.zmiana_oznaczenia_naglowek),
-            onBack = actions.onBack,
-            actionText = stringResource(R.string.usuniecie_wyslij),
-            onSubmit = actions.onSend,
+    ReportFrame(
+        modifier = modifier,
+        title = stringResource(R.string.zmiana_oznaczenia_naglowek),
+        onBack = actions.onBack,
+        actionText = stringResource(R.string.usuniecie_wyslij),
+        onSubmit = actions.onSend,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
+            verticalArrangement = Arrangement.spacedBy(Odstepy.m),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
-                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            val isRejected = state.stage == MarkingStage.SAVE_REJECTED
+            if (isRejected || state.stage == MarkingStage.SAVE_FAILED) SendFailure(isRejected, actions.onSend)
+            state.entrance?.let { CurrentMarking(entrance = it, buildingName = state.buildingName) }
+            NewMarking(state = state, onChoose = actions.onChoose)
+            PhotoSection(
+                photos = PhotoPaths(listOfNotNull(state.photo?.path)),
+                camera = actions.camera,
+                title = stringResource(R.string.zmiana_oznaczenia_zdjecie),
             ) {
-                val isRejected = state.stage == MarkingStage.SAVE_REJECTED
-                if (isRejected || state.stage == MarkingStage.SAVE_FAILED) SendFailure(isRejected, actions.onSend)
-                state.entrance?.let { CurrentMarking(entrance = it, buildingName = state.buildingName) }
-                NewMarking(state = state, onChoose = actions.onChoose)
-                PhotoSection(
-                    photos = PhotoPaths(listOfNotNull(state.photo?.path)),
-                    camera = actions.camera,
-                    title = stringResource(R.string.zmiana_oznaczenia_zdjecie),
-                ) {
-                    if (state.isPhotoMissing) ProblemText(stringResource(R.string.zmiana_oznaczenia_brak_zdjecia))
-                }
-                Text(stringResource(R.string.zmiana_oznaczenia_sprawdzi))
+                if (state.isPhotoMissing) ProblemText(stringResource(R.string.zmiana_oznaczenia_brak_zdjecia))
             }
+            Text(stringResource(R.string.zmiana_oznaczenia_sprawdzi))
         }
     }
 }
