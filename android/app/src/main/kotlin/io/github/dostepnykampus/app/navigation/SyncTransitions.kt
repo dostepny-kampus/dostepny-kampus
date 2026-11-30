@@ -19,6 +19,18 @@ fun AppNavigator.openSync() {
     if (current == MySubmissionsRoute) leaving { add(SyncRoute) }
 }
 
+/**
+ * Pasek „Logowanie wygasło.” stoi nad każdym ekranem oprócz C4, który mówi to sam w treści z przyciskiem.
+ *
+ * Wymagania: US9.4, US14.4, BR-26
+ */
+fun AppNavigator.showsLoginExpired(isExpired: Boolean): Boolean = isExpired && current != SyncRoute
+
+/** „Zaloguj się” na pasku „Logowanie wygasło.” → L1; na L1 nic nie robi. Wymagania: US9.4, US14.4 */
+fun AppNavigator.signInFromBanner() {
+    if (current !is SignInRoute) leaving { add(SignInRoute(isForReport = false)) }
+}
+
 /** C4 → L1: „Zaloguj się” przy wygasłym zalogowaniu; poza C4 nic nie robi. Wymagania: US9.4, US14.4 */
 fun AppNavigator.signInAgain() {
     if (current == SyncRoute) leaving { add(SignInRoute(isForReport = false)) }
