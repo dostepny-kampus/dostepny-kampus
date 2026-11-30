@@ -108,19 +108,20 @@ final class SyncSubmissionHttpIT {
     }
 
     @Test
-    void rejectsBrokenIdAndKeepsBatch(final WebApplicationContext context) throws Exception {
+    void rejectsMissingAndKeepsBatch(final WebApplicationContext context) throws Exception {
         final JsonNode results = SyncSubmissionHttpIT.send(
-            context, "COLLECTOR.sync-owner", SyncSubmissionHttpIT.brokenEdit(),
+            context, "COLLECTOR.sync-owner",
+            SyncSubmissionHttpIT.edit(UUID.randomUUID(), UUID.randomUUID()),
             SyncSubmissionHttpIT.create(UUID.randomUUID(), UUID.randomUUID())
         );
         MatcherAssert.assertThat(
-            "Zły identyfikator edycji nie dał odmowy 400 albo zatrzymał paczkę",
+            "Edycja nieistniejącego zgłoszenia nie dała odmowy 404 albo zatrzymała paczkę",
             List.of(
                 results.path(0).path("outcome").asString(),
                 results.path(0).path("problem").path("status").asInt(),
                 results.path(1).path("outcome").asString()
             ),
-            Matchers.contains("REJECTED", 400, "APPLIED")
+            Matchers.contains("REJECTED", 404, "APPLIED")
         );
     }
 
@@ -154,13 +155,6 @@ final class SyncSubmissionHttpIT {
             {"clientOperationId":"%s","type":"CREATE_SUBMISSION",
             "newSubmission":{"id":"%s",%s}}
             """.formatted(operation, id, SyncSubmissionHttpIT.CONTENT);
-    }
-
-    private static String brokenEdit() {
-        return """
-            {"clientOperationId":"%s","type":"UPDATE_SUBMISSION","submissionId":"nie-uuid",
-            "submissionUpdate":{"version":1,%s}}
-            """.formatted(UUID.randomUUID(), SyncSubmissionHttpIT.CONTENT);
     }
 
     private static String edit(final UUID operation, final UUID id) {
