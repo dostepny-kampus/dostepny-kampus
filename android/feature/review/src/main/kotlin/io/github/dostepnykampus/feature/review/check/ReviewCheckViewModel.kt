@@ -41,6 +41,15 @@ enum class CheckNotice {
 
     /** Decyzja wymaga internetu, a zgłoszenie czeka w „Wziętych przeze mnie”. */
     OFFLINE,
+
+    /** Zgłoszenie sprawdza już inna osoba (403). */
+    TAKEN,
+
+    /** Serwer nie przyjął decyzji (400). */
+    REFUSED,
+
+    /** Serwer chwilowo nie przyjmuje żądań (429, 5xx). */
+    BUSY,
 }
 
 /** Stan ekranu R2. Wymagania: US10.1, US10.8, NFR-50 */
@@ -187,7 +196,9 @@ class ReviewCheckViewModel
                     when (val reply = reviews.decide(submissionId, decision)) {
                         is ServerReply.Ok -> decided(reply.value, shown, onDone)
                         ServerReply.Offline -> current.value = shown.copy(notice = CheckNotice.OFFLINE)
-                        ServerReply.Missing, is ServerReply.Fault -> current.value = reply.checkFailure()
+                        is ServerReply.Fault -> current.value = reply.decisionNotice()?.let { shown.copy(notice = it) }
+                            ?: reply.checkFailure()
+                        ServerReply.Missing -> current.value = reply.checkFailure()
                     }
                 }
             }

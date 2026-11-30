@@ -984,6 +984,7 @@ Własnych zgłoszeń, także zmian „bariera usunięta” i zmian oznaczenia we
 | Błąd walidacji — przyjęcie | „Ustal typ bariery i uciążliwość, aby przyjąć zgłoszenie.” (US10.3) |
 | Błąd walidacji — odrzucenie | „Podaj powód odrzucenia, aby autor wiedział, co poprawić.” (US10.2) |
 | Nowa wersja | „Autor zmienił zgłoszenie. Sprawdź nową wersję przed decyzją.” Pod komunikatem „Zmienione:” i nazwy zmienionych pól, np. „Zmienione: uciążliwość” (US10.8, BR-3, BR-15, UC14 5e, PW-10) |
+| Decyzja odrzucona przez serwer | Formularz zostaje. 403: „Zgłoszenie sprawdza już inna osoba. Wróć do kolejki.” (BR-11). 400: „Serwer nie przyjął decyzji. Sprawdź pola i spróbuj ponownie.” 429 albo 5xx: „Serwer jest teraz zajęty. Spróbuj za chwilę.” (NFR-34, PW-10) |
 | Brak sieci | „Decyzja wymaga internetu, a zgłoszenie czeka w »Wziętych przeze mnie«. Połącz się z internetem i podejmij decyzję ponownie.” (BR-11, PW-10) |
 | Zasłanianie — zapisywanie | „Zapisujemy zdjęcie…” zamiast „Zapisz zdjęcie” |
 | Zasłanianie — brak sieci przy zapisie | „Zapisanie zdjęcia wymaga internetu. Połącz się z internetem i zapisz ponownie.” Zasłony zostają (PW-10) |

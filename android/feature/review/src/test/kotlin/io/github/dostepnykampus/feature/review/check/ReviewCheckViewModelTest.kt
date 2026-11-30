@@ -225,6 +225,19 @@ class ReviewCheckViewModelTest {
             assertEquals(CheckNotice.OFFLINE, (model.state.value as CheckUiState.Ready).notice, "decyzja bez sieci")
         }
 
+    @Test
+    fun refusedDecisionKeepsForm() {
+        val cases = mapOf(FORBIDDEN to CheckNotice.TAKEN, BAD_REQUEST to CheckNotice.REFUSED, TOO_MANY to CheckNotice.BUSY)
+        cases.forEach { (code, notice) ->
+            checkTest(Fake(outcome = ServerReply.Fault(code))) { model ->
+                runCurrent()
+                model.accept { done++ }
+                runCurrent()
+                assertEquals(notice, (model.state.value as CheckUiState.Ready).notice, "odmowa decyzji $code")
+            }
+        }
+    }
+
     private fun checkTest(
         fake: Fake = Fake(),
         campus: String = NO_ENTRANCES,
@@ -283,6 +296,8 @@ class ReviewCheckViewModelTest {
 
     private companion object {
         const val FORBIDDEN = 403
+        const val TOO_MANY = 429
+        const val BAD_REQUEST = 400
         const val SERVER_ERROR = 500
         val CHECKED = queued(id = "a", day = 27)
         val NEAR = SimilarSubmission(submission = queued(id = "b", day = 20), distanceMeters = 4.0)

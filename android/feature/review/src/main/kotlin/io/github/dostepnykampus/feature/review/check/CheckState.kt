@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.review.check
 import io.github.dostepnykampus.core.data.building.ServerEntrances
 import io.github.dostepnykampus.core.data.review.Reviews
 import io.github.dostepnykampus.core.data.server.ServerReply
+import io.github.dostepnykampus.core.data.server.isTemporary
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.isAfterDayOf
 import io.github.dostepnykampus.core.model.review.ReviewDecision
@@ -20,6 +21,7 @@ import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
 
 private const val FORBIDDEN = 403
+private const val BAD_REQUEST = 400
 
 /**
  * Poprzednie zgłoszenie, które zmiana „bariera usunięta” zastąpi.
@@ -95,6 +97,19 @@ internal fun ServerReply<*>.checkFailure(): CheckUiState =
         ServerReply.Offline -> CheckUiState.Offline
         is ServerReply.Fault -> if (code == FORBIDDEN) CheckUiState.Forbidden else CheckUiState.ServerError
         is ServerReply.Ok, ServerReply.Missing -> CheckUiState.ServerError
+    }
+
+/**
+ * Komunikat odmowy decyzji, przy którym formularz zostaje; `null`, gdy odmowa zmienia cały ekran.
+ *
+ * Wymagania: BR-11, NFR-34
+ */
+internal fun ServerReply.Fault.decisionNotice(): CheckNotice? =
+    when {
+        code == FORBIDDEN -> CheckNotice.TAKEN
+        code == BAD_REQUEST -> CheckNotice.REFUSED
+        isTemporary -> CheckNotice.BUSY
+        else -> null
     }
 
 /**

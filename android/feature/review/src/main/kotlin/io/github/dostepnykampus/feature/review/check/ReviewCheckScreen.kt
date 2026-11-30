@@ -124,6 +124,9 @@ private fun Check(
         verticalArrangement = Arrangement.spacedBy(Odstepy.m),
     ) {
         if (state.notice == CheckNotice.OFFLINE) OfflinePill()
+        state.notice?.refusalTexts()?.let { (title, message) ->
+            StaffResultMessage(title = stringResource(title), message = stringResource(message), isAnnounced = true)
+        }
         if (state.notice == CheckNotice.CHANGED) {
             val names = state.changed.map { stringResource(it.nameRes()).lowercase() }.joinToString(separator = ", ")
             val detail = if (names.isEmpty()) null else stringResource(R.string.sprawdzenie_zmienione_pola, names)
@@ -171,3 +174,11 @@ private fun QuickChoice(state: CheckUiState.Ready, decision: DecisionActions) {
         )
     }
 }
+
+private fun CheckNotice.refusalTexts(): Pair<Int, Int>? =
+    when (this) {
+        CheckNotice.TAKEN -> R.string.sprawdzenie_u_innej_osoby to R.string.sprawdzenie_wroc_do_kolejki
+        CheckNotice.REFUSED -> R.string.sprawdzenie_nieprzyjeta to R.string.sprawdzenie_sprawdz_pola
+        CheckNotice.BUSY -> R.string.sprawdzenie_serwer_zajety to R.string.sprawdzenie_za_chwile
+        CheckNotice.REASON_MISSING, CheckNotice.TYPE_MISSING, CheckNotice.CHANGED, CheckNotice.OFFLINE -> null
+    }

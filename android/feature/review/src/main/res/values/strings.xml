@@ -75,4 +75,10 @@
     <string name="zaslona_zapisz">Zapisz zdjęcie</string>
     <string name="zaslona_zapisujemy">Zapisujemy zdjęcie…</string>
     <string name="zaslona_bez_sieci">Zapisanie zdjęcia wymaga internetu. Połącz się z internetem i zapisz ponownie.</string>
+    <string name="sprawdzenie_u_innej_osoby">Zgłoszenie sprawdza już inna osoba.</string>
+    <string name="sprawdzenie_wroc_do_kolejki">Wróć do kolejki.</string>
+    <string name="sprawdzenie_nieprzyjeta">Serwer nie przyjął decyzji.</string>
+    <string name="sprawdzenie_sprawdz_pola">Sprawdź pola i spróbuj ponownie.</string>
+    <string name="sprawdzenie_serwer_zajety">Serwer jest teraz zajęty.</string>
+    <string name="sprawdzenie_za_chwile">Spróbuj za chwilę.</string>
 </resources>
