@@ -33,6 +33,7 @@ final class FloorRoomsContractIT {
     @Test
     void listsRoomsOfFloorWithOutlineAndPwrSource(final WebApplicationContext context)
         throws Exception {
+        FloorRoomsContractIT.insertPlan(context);
         final ObjectMapper mapper = context.getBean(ObjectMapper.class);
         MatcherAssert.assertThat(
             "Odpowiedź pomieszczeń piętra z windą nie zgadza się ze schematem RoomList",
@@ -59,7 +60,31 @@ final class FloorRoomsContractIT {
     }
 
     @Test
+    void listsEmptyOutlineAndRoomsForEmptyFloor(final WebApplicationContext context)
+        throws Exception {
+        FloorRoomsContractIT.insertPlan(context);
+        FloorRoomsContractIT.insertEmptyFloor(context);
+        final ObjectMapper mapper = context.getBean(ObjectMapper.class);
+        MatcherAssert.assertThat(
+            "Piętro bez pomieszczeń nie ma pustego obrysu i pustej listy pomieszczeń",
+            mapper.readTree(
+                FloorRoomsContractIT.reply(context, "/buildings/G-960/floors/P2/rooms")
+                    .getContentAsString(StandardCharsets.UTF_8)
+            ),
+            Matchers.equalTo(
+                mapper.readTree(
+                    """
+                    {"source":"Politechnika Wrocławska",
+                    "floorOutline":{"type":"MultiPolygon","coordinates":[]},"rooms":[]}
+                    """
+                )
+            )
+        );
+    }
+
+    @Test
     void returnsNotFoundForUnknownFloor(final WebApplicationContext context) throws Exception {
+        FloorRoomsContractIT.insertPlan(context);
         final MockHttpServletResponse reply =
             FloorRoomsContractIT.reply(context, "/buildings/G-960/floors/P9/rooms");
         MatcherAssert.assertThat(
@@ -75,6 +100,15 @@ final class FloorRoomsContractIT {
                 Matchers.containsString("P9")
             )
         );
+    }
+
+    static void insertEmptyFloor(final WebApplicationContext context) {
+        context.getBean(JdbcClient.class).sql(
+            """
+            INSERT INTO floors (building_symbol, id, label, sort_order)
+            VALUES ('G-960', 'P2', '2 piętro', 2)
+            """
+        ).update();
     }
 
     static void insertPlan(final WebApplicationContext context) {
@@ -106,7 +140,6 @@ final class FloorRoomsContractIT {
     private static MockHttpServletResponse reply(
         final WebApplicationContext context, final String path
     ) throws Exception {
-        FloorRoomsContractIT.insertPlan(context);
         return context.getBean(MockMvc.class).perform(MockMvcRequestBuilders.get(path))
             .andReturn().getResponse();
     }
