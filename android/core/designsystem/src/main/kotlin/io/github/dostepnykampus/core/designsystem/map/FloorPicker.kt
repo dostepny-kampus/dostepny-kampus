@@ -230,6 +230,7 @@ private fun FloorCircles(
     val rowStep =
         (if (floorHeight > 0) floorHeight else with(density) { CeleDotyku.minimum.roundToPx() }) +
             with(density) { Odstepy.xs.roundToPx() }
+    val padPx = with(density) { Odstepy.xs.roundToPx() }
     val arrowWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
     Layout(
         content = {
@@ -241,7 +242,7 @@ private fun FloorCircles(
                 onHeight = { height -> if (height > floorHeight) floorHeight = height },
                 modifier = Modifier.verticalScroll(scroll),
             )
-            if (scroll.canScrollBackward) {
+            if (scroll.canScrollBackward && scroll.value > padPx) {
                 ScrollArrow(
                     isUp = true,
                     width = arrowWidth,
@@ -249,7 +250,7 @@ private fun FloorCircles(
                     modifier = Modifier.layoutId(ARROW_UP),
                 )
             }
-            if (scroll.canScrollForward) {
+            if (scroll.canScrollForward && scroll.value < scroll.maxValue - padPx) {
                 ScrollArrow(
                     isUp = false,
                     width = arrowWidth,
@@ -323,9 +324,8 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
         val arrowH = computeArrowHeight(constraints, arrowMeasurables.size)
         val arrowConstraints = constraints.copy(minWidth = 0, minHeight = arrowH, maxHeight = arrowH)
         val arrows = arrowMeasurables.map { it.measure(arrowConstraints) to it.layoutId }
-        val upHeight = arrows.firstOrNull { (_, id) -> id == ARROW_UP }?.let { (placeable, _) -> placeable.height } ?: 0
-        val downHeight =
-            arrows.firstOrNull { (_, id) -> id == ARROW_DOWN }?.let { (placeable, _) -> placeable.height } ?: 0
+        val upHeight = arrows.firstOrNull { (_, id) -> id == ARROW_UP }?.run { first.height } ?: 0
+        val downHeight = arrows.firstOrNull { (_, id) -> id == ARROW_DOWN }?.run { first.height } ?: 0
         val floorMaxH =
             if (constraints.hasBoundedHeight) {
                 (constraints.maxHeight - upHeight - downHeight).coerceAtLeast(0)
@@ -401,14 +401,13 @@ private fun FloorCircle(
     val colors = MaterialTheme.colorScheme
     val shown = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val pad = with(LocalDensity.current) { Odstepy.xs.toPx() }
     val measured: (IntSize) -> Unit = { measuredSize ->
         size = measuredSize
         onHeight(measuredSize.height)
     }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {
-            shown.bringIntoView(Rect(left = 0f, top = -pad, right = size.width.toFloat(), bottom = size.height + pad))
+            shown.bringIntoView(Rect(left = 0f, top = 0f, right = size.width.toFloat(), bottom = size.height.toFloat()))
         }
     }
     val mark =
