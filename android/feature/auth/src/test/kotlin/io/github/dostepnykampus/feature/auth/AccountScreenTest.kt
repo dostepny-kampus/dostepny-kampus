@@ -84,13 +84,18 @@ class AccountScreenTest {
         val top = row.getUnclippedBoundsInRoot()
         val x = with(compose.density) { ((top.left + top.right) / 2).roundToPx() }
         val y = with(compose.density) { top.top.roundToPx() } - RING_MIDDLE_PX
-        val before = compose.onRoot().captureToImage().asAndroidBitmap().getPixel(x, y)
+        val before = pixelAt(x, y)
         compose.runOnIdle { inputMode?.requestInputMode(InputMode.Keyboard) }
         row.requestFocus()
         compose.waitForIdle()
-        val after = compose.onRoot().captureToImage().asAndroidBitmap().getPixel(x, y)
+        val after = pixelAt(x, y)
         assertNotEquals("bez fokusu nad wierszem nie ma ramki", ringColor, before)
         assertEquals("z fokusem nad wierszem jest ramka", ringColor, after)
+    }
+
+    private fun pixelAt(x: Int, y: Int): Int {
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        return image.getPixel(x, y)
     }
 
     /** „Wyloguj się” i „Wstecz” prowadzą poza ekran. */
