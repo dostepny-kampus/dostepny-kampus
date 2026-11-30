@@ -32,6 +32,7 @@ import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.model.building.EvacuationExit
 import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.overlay.asSentence
 
 /**
  * Wyjścia ewakuacyjne budynku z karty [card]: przycisk z liczbą wyjść, który rozwija i zwija ich listę, na start
@@ -75,8 +76,6 @@ private fun ExitList(card: BuildingCardUiState.Ready) {
     }
 }
 
-private const val SENTENCE_ENDS = ".!?"
-
 /**
  * Reszta opisu wyjścia [description] z danych po początkowym [title] („Wyjście ewakuacyjne”), od wielkiej litery
  * i z kropką na końcu; opis bez tego początku w całości. Pusty, gdy po [title] nic nie ma.
@@ -89,8 +88,7 @@ internal fun exitDetail(description: String, title: String): String {
     val rest = if (isTitled) description.substring(title.length) else description
     val detail = rest.trim().trimStart(':', '-', '–', ',').trim()
     if (detail.isEmpty()) return ""
-    val capital = detail.replaceFirstChar { it.uppercaseChar() }
-    return if (capital.last() in SENTENCE_ENDS) capital else "$capital."
+    return detail.asSentence()
 }
 
 @Composable
