@@ -37,6 +37,7 @@ import io.github.dostepnykampus.core.designsystem.OfflinePill
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
@@ -139,46 +140,48 @@ fun BuildingCardContent(
     val top = @Composable { CardTop(symbol = symbol, card = card, mode = mode, isOnline = isOnline, onClose = onClose) }
     val column = modifier.readableWidth()
     Column(if (isFullScreen) column.fillMaxSize() else column) {
-        if (mode == CardMode.Direct) {
-            val directTitle =
-                (card as? BuildingCardUiState.Ready)?.run { symbols.joinToString(separator = " / ") } ?: symbol
-            BackHeader(title = directTitle, onBack = onBack)
-        }
-        if (isHeaderFixed) Box(Modifier.fixedTopPadding()) { top() }
-        Box(Modifier.weight(1f, isFullScreen)) {
-            Column(
-                modifier =
-                    Modifier
-                        .verticalScroll(scroll)
-                        .cardPadding(isPeek = card.hasEntrancesPeek(isFullScreen), hasTop = !isHeaderFixed),
-                verticalArrangement = Arrangement.spacedBy(Odstepy.s),
-            ) {
-                if (!isHeaderFixed) top()
-                if (card is BuildingCardUiState.Ready || card.isWaiting(isFullScreen)) {
-                    CardActions(
+        if (mode == CardMode.Direct) DirectHeader(symbol = symbol, card = card, onBack = onBack)
+        val header = @Composable { if (isHeaderFixed) Box(Modifier.fixedTopPadding()) { top() } }
+        HidingHeader(header = header, modifier = Modifier.weight(1f, isFullScreen)) {
+            Box(Modifier.weight(1f, isFullScreen)) {
+                Column(
+                    modifier =
+                        Modifier
+                            .verticalScroll(scroll)
+                            .cardPadding(isPeek = card.hasEntrancesPeek(isFullScreen), hasTop = !isHeaderFixed),
+                    verticalArrangement = Arrangement.spacedBy(Odstepy.s),
+                ) {
+                    if (!isHeaderFixed) top()
+                    ReadyActions(
+                        card = card,
                         mode = mode,
-                        recommended = card.recommendedEntrance(),
                         onShowEntrance = onShowEntrance,
                         onShowOnMap = onShowOnMap,
                     )
+                    FactsOrMissing(
+                        card = card,
+                        isFullScreen = isFullScreen,
+                        onReport = onReport,
+                        onShowEntrance = onShowEntrance,
+                        onReportRemoval = onReportRemoval,
+                        onReplaceBarrier = onReplaceBarrier,
+                        onRetry = onRetry,
+                        onShowPlan = onShowPlan,
+                        onMarkFloors = onMarkFloors,
+                        onChangeMarking = onChangeMarking,
+                        onExpand = onExpand,
+                    )
                 }
-                FactsOrMissing(
-                    card = card,
-                    isFullScreen = isFullScreen,
-                    onReport = onReport,
-                    onShowEntrance = onShowEntrance,
-                    onReportRemoval = onReportRemoval,
-                    onReplaceBarrier = onReplaceBarrier,
-                    onRetry = onRetry,
-                    onShowPlan = onShowPlan,
-                    onMarkFloors = onMarkFloors,
-                    onChangeMarking = onChangeMarking,
-                    onExpand = onExpand,
-                )
+                ScrollLine(scroll)
             }
-            ScrollLine(scroll)
         }
     }
+}
+
+@Composable
+private fun DirectHeader(symbol: String, card: BuildingCardUiState, onBack: () -> Unit) {
+    val title = (card as? BuildingCardUiState.Ready)?.run { symbols.joinToString(separator = " / ") } ?: symbol
+    BackHeader(title = title, onBack = onBack)
 }
 
 @Composable
