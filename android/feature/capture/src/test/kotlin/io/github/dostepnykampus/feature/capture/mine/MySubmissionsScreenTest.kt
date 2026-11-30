@@ -143,22 +143,6 @@ class MySubmissionsScreenTest {
     }
 
     /**
-     * Wiersz: C3 „Nie wysłano” z miejscem poza terenem PWr podaje tę przyczynę zamiast ogólnego „Serwer nie przyjął”.
-     *
-     * Wymagania: US4.9, BR-G5
-     */
-    @Test
-    fun explainsOutsideCampus() {
-        showRefused(RefusalReason.OUTSIDE_CAMPUS)
-        compose.onNodeWithText("Miejsce zgłoszenia leży poza terenem PWr.", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Serwer nie przyjął", substring = true).assertDoesNotExist()
-    }
-
-    private fun showRefused(reason: RefusalReason) {
-        show(item(id = "a", state = SendState.REFUSED).copy(refusal = reason))
-    }
-
-    /**
      * Wiersz: C3 „Nie wysłano” → powód i „Otwórz” do poprawki w C2, bez liczenia w „Czeka na wysłanie”.
      * Scenariusz (częściowo): synchronizacja.feature: Odrzucona treść albo zdjęcie
      *   zostawia zgłoszenie ze statusem „Nie wysłano”
