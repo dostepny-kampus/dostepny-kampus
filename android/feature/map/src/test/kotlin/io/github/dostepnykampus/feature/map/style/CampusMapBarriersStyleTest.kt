@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -61,6 +62,25 @@ class CampusMapBarriersStyleTest {
         val order = style.getValue("layers").jsonArray.map { it.jsonObject.text("id") }
         assertEquals(true, order.indexOf(BARRIER_WORDS_LAYER) < order.indexOf(BARRIERS_LAYER))
         assertEquals(true, order.indexOf(BARRIERS_LAYER) < order.indexOf("podpisy"))
+    }
+
+    /**
+     * Wiersz: V1, słowo staje obok znaku, gdy obok jest wolne miejsce: ramka kolizji słowa nie styka się z ramką
+     * znaku z domyślnym marginesem MapLibre.
+     *
+     * Wymagania: NFR-20
+     */
+    @Test
+    fun keepsWordClearOfSignCollision() {
+        val words = style(campusMapData(catalog).withBarriers(barriers)).layer(BARRIER_WORDS_LAYER).obj("layout")
+        val still = Regex("""\["literal",\[([\d.]+),""").find(words.getValue("icon-offset").toString())
+        val start = checkNotNull(still) { "przesunięcie słowa bez stałej wartości" }.groupValues[1].toDouble()
+        val padding = words["icon-padding"]?.run { jsonPrimitive.double } ?: MAPLIBRE_DEFAULT_ICON_PADDING_DP
+        assertEquals(
+            true,
+            start - padding > BARRIER_SIGN_DP / 2.0 + MAPLIBRE_DEFAULT_ICON_PADDING_DP,
+            "ramka słowa od $start - $padding dp dotyka ramki znaku",
+        )
     }
 
     /** Wybrany znak ma pinezkę i podpis, a styl znaku pozostaje ten sam. Wymagania: US1.5, NFR-21 */
@@ -162,3 +182,5 @@ class CampusMapBarriersStyleTest {
 
     private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 }
+
+private const val MAPLIBRE_DEFAULT_ICON_PADDING_DP = 2.0
