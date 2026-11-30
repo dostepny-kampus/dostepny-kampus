@@ -255,10 +255,15 @@ internal data class ScreenSheet(
     val cover: (() -> Int)? = null,
     val panel: MapPanel = MapPanel(),
     val placement: SheetPlacement = SheetPlacement.Bottom,
+    val link: PanelLink = PanelLink(open = null, onChange = {}, placement = placement),
 ) {
     /** Arkusz znaku zajmuje cały ekran zamiast mapy: arkusz wejścia według [fullEntrance] albo każdy w [placement]. */
     val isSignFull: Boolean
         get() = fullEntrance != null || (placement == SheetPlacement.Full && signs.chosen != null)
+
+    /** Cały ekran zamiast mapy zajmuje arkusz znaku albo panel „Teren” lub „Legenda” ([link]). */
+    val isFullOverMap: Boolean
+        get() = isSignFull || link.isFull
 
     /** Karta budynku zasłania teraz mapę. */
     val isCardOpen: Boolean

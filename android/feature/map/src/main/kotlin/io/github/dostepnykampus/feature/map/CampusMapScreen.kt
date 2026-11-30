@@ -210,7 +210,7 @@ fun CampusMapScreen(
     var headerHeight by remember { mutableIntStateOf(0) }
     val search = rememberSearchFocus()
     sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge, mapWidth ->
-        val placed = sheet.placed(placement = signPlacement(mapWidth = mapWidth), focus = focus)
+        val placed = sheet.placed(placement = signPlacement(mapWidth = mapWidth), focus = focus).linked()
         val isList = if (room == null) state.isListSaved ?: isLarge else false
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
@@ -236,7 +236,7 @@ fun CampusMapScreen(
                 )
             }
         }
-        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isSignFull)) {
+        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isFullOverMap)) {
             states.SaveableStateProvider(TOP_STATE) {
                 CampusSearch(
                     catalog = state.catalog,
@@ -360,7 +360,7 @@ private fun CampusMap(
     content: (@Composable () -> Unit)? = null,
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
-    val frame = modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+    val frame = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     var size by remember { mutableStateOf(IntSize.Zero) }
     val (state, rooms) =
         rememberCampusScene(
@@ -378,44 +378,48 @@ private fun CampusMap(
     val sheets: @Composable BoxScope.() -> Unit = {
         MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
     }
-    val panel = rememberPanelLink(isInline = !open.isSide)
-    val panelSheet = panel.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
+    val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
-    MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame) {
-        val move = state.move
-        if (state.scene != null && move != null && state.limits != null) {
-            mapView.SceneMap(
-                state = state,
-                scene = state.scene,
-                move = move,
-                sheet = sheet,
-                catalog = ui.catalog,
-                barriers = barriers,
-                plan = plan,
-                room = room,
-                rooms = rooms,
-                motion = motion,
-                onCameraIdle = areas::acknowledge,
-                onBuildingClick = onBuildingClick,
-                onEmptyMap = onEmptyMap,
-                onRoomClick = onRoomClick,
-            )
-            CampusMapPanels(
-                state = state,
-                catalog = ui.catalog,
-                areas = areas,
-                top = top,
-                sheet = sheet,
-                isKeyboardOpen = isKeyboardOpen,
-                motion = motion,
-                roomCover = rooms.mapCover,
-                plan = plan.copy(isHidden = hidden.isUnderList),
-                panel = panel,
-                content = sheets.takeUnless { open.isSide } ?: {},
-            )
+    Box(modifier) {
+        MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame.hiddenUnder(sheet.link)) {
+            val move = state.move
+            if (state.scene != null && move != null && state.limits != null) {
+                mapView.SceneMap(
+                    state = state,
+                    scene = state.scene,
+                    move = move,
+                    sheet = sheet,
+                    catalog = ui.catalog,
+                    barriers = barriers,
+                    plan = plan,
+                    room = room,
+                    rooms = rooms,
+                    motion = motion,
+                    onCameraIdle = areas::acknowledge,
+                    onBuildingClick = onBuildingClick,
+                    onEmptyMap = onEmptyMap,
+                    onRoomClick = onRoomClick,
+                )
+                CampusMapPanels(
+                    state = state,
+                    catalog = ui.catalog,
+                    areas = areas,
+                    top = top,
+                    sheet = sheet,
+                    isKeyboardOpen = isKeyboardOpen,
+                    motion = motion,
+                    roomCover = rooms.mapCover,
+                    plan = plan.copy(isHidden = hidden.isUnderList),
+                    panel = sheet.link,
+                    content = sheets.takeUnless { open.isSide } ?: {},
+                )
+            }
         }
+        sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     }
 }
+
+private fun Modifier.hiddenUnder(panel: PanelLink): Modifier = if (panel.isFull) clearAndSetSemantics {} else this
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście

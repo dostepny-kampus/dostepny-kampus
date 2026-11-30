@@ -1,0 +1,77 @@
+/*
+ * Dostępny Kampus
+ * Author: Vladyslav Yevkov
+ * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
+ */
+package io.github.dostepnykampus.feature.map
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import com.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val TAGS = """"entrance":"main","wheelchair":"yes""""
+
+private val ENTRANCE = entranceFeature(symbol = "C-13", id = "node/1", tags = TAGS)
+
+/**
+ * „Teren” i „Legenda” na cały ekran zamiast mapy w oknie, w którym obok arkusza z boku nie zostaje 320 dp mapy, np.
+ * 640 × 360 dp: panel zakrywa mapę i pole wyszukiwania, a „Zamknij” w nagłówku panelu oddaje mapę.
+ *
+ * Wymagania: US1.4, US1.7, NFR-20, NFR-22
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w640dp-h360dp-xhdpi")
+class FullPanelTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val map = TouchableMap()
+
+    /** Wiersz: okno 640 × 360 dp, przycisk terenu → „Teren na mapie” na cały ekran, bez mapy i pola szukania. */
+    @Test
+    fun showsAreaPanelFullScreen() {
+        start()
+        compose.onNode(hasContentDescription("Zmień teren", substring = true)).performClick()
+
+        assertFullScreen(header = "Teren na mapie")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Wiersz: okno 640 × 360 dp, „ⓘ” → „Legenda” na cały ekran, a „Zamknij” wraca do mapy. */
+    @Test
+    fun showsLegendFullScreen() {
+        start()
+        compose.onNode(hasContentDescription("Legenda i źródła mapy")).performClick()
+
+        assertFullScreen(header = "Legenda")
+        compose.onNodeWithText("Zamknij").performClick()
+        compose.onNode(hasContentDescription("Powiększ")).assertIsDisplayed()
+    }
+
+    private fun assertFullScreen(header: String) {
+        compose.onNodeWithText(header).assertIsDisplayed()
+        compose.onNode(hasContentDescription("Powiększ")).assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+    }
+
+    private fun start() {
+        val choice = TestMapListChoice().apply { savedChoice.value = false }
+        val repository = unitSquareCatalog(symbol = "C-13", entrances = listOf(ENTRANCE))
+        compose.showMap(viewModel = testMapViewModel(repository = repository, choice = choice), map = map.view)
+    }
+}
