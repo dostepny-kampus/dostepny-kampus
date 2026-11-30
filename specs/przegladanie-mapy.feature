@@ -343,6 +343,14 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Jeżeli Zbierający po obchodzie oznaczy to wejście jako „niedostępne”
     Wtedy ścieżki dostosowane nie mają już dojścia do tego wejścia
 
+  # @do-zrobienia #4586: odcinek z barierą nie różni się jeszcze na mapie; wiązanie bariery z odcinkiem też w #4586.
+  @US1.3 @US1.4 @NFR-19 @NFR-21 @aplikacja @do-zrobienia
+  Scenariusz: Odcinek ścieżki z przyjętą blokadą wygląda inaczej, a arkusz bariery mówi o ścieżce
+    Zakładając, że Weryfikator przyjął barierę „Blokada” poza budynkiem 3 m od odcinka ścieżki dostosowanej
+    Jeżeli Gość niezalogowany spojrzy na mapę przy powiększeniu 18
+    Wtedy wnętrze tego odcinka ma poprzeczne kreski, a sąsiednie odcinki nie
+    Oraz po dotknięciu znaku bariery arkusz mówi „Na ścieżce dostosowanej.”
+
   # @do-zrobienia #3496: znaku uwagi na ścieżce nie ma jeszcze na mapie.
   @US1.4 @NFR-17 @aplikacja @do-zrobienia
   Scenariusz: Dotknięcie znaku uwagi na ścieżce pokazuje uwagę z danych PWr
