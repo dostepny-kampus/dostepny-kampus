@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -50,7 +59,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
@@ -87,12 +99,12 @@ public enum class FloorPickerLayout {
 }
 
 /**
- * Wspólny wybór piętra na V4 i C2. TalkBack czyta grupę jako wybór jednej opcji, a każdą opcję
- * z rolą przycisku opcji i stanem „wybrane”. Wybraną opcję widać po obwódce [Obramowania.wybrane]
- * i znaku ✓, nie po samym kolorze. Cel dotyku ma co najmniej [CeleDotyku.minimum], a w liście
- * [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna pokazuje krótkie napisy, wybrane w kółku, a TalkBack
- * czyta pełne; gdy się nie mieści, przewija się pod napisem „Piętro” i linią, przy
- * krawędzi z ukrytymi piętrami stoi szewron bez semantyki, a wybrane piętro wraca w pole widzenia poza strzałką.
+ * Wspólny wybór piętra na V4 i C2. TalkBack czyta grupę jako wybór jednej opcji, a każdą opcję z rolą przycisku
+ * opcji i stanem „wybrane”. Wybraną opcję widać po obwódce [Obramowania.wybrane] i znaku ✓, nie po samym kolorze.
+ * Cel dotyku ma co najmniej [CeleDotyku.minimum], a w liście [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna
+ * pokazuje krótkie napisy, wybrane w kółku, a TalkBack czyta pełne; gdy się nie mieści, przewija się pod napisem
+ * „Piętro” i linią, przy krawędzi z ukrytymi piętrami stoi szewron bez semantyki, a wybrane piętro wraca w pole
+ * widzenia poza strzałką. Najmniejsza wysokość własna kolumny to napis, linia, jedno piętro i oba szewrony.
  *
  * Wymagania: US4.5, US7.2, NFR-18, NFR-21, NFR-17, NFR-20, US16.1
  *
@@ -191,19 +203,53 @@ private fun FloorCircles(
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollState()
-    Box(modifier) {
-        Column(
-            modifier = Modifier.verticalScroll(scroll).selectableGroup().padding(vertical = Odstepy.xs),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
-        ) {
-            options.items.forEach { option ->
-                FloorCircle(option = option, isSelected = option.key == selectedKey, onSelect = onSelect)
+    var floorHeight by remember { mutableIntStateOf(0) }
+    Layout(
+        content = {
+            Column(
+                modifier = Modifier.verticalScroll(scroll).selectableGroup().padding(vertical = Odstepy.xs),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
+            ) {
+                options.items.forEach { option ->
+                    FloorCircle(
+                        option = option,
+                        isSelected = option.key == selectedKey,
+                        onSelect = onSelect,
+                        onHeight = { height -> if (height > floorHeight) floorHeight = height },
+                    )
+                }
+            }
+            if (scroll.canScrollBackward) ScrollArrow(isUp = true, modifier = Modifier.layoutId(ARROW_UP))
+            if (scroll.canScrollForward) ScrollArrow(isUp = false, modifier = Modifier.layoutId(ARROW_DOWN))
+        },
+        modifier = modifier,
+        measurePolicy = remember { CirclesPolicy { floorHeight } },
+    )
+}
+
+/**
+ * Układ pięter z szewronami przy górnej i dolnej krawędzi. Najmniejsza wysokość własna to jedno piętro
+ * o wysokości [floorHeight] i oba szewrony, więc kolumna o tej wysokości pokazuje wybrane piętro w całości.
+ */
+private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) to it.layoutId }
+        val floors = placeables.first { (_, id) -> id == null }.first
+        val widest = placeables.maxOf { (placeable, _) -> placeable.width }
+        val width = constraints.constrainWidth(widest)
+        val height = constraints.constrainHeight(floors.height)
+        return layout(width = width, height = height) {
+            placeables.forEach { (placeable, id) ->
+                val y = if (id == ARROW_DOWN) height - placeable.height else 0
+                placeable.placeRelative(x = (width - placeable.width) / 2, y = y)
             }
         }
-        if (scroll.canScrollBackward) ScrollArrow(isUp = true, modifier = Modifier.align(Alignment.TopCenter))
-        if (scroll.canScrollForward) ScrollArrow(isUp = false, modifier = Modifier.align(Alignment.BottomCenter))
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        floorHeight() + ArrowHeight.roundToPx() * 2
 }
 
 @Composable
@@ -227,11 +273,20 @@ private fun ScrollArrow(isUp: Boolean, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FloorCircle(option: FloorOption, isSelected: Boolean, onSelect: (FloorOption) -> Unit) {
+private fun FloorCircle(
+    option: FloorOption,
+    isSelected: Boolean,
+    onSelect: (FloorOption) -> Unit,
+    onHeight: (Int) -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val shown = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val margin = with(LocalDensity.current) { ArrowHeight.toPx() }
+    val measured: (IntSize) -> Unit = { measuredSize ->
+        size = measuredSize
+        onHeight(measuredSize.height)
+    }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {
             val around = Rect(left = 0f, top = -margin, right = size.width.toFloat(), bottom = size.height + margin)
@@ -250,7 +305,7 @@ private fun FloorCircle(option: FloorOption, isSelected: Boolean, onSelect: (Flo
         modifier =
             Modifier
                 .bringIntoViewRequester(shown)
-                .onSizeChanged { size = it }
+                .onSizeChanged(measured)
                 .sizeIn(minWidth = CeleDotyku.minimum, minHeight = CeleDotyku.minimum)
                 .clip(CircleShape)
                 .then(mark)
@@ -303,6 +358,10 @@ private fun FloorChoice(
 private const val CHECK = "✓"
 
 private val ArrowHeight = 20.dp
+
+private const val ARROW_UP = "szewron-w-gore"
+
+private const val ARROW_DOWN = "szewron-w-dol"
 
 /** Znacznik strzałki „wyżej są piętra” w kolumnie pięter. */
 internal const val FLOORS_ABOVE_TAG: String = "pietra-wyzej"

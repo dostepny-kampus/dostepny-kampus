@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -225,6 +226,41 @@ class MapOverlayControlsTest {
         compose.onRoot().captureRoboImage()
     }
 
+    /** Okno 640 × 360 dp przy czcionce 200 % pod paskiem V1: wybrane piętro widać w całości. Wymagania: US16.1 */
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-xhdpi", fontScale = 2f)
+    fun showsWholeFloorIn640Window() {
+        checkWholeSelectedFloor()
+    }
+
+    /** Okno 800 × 360 dp przy czcionce 200 % pod paskiem V1: wybrane piętro widać w całości. Wymagania: US16.1 */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun showsWholeFloorIn800Window() {
+        checkWholeSelectedFloor()
+    }
+
+    /**
+     * Okno 800 × 360 dp przy czcionce 200 %, gdy z mapy zostaje 210 dp: kolumna pięter nie maleje poniżej napisu,
+     * jednego piętra i szewronów, więc wybrane piętro widać w całości. Wymagania: US16.1, NFR-20
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun keepsColumnMinimumInTinyMap() {
+        checkWholeSelectedFloor(bar = 150.dp)
+    }
+
+    private fun checkWholeSelectedFloor(bar: Dp = BAR) {
+        compose.setContent { Overlay(modifier = Modifier.padding(top = bar)) }
+        compose.waitForIdle()
+        val selected = compose.onNodeWithContentDescription("0")
+        val whole = selected.getUnclippedBoundsInRoot()
+        val window = compose.onRoot().getUnclippedBoundsInRoot()
+
+        assertEquals("wybrane piętro nie jest przycięte", whole, selected.getBoundsInRoot())
+        assertTrue("wybrane piętro w oknie: $whole", whole.bottom <= window.bottom)
+    }
+
     /**
      * Wiersz: V1 z arkuszem zasłaniającym dół mapy: podpis OpenStreetMap i „ⓘ” pod arkuszem nie są węzłami TalkBack,
      *   a po zamknięciu arkusza wracają.
@@ -302,6 +338,7 @@ class MapOverlayControlsTest {
         const val OSM = "© OpenStreetMap"
         const val FRAMES = 3
         val TOUCH = 48.dp
+        val BAR = 96.dp
         val FLOORS = listOf("3", "2", "1", "0", "-1")
         val CONTROLS =
             listOf(
