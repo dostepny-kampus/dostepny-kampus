@@ -23,6 +23,37 @@ class CoversTest {
     }
 
     @Test
+    fun addsNewSelectedCoverAtCenterEvenWhenCenterIsCovered() {
+        val covers = Covers().addAtCenter().addAtCenter()
+        val centered = Cover(x = 0.5f, y = 0.5f, size = Cover.START)
+        assertEquals(listOf(centered, centered), covers.items, "dwie zasłony na środku")
+        assertEquals(1, covers.selected, "zaznaczona nowa zasłona")
+    }
+
+    @Test
+    fun movesSelectedCoverFivePercentInEveryDirection() {
+        val covers = Covers().tap(x = 0.2f, y = 0.2f).addAtCenter()
+        val expected = listOf(0.5f to 0.45f, 0.45f to 0.5f, 0.55f to 0.5f, 0.5f to 0.55f)
+        CoverDirection.entries.zip(expected).forEach { (direction, point) ->
+            val moved = covers.move(direction)
+            assertEquals(covers.items.first(), moved.items.first(), "pierwsza zasłona pozostaje na miejscu")
+            assertEquals(point, moved.items.last().let { it.x to it.y }, direction.name)
+            assertEquals(1, moved.selected, "zaznaczenie bez zmian")
+        }
+    }
+
+    @Test
+    fun stopsEntireCoverAtPhotoEdges() {
+        val covers = Covers().addAtCenter()
+        val expected = listOf(0.5f to 0.1f, 0.1f to 0.5f, 0.9f to 0.5f, 0.5f to 0.9f)
+        CoverDirection.entries.zip(expected).forEach { (direction, point) ->
+            val cover = generateSequence(covers) { it.move(direction) }.take(STEPS).last().items.single()
+            assertEquals(point, cover.x to cover.y, direction.name)
+        }
+        assertEquals(Covers(), Covers().move(CoverDirection.UP), "brak zaznaczenia")
+    }
+
+    @Test
     fun tapOnCoverSelectsIt() {
         val two = Covers().tap(x = 0.2f, y = 0.2f).tap(x = 0.8f, y = 0.8f)
         val selected = two.tap(x = 0.25f, y = 0.15f)

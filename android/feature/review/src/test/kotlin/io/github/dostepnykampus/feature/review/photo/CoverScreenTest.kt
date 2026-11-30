@@ -9,9 +9,14 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -53,6 +58,17 @@ class CoverScreenTest {
     }
 
     @Test
+    fun addsAndAnnouncesEachMove() {
+        show(READY)
+        compose.onNodeWithText("Dodaj zasłonę").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Przesuń zasłonę w prawo").performScrollTo().performClick()
+        compose.onNodeWithText("Położenie zasłony: pośrodku, 55% od lewej i 50% od góry.")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNodeWithContentDescription("Przesuń zasłonę w prawo").performClick()
+        compose.onNodeWithText("Położenie zasłony: pośrodku, 60% od lewej i 50% od góry.").assertExists()
+    }
+
+    @Test
     fun changesSelectedCover() {
         show(READY.copy(covers = Covers().tap(x = 0.2f, y = 0.2f).tap(x = 0.8f, y = 0.8f)))
         compose.onNodeWithText("Zasłona 2 z 2: zaznaczona").performScrollTo().assertIsDisplayed()
@@ -89,10 +105,19 @@ class CoverScreenTest {
             DostepnyKampusTheme {
                 CoverContent(
                     state = shown.value,
-                    actions = coverActions { done += it },
+                    actions =
+                        coverActions { done += it }.copy(
+                            onAdd = { editCovers { it.addAtCenter() } },
+                            onMove = { direction -> editCovers { it.move(direction) } },
+                        ),
                 )
             }
         }
+    }
+
+    private fun editCovers(edit: (Covers) -> Covers) {
+        val state = shown.value as CoverUiState.Ready
+        shown.value = state.copy(covers = edit(state.covers))
     }
 
     private companion object {
@@ -118,6 +143,8 @@ internal fun coverActions(record: (String) -> Unit = {}): CoverActions =
     CoverActions(
         onBack = { record("wstecz") },
         onTap = { _, _ -> record("dotknięcie") },
+        onAdd = { record("dodaj") },
+        onMove = { record(it.name) },
         onBigger = { record("większy") },
         onSmaller = { record("mniejszy") },
         onRemove = { record("usuń") },
