@@ -47,6 +47,13 @@ public class MarkerService implements MarkerWrites {
         this.buildings = buildings;
     }
 
+    /**
+     * Zapisuje znaczniki z paczki w jednej transakcji; błąd zapisu któregokolwiek wycofuje
+     * wszystkie.
+     *
+     * @param markers Znaczniki w kolejności zapisu w telefonie
+     * @return Identyfikatory znaczników pominiętych z powodu nieznanego budynku albo piętra
+     */
     @Override
     @Transactional
     public Set<UUID> place(final List<PlacedMarker> markers) {
@@ -62,6 +69,14 @@ public class MarkerService implements MarkerWrites {
         return unknown;
     }
 
+    /**
+     * Cofa znaczniki z paczki w jednej transakcji; cudzy albo nieistniejący znacznik zostaje bez
+     * zmian, a cofnięcie już cofniętego jest udane.
+     *
+     * @param ids Identyfikatory cofanych znaczników w kolejności zapisu w telefonie
+     * @param author Identyfikator konta z tokenu
+     * @return Identyfikatory znaczników, których konto nie ma
+     */
     @Override
     @Transactional
     public Set<UUID> revoke(final List<UUID> ids, final String author) {

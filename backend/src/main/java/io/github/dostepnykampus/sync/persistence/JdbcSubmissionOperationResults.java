@@ -5,7 +5,7 @@
  */
 package io.github.dostepnykampus.sync.persistence;
 
-import io.github.dostepnykampus.sync.application.SubmissionOperationResults;
+import io.github.dostepnykampus.sync.domain.SubmissionOperationResults;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.jdbc.core.simple.JdbcClient;

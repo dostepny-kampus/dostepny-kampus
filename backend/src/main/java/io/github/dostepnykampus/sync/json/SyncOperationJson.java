@@ -5,8 +5,8 @@
  */
 package io.github.dostepnykampus.sync.json;
 
-import io.github.dostepnykampus.inspection.api.PlacedMarker;
 import io.github.dostepnykampus.shared.error.InvalidInput;
+import io.github.dostepnykampus.sync.domain.PushedMarker;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -100,7 +100,7 @@ public record SyncOperationJson(
      * @param author Identyfikator konta z tokenu
      * @return Znacznik z pola marker
      */
-    public PlacedMarker toMarker(final String author) {
+    public PushedMarker toMarker(final String author) {
         if (this.marker == null) {
             throw new InvalidInput("Brak znacznika w polu marker");
         }
@@ -136,16 +136,16 @@ public record SyncOperationJson(
     ) {
 
         /**
-         * Przenosi znacznik z żądania do zapisu w module znaczników.
+         * Przenosi znacznik z żądania do znacznika paczki.
          *
          * @param author Identyfikator konta z tokenu
          * @return Znacznik do zapisu
          */
-        public PlacedMarker toCommand(final String author) {
+        public PushedMarker toCommand(final String author) {
             if (this.id == null || this.buildingSymbol == null || this.buildingSymbol.isBlank()) {
                 throw new InvalidInput("Znacznik wymaga pól marker.id i marker.buildingSymbol");
             }
-            return new PlacedMarker(this.id, this.buildingSymbol, this.floorId, author);
+            return new PushedMarker(this.id, this.buildingSymbol, this.floorId, author);
         }
     }
 }

@@ -14,6 +14,7 @@ import io.github.dostepnykampus.shared.error.ConflictingState;
 import io.github.dostepnykampus.shared.error.ForbiddenChange;
 import io.github.dostepnykampus.shared.error.InvalidInput;
 import io.github.dostepnykampus.shared.error.MissingResource;
+import io.github.dostepnykampus.sync.domain.SubmissionOperationResults;
 import java.net.URI;
 import java.util.Objects;
 import java.util.UUID;

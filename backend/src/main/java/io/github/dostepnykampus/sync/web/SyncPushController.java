@@ -5,7 +5,7 @@
  */
 package io.github.dostepnykampus.sync.web;
 
-import io.github.dostepnykampus.inspection.api.MarkerWrites;
+import io.github.dostepnykampus.sync.application.SyncMarkerOperations;
 import io.github.dostepnykampus.sync.application.SyncSubmissionOperations;
 import io.github.dostepnykampus.sync.application.SyncSubmissionOperations.Operation;
 import io.github.dostepnykampus.sync.json.ReadOperation;
@@ -37,7 +37,7 @@ public final class SyncPushController {
     /**
      * Zapis znaczników piętra w transakcji.
      */
-    private final MarkerWrites service;
+    private final SyncMarkerOperations service;
 
     /**
      * Odczyt każdej operacji osobno.
@@ -48,7 +48,7 @@ public final class SyncPushController {
     private final SyncSubmissionOperations submissions;
 
     SyncPushController(
-        final MarkerWrites service, final SyncOperationReader reader,
+        final SyncMarkerOperations service, final SyncOperationReader reader,
         final SyncSubmissionOperations submissions
     ) {
         this.service = service;
