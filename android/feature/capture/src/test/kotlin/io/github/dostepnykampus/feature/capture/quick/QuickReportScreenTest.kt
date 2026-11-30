@@ -224,7 +224,7 @@ class QuickReportScreenTest {
     fun keepsToiletsOnReturnToStepTwo() {
         show(atGroup.copy(group = BarrierGroup.TOILETS))
         compose.onNodeWithText("Krok 2 z 3").assertIsDisplayed()
-        compose.onNodeWithText("✓ Toalety").assertIsSelected()
+        compose.onNodeWithText("Toalety").assertIsSelected()
     }
 
     /** Wiersz: V4 krok 1 po „Zgłoś barierę przy wejściu”, napis z wejściem. Wymagania: US4.6 */
