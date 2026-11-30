@@ -329,8 +329,7 @@ final class ReviewHttpIT {
             context.getBean(MockMvc.class).perform(
                 MockMvcRequestBuilders.post(
                     "/submissions/{id}/claim", ReviewHttpIT.withoutPhoto(context, "inne-konto")
-                )
-                    .with(new AsVerifier())
+                ).with(new AsVerifier())
             ).andReturn().getResponse().getContentAsString(),
             Matchers.containsString("urn:dostepny-kampus:brak-zdjecia")
         );
