@@ -119,8 +119,8 @@ public sealed interface ApiResult<out T> {
      *
      * @property code kod HTTP; przy złej treści udanej odpowiedzi to 200
      * @property cause błąd odczytu treści; `null`, gdy serwer zwrócił kod błędu
-     * @property problemType pole `type` odpowiedzi `application/problem+json`, np. `urn:dostepny-kampus:rola-juz-nadana`;
-     *   `null`, gdy klient go nie odczytał
+     * @property problemType pole `type` odpowiedzi `application/problem+json`, np.
+     *   `urn:dostepny-kampus:rola-juz-nadana`; `null`, gdy klient go nie odczytał
      */
     public data class ServerError(
         val code: Int,

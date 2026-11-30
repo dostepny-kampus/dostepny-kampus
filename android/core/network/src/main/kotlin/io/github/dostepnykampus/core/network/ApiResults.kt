@@ -6,9 +6,10 @@
 package io.github.dostepnykampus.core.network
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 
 /**
@@ -48,7 +49,8 @@ internal fun Json.problemResult(code: Int, body: String): ApiResult<Nothing> =
 
 private fun Json.problemTypeOf(body: String): String? =
     try {
-        (parseToJsonElement(body) as? JsonObject)?.get("type")?.jsonPrimitive?.contentOrNull
+        val problem = decodeContract(JsonElement.serializer(), body) as? JsonObject
+        (problem?.get("type") as? JsonPrimitive)?.contentOrNull
     } catch (_: IllegalArgumentException) {
         null
     }

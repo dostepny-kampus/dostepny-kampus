@@ -132,12 +132,8 @@ private fun problemOf(stage: InvitationStage): StaffProblem? =
         InvitationStage.OFFLINE -> StaffProblem.OFFLINE
         InvitationStage.SERVER_ERROR -> StaffProblem.SERVER
         InvitationStage.FORBIDDEN -> StaffProblem.FORBIDDEN
-        InvitationStage.IDLE,
-        InvitationStage.SENDING,
-        InvitationStage.SENT,
-        InvitationStage.ROLE_ADDED,
-        InvitationStage.ROLE_ALREADY_GRANTED,
-        -> null
+        InvitationStage.IDLE, InvitationStage.SENDING, InvitationStage.SENT, InvitationStage.ROLE_ADDED -> null
+        InvitationStage.ROLE_ALREADY_GRANTED -> null
     }
 
 @Composable
@@ -152,20 +148,22 @@ private fun SendButton(onSend: () -> Unit) {
 @Composable
 private fun Message(state: InvitationUiState) {
     val role = state.addedRole?.let { stringResource(genitiveOf(it)) }
-    when (state.stage) {
-        InvitationStage.SENT -> StaffResultMessage(title = stringResource(R.string.zaproszenie_wyslane))
-        InvitationStage.ROLE_ADDED ->
-            StaffResultMessage(
-                title = stringResource(R.string.zaproszenie_konto_istnieje),
-                message = role?.let { stringResource(R.string.zaproszenie_rola_dodana, it) },
-            )
-        InvitationStage.ROLE_ALREADY_GRANTED ->
-            StaffResultMessage(
-                title = role?.let { stringResource(R.string.zaproszenie_rola_juz_jest, it) }.orEmpty(),
-                message = stringResource(R.string.zaproszenie_nic_nie_zmienione),
-            )
-        else -> Unit
-    }
+    val title =
+        when (state.stage) {
+            InvitationStage.SENT -> stringResource(R.string.zaproszenie_wyslane)
+            InvitationStage.ROLE_ADDED -> stringResource(R.string.zaproszenie_konto_istnieje)
+            InvitationStage.ROLE_ALREADY_GRANTED -> role?.let { stringResource(R.string.zaproszenie_rola_juz_jest, it) }
+            InvitationStage.IDLE, InvitationStage.SENDING -> return
+            InvitationStage.OFFLINE, InvitationStage.SERVER_ERROR, InvitationStage.FORBIDDEN -> return
+        }
+    val message =
+        when (state.stage) {
+            InvitationStage.ROLE_ADDED -> role?.let { stringResource(R.string.zaproszenie_rola_dodana, it) }
+            InvitationStage.ROLE_ALREADY_GRANTED -> stringResource(R.string.zaproszenie_nic_nie_zmienione)
+            InvitationStage.IDLE, InvitationStage.SENDING, InvitationStage.SENT -> null
+            InvitationStage.OFFLINE, InvitationStage.SERVER_ERROR, InvitationStage.FORBIDDEN -> null
+        }
+    StaffResultMessage(title = title.orEmpty(), message = message)
 }
 
 @Composable
