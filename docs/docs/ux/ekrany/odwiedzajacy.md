@@ -54,7 +54,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Mapa przy C-15 i C-6: na trzech odcinkach ścieżki dostosowanej, w połowie każdego, jasny kwadratowy znak z czarnym wykrzyknikiem. Dwa z nich leżą na znakach pochylni, pod znakami wejść i barier](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp) | [![Te same znaki Uwaga na ścieżce w motywie ciemnym](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp) | [![Te same znaki Uwaga na ścieżce przy czcionce 200%; znaki mapy mają ten sam rozmiar](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp) |
+| [![Mapa przy C-15 i C-6: w połowie odcinka ścieżki dostosowanej bez pochylni jasny kwadratowy znak z czarnym wykrzyknikiem. Pochylnie na odcinkach z uwagą mają zwykły znak, bez wykrzyknika i bez słowa, pod znakami wejść i barier](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp) | [![Te same znaki Uwaga na ścieżce w motywie ciemnym](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp) | [![Te same znaki Uwaga na ścieżce przy czcionce 200%; znaki mapy mają ten sam rozmiar](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp) |
 
 ### V1: arkusz uwagi na ścieżce {#v1-arkusz-uwagi-na-sciezce}
 
@@ -71,6 +71,14 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
 | [![Ścieżka dostosowana nad rzeką: odcinek, na którym stoi czerwony znak Blokada, ma wnętrze w poprzeczne czarne kreski na całej długości. Arkusz pokazuje Blokada, Przeszkoda w przejściu, Poza budynkiem, Na ścieżce dostosowanej i datę sprawdzenia](obrazy/m-v1-mapa-bariera-sciezka-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-sciezka-jasny.webp) | [![Ten sam odcinek w motywie ciemnym: kreski w jasnej barwie na brązowym wnętrzu ścieżki, pod mapą ciemny arkusz bariery ze zdaniem Na ścieżce dostosowanej](obrazy/m-v1-mapa-bariera-sciezka-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-sciezka-ciemny.webp) | [![Przy czcionce 200% odcinek w kreski nad arkuszem; w arkuszu Zamknij nad statusem Blokada, a zdanie o ścieżce pod miejscem](obrazy/m-v1-mapa-bariera-sciezka-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-sciezka-jasny-200.webp) |
+
+### V1: arkusz pochylni {#v1-arkusz-pochylni}
+
+`m-v1-mapa-uwaga-pochylnia` · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US1.4, NFR-17, NFR-40
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Dotknięta pochylnia przy C-15: pinezka nad pochylnią i podpis Pochylnia, a w arkuszu nagłówek Pochylnia z przyciskiem Zamknij, uwaga odcinka Brak przestrzeni manewrowej. i Źródło: Politechnika Wrocławska](obrazy/m-v1-mapa-uwaga-pochylnia-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-pochylnia-jasny.webp) | [![Ten sam arkusz pochylni w motywie ciemnym](obrazy/m-v1-mapa-uwaga-pochylnia-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-pochylnia-ciemny.webp) | [![Ten sam arkusz pochylni przy czcionce 200%](obrazy/m-v1-mapa-uwaga-pochylnia-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-pochylnia-jasny-200.webp) |
 
 ### V1: arkusz wejścia po dotknięciu znaku {#v1-arkusz-wejscia}
 
