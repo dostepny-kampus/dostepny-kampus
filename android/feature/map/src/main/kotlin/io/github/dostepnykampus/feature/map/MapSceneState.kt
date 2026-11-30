@@ -361,10 +361,10 @@ internal data class MapWithColumn(
  * Wymagania: US16.1, US1.3, US1.4, NFR-17
  */
 internal fun Density.besideFloorColumn(camera: MapCamera, symbol: String?, map: MapWithColumn): MapCamera {
-    val outline =
-        map.layers?.outlinesBySymbol.orEmpty()[symbol].takeIf { symbol in map.catalog?.detailed.orEmpty() }
-    val widthDp = map.size.width.toDp().value.toDouble()
-    val startDp = map.column.toDp().value.toDouble()
+    val detailed = map.catalog?.detailed.orEmpty()
+    val outline = map.layers?.outlinesBySymbol.orEmpty()[symbol].takeIf { symbol in detailed }
+    val widthDp = (map.size.width / density).toDouble()
+    val startDp = (map.column / density).toDouble()
     if (outline == null || widthDp <= startDp) return camera
     return camera.besideStart(outline = outline, widthDp = widthDp, startDp = startDp)
 }

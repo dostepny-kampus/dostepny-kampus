@@ -58,7 +58,7 @@ class FloorColumnReserveTest {
     /** Czcionka 200 %: lewy brzeg szerokiego budynku stoi tuż za zmierzoną, szerszą kolumną. */
     @Test
     @Config(fontScale = 2f)
-    fun reservesMeasuredColumnWidthAtLargeFont() {
+    fun reservesColumnWidthAt200() {
         checkReserve()
     }
 

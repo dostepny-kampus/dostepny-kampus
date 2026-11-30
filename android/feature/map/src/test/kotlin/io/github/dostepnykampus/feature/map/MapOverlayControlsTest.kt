@@ -229,14 +229,14 @@ class MapOverlayControlsTest {
     /** Okno 640 × 360 dp przy czcionce 200 % pod paskiem V1: wybrane piętro widać w całości. Wymagania: US16.1 */
     @Test
     @Config(qualifiers = "w640dp-h360dp-xhdpi", fontScale = 2f)
-    fun showsWholeSelectedFloorInLowestWindow() {
+    fun showsWholeFloorIn640Window() {
         checkWholeSelectedFloor()
     }
 
     /** Okno 800 × 360 dp przy czcionce 200 % pod paskiem V1: wybrane piętro widać w całości. Wymagania: US16.1 */
     @Test
     @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
-    fun showsWholeSelectedFloorInLowWideWindow() {
+    fun showsWholeFloorIn800Window() {
         checkWholeSelectedFloor()
     }
 
@@ -246,7 +246,7 @@ class MapOverlayControlsTest {
      */
     @Test
     @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
-    fun keepsFloorColumnMinimumInTinyMap() {
+    fun keepsColumnMinimumInTinyMap() {
         checkWholeSelectedFloor(bar = 150.dp)
     }
 

@@ -57,7 +57,12 @@ internal fun ColumnScope.FloorColumn(
             selectedKey = null,
             onSelect = {},
             layout = FloorPickerLayout.COLUMN,
-            modifier = modifier.unplaced().then(measured).clearAndSetSemantics {}.padding(ColumnMargin),
+            modifier =
+                modifier
+                    .unplaced()
+                    .then(measured)
+                    .clearAndSetSemantics {}
+                    .padding(ColumnMargin),
         )
     }
 }

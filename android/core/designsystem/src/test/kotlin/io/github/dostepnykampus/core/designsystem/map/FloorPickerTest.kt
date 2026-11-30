@@ -134,18 +134,18 @@ class FloorPickerTest {
 
     /** Kolumna o najmniejszej wysokości własnej: wybrane środkowe piętro widać w całości między szewronami. */
     @Test
-    fun keepsSelectedFloorInMinimalColumn() {
-        checkSelectedFloorBetweenArrows()
+    fun keepsFloorInMinimalColumn() {
+        checkFloorBetweenArrows()
     }
 
     /** To samo przy czcionce 200 %: wybrane piętro widać w całości między szewronami. */
     @Test
     @Config(fontScale = 2f)
-    fun keepsSelectedFloorInMinimalColumnAtLargeFont() {
-        checkSelectedFloorBetweenArrows()
+    fun keepsFloorInMinimalColumnAt200() {
+        checkFloorBetweenArrows()
     }
 
-    private fun checkSelectedFloorBetweenArrows() {
+    private fun checkFloorBetweenArrows() {
         val floors = (3 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
         compose.setContent {
             DostepnyKampusTheme {

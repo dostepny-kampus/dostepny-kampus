@@ -97,13 +97,12 @@ public enum class FloorPickerLayout {
 }
 
 /**
- * Wspólny wybór piętra na V4 i C2. TalkBack czyta grupę jako wybór jednej opcji, a każdą opcję
- * z rolą przycisku opcji i stanem „wybrane”. Wybraną opcję widać po obwódce [Obramowania.wybrane]
- * i znaku ✓, nie po samym kolorze. Cel dotyku ma co najmniej [CeleDotyku.minimum], a w liście
- * [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna pokazuje krótkie napisy, wybrane w kółku, a TalkBack
- * czyta pełne; gdy się nie mieści, przewija się pod napisem „Piętro” i linią, przy
- * krawędzi z ukrytymi piętrami stoi szewron bez semantyki, a wybrane piętro wraca w pole widzenia poza strzałką.
- * Najmniejsza wysokość własna kolumny (`minIntrinsicHeight`) to napis, linia, jedno piętro i oba szewrony.
+ * Wspólny wybór piętra na V4 i C2. TalkBack czyta grupę jako wybór jednej opcji, a każdą opcję z rolą przycisku
+ * opcji i stanem „wybrane”. Wybraną opcję widać po obwódce [Obramowania.wybrane] i znaku ✓, nie po samym kolorze.
+ * Cel dotyku ma co najmniej [CeleDotyku.minimum], a w liście [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna
+ * pokazuje krótkie napisy, wybrane w kółku, a TalkBack czyta pełne; gdy się nie mieści, przewija się pod napisem
+ * „Piętro” i linią, przy krawędzi z ukrytymi piętrami stoi szewron bez semantyki, a wybrane piętro wraca w pole
+ * widzenia poza strzałką. Najmniejsza wysokość własna kolumny to napis, linia, jedno piętro i oba szewrony.
  *
  * Wymagania: US4.5, US7.2, NFR-18, NFR-21, NFR-17, NFR-20, US16.1
  *
@@ -247,10 +246,8 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
         }
     }
 
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(
-        measurables: List<IntrinsicMeasurable>,
-        width: Int,
-    ): Int = floorHeight() + ArrowHeight.roundToPx() * 2
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        floorHeight() + ArrowHeight.roundToPx() * 2
 }
 
 @Composable
@@ -284,6 +281,10 @@ private fun FloorCircle(
     val shown = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val margin = with(LocalDensity.current) { ArrowHeight.toPx() }
+    val measured: (IntSize) -> Unit = {
+        size = it
+        onHeight(it.height)
+    }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {
             val around = Rect(left = 0f, top = -margin, right = size.width.toFloat(), bottom = size.height + margin)
@@ -302,10 +303,7 @@ private fun FloorCircle(
         modifier =
             Modifier
                 .bringIntoViewRequester(shown)
-                .onSizeChanged {
-                    size = it
-                    onHeight(it.height)
-                }
+                .onSizeChanged(measured)
                 .sizeIn(minWidth = CeleDotyku.minimum, minHeight = CeleDotyku.minimum)
                 .clip(CircleShape)
                 .then(mark)
