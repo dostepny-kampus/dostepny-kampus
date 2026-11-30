@@ -45,6 +45,7 @@ import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.plan.ChosenPlanSheet
 import io.github.dostepnykampus.feature.map.plan.MapPanel
+import io.github.dostepnykampus.feature.map.plan.showsSign
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomCard
 import io.github.dostepnykampus.feature.map.room.RoomCardLayer
@@ -272,9 +273,11 @@ internal data class ScreenSheet(
 /**
  * Arkusz znaku przy zaznaczeniu [focus] i zasłonięciu ekranu [padding] przez kartę budynku, którą zamyka
  * [onCardClose], a do której arkusz wraca przez [onCardReturn]. Wejście zaznaczone z trasy ma od razu otwarty
- * swój arkusz, raz na zaznaczenie. Sposób pokazania arkuszy dodaje [placed].
+ * swój arkusz, raz na zaznaczenie; znak planu zaznaczony z trasy otwiera swój arkusz raz na zaznaczenie, gdy [plan]
+ * pokazuje go na piętrze z zaznaczenia. Oba arkusze wracają do karty budynku z zaznaczenia. Sposób pokazania
+ * arkuszy dodaje [placed].
  *
- * Wymagania: US2.1, US2.8, US3.3
+ * Wymagania: US2.1, US2.8, US3.3, US16.1, US4.6, NFR-19
  */
 @Composable
 internal fun screenSheet(
@@ -282,6 +285,7 @@ internal fun screenSheet(
     padding: PaddingValues,
     onCardClose: () -> Unit,
     onCardReturn: (String) -> Unit,
+    plan: ShownPlan? = null,
 ): ScreenSheet {
     val cover = padding.calculateBottomPadding()
     val signs =
@@ -293,6 +297,16 @@ internal fun screenSheet(
         if (marked != null && !isOpened) {
             signs.open(sign = TouchSign.ENTRANCE, id = marked.id, from = marked.buildingSymbol)
             isOpened = true
+        }
+    }
+    val signFocus = (focus as? MapFocus.Building)?.takeIf { it.sign != null }
+    var isSignOpened by rememberSaveable(signFocus) { mutableStateOf(false) }
+    val isOnPlan = plan?.building == signFocus?.symbol && plan?.floor == signFocus?.floor
+    val sign = signFocus?.sign?.takeIf { isOnPlan && plan.showsSign(it) }
+    SideEffect {
+        if (signFocus != null && sign != null && !isSignOpened) {
+            signs.open(sign = TouchSign.PLAN, id = sign, from = signFocus.symbol)
+            isSignOpened = true
         }
     }
     val layout = signs.cardLayout(CardLayout(padding = padding, focus = focus))

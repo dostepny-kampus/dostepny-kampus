@@ -152,7 +152,7 @@ fun CampusMapScreen(
  * @param onBuildingClick budynek dotknięty na mapie, wybrany w arkuszu albo na liście
  * @param modifier wymiary ekranu nadane przez aplikację
  * @param focus zaznaczenie z trasy: budynek z obrysem, także z poleceniem „Pokaż”, albo wejście
- *   z pinezką
+ *   z pinezką; budynek ze znakiem planu otwiera arkusz tego znaku z pinezką, gdy [plan] go pokazuje
  * @param contentPadding część ekranu zasłonięta przez arkusz V2
  * @param onEmptyMapClick dotknięcie mapy poza konturami
  * @param onListBuildingClick budynek dotknięty na liście
@@ -197,9 +197,9 @@ fun CampusMapScreen(
     room: OpenRoom? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
-    val sheet =
-        screenSheet(focus = focus, padding = contentPadding, onCardClose = onEmptyMapClick, onCardReturn = onCardReturn)
-            .withPanel(focus = focus, catalog = state.catalog, opened = room to plan, onSelect = onPlanSelect)
+    val signs =
+        screenSheet(focus, contentPadding, onCardClose = onEmptyMapClick, onCardReturn = onCardReturn, plan = plan)
+    val sheet = signs.withPanel(focus = focus, catalog = state.catalog, opened = room to plan, onSelect = onPlanSelect)
     val isCovered = isMapCovered(sheet = sheet.layout.padding, isRoomOpen = room != null)
     val states = rememberSaveableStateHolder()
     val areas = rememberMapAreas(state.mapData, sheet.layout.focus)
