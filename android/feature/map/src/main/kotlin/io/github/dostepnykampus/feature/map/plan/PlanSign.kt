@@ -6,8 +6,7 @@
 package io.github.dostepnykampus.feature.map.plan
 
 import androidx.compose.runtime.Immutable
-import io.github.dostepnykampus.core.model.room.RoomCategory
-import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.campus.PLAN_SIGN_TITLES
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 
 /**
@@ -52,11 +51,3 @@ internal fun ShownPlan.signOf(id: String): PlanSign? {
         PlanSign(title = title, building = building, floor = label, liftFloors = stops, report = report)
     }
 }
-
-/** Nazwa znaku planu dla grupy funkcji pomieszczenia: tytuł arkusza i podpis pinezki. Wymagania: US16.1 */
-internal val PLAN_SIGN_TITLES =
-    mapOf(
-        RoomCategory.ELEVATOR to R.string.karta_winda,
-        RoomCategory.ACCESSIBLE_TOILET to R.string.karta_toaleta,
-        RoomCategory.STAIRCASE to R.string.mapa_plan_schody,
-    )
