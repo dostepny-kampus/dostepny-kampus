@@ -47,7 +47,11 @@ class NavigationRowScreenshotTest {
                             .padding(Odstepy.m),
                     ) {
                         GroupContainer(title = "Nawigacja") {
-                            NavigationRow(label = "Moje zgłoszenia", onClick = {}, leadingIcon = NavigationIcons.Account)
+                            NavigationRow(
+                                label = "Moje zgłoszenia",
+                                onClick = {},
+                                leadingIcon = NavigationIcons.Account,
+                            )
                             HorizontalDivider()
                             NavigationRow(
                                 label = "Wyloguj się",

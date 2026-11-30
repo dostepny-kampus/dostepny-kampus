@@ -53,7 +53,7 @@ class NavigationRowTest {
 
     /** Wiersz nawigacji ma rolę przycisku, etykietę czynności, co najmniej 48 dp wysokości i wywołuje akcję. */
     @Test
-    fun callsActionOnClickAndHasMinimumHeight() {
+    fun callsActionAndHasMinHeight() {
         show {
             NavigationRow(
                 label = LABEL,
