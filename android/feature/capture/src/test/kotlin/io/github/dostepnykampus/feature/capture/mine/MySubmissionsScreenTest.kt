@@ -93,6 +93,22 @@ class MySubmissionsScreenTest {
         compose.onNodeWithText("W telefonie").assertIsDisplayed()
     }
 
+    /** Wiersz: C3 bez sieci po wysyłce → „Bez internetu · Ostatnia synchronizacja: …”. Wymagania: US9.1 */
+    @Test
+    fun showsLastSyncOffline() {
+        val list = MySubmissions(listOf(item(id = "a", state = SendState.SENT)))
+        val synced = Instant.parse("2026-11-30T09:15:00Z")
+        compose.setContent {
+            DostepnyKampusTheme {
+                MySubmissionsContent(
+                    state = MySubmissionsUiState.Ready(list, isOnline = false, lastSyncedAt = synced),
+                    actions = MySubmissionsActions(onBack = {}, onMeasure = {}),
+                )
+            }
+        }
+        compose.onNodeWithText("Bez internetu · Ostatnia synchronizacja: 30.11.2026, 10:15").assertIsDisplayed()
+    }
+
     /**
      * Wiersz: C3 → „Czeka na wysłanie: N” przy zgłoszeniach w telefonie bez „Nie wysłano”.
      * Scenariusz: synchronizacja.feature: Licznik oczekujących nie liczy zgłoszeń „Nie wysłano”

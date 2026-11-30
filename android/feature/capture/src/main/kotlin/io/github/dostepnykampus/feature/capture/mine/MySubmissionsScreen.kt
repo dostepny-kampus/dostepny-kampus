@@ -27,6 +27,7 @@ import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -60,7 +61,7 @@ fun MySubmissionsScreen(
 
 /**
  * Widok C3 bez modelu widoku: lista od najnowszego albo stan pusty (PW-12), nad listą sprawdzanie
- * statusów z serwera.
+ * statusów z serwera. Bez sieci pod nagłówkiem stoi linia „Bez internetu · Ostatnia synchronizacja: …”.
  *
  * Wymagania: US8.1, US8.2, NFR-50
  *
@@ -80,6 +81,7 @@ fun MySubmissionsContent(
 ) {
     ListScreenFrame(title = stringResource(R.string.moje_naglowek), onBack = actions.onBack, modifier = modifier) {
         if (state is MySubmissionsUiState.Ready) {
+            if (!state.isOnline) OfflineLine(syncedAt = null, lastSyncedAt = state.lastSyncedAt)
             SubmissionList(state = state, actions = actions, onRetry = onRetry, hasJustSaved = hasJustSaved)
         }
     }
@@ -100,7 +102,7 @@ private fun SubmissionList(
             ListTop(list = state.list, onMeasure = actions.onMeasure, onSync = actions.onSync)
         }
         item {
-            StatusCheckLine(check = state.check, isOnline = state.isOnline, onRetry = onRetry)
+            StatusCheckLine(check = state.check, onRetry = onRetry)
         }
         if (hasJustSaved && !state.isOnline) {
             item { OfflineSaveConfirmation() }
@@ -146,14 +148,11 @@ private fun ListTop(list: MySubmissions, onMeasure: () -> Unit, onSync: (() -> U
 }
 
 @Composable
-private fun StatusCheckLine(check: StatusCheck, isOnline: Boolean, onRetry: () -> Unit) {
+private fun StatusCheckLine(check: StatusCheck, onRetry: () -> Unit) {
     Column(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        if (!isOnline) {
-            Text(stringResource(R.string.moje_bez_internetu), style = MaterialTheme.typography.bodyMedium)
-        }
         when (check) {
             StatusCheck.CHECKING -> {
                 Text(stringResource(R.string.moje_sprawdzamy), style = MaterialTheme.typography.bodyMedium)
