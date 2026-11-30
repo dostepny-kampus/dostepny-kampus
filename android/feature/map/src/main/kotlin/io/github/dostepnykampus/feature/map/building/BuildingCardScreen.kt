@@ -109,7 +109,8 @@ fun BuildingCardScreen(
 
 /**
  * V2 dla gotowego stanu [card] i [isOnline]; „Spróbuj ponownie” to [onRetry], „Pokaż na planie” to [onShowPlan]
- * z identyfikatorem piętra, „Oznacz obejrzane piętra” pod grupą „Piętra” to [onMarkFloors] (`null` ukrywa przycisk),
+ * z identyfikatorem piętra, wiersz znaku planu w „Na tym piętrze” to [onShowSign] z identyfikatorem piętra
+ * i pomieszczenia znaku, „Oznacz obejrzane piętra” pod grupą „Piętra” to [onMarkFloors] (`null` ukrywa przycisk),
  * „Zmień oznaczenie” pod wejściem to [onChangeMarking] z identyfikatorem wejścia (`null` ukrywa przycisk),
  * dotknięcie wystającego nagłówka „Wejścia” niskiej karty to [onExpand], przewijanie treści to [scroll], reszta jak
  * w [BuildingCardScreen]. Przy przewiniętej treści nad jej górną krawędzią stoi linia.
@@ -130,6 +131,7 @@ fun BuildingCardContent(
     onReportRemoval: ((String) -> Unit)? = null,
     onReplaceBarrier: ((String) -> Unit)? = null,
     onShowPlan: (String) -> Unit = {},
+    onShowSign: (String, String) -> Unit = { _, _ -> },
     onMarkFloors: (() -> Unit)? = null,
     onChangeMarking: ((String) -> Unit)? = null,
     onExpand: () -> Unit = {},
@@ -170,6 +172,7 @@ fun BuildingCardContent(
                         onReplaceBarrier = onReplaceBarrier,
                         onRetry = onRetry,
                         onShowPlan = onShowPlan,
+                        onShowSign = onShowSign,
                         onMarkFloors = onMarkFloors,
                         onChangeMarking = onChangeMarking,
                         onExpand = onExpand,
@@ -224,6 +227,7 @@ private fun ColumnScope.FactsOrMissing(
     onReplaceBarrier: ((String) -> Unit)?,
     onRetry: () -> Unit,
     onShowPlan: (String) -> Unit,
+    onShowSign: (String, String) -> Unit,
     onMarkFloors: (() -> Unit)?,
     onChangeMarking: ((String) -> Unit)?,
     onExpand: () -> Unit,
@@ -242,6 +246,7 @@ private fun ColumnScope.FactsOrMissing(
             onReportRemoval = onReportRemoval,
             onReplaceBarrier = onReplaceBarrier,
             onShowPlan = onShowPlan,
+            onShowSign = onShowSign,
             onMarkFloors = onMarkFloors,
             onChangeMarking = onChangeMarking,
         )
@@ -277,6 +282,7 @@ private fun ColumnScope.BuildingFacts(
     onReportRemoval: ((String) -> Unit)?,
     onReplaceBarrier: ((String) -> Unit)?,
     onShowPlan: (String) -> Unit,
+    onShowSign: (String, String) -> Unit,
     onMarkFloors: (() -> Unit)?,
     onChangeMarking: ((String) -> Unit)?,
 ) {
@@ -302,7 +308,7 @@ private fun ColumnScope.BuildingFacts(
         onReplaceBarrier = onReplaceBarrier,
     )
     card.floors?.let { LiftToiletGroup(facts = it, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
-    FloorsGroup(facts = card.floors, isBasic = card.isBasic, onShowPlan = onShowPlan)
+    FloorsGroup(facts = card.floors, isBasic = card.isBasic, onShowPlan = onShowPlan, onShowSign = onShowSign)
     onMarkFloors?.let { onMark ->
         OutlinedAction(onClick = onMark, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)) {
             Text(stringResource(R.string.karta_oznacz_pietra))
