@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import io.github.dostepnykampus.app.listedBuilding
 import io.github.dostepnykampus.app.sheetHandle
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,12 +60,12 @@ class SharedOutlineCardTest : PwrMapFixture() {
     fun opensSameCardFromBothSymbols() {
         showApp()
         compose.onNode(hasSetTextAction()).performTextInput("T-18")
-        compose.onNodeWithContentDescription("T-18, ", substring = true).performClick()
+        compose.onNode(listedBuilding("T-18")).performClick()
         assertSharedCard("T-18")
         compose.onNodeWithText("Zamknij").performClick()
         compose.onNodeWithContentDescription("Wyczyść pole").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("T-22")
-        compose.onNodeWithContentDescription("T-22").performClick()
+        compose.onNode(listedBuilding("T-22")).performClick()
         assertSharedCard("T-22")
     }
 
