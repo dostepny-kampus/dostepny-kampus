@@ -132,12 +132,7 @@ private fun problemOf(stage: InvitationStage): StaffProblem? =
         InvitationStage.OFFLINE -> StaffProblem.OFFLINE
         InvitationStage.SERVER_ERROR -> StaffProblem.SERVER
         InvitationStage.FORBIDDEN -> StaffProblem.FORBIDDEN
-        InvitationStage.IDLE,
-        InvitationStage.SENDING,
-        InvitationStage.SENT,
-        InvitationStage.ROLE_ADDED,
-        InvitationStage.ROLE_ALREADY_GRANTED,
-        -> null
+        else -> null
     }
 
 @Composable
@@ -153,18 +148,27 @@ private fun SendButton(onSend: () -> Unit) {
 private fun Message(state: InvitationUiState) {
     val role = state.addedRole?.let { stringResource(genitiveOf(it)) }
     when (state.stage) {
-        InvitationStage.SENT -> StaffResultMessage(title = stringResource(R.string.zaproszenie_wyslane))
-        InvitationStage.ROLE_ADDED ->
+        InvitationStage.SENT -> {
+            StaffResultMessage(title = stringResource(R.string.zaproszenie_wyslane))
+        }
+
+        InvitationStage.ROLE_ADDED -> {
             StaffResultMessage(
                 title = stringResource(R.string.zaproszenie_konto_istnieje),
                 message = role?.let { stringResource(R.string.zaproszenie_rola_dodana, it) },
             )
-        InvitationStage.ROLE_ALREADY_GRANTED ->
+        }
+
+        InvitationStage.ROLE_ALREADY_GRANTED -> {
             StaffResultMessage(
                 title = role?.let { stringResource(R.string.zaproszenie_rola_juz_jest, it) }.orEmpty(),
                 message = stringResource(R.string.zaproszenie_nic_nie_zmienione),
             )
-        else -> Unit
+        }
+
+        else -> {
+            Unit
+        }
     }
 }
 
