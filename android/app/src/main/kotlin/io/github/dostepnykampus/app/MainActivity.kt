@@ -19,6 +19,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.components.ActivityComponent
+import io.github.dostepnykampus.core.data.account.AccountSession
 import io.github.dostepnykampus.core.data.account.RoleProvider
 import io.github.dostepnykampus.core.data.map.MapListChoice
 import io.github.dostepnykampus.core.data.submission.sync.SubmissionQueue
@@ -56,8 +57,9 @@ class MainActivity : ComponentActivity() {
             DostepnyKampusTheme {
                 val isFirst by firstLaunch.firstLaunchState.collectAsStateWithLifecycle()
                 val queue = graph.submissionQueue()
-                val isLoginExpired by queue.loginExpired.collectAsStateWithLifecycle()
-                LoginExpiredGate(isExpired = isLoginExpired) {
+                val isQueueWaiting by queue.loginExpired.collectAsStateWithLifecycle()
+                val isRejected by graph.accountSession().loginExpired.collectAsStateWithLifecycle()
+                LoginExpiredGate(isExpired = isQueueWaiting || isRejected) {
                     isFirst?.let { first ->
                         AppShell(
                             firstLaunch = first,
@@ -92,4 +94,7 @@ interface MainActivityEntryPoint {
 
     /** Kolejka zgłoszeń: prośba o logowanie po 401 i wznowienie po zalogowaniu. Wymagania: BR-26 */
     fun submissionQueue(): SubmissionQueue
+
+    /** Sesja konta: prośba o logowanie po odmowie 401 z dowolnej operacji. Wymagania: BR-26, US14.4 */
+    fun accountSession(): AccountSession
 }

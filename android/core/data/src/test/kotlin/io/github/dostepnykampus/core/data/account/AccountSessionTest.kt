@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.data.account
@@ -86,5 +86,22 @@ class AccountSessionTest {
         assertFalse(runBlocking { session.signIn(token) }, "token nie do odczytania")
         assertEquals(Account.SignedIn(setOf(StaffRole.VERIFIER)), session.account.value, "konto bez zmian")
         assertEquals(before, tokens.token, "token bez zmian")
+    }
+
+    /**
+     * Odmowa 401 z dowolnej operacji prosi o ponowne zalogowanie, a nowy token prośbę zdejmuje.
+     *
+     * Wymagania: BR-26, US14.4
+     */
+    @Test
+    fun asksToSignInAfterRejection() {
+        val tokens = AccessTokens()
+        val session = sessionOf(tokens)
+        val token = jwtOf("""{"realm_access":{"roles":["VERIFIER"]}}""")
+        runBlocking { session.signIn(token) }
+        tokens.reject()
+        val asked = session.loginExpired.value
+        runBlocking { session.signIn(token) }
+        assertEquals(listOf(true, false), listOf(asked, session.loginExpired.value), "prośba po 401 i po zalogowaniu")
     }
 }
