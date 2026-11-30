@@ -92,7 +92,7 @@ class EntranceOnMapTest {
     private val choice = TestMapListChoice()
     private lateinit var navigator: AppNavigator
     private val fakeMap =
-        CampusMapView { data, selection, move, inset, _, onCameraIdle, onBuildingsTouch, _, _ ->
+        CampusMapView { data, selection, move, inset, _, _, onCameraIdle, onBuildingsTouch, _, _ ->
             shown += data to move.camera
             selections += selection
             moves += move to inset

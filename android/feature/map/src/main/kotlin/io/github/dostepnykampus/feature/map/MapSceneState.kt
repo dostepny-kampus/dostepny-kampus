@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,17 +22,18 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.camera.BuildingPick
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.feature.map.camera.CameraView
 import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
-import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.PickState
 import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.camera.ShownCamera
@@ -50,7 +52,6 @@ import io.github.dostepnykampus.feature.map.camera.uncoveredMove
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
-import io.github.dostepnykampus.feature.map.overlay.MapControlTouchSize
 import timber.log.Timber
 
 private const val CONTROLS_COLUMNS = 3
@@ -80,6 +81,12 @@ internal class MapSceneState(
     val taps: MapPicking,
     private val onCamera: CameraKeeper,
 ) {
+    /**
+     * Widok, w którym stoi mapa, także po geście osoby; czyta go tylko to, co od widoku zależy, bo jego zmiana
+     * nie przebudowuje ekranu.
+     */
+    val latest: State<MapCamera?> get() = onCamera.latest
+
     /** Granice kamery dla terenu i rozmiaru mapy z [frame]; `null` bez terenu. */
     val limits: MapLimits? get() = frame.limits
 
@@ -98,7 +105,7 @@ internal class MapSceneState(
     /** Mapa ma miejsce na przyciski powiększania i przesuwania. Wymagania: NFR-53 */
     val hasControls: Boolean get() = cover != MapCover.SHEET_WITHOUT_CONTROLS
 
-    /** Zapisuje widok [idle] po geście osoby. */
+    /** Zapisuje widok [idle] po geście osoby, bez przebudowy ekranu. */
     fun keep(idle: MapCamera) {
         onCamera.keep(idle)
     }
@@ -119,7 +126,7 @@ internal class MapSceneState(
 
     /** Przesuwa kamerę przyciskiem na [next], w granicach terenu, także nad arkuszem V2. Wymagania: NFR-53, BR-G5 */
     fun move(next: MapCamera) {
-        limits?.run { keep(clamp(next)) }
+        limits?.run { onCamera.move(clamp(next)) }
     }
 }
 
@@ -128,9 +135,9 @@ internal class MapSceneState(
  * o rozmiarze [size] zasłoniętej od dołu arkuszem V2 na [cover] albo innym arkuszem na [sheet] pikseli. Nad arkuszem
  * V2 budynek mieści się też nad napisem o zmianie terenu wysokim na [notice]. Widok kamery i lista budynków do wyboru
  * wracają po obrocie ekranu. Zamknięcie każdego arkusza zostawia obraz mapy bez ruchu: zapisany widok to widok
- * z chwili zamknięcia. Każdy ruch nad kartą do nowego budynku trafia do [motion].
+ * z chwili zamknięcia. Wybór budynku na mapie ukrytej przed chwilą pod listą ([isHidden]) staje bez ruchu.
  *
- * Wymagania: US1.7, US1.8, US3.3, NFR-22, NFR-56
+ * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-56
  */
 @Composable
 internal fun rememberMapSceneState(
@@ -141,13 +148,13 @@ internal fun rememberMapSceneState(
     cover: Dp,
     size: IntSize,
     top: Dp = 0.dp,
-    motion: MapMotion? = null,
     notice: Dp = 0.dp,
     sheet: Int = 0,
     roomCamera: MapCamera? = null,
     signCamera: MapCamera? = null,
     isRoomJump: Boolean = false,
     heldInset: MapInset? = null,
+    isHidden: Boolean = false,
 ): MapSceneState {
     val scene = rememberMapScene(layers = layers, catalog = catalog, focus = focus, area = area)
     val selection = scene?.selection
@@ -180,9 +187,10 @@ internal fun rememberMapSceneState(
     SideEffect { picks.follow(selection?.building) }
     val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, under = cover + reserve, free = fit)
     val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
+    picks.hidden(isHidden)
     val picked = picks.pick(building = selection?.building, view = shot, keepsZoom = isCoveredBefore, sight = sight)
     val pick = (picked as? PickState.Ready)?.move
-    motion.RecordPick(pick) {
+    LogPick(pick) {
         pickLine(building = selection?.building, area = area, limits = limits, free = fit, move = it)
     }
     val above = picks.move?.takeIf { isCovered }
@@ -200,9 +208,21 @@ internal fun rememberMapSceneState(
         frame = frame,
         cover = mapCover(isCovered, hasControls = free.hasRoomForControls),
         taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
-        onCamera = cameraKeeper(isCovered = isCovered, onMap = view.keep, onCard = picks::keep, onLand = view.land),
+        onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last),
     )
 }
+
+private fun keeperOf(isCovered: Boolean, view: CameraView, picks: BuildingPick, last: ShownCamera): CameraKeeper =
+    cameraKeeper(
+        isCovered = isCovered,
+        onMap = { idle ->
+            view.keep(idle)
+            last.rest(idle)
+        },
+        onCard = picks::keep,
+        onLand = view.land,
+        onMove = view.move,
+    ).copy(latest = last.view)
 
 /**
  * Ruch mapy V1 do pokazania.
@@ -240,21 +260,29 @@ internal fun mapCover(isCovered: Boolean, hasControls: Boolean): MapCover =
     }
 
 /**
- * Zapis widoku kamery: [keep] po ruchu osoby albo przycisku mapy, [land] po wyborze terenu.
+ * Zapis widoku kamery: [keep] po geście osoby, [move] po przycisku mapy, [land] po wyborze terenu. [latest] to
+ * widok, w którym stoi mapa.
  *
  * Wymagania: US1.7, US2.8
  */
-internal data class CameraKeeper(val keep: (MapCamera) -> Unit, val land: (MapCamera) -> Unit)
+internal data class CameraKeeper(
+    val keep: (MapCamera) -> Unit,
+    val land: (MapCamera) -> Unit,
+    val move: (MapCamera) -> Unit = keep,
+    val latest: State<MapCamera?> = mutableStateOf(null),
+)
 
 /**
  * Zapis widoku kamery. Po ruchu osoby nad arkuszem V2 ([isCovered]) widok trafia do [onCard], więc kamera nie
- * ustawia już budynku na nowo, a każdy widok trafia też do [onMap]. Widok wybranego terenu trafia do [onLand].
+ * ustawia już budynku na nowo, a każdy widok trafia też do [onMap]. Widok wybranego terenu trafia do [onLand],
+ * a widok po przycisku mapy do [onMove] po tych samych zapisach co po geście.
  */
 internal fun cameraKeeper(
     isCovered: Boolean,
     onMap: (MapCamera) -> Unit,
     onCard: (MapCamera) -> Unit,
     onLand: (MapCamera) -> Unit = onMap,
+    onMove: (MapCamera) -> Unit = onMap,
 ): CameraKeeper =
     CameraKeeper(
         keep = { idle ->
@@ -262,6 +290,10 @@ internal fun cameraKeeper(
             onMap(idle)
         },
         land = onLand,
+        move = { next ->
+            if (isCovered) onCard(next)
+            onMove(next)
+        },
     )
 
 /**
@@ -274,12 +306,10 @@ internal fun cameraKeeper(
 internal fun rememberNoticeReserve(building: String?, notice: Dp): Dp = remember(building) { notice }
 
 @Composable
-private fun MapMotion?.RecordPick(pick: CameraTransition?, line: (CameraTransition) -> String) {
-    val motion = this
+private fun LogPick(pick: CameraTransition?, line: (CameraTransition) -> String) {
     val currentLine by rememberUpdatedState(line)
-    DisposableEffect(motion, pick) {
+    DisposableEffect(pick) {
         if (pick != null) Timber.d(currentLine(pick))
-        if (motion != null && pick != null) motion.record(pick)
         onDispose {}
     }
 }
@@ -327,7 +357,7 @@ internal fun Density.besideFloorColumn(
 internal fun Density.freeMap(size: IntSize, cover: Dp): FreeMap {
     val width = size.width.toDp()
     val height = size.height.toDp() - cover
-    val controls = MapControlTouchSize * CONTROLS_COLUMNS + Odstepy.s * 2
+    val controls = CeleDotyku.minimum * CONTROLS_COLUMNS + Odstepy.s * 2
     val hasControls = cover == 0.dp || height >= ControlsMinFreeMap
     return FreeMap(
         widthDp = width.value.toDouble(),

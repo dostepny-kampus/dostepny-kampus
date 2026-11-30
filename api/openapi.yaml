@@ -194,8 +194,9 @@ paths:
       operationId: listAccessiblePaths
       summary: Ścieżki dostosowane kampusu
       description: >-
-        Odcinki ścieżek dostosowanych z mapy kampusu PWr do rysowania na mapie kampusu (US1.4, NFR-40). Pusta lista,
-        gdy serwer nie ma jeszcze danych ścieżek.
+        Odcinki ścieżek z mapy kampusu PWr oraz obliczone łączniki (US1.4, BR-G6, NFR-40). Serwer łączy
+        jednoznaczne wolne końce do 0,25 m i dodaje dojścia do dostępnych wejść do 2 m. Łącznik nie
+        przecina wnętrza budynku. Pusta lista, gdy serwer nie ma jeszcze danych ścieżek.
       tags: [building]
       security: []
       responses:
@@ -383,6 +384,7 @@ paths:
       tags: [review]
       security: [{keycloak: [VERIFIER]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Zgłoszenia od najstarszego.
           content:
@@ -451,6 +453,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/SubmissionId'
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Podobne zgłoszenia od najbliższego.
           content:
@@ -515,6 +518,7 @@ paths:
           description: Wartość `cursor` z poprzedniego pobrania; brak oznacza pobranie wszystkiego.
           schema: {type: string, description: "Znacznik poprzedniego pobrania."}
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Zmiany od `since`.
           content:
@@ -550,6 +554,7 @@ paths:
       tags: [export]
       security: [{keycloak: [COORDINATOR]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Postęp według budynków.
           content:
@@ -567,6 +572,7 @@ paths:
       tags: [export]
       security: [{keycloak: [COORDINATOR]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Plik GeoJSON.
           content:
@@ -584,6 +590,7 @@ paths:
       tags: [export]
       security: [{keycloak: [COORDINATOR]}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Plik CSV w UTF-8.
           content:
@@ -603,6 +610,7 @@ paths:
       tags: [identity]
       security: [{keycloak: []}]
       responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '200':
           description: Profil.
           content:
@@ -718,8 +726,8 @@ components:
           schema: {$ref: '#/components/schemas/Problem'}
     TooManyRequests:
       description: >-
-        Limit żądań wyczerpany (NFR-34): bez logowania 60 na minutę z jednego adresu, zapisy zalogowanego konta
-        120 na minutę; nagłówek `Retry-After` podaje liczbę sekund do ponowienia.
+        Limit żądań wyczerpany (NFR-34): bez logowania 60 na minutę z jednego adresu, wszystkie żądania zalogowanego konta
+        120 na minutę, wspólnie dla odczytów i zapisów; nagłówek `Retry-After` podaje liczbę sekund do ponowienia.
       headers:
         Retry-After:
           description: Liczba sekund do ponowienia.
@@ -1015,10 +1023,10 @@ components:
               room: {$ref: '#/components/schemas/Room', description: "Sala do wyróżnienia na planie piętra."}
     AccessiblePath:
       type: object
-      description: Odcinek ścieżki dostosowanej z mapy kampusu PWr (US1.4).
+      description: Odcinek z mapy kampusu PWr lub krótki łącznik wyznaczony przez serwer (US1.4, BR-G6).
       required: [id, line]
       properties:
-        id: {type: string, description: "Identyfikator odcinka z danych PWr."}
+        id: {type: string, description: "Identyfikator odcinka PWr albo łącznika wyznaczonego przez serwer."}
         line: {$ref: '#/components/schemas/GeoLineString', description: "Przebieg odcinka."}
     AccessiblePathList:
       type: object

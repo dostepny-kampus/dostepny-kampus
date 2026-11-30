@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -38,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -56,33 +54,36 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.OfflineLine
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
-import io.github.dostepnykampus.core.designsystem.pathIcon
-import io.github.dostepnykampus.core.designsystem.readableWidth
+import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.readableWidth
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.AreaOrder
 import io.github.dostepnykampus.feature.map.building.BuildingList
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
+import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.SearchResults
+import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
 import kotlinx.coroutines.flow.drop
 import java.time.Instant
 
@@ -115,7 +116,8 @@ private val ClearIcon =
  * @param onBuildingClick symbol wybranego wyniku albo budynku z listy; ekran otwiera V2 i zaznacza budynek. Wybór
  *   zdejmuje fokus z pola, chowa klawiaturę ekranową i wyniki, a tekst w polu zostaje; utrata fokusu z innego powodu
  *   też chowa wyniki. Wyniki wracają po dotknięciu pola albo zmianie tekstu. Pierwsze „Wstecz” zamyka V2
- * @param modifier położenie nad mapą; przy liście cała wysokość nad paskiem dolnym
+ * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym, a lista
+ *   budynków w kolumnie czytania
  * @param onRoomClick wybrany wynik sali; wybór chowa wyniki i klawiaturę jak wybór budynku
  * @param onBarHeight wysokość w pikselach wiersza tytułu, pola i wiersza bez internetu, bez wyników: tę część mapy
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
@@ -151,7 +153,7 @@ internal fun CampusSearch(
         release()
         onBuildingClick(symbol)
     }
-    Column(modifier.readableWidth().fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .onSizeChanged { onBarHeight(it.height) }
@@ -184,7 +186,7 @@ internal fun CampusSearch(
                 areas = areas,
                 search = search,
                 onBuildingClick = choose,
-                modifier = Modifier.weight(1f).releasesSearchOnBlankTap(searchFocus),
+                modifier = Modifier.weight(1f).readableWidth().releasesSearchOnBlankTap(searchFocus),
             )
         }
     }
@@ -211,17 +213,41 @@ private fun SearchHeader(
     onListChange: (Boolean) -> Unit,
 ) {
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-    Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
+    val fit = currentLayoutFit()
+    val title = stringResource(R.string.mapa_kampusu)
+    val named = if (fit.isShortWindow) Modifier.semantics { paneTitle = title } else Modifier
+    Surface(Modifier.fillMaxWidth().then(named), color = MaterialTheme.colorScheme.surface) {
         Column {
             Column(
-                Modifier.windowInsetsPadding(insets).padding(horizontal = Odstepy.m, vertical = Odstepy.s),
+                Modifier
+                    .windowInsetsPadding(insets)
+                    .padding(horizontal = Odstepy.m, vertical = if (fit.isShortWindow) Odstepy.xs else Odstepy.s),
                 verticalArrangement = Arrangement.spacedBy(Odstepy.s),
             ) {
-                TitleRow(isList, onListChange)
-                SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                if (fit.isShortWindow) {
+                    FieldRow(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) {
+                        SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                    }
+                } else {
+                    TitleRow(isList, onListChange)
+                    SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
         }
+    }
+}
+
+@Composable
+private fun FieldRow(
+    isList: Boolean,
+    hasIcon: Boolean,
+    onListChange: (Boolean) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+        Box(Modifier.weight(1f)) { content() }
+        ViewButton(isList = isList, hasIcon = hasIcon, onListChange = onListChange)
     }
 }
 
@@ -234,7 +260,7 @@ private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
             style = MaterialTheme.typography.titleLarge,
         )
     }
-    if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+    if (currentLayoutFit().isLargeText) {
         Column {
             title()
             ViewButton(isList = isList, hasIcon = false, onListChange = onListChange)
@@ -249,7 +275,7 @@ private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
 
 @Composable
 private fun ViewButton(isList: Boolean, hasIcon: Boolean, onListChange: (Boolean) -> Unit) {
-    TextButton(onClick = { onListChange(!isList) }, modifier = Modifier.heightIn(min = CeleDotyku.minimum)) {
+    TextAction(onClick = { onListChange(!isList) }) {
         if (hasIcon) {
             Icon(imageVector = if (isList) NavigationIcons.Map else ListIcon, contentDescription = null)
             Spacer(Modifier.width(Odstepy.s))
@@ -263,12 +289,19 @@ private fun ViewButton(isList: Boolean, hasIcon: Boolean, onListChange: (Boolean
 }
 
 @Composable
-private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () -> Unit) {
+private fun rememberTapSource(onTap: () -> Unit): MutableInteractionSource {
     val interactions = remember { MutableInteractionSource() }
     val tap by rememberUpdatedState(onTap)
     LaunchedEffect(interactions) {
         interactions.interactions.collect { if (it is PressInteraction.Release) tap() }
     }
+    return interactions
+}
+
+@Composable
+private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () -> Unit) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val interactions = rememberTapSource(onTap)
     val scheme = MaterialTheme.colorScheme
     val colors =
         OutlinedTextFieldDefaults.colors(
@@ -299,16 +332,19 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
                 )
             },
         )
+    val name = stringResource(R.string.mapa_szukaj_podpowiedz)
     BasicTextField(
         state = state,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = OutlinedTextFieldDefaults.MinHeight)
-                .onFocusChanged { if (!it.isFocused) onLeave() },
+                .onFocusChanged { if (!it.isFocused) onLeave() }
+                .semantics { contentDescription = name },
         textStyle = textStyle,
         keyboardOptions =
             KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Search),
+        onKeyboardAction = { keyboard?.hide() },
         lineLimits = TextFieldLineLimits.SingleLine,
         interactionSource = interactions,
         cursorBrush = SolidColor(scheme.primary),
@@ -323,11 +359,12 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
 
 @Composable
 private fun FieldWithHint(isEmpty: Boolean, style: TextStyle, content: @Composable () -> Unit) {
-    val isWrapped = isEmpty && LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val fit = currentLayoutFit()
+    val isWrapped = isEmpty && fit.isLargeText && !fit.isShortWindow
     Box(contentAlignment = Alignment.CenterStart, propagateMinConstraints = true) {
         Text(
             text = stringResource(R.string.mapa_szukaj_podpowiedz),
-            modifier = if (isEmpty) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+            modifier = (if (isEmpty) Modifier else Modifier.alpha(0f)).clearAndSetSemantics {},
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = if (isWrapped) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,

@@ -1,5 +1,6 @@
 @startsalt
-' R2 Zasłanianie zdjęcia (BR-15, NFR-25): prostokąty stałej wielkości stawiane dotknięciem,
+' R2 Zasłanianie zdjęcia (BR-15, NFR-25): prostokąty stałej wielkości stawiane dotknięciem albo przyciskiem
+' „Dodaj zasłonę” i przesuwane strzałkami,
 ' bez przeciągania i szczypania (NFR-53). Druga zasłona jest zaznaczona obwódką i słowem (NFR-21).
 !include _wspolne.iuml
 $ekran_poczatek()
@@ -14,8 +15,14 @@ albo tablicy.
 .
 }
 <b>Zasłona 2 z 2: zaznaczona</b>
+{
+ . | [ ↑ ] | .
+ [ ← ] | . | [ → ]
+ . | [ ↓ ] | .
+}
 $przyciski_obok("Większy", "Mniejszy")
 $przycisk("Usuń zasłonę")
+$przycisk("Dodaj zasłonę")
 --
 $przycisk_glowny("Zapisz zdjęcie")
 $ekran_koniec()

@@ -6,9 +6,11 @@
 package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -47,7 +49,7 @@ class MarkersScreenTest {
     @Test
     fun showsMarkerWithAuthor() {
         show(MarkersUiState.Ready(BUILDING))
-        compose.onNodeWithText(FLOOR).assertIsDisplayed()
+        compose.onNodeWithText(FLOOR).assertIsDisplayed().assert(isHeading())
         compose.onNodeWithText("Znacznik: Zbierający, Autor 14").assertIsDisplayed()
         compose.onNodeWithText("Obejrzane piętra: 4 z 5").assertIsDisplayed()
     }

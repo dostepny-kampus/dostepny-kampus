@@ -152,7 +152,11 @@ internal fun selectionLook(data: CampusMapData, selection: MapSelection): Select
         barriersFilter =
             expression(
                 "all",
-                barriersOnPlan(building = selection.plan?.building, floor = selection.plan?.floor),
+                barriersOnPlan(
+                    building = selection.plan?.building,
+                    floor = selection.plan?.floor,
+                    order = selection.plan?.run { floors.firstOrNull { it.id == floor }?.order },
+                ),
                 barriersByZoom(chosen, selection.barrier),
             ),
         besideEntrance =

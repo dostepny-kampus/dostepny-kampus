@@ -11,7 +11,6 @@ import io.github.dostepnykampus.core.data.building.ServerEntrances
 import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -350,12 +349,5 @@ class MapPlanTest {
                 buildings = listOf(square("A", 17.0), square("B", 17.0006), square("B-8", 17.0012)),
                 detailed = setOf("A", "B"),
             )
-
-        fun square(symbol: String, west: Double): Building {
-            val east = west + 0.0005
-            val ring = listOf(west to 51.0, east to 51.0, east to 51.0003, west to 51.0003, west to 51.0)
-            val outline = GeoPolygon(listOf(ring.map { (lon, lat) -> GeoPoint(longitude = lon, latitude = lat) }))
-            return Building(symbol = symbol, name = null, outline = outline)
-        }
     }
 }

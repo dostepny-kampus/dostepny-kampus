@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.camera
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,7 +18,8 @@ import androidx.compose.ui.platform.LocalDensity
 
 /**
  * Ostatni widok podany mapie i zasłonięty wtedy dół mapy: początek ruchu do następnego wybranego budynku, a dla
- * [rememberSeen] obraz mapy w chwili zamknięcia karty V2 albo innego arkusza nad mapą. Nie jest stanem kompozycji.
+ * [rememberSeen] obraz mapy w chwili zamknięcia karty V2 albo innego arkusza nad mapą. Nie jest stanem kompozycji;
+ * stanem jest tylko [view], który czytają elementy zależne od widoku.
  *
  * Wymagania: US2.8, NFR-56
  */
@@ -31,6 +33,11 @@ internal class ShownCamera {
         private set
 
     private var origin: MapCamera? = null
+    private var rested: MapCamera? = null
+    private val latest = mutableStateOf<MapCamera?>(null)
+
+    /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
+    val view: State<MapCamera?> get() = latest
 
     /** Ostatni widok albo [fallback], gdy mapa jeszcze nic nie pokazała. */
     fun startOr(fallback: MapCamera?): MapCamera? = camera ?: fallback
@@ -39,16 +46,28 @@ internal class ShownCamera {
     fun originOf(target: MapCamera): MapCamera? = if (target == camera) origin else camera
 
     /**
-     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] skok bez ruchu
-     * na ekranie, jak do obrazu z chwili zamknięcia [closed]. `null` bez celu.
+     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] albo gdy mapa
+     * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed].
+     * `null` bez celu.
      */
     fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? =
-        target?.uncoveredMove(closed = target.takeIf { isJump } ?: closed, from = originOf(target), free = free)
+        target?.uncoveredMove(
+            closed = target.takeIf { isJump || it == rested } ?: closed,
+            from = originOf(target),
+            free = free,
+        )
+
+    /** Mapa stanęła po geście osoby w widoku [view], z dotychczasowym dopełnieniem; nie rusza się do niego. */
+    fun rest(view: MapCamera) {
+        rested = view
+        keep(shown = view, inset = inset)
+    }
 
     /** Zapisuje widok [shown] podany mapie z dopełnieniem kamery [inset]. */
     fun keep(shown: MapCamera?, inset: MapInset) {
         if (shown != camera) origin = camera
         camera = shown
+        latest.value = shown
         this.inset = inset
     }
 }

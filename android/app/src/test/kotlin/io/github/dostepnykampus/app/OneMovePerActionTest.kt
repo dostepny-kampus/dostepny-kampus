@@ -52,7 +52,7 @@ class OneMovePerActionTest {
     private val shown = mutableListOf<CameraTransition>()
     private var touch: (List<String>) -> Unit = {}
     private val fakeMap =
-        CampusMapView { _, _, move, _, _, _, onBuildingsTouch, _, modifier: Modifier ->
+        CampusMapView { _, _, move, _, _, _, _, onBuildingsTouch, _, modifier: Modifier ->
             shown += move
             touch = onBuildingsTouch
             Box(modifier)
@@ -126,8 +126,7 @@ class OneMovePerActionTest {
         click(building(symbol))
     }
 
-    private fun building(symbol: String): SemanticsMatcher =
-        hasClickAction() and (hasContentDescription(symbol) or hasContentDescription("$symbol, ", substring = true))
+    private fun building(symbol: String): SemanticsMatcher = hasClickAction() and listedBuilding(symbol)
 
     private fun click(matcher: SemanticsMatcher) {
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }

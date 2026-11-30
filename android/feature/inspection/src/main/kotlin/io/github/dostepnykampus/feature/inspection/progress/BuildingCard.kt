@@ -7,7 +7,6 @@ package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
+import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.core.model.inspection.BuildingProgress
 import io.github.dostepnykampus.core.model.inspection.InspectionCoverage
 import io.github.dostepnykampus.feature.inspection.R
@@ -40,7 +40,7 @@ internal fun BuildingCard(building: BuildingProgress, name: String?, onOpen: () 
             modifier = Modifier.semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
         ) {
-            Text(building.buildingSymbol, style = MaterialTheme.typography.titleMedium)
+            ItemTitle(building.buildingSymbol)
             name?.let { Text(it) }
             val coverage = building.coverage
             if (coverage is InspectionCoverage.Whole && coverage.isInspected) {

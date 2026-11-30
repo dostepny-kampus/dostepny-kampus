@@ -8,8 +8,10 @@ package io.github.dostepnykampus.feature.map.camera
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -26,15 +28,45 @@ internal val CameraSaver =
     )
 
 /**
+ * Widok mapy po geście osoby w zwykłym polu, które nie jest stanem kompozycji: [keep] go nie przebudowuje,
+ * a [show] przebudowuje czytających [watch]. Zapis stanu ekranu bierze widok z chwili zapisu.
+ */
+internal class KeptView(var camera: MapCamera? = null) {
+    private val revision = mutableIntStateOf(0)
+
+    /** Widok jak [camera], odświeżany po każdym [show]. */
+    fun watch(): MapCamera? = camera.also { revision.intValue }
+
+    /** Zapisuje widok [next] bez przebudowy ekranu. */
+    fun keep(next: MapCamera) {
+        camera = next
+    }
+
+    /** Zapisuje widok [next] i przebudowuje czytających [watch]. */
+    fun show(next: MapCamera) {
+        camera = next
+        revision.intValue++
+    }
+}
+
+private val KeptSaver =
+    Saver<KeptView, Any>(
+        save = { with(CameraSaver) { save(it.camera) } },
+        restore = { KeptView(CameraSaver.restore(it)) },
+    )
+
+/**
  * Widok mapy V1 do pokazania: [camera] albo `null`, gdy mapa zaczyna od widoku startowego lub wejścia; [keep]
- * zapisuje widok po ruchu kamery. [shown] to symbol budynku, gdy [camera] stoi na jego punkcie podpisu po
- * poleceniu „Pokaż budynek na mapie”, a nie na widoku zapisanym. [hasTarget] jest prawdą, gdy zaznaczenie samo
+ * zapisuje widok po geście osoby bez przebudowy ekranu, a [move] po ruchu przycisku, który ma przesunąć mapę.
+ * [shown] to symbol budynku, gdy [camera] stoi na jego punkcie podpisu po poleceniu „Pokaż budynek na mapie”,
+ * a nie na widoku zapisanym. [hasTarget] jest prawdą, gdy zaznaczenie samo
  * wyznacza widok: polecenie „Pokaż budynek na mapie” czeka albo wejście nie ma jeszcze zapisanego widoku. [land]
  * zapisuje widok wybranego terenu, a [isLanding] jest prawdą, dopóki [camera] to ten widok.
  */
 internal data class CameraView(
     val camera: MapCamera?,
     val keep: (MapCamera) -> Unit,
+    val move: (MapCamera) -> Unit = keep,
     val shown: String? = null,
     val hasTarget: Boolean = false,
     val land: (MapCamera) -> Unit = keep,
@@ -59,7 +91,8 @@ internal fun rememberCameraView(
 ): CameraView {
     val entranceId = (focus as? MapFocus.Entrance)?.id
     val show = (focus as? MapFocus.Building)?.takeIf { it.command != null }
-    var camera by rememberSaveable(entranceId, stateSaver = CameraSaver) { mutableStateOf<MapCamera?>(null) }
+    val kept = rememberSaveable(entranceId, saver = KeptSaver) { KeptView() }
+    val camera = kept.watch()
     var applied by rememberSaveable { mutableStateOf<Long?>(null) }
     var landed by rememberSaveable(entranceId, stateSaver = CameraSaver) { mutableStateOf<MapCamera?>(null) }
     val target =
@@ -72,21 +105,26 @@ internal fun rememberCameraView(
         }
     val isPending = target != null && show?.command != applied
     if (isPending && show?.room != null) {
-        SideEffect { camera = target }
+        SideEffect { kept.keep(target) }
     }
     val visible = signCamera ?: target.takeIf { isPending } ?: camera
-    val keep: (MapCamera) -> Unit = { next ->
-        camera = next
-        show?.command?.let { applied = it }
-    }
+    val sync: () -> Unit = { show?.command?.let { applied = it } }
     return CameraView(
         camera = visible,
-        keep = keep,
+        keep = { next ->
+            kept.keep(next)
+            sync()
+        },
+        move = { next ->
+            kept.show(next)
+            sync()
+        },
         shown = show?.symbol.takeIf { isPending && show?.room == null },
         hasTarget = signCamera != null || isPending || (entranceId != null && camera == null),
         land = { next ->
             landed = next
-            keep(next)
+            kept.show(next)
+            sync()
         },
         isLanding = visible != null && visible == landed,
     )

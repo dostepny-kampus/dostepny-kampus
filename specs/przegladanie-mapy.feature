@@ -330,6 +330,20 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Oraz widzi ścieżki dostosowane i pochylnie
     Oraz legenda objaśnia słowem każdy znak, także „Wejście bez danych”
 
+  @US1.4 @BR-G6 @serwer
+  Scenariusz: Serwer łączy tylko jednoznaczną przerwę ścieżek
+    Zakładając, że koniec ścieżki 73 leży 6 mm od końca ścieżki 74
+    Oraz koniec ścieżki 29 ma w odległości 77 mm końce dwóch innych ścieżek
+    Oraz koniec ścieżki 98 leży 2,58 m od końca ścieżki 99
+    Jeżeli Gość pobierze ścieżki dostosowane
+    Wtedy widzi łącznik tylko między ścieżkami 73 i 74
+
+  @US1.4 @BR-G6 @BR-24 @serwer
+  Scenariusz: Dojście znika, gdy wejście przestaje być dostępne
+    Zakładając, że koniec ścieżki leży 1 m od jedynego wejścia budynku z oznaczeniem „dostępne” z planów PWr
+    Jeżeli Zbierający po obchodzie oznaczy to wejście jako „niedostępne”
+    Wtedy ścieżki dostosowane nie mają już dojścia do tego wejścia
+
   @US1.5 @US2.5 @BR-14 @BR-17 @aplikacja
   Scenariusz: Dotknięcie znaku bariery pokazuje jej opis z miejscem
     Zakładając, że Weryfikator przyjął 12.11.2026 zgłoszenie TB-1 „schody przy wejściu” przy wejściu głównym A-1
@@ -338,16 +352,14 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Oraz może przejść do karty budynku A-1
     Oraz na karcie budynku i na liście budynków ta bariera też ma miejsce „wejście główne”
 
-  # @do-zrobienia #3681: karta budynku nie ma jeszcze skrótu faktów pod nazwą.
-  @US2.3 @aplikacja @do-zrobienia
+  @US2.3 @aplikacja
   Scenariusz: Karta budynku zaczyna się od skrótu faktów, potem wejścia i bariery
     Zakładając, że dane PWr potwierdzają w budynku A-1 wejście dostępne, windę i toaletę dostosowaną
     Jeżeli Gość niezalogowany otworzy kartę budynku A-1
     Wtedy pod nazwą widzi skrót „Wejście dostępne”, „Winda”, „Toaleta dostosowana”
     Oraz wejścia i bariery widzi przed opisami pięter
 
-  # @do-zrobienia #3681: skrót faktów nie istnieje, więc brak też testu braku faktu bez potwierdzenia.
-  @US2.3 @aplikacja @do-zrobienia
+  @US2.3 @aplikacja
   Scenariusz: Skrót nie pokazuje faktu bez potwierdzenia w danych
     # Dane testowe, a nie stan faktyczny budynku B-8.
     Zakładając, że dane budynku B-8 nie mówią nic o windzie
@@ -518,22 +530,26 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy instrukcja nie pojawia się sama
     Ale po otwarciu pomocy może ją obejrzeć ponownie
 
-  # @do-zrobienia #4328: brak danych planów pięter PWr w repozytorium dla testów Androida.
-  @US16.1 @aplikacja @do-zrobienia
+  @US16.1 @aplikacja
   Szablon scenariusza: Plan piętra w budynku szczegółowym
-    Zakładając, że Odwiedzający otworzył kartę budynku <budynek>
-    Jeżeli przy piętrze wybierze „Pokaż na planie”
-    Wtedy mapa kampusu pokazuje plan tego piętra z windami, schodami, toaletami, wejściami i zgłoszeniami przyjętymi
-    Oraz przełącznik pięter nad planem ma <liczba> etykiet pięter z danych PWr
-    Oraz przy planie widnieje podpis „Źródło: Politechnika Wrocławska”
+    # Dane testowe, a nie stan faktyczny budynków: piętra i pomieszczenia planu podaje zestaw testowy.
+    Zakładając, że w danych testowych budynek <budynek> ma plan z piętrami <etykiety>
+    Oraz Odwiedzający otworzył kartę budynku <budynek>
+    Jeżeli przy piętrze „<piętro>” wybierze „Pokaż na planie”
+    Wtedy mapa kampusu pokazuje plan tego piętra z obiektami: <obiekty>
+    Oraz przełącznik pięter nad planem ma od góry etykiety <etykiety>
+    Oraz plan ma źródło „Politechnika Wrocławska”
 
     Przykłady:
-      | budynek | liczba |
-      | A-1     | 5      |
-      | B-1     | 7      |
-      | C-13    | 5      |
-      | D-1     | 5      |
-      | D-2     | 5      |
+      | budynek | piętro   | etykiety                  | obiekty             |
+      | A-1     | 1 piętro | 1 piętro, Parter, Piwnica | winda, schody       |
+      | B-1     | Parter   | Parter, Piwnica           | toaleta dostosowana |
+
+  @US16.1 @aplikacja
+  Scenariusz: Plan piętra pokazuje wejścia i zgłoszenia przyjęte tego piętra
+    Zakładając, że Odwiedzający widzi na mapie plan piętra budynku szczegółowego
+    Wtedy na planie widać wejścia i zgłoszenia przyjęte tego piętra
+    Ale nie widać zgłoszeń przyjętych z innych pięter
 
   @US16.1 @US2.8 @aplikacja
   Scenariusz: Otwarta karta budynku albo sali trzyma plan tego budynku

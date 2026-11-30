@@ -5,17 +5,13 @@
  */
 package io.github.dostepnykampus.core.geo.building
 
+import io.github.dostepnykampus.core.geo.containsStrictly
 import io.github.dostepnykampus.core.geo.edgeDistanceMeters
-import io.github.dostepnykampus.core.geo.hasPointOnEdge
-import io.github.dostepnykampus.core.geo.toGeometry
-import io.github.dostepnykampus.core.geo.toPosition
-import io.github.dostepnykampus.core.model.GeoArea
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Building
-import org.maplibre.spatialk.turf.booleans.contains
 
 /**
- * Podpowiedź budynku dla punktu, bez sieci; obliczenia wykonuje Turf. Punkt ściśle w konturze (w dowolnej części
+ * Podpowiedź budynku dla punktu, bez sieci; obliczenia wykonują JTS i Turf. Punkt ściśle w konturze (w dowolnej części
  * wielokąta złożonego, poza otworami) daje [LocateResult.InsideOutline], przy kilku konturach z pierwszym budynkiem z
  * [buildings]. Punkt na krawędzi, także otworu, leży poza budynkiem jak w `ST_Contains` na serwerze, z propozycją tego
  * budynku. Punkt poza każdym konturem daje [LocateResult.OutsideBuilding] z budynkiem najbliższym krawędzią.
@@ -43,6 +39,3 @@ public fun containingBuilding(point: GeoPoint, buildings: List<Building>): Build
 
 /** Odległość w metrach na ziemi od [point] do najbliższej krawędzi konturu, także krawędzi otworu. */
 internal fun Building.edgeDistanceMeters(point: GeoPoint): Double = outline.edgeDistanceMeters(point)
-
-internal fun GeoArea.containsStrictly(point: GeoPoint): Boolean =
-    point.toPosition() in toGeometry() && !hasPointOnEdge(point)

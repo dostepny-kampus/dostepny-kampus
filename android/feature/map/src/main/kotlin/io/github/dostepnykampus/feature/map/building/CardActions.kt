@@ -61,3 +61,21 @@ private fun CardButton(text: String, onClick: () -> Unit, outlined: Boolean = fa
     val kind = if (outlined) PinnedButtonKind.Outlined else PinnedButtonKind.Filled
     PinnedButton(text = text, onClick = onClick, modifier = Modifier.fillMaxWidth(), kind = kind)
 }
+
+/** „Pokaż wejście” i „Pokaż na mapie” karty [card] w trybie [mode], gdy karta je pokazuje: gotowa albo czekająca. */
+@Composable
+internal fun ReadyActions(
+    card: BuildingCardUiState,
+    mode: CardMode,
+    onShowEntrance: (String) -> Unit,
+    onShowOnMap: () -> Unit,
+) {
+    if (card is BuildingCardUiState.Ready || card.isWaiting(isFullScreen = mode != CardMode.Compact)) {
+        CardActions(
+            mode = mode,
+            recommended = card.recommendedEntrance(),
+            onShowEntrance = onShowEntrance,
+            onShowOnMap = onShowOnMap,
+        )
+    }
+}

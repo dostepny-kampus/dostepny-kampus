@@ -80,7 +80,7 @@ class MapOverlayFloorsTest {
     private fun Overlay() {
         DostepnyKampusTheme {
             MapOverlay(
-                camera = MapCamera(center = main.bounds.center, zoom = START_ZOOM),
+                camera = { MapCamera(center = main.bounds.center, zoom = START_ZOOM) },
                 hasControls = true,
                 dataDay = null,
                 onCameraChange = {},

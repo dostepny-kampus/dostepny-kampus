@@ -112,7 +112,7 @@ class MapControlsTest {
     private fun Controls(onCameraChange: (MapCamera) -> Unit) {
         DostepnyKampusTheme {
             Box(Modifier.background(MapGround).padding(Odstepy.m)) {
-                MapControls(camera = start, onCameraChange = onCameraChange)
+                MapControls(camera = { start }, onCameraChange = onCameraChange)
             }
         }
     }

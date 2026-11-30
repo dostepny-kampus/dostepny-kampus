@@ -6,17 +6,10 @@
 package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -26,13 +19,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.StaffProblem
-import io.github.dostepnykampus.core.designsystem.StaffProblemMessage
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
+import io.github.dostepnykampus.core.designsystem.status.StaffProblem
+import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
+import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.core.model.inspection.InspectionCoverage
 import io.github.dostepnykampus.core.model.inspection.MarkerPlace
 import io.github.dostepnykampus.core.model.inspection.ProgressMarker
@@ -100,15 +95,12 @@ data class MarkerActions(
  */
 @Composable
 fun MarkersContent(state: MarkersUiState, actions: MarkerActions, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack)
-            when (state) {
-                MarkersUiState.Loading -> Loading()
-                MarkersUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
-                MarkersUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
-                is MarkersUiState.Ready -> MarkerList(state, actions)
-            }
+    ListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
+        when (state) {
+            MarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
+            MarkersUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
+            MarkersUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
+            is MarkersUiState.Ready -> MarkerList(state, actions)
         }
     }
 }
@@ -117,7 +109,7 @@ fun MarkersContent(state: MarkersUiState, actions: MarkerActions, onBack: () -> 
 private fun MarkerList(state: MarkersUiState.Ready, actions: MarkerActions) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         item {
-            Text(state.building.buildingSymbol, style = MaterialTheme.typography.titleMedium)
+            ItemTitle(state.building.buildingSymbol)
             Text(coverageLine(state.building.coverage))
             state.failure?.let { Text(stringResource(it.message)) }
         }
@@ -135,7 +127,7 @@ private fun MarkerList(state: MarkersUiState.Ready, actions: MarkerActions) {
 @Composable
 private fun MarkerCard(marker: ProgressMarker, floorLabel: String?, isAsking: Boolean, actions: MarkerActions) {
     ListItemCard {
-        Text(placeText(marker.marker.place, floorLabel), style = MaterialTheme.typography.titleMedium)
+        ItemTitle(placeText(marker.marker.place, floorLabel))
         InspectedLabel(stringResource(R.string.zbierajacy_obejrzane))
         Text(stringResource(R.string.znaczniki_autor, marker.authorPseudonym))
         if (isAsking) {

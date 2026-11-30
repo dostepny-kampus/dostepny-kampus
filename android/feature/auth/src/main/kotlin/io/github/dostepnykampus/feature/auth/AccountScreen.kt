@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -26,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -45,22 +41,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.em
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.GroupContainer
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.account.nameRes
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.readableWidth
+import io.github.dostepnykampus.core.designsystem.text.SectionTitle
+import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 
@@ -99,23 +93,24 @@ fun AccountScreen(account: Account.SignedIn, actions: AccountActions, modifier: 
     var view by rememberSaveable { mutableStateOf(AccountView.MENU) }
     val returnToMenu = { view = AccountView.MENU }
     BackHandler(enabled = view != AccountView.MENU, onBack = returnToMenu)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(stringResource(title), onBack = if (view == AccountView.MENU) actions.onBack else returnToMenu)
-            key(view) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m)) {
-                    when (view) {
-                        AccountView.MENU -> {
-                            AccountMenu(account = account, actions = actions) { view = it }
-                        }
+    ListScreenFrame(
+        title = stringResource(title),
+        onBack = if (view == AccountView.MENU) actions.onBack else returnToMenu,
+        modifier = modifier,
+    ) {
+        key(view) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m)) {
+                when (view) {
+                    AccountView.MENU -> {
+                        AccountMenu(account = account, actions = actions) { view = it }
+                    }
 
-                        AccountView.PRIVACY_NOTICE -> {
-                            AccountPrivacyNotice()
-                        }
+                    AccountView.PRIVACY_NOTICE -> {
+                        AccountPrivacyNotice()
+                    }
 
-                        AccountView.WITHDRAW_CONSENT -> {
-                            AccountWithdrawConsent(onWithdraw = actions.onSignOut, onKeep = returnToMenu)
-                        }
+                    AccountView.WITHDRAW_CONSENT -> {
+                        AccountWithdrawConsent(onWithdraw = actions.onSignOut, onKeep = returnToMenu)
                     }
                 }
             }
@@ -155,11 +150,7 @@ private fun AccountMenu(account: Account.SignedIn, actions: AccountActions, onOp
 private fun AccountPrivacyNotice() {
     val body = MaterialTheme.typography.bodyLarge
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        Text(
-            text = stringResource(R.string.konto_klauzula),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(stringResource(R.string.konto_klauzula))
         InfoPanel {
             Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
                 ClauseSection(R.string.konto_klauzula_administrator_naglowek) {
@@ -223,11 +214,10 @@ private fun ClauseSection(
 @Composable
 private fun RepositoryLink() {
     val color = MaterialTheme.colorScheme.primary
-    val span = SpanStyle(color, fontWeight = Typografia.wyroznienieWaga, textDecoration = TextDecoration.Underline)
     val label = stringResource(R.string.konto_klauzula_kontakt_odnosnik)
     val text =
         buildAnnotatedString {
-            withLink(LinkAnnotation.Url(url = REPOSITORY_URL, styles = TextLinkStyles(span))) {
+            withLink(LinkAnnotation.Url(url = REPOSITORY_URL, styles = linkStyles(isStandalone = true))) {
                 append("$label ")
                 appendInlineContent(id = LINK_ID, alternateText = " ")
             }

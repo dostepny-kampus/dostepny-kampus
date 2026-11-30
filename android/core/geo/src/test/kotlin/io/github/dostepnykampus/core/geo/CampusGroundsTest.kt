@@ -29,6 +29,17 @@ class CampusGroundsTest {
     }
 
     /**
+     * Punkt tuż za ukośną linią granicy nie należy do terenu, choć porównanie zaokrąglonych iloczynów współrzędnych
+     * uznałoby go za punkt na linii.
+     */
+    @Test
+    fun refusesPointBesideRoundedEdge() {
+        val ring = listOf(EDGE_FROM, EDGE_TO, GeoPoint(longitude = 17.0534, latitude = 51.109), EDGE_FROM)
+        val grounds = campusGrounds(mapOf("Teren" to GeoPolygon(listOf(ring))))
+        assertFalse(grounds.covers(BESIDE_EDGE), "punkt tuż za ukośną linią granicy")
+    }
+
+    /**
      * Na danych PWr: każdy punkt konturu budynku leży na terenie, a punkt 20 m za najdalej na wschód wysuniętym
      * punktem granicy „Kampusu głównego” nie.
      * Scenariusz (częściowo): zgloszenie-szybkie.feature: Zgłoszenie szybkie tylko na terenie PWr
@@ -63,5 +74,8 @@ class CampusGroundsTest {
     private companion object {
         const val METERS_20 = 20.0 / 111_320.0
         val FAR_FROM_BUILDINGS = GeoPoint(longitude = 17.05519, latitude = 51.10351)
+        val EDGE_FROM = GeoPoint(longitude = 17.052486319885848, latitude = 51.10935583413162)
+        val EDGE_TO = GeoPoint(longitude = 17.053449391441756, latitude = 51.109801276632524)
+        val BESIDE_EDGE = GeoPoint(longitude = 17.052767885123295, latitude = 51.1094860644585)
     }
 }

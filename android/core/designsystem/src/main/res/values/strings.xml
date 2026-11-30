@@ -93,4 +93,6 @@
     <string name="status_przyjete">Przyjęte</string>
     <string name="status_odrzucone">Odrzucone</string>
     <string name="status_archiwalne">Archiwalne</string>
+    <string name="stan_zwiniete">zwinięte</string>
+    <string name="stan_rozwiniete">rozwinięte</string>
 </resources>

@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.core.testing
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -24,11 +26,18 @@ public const val CARD_HANDLE: String = "Wysokość karty"
 public fun openedCard(): SemanticsMatcher = hasContentDescription(CARD_HANDLE)
 
 /**
- * Wiersz budynku [symbol] w wynikach wyszukiwania i na liście budynków.
+ * Wiersz budynku [symbol] w wynikach wyszukiwania i na liście budynków: jedna z części jego nazwy dla TalkBack,
+ * oddzielonych przecinkiem, to „Budynek [symbol]”. Pole szukania z podpowiedzią „np. C-13” nie pasuje.
  *
  * @param symbol symbol budynku, np. `A-1`
  */
-public fun inCatalog(symbol: String): SemanticsMatcher = hasContentDescription("$symbol, ", substring = true)
+public fun inCatalog(symbol: String): SemanticsMatcher {
+    val part = Regex("(^|, )Budynek ${Regex.escape(symbol)}(,|$)")
+    return SemanticsMatcher("wiersz budynku $symbol") { node ->
+        val spoken = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+        spoken.any { part.containsMatchIn(it) }
+    }
+}
 
 /**
  * Kroki testów na urządzeniu na ekranach aplikacji, wspólne dla testów aplikacji i testów systemowych.

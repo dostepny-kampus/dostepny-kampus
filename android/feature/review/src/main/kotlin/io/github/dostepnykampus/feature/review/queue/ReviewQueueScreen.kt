@@ -7,33 +7,25 @@ package io.github.dostepnykampus.feature.review.queue
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.StaffProblem
-import io.github.dostepnykampus.core.designsystem.StaffProblemMessage
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
+import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
+import io.github.dostepnykampus.core.designsystem.status.StaffProblem
+import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
+import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.submission.Submission
 import io.github.dostepnykampus.feature.review.R
 
@@ -86,16 +78,13 @@ fun ReviewQueueContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.kolejka_naglowek), onBack = onBack)
-            when (state) {
-                ReviewQueueUiState.Loading -> Loading()
-                is ReviewQueueUiState.Ready -> Queue(state = state, onOpen = onOpen, onClaim = onClaim)
-                ReviewQueueUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
-                ReviewQueueUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
-                ReviewQueueUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, onBack)
-            }
+    ListScreenFrame(title = stringResource(R.string.kolejka_naglowek), onBack = onBack, modifier = modifier) {
+        when (state) {
+            ReviewQueueUiState.Loading -> LoadingMessage(stringResource(R.string.kolejka_wczytujemy))
+            is ReviewQueueUiState.Ready -> Queue(state = state, onOpen = onOpen, onClaim = onClaim)
+            ReviewQueueUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
+            ReviewQueueUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
+            ReviewQueueUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, onBack)
         }
     }
 }
@@ -129,19 +118,7 @@ private fun LazyListScope.section(
 ) {
     if (submissions.isEmpty()) return
     item {
-        Text(
-            text = stringResource(title),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(stringResource(title))
     }
     items(submissions, key = { it.id }) { card(it) }
-}
-
-@Composable
-private fun Loading() {
-    Column(modifier = Modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.kolejka_wczytujemy), style = MaterialTheme.typography.bodyLarge)
-    }
 }

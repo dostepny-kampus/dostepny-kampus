@@ -8,6 +8,8 @@ package io.github.dostepnykampus.feature.map.camera
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** Sterownik kamery na udawanej mapie i prostokątach testowych (nie dane PWr). */
@@ -21,7 +23,9 @@ class CameraControllerTest {
     private val bar = MapInset(top = 506.0)
     private val card = MapInset(bottom = 1160.0)
     private val map = FakeCamera(start)
-    private val controller = CameraController(map)
+    private val motion = MapMotion()
+    private val events = mutableListOf<String>()
+    private val controller = CameraController(port = map, motion = motion, events = RecordedEvents())
 
     /** Pierwszy skok i ruch do tego samego widoku nie czekają na callback ani następny obieg. Wymagania: NFR-56 */
     @Test
@@ -32,6 +36,8 @@ class CameraControllerTest {
         assertEquals(CameraMoveState.Idle, controller.state, "skok nie rozpoczyna animacji")
         controller.move(flight(far), card)
         assertEquals(listOf("NONE do $far"), map.calls, "tylko skok startowy")
+        assertEquals(flight(far).durationMillis, motion.durationMillis, "karta dostaje czas czynności bez ruchu")
+        assertFalse(motion.isMoving, "kamera stoi")
         map.runPosted()
         assertEquals(CameraMoveState.Idle, controller.state, "kamera nadal stoi")
         assertEquals(listOf("NONE do $far"), map.calls, "bez opóźnionego ruchu")
@@ -84,6 +90,48 @@ class CameraControllerTest {
         map.end(reached = true)
         assertEquals(far, map.camera, "kamera w celu")
         assertEquals(CameraMoveState.Idle, controller.state, "kamera stoi")
+    }
+
+    /**
+     * Wiersz: V1, przelot przerwany bez udziału osoby: karta, pasek i napis widzą ruch aż do spoczynku kamery po
+     * wznowieniu, a każdy start z jego czasem.
+     *
+     * Wymagania: US1.8, NFR-56
+     */
+    @Test
+    fun reportsResumedMotion() {
+        controller.move(flight(far), card)
+        assertEquals(1, motion.moves, "start przelotu")
+        assertEquals(flight(far).durationMillis, motion.durationMillis, "czas przelotu")
+        map.end(reached = false)
+        assertTrue(motion.isMoving, "wznowienie to dalszy ruch")
+        assertEquals(2, motion.moves, "wznowienie to nowy start")
+        map.end(reached = true)
+        assertFalse(motion.isMoving, "kamera stoi po wznowionym ruchu")
+    }
+
+    /**
+     * Wiersz: V1, zmiana terenu: styl dostaje start przelotu i spoczynek kamery od sterownika, także spoczynek
+     * z nowymi granicami bez ruchu; port kamery stylu nie zmienia.
+     *
+     * Wymagania: US1.8, NFR-39
+     */
+    @Test
+    fun tellsStyleAboutFlight() {
+        controller.move(flight(far), card)
+        map.end(reached = true)
+        controller.limit(other)
+        assertEquals(listOf("start FLIGHT", "spoczynek", "spoczynek"), events, "zdarzenia dla stylu")
+    }
+
+    /** Wiersz: V1, gest osoby przerywa ruch: kamera stoi od razu, bez wznowienia. Wymagania: NFR-56 */
+    @Test
+    fun reportsPersonStop() {
+        controller.move(flight(far), card)
+        controller.byPerson()
+        map.end(reached = false)
+        assertFalse(motion.isMoving, "ruch przerwany gestem")
+        assertEquals(1, motion.moves, "bez wznowienia")
     }
 
     /** Wiersz: V1, gest osoby przerywa ruch, a mapa zostaje tam, gdzie osoba ją zatrzymała. Wymagania: NFR-56 */
@@ -153,6 +201,16 @@ class CameraControllerTest {
         CameraTransition(camera = to, motion = CameraMotion.FLIGHT, durationMillis = 1000L)
 
     private fun ease(to: MapCamera) = CameraTransition(camera = to, motion = CameraMotion.EASE, durationMillis = 400L)
+
+    private inner class RecordedEvents : CameraEvents {
+        override fun started(motion: CameraMotion, zoom: Double) {
+            events += "start $motion"
+        }
+
+        override fun rested(zoom: Double) {
+            events += "spoczynek"
+        }
+    }
 
     private inner class FakeCamera(override var camera: MapCamera, private val drift: Double = 0.0) : CameraPort {
         override var inset = MapInset()

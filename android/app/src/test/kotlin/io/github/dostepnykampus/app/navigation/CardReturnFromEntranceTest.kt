@@ -31,13 +31,13 @@ private const val SCROLLED_PX = 60f
 /**
  * Karta budynku A-1 z danych PWr nad mapą V1, rozwinięta i przewinięta: wiersz wejścia otwiera arkusz wejścia,
  * a wiersz budynku w arkuszu przywraca kartę rozwiniętą i przewiniętą tak samo. Dane A-1 są krótkie, więc okno
- * ma 420 dp.
+ * ma 480 dp, najniższe okno, które nie jest niskie.
  *
  * Wymagania: US2.8, US3.3, NFR-53
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h420dp")
+@Config(qualifiers = "w360dp-h480dp")
 class CardReturnFromEntranceTest : PwrMapFixture() {
     private val entranceRow = hasClickAction() and hasText("Wejście")
     private val cardHeader = hasContentDescription("$BUILDING_ROW, ", substring = true)

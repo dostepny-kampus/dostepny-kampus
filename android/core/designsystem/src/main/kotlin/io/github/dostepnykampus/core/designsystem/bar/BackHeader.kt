@@ -27,20 +27,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.iconSizeLikeText
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 
 private val MirroredArrowBack: ImageVector = arrowBack()
 
@@ -67,7 +67,7 @@ public fun BackHeader(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = Odstepy.m,
 ) {
-    val isTitleBelow = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isTitleBelow = currentLayoutFit().isLargeText
     val titleText = @Composable { titleModifier: Modifier ->
         val asHeading = titleModifier.semantics { heading() }
         Text(text = title, modifier = asHeading, style = MaterialTheme.typography.titleLarge)
@@ -91,10 +91,11 @@ public fun BackHeader(
 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
+    val shape = RoundedCornerShape(Zaokraglenia.kapsula)
     OutlinedButton(
         onClick = onBack,
-        modifier = Modifier.heightIn(min = CeleDotyku.minimum),
-        shape = RoundedCornerShape(Zaokraglenia.kapsula),
+        modifier = Modifier.focusRing(MaterialTheme.colorScheme.primary, shape).heightIn(min = CeleDotyku.minimum),
+        shape = shape,
         border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,

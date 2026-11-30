@@ -10,7 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.export.ExportFormat
 import org.junit.Assert.assertEquals
@@ -60,6 +62,20 @@ class ExportScreenTest {
         compose.onNodeWithText("CSV (PUWG 1992, EPSG:2180)").performClick()
         compose.onNodeWithText("Pobierz plik").performClick()
         assertEquals("wybór i pobranie", listOf("CSV", "download"), events)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h560dp-xhdpi", fontScale = 2f)
+    fun drawsUnpinnedExportAtFont200() {
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi")
+    fun drawsUnpinnedExportInLandscape() {
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage()
     }
 
     /** Wyniki pobrania: zapisany w „Pobrane” albo w wybranym miejscu, pusty i przygotowanie. */

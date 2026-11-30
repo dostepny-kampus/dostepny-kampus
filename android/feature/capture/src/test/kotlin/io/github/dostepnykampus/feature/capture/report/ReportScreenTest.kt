@@ -31,7 +31,7 @@ import androidx.compose.ui.test.performTextInput
 import io.github.dostepnykampus.core.data.submission.sync.EditedSubmission
 import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.IMPORTANT_SIGN_TAG
+import io.github.dostepnykampus.core.designsystem.status.IMPORTANT_SIGN_TAG
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceDistance
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -297,7 +297,7 @@ class ReportScreenTest {
         assertEquals(2, compose.onAllNodes(hasText(text)).fetchSemanticsNodes().size)
         val signAtText = hasTestTag(IMPORTANT_SIGN_TAG) and hasParent(hasAnyChild(hasText(text)))
         val signs = compose.onAllNodes(signAtText, useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals("znak „!” przy polu", 1, signs.size)
+        assertEquals("znak „!” nad formularzem i przy polu", 2, signs.size)
     }
 
     @Test

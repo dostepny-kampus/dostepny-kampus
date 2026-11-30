@@ -95,7 +95,7 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         compose.setContent { Screen() }
         compose.onNode(hasSetTextAction()).performTextInput("c14")
         compose.onNodeWithText("Budynek C-14", useUnmergedTree = true).assertExists()
-        compose.onNodeWithContentDescription("C-14, Budynek testowy").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").performClick()
         assertEquals("wynik otwiera kartę C-14", listOf("C-14"), opened)
         compose.onNode(hasSetTextAction()).assertTextEquals("c14", includeEditableText = true)
     }
@@ -126,7 +126,7 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         compose.waitForIdle()
         assertTrue("pole: puste $empty, klatki $heights", heights.all { it == empty })
         val typed = tops.subList(fromIndex = start, toIndex = tops.size).toList()
-        compose.onNodeWithContentDescription("C-14, Budynek testowy").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").performClick()
         compose.waitForIdle()
         val picked = tops.subList(fromIndex = start + typed.size, toIndex = tops.size)
         val message = "góra mapy: przy wpisywaniu $typed, po wyborze $picked, pasek $bar"
@@ -148,7 +148,7 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         enterTouchMode()
         compose.onNode(hasSetTextAction()).performTextInput("c14")
         compose.onNode(hasSetTextAction()).assertIsFocused()
-        compose.onNodeWithContentDescription("C-14, Budynek testowy").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").performClick()
         assertEquals("klawiatura schowana raz", 1, keyboard.hidden)
         compose.onNode(hasSetTextAction()).assertIsNotFocused()
     }
@@ -170,8 +170,8 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         compose.setContent { Screen() }
         compose.onNode(showList).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("c14")
-        compose.onNodeWithContentDescription("C-14, Budynek testowy").assertExists()
-        compose.onNodeWithContentDescription("C-13, Budynek testowy").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertDoesNotExist()
     }
 
     /** Wiersz: V1, brak wyniku → „Pokaż listę” w karcie czyści pole i pokazuje całą listę (PW-9). Wymagania: UC1 */
@@ -183,6 +183,6 @@ class CampusSearchScreenTest : CampusMapScreenFixture() {
         compose.onNode(hasText("Pokaż listę") and inCard).performClick()
         compose.onNode(showMap).assertExists()
         compose.onNodeWithText("Nie znaleźliśmy", substring = true).assertDoesNotExist()
-        compose.onNodeWithContentDescription("C-13, Budynek testowy").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertExists()
     }
 }

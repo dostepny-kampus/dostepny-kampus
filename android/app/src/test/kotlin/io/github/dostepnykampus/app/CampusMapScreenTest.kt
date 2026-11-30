@@ -11,6 +11,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,12 +28,15 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -79,6 +86,7 @@ internal fun dispatchKeyboard(activity: ComponentActivity, isOpen: Boolean, heig
 }
 
 private const val STATUS_BAR_HEIGHT = 96
+private const val TABS_TO_HEADER = 4
 
 /** Podaje ekranowi [activity] systemowy pasek stanu o wysokości [STATUS_BAR_HEIGHT] pikseli w odstępach okna. */
 internal fun dispatchStatusBar(activity: ComponentActivity) {
@@ -348,7 +356,7 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         compose.waitForIdle()
         assertTrue("mapa się oddala: ${cameras.last()}", cameras.last().zoom < above.zoom)
         assertEquals("mała karta zostaje otwarta", "C-14" to 0, focuses.last() to emptyTaps)
-        compose.onNodeWithText("Szukaj budynku, np. C-13").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Szukaj budynku, np. C-13").assertDoesNotExist()
         compose.onNode(showList).assertDoesNotExist()
     }
 
@@ -646,6 +654,7 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         val motion = MapMotion()
         compose.setContent { Screen(focus = "C-14", sheet = sheet, motion = motion) }
         compose.waitForIdle()
+        val before = motion.moves
         sheet = 400.dp
         compose.waitForIdle()
         val pick = moves.last()
@@ -655,7 +664,7 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
             assertEquals(pick, moves.last())
         }
         assertEquals(true, pick.motion != CameraMotion.NONE)
-        assertEquals("jeden zapis ruchu dla karty", 1, motion.moves)
+        assertEquals("jeden ruch dla karty", 1, motion.moves - before)
         assertEquals("karta dostaje czas ruchu mapy", pick.durationMillis, motion.durationMillis)
     }
 
@@ -714,8 +723,49 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
     }
 
     /**
-     * Wiersz: budynek wybrany na liście budynków → mapa powstaje razem z małą kartą i od razu stoi na budynku, bez
-     * ruchu kamery i bez awarii przed pomiarem mapy; karta wjeżdża w 300 ms.
+     * Wiersz: lista budynków → mapa czeka pod listą gotowa do wyboru, ale bez przycisków mapy dla czytnika ekranu.
+     *
+     * Wymagania: US2.5, NFR-19
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp")
+    fun keepsMapReadyUnderList() {
+        choice.savedChoice.value = true
+        compose.setContent { Screen() }
+        compose.waitForIdle()
+        assertTrue("mapa pod listą już ma widok: $cameras", cameras.isNotEmpty())
+        compose.onNodeWithContentDescription("Powiększ").assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: lista budynków z klawiaturą → Tab stawia fokus na widocznym elemencie nad listą albo w niej,
+     * nie na przycisku mapy ukrytej pod listą.
+     *
+     * Wymagania: NFR-19, NFR-15
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp")
+    fun keepsKeyFocusOffHiddenMap() {
+        choice.savedChoice.value = true
+        var inputMode: InputModeManager? = null
+        compose.setContent {
+            inputMode = LocalInputModeManager.current
+            Screen()
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { inputMode?.requestInputMode(InputMode.Keyboard) }
+        val tabs =
+            (1..TABS_TO_HEADER).firstOrNull {
+                compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+                compose.waitForIdle()
+                compose.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty()
+            }
+        assertTrue("Tab dochodzi do nagłówka nad listą, nie krąży pod nią", tabs != null)
+    }
+
+    /**
+     * Wiersz: budynek wybrany na liście budynków → mapa spod listy pokazuje się z małą kartą i od razu stoi
+     * na budynku, bez ruchu kamery i bez awarii przed pomiarem mapy; karta wjeżdża w 300 ms.
      *
      * Wymagania: US2.8, NFR-19, NFR-56
      */
@@ -731,7 +781,6 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         focus = "C-14"
         sheet = 400.dp
         compose.waitForIdle()
-        assertEquals("jeden zapis widoku budynku z listy", 1, motion.moves)
         assertEquals("z listy bez ruchu kamery: $moves", CameraMotion.NONE, moves.last().motion)
         assertEquals("karta wjeżdża w 300 ms", 300L, motion.durationMillis)
     }
@@ -749,8 +798,8 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         compose.onNode(showList).performClick()
         compose.onNode(showMap).assertExists()
         compose.onNodeWithContentDescription("Powiększ").assertDoesNotExist()
-        compose.onNodeWithContentDescription("C-13, Budynek testowy").assertExists()
-        compose.onNodeWithContentDescription("C-14, Budynek testowy").performClick()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertExists()
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-14").performClick()
         assertEquals(listOf("C-14"), opened)
         sheet = 400.dp
         compose.onNodeWithText("© OpenStreetMap").assertExists()

@@ -60,6 +60,41 @@ class CampusAreasTest {
         assertEquals(listOf(listOf("A-1", "T-1")), campusAreas(listOf(first, second)).map(CampusArea::symbols))
     }
 
+    /**
+     * Kontury na krzyż, każdy 2 km × 10 m, leżą 0 m od siebie i są jednym terenem, choć ich wierzchołki leżą ok. 1 km
+     * od krawędzi drugiego konturu.
+     *
+     * Wymagania: BR-G5
+     */
+    @Test
+    fun linksCrossingOutlines() {
+        val half = meters(value = 1_000.0)
+        val width = meters(value = 5.0)
+        val halfEast = half / cos(Math.toRadians(LAT))
+        val widthEast = width / cos(Math.toRadians(LAT))
+        val eastWest =
+            rectangle(
+                symbol = "A-1",
+                west = LON - halfEast,
+                south = LAT - width,
+                east = LON + halfEast,
+                north = LAT + width,
+            )
+        val northSouth =
+            rectangle(
+                symbol = "T-1",
+                west = LON - widthEast,
+                south = LAT - half,
+                east = LON + widthEast,
+                north = LAT + half,
+            )
+        assertEquals(
+            listOf(listOf("A-1", "T-1")),
+            campusAreas(listOf(eastWest, northSouth)).map(CampusArea::symbols),
+            "kontury na krzyż w jednym terenie",
+        )
+    }
+
     /** Liczba budynków terenu to liczba symboli; dwa kontury jednego symbolu liczą się raz. Wymagania: US1.7 */
     @Test
     fun countsSymbolsOnce() {
@@ -69,8 +104,11 @@ class CampusAreasTest {
 
     private fun meters(value: Double): Double = value / METERS_PER_DEGREE
 
-    private fun square(symbol: String, south: Double, west: Double = LON): Building {
-        val corners = listOf(west to south, west + SIDE to south, west + SIDE to south + SIDE, west to south + SIDE)
+    private fun square(symbol: String, south: Double, west: Double = LON): Building =
+        rectangle(symbol = symbol, west = west, south = south, east = west + SIDE, north = south + SIDE)
+
+    private fun rectangle(symbol: String, west: Double, south: Double, east: Double, north: Double): Building {
+        val corners = listOf(west to south, east to south, east to north, west to north)
         val ring = (corners + corners.first()).map { (lon, lat) -> GeoPoint(longitude = lon, latitude = lat) }
         return Building(symbol = symbol, name = "Budynek testowy", outline = GeoPolygon(listOf(ring)))
     }

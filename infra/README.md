@@ -13,6 +13,20 @@ docker compose -f infra/docker-compose.yml down -v
 
 Baza, magazyn i usługa logowania są gotowe, gdy `ps` pokazuje stan `healthy`. Porty są otwarte tylko na `127.0.0.1`. `down -v` usuwa kontenery razem z danymi.
 
+## Usługa mowy
+
+Profil `mowa` uruchamia Whisper na adresie `127.0.0.1:8090`. W sieci compose usługa odpowiada pod `http://mowa:8080`. Skrypt sprawdza SHA-256 modelu przed uruchomieniem serwera i zachowuje plik w wolumenie `mowa-modele`.
+
+```sh
+docker compose --env-file infra/.env -f infra/docker-compose.yml --profile mowa up -d --wait
+curl -fsS http://127.0.0.1:8090/health
+curl -fsS -F 'file=@nagranie.wav' -F 'language=pl' http://127.0.0.1:8090/inference
+```
+
+`DK_SPEECH_MODEL` wybiera model, a `DK_SPEECH_MODEL_SHA256` określa jego sumę kontrolną. Domyślny `tiny` służy do lokalnego sprawdzenia usługi. Port hosta można ustawić przez `DK_SPEECH_PORT`.
+
+Obraz [whisper.cpp](https://github.com/ggml-org/whisper.cpp) i [modele GGML](https://huggingface.co/ggerganov/whisper.cpp) są na licencji MIT. Przypięty obraz obsługuje `linux/amd64`.
+
 ## Serwer w compose
 
 Obraz serwera powstaje z `backend/Dockerfile` z pliku JAR zbudowanego wcześniej. Profil `serwer` uruchamia serwer razem z bazą, magazynem zdjęć i usługą logowania:
@@ -75,6 +89,7 @@ Compose czyta zmienne z `infra/.env`, którego nie ma w repozytorium. Serwer czy
 | `DK_AUTH_PORT` | port usługi logowania na `127.0.0.1` | `8180` |
 | `DK_AUTH_ISSUER` | adres realmu, którego tokeny przyjmuje serwer | `http://localhost:8180/realms/dostepny-kampus` |
 | `DK_PUBLIC_RATE_LIMIT` | żądania bez logowania z jednego adresu na minutę (NFR-34) | `60` |
+| `DK_WRITES_RATE_LIMIT` | wszystkie żądania zalogowanego konta na minutę, wspólny limit odczytów i zapisów (NFR-34) | `120` |
 | `DK_RATE_LIMIT_UNLIMITED` | adresy bez limitu, po przecinku | puste |
 | `DK_AUTH_AUDIENCE` | odbiorca w `aud`, bez którego serwer odrzuca token | `dostepny-kampus-api` |
 | `DK_AUTH_JWKS` | adres kluczy tokenów usługi logowania, tylko usługa `serwer` w compose | `http://logowanie:8180/realms/dostepny-kampus/protocol/openid-connect/certs` |

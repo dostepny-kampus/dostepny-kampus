@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
@@ -34,11 +38,11 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.FloorOption
-import io.github.dostepnykampus.core.designsystem.FloorOptions
-import io.github.dostepnykampus.core.designsystem.FloorPicker
-import io.github.dostepnykampus.core.designsystem.FloorPickerLayout
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.map.FloorOption
+import io.github.dostepnykampus.core.designsystem.map.FloorOptions
+import io.github.dostepnykampus.core.designsystem.map.FloorPicker
+import io.github.dostepnykampus.core.designsystem.map.FloorPickerLayout
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.area
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.twoAreas
 import io.github.dostepnykampus.feature.map.area.center
@@ -203,6 +207,42 @@ class MapOverlayControlsTest {
         assertTrue("Parter nad kartą sali", selected.bottom <= window.bottom - cover)
     }
 
+    /**
+     * Wiersz: V1 w oknie 800 × 360 dp przy czcionce 200%: wybrane piętro w kolumnie pięter ma cel co najmniej 48 dp,
+     *   każde piętro da się przewinąć do widoku, a przyciski mapy nie nachodzą na przycisk terenu.
+     *
+     * Wymagania: NFR-20, NFR-22, NFR-53, US16.1
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun keepsFloorChoiceInLowWindow() {
+        compose.setContent { Overlay() }
+        val selected = compose.onNodeWithContentDescription("0").assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue("wybrane piętro z celem 48 dp: $selected", selected.bottom - selected.top >= TOUCH)
+        FLOORS.forEach { compose.onNodeWithContentDescription(it).performScrollTo().assertIsDisplayed() }
+        assertNoOverlap()
+        compose.onRoot().captureRoboImage()
+    }
+
+    /**
+     * Wiersz: V1 z arkuszem zasłaniającym dół mapy: podpis OpenStreetMap i „ⓘ” pod arkuszem nie są węzłami TalkBack,
+     *   a po zamknięciu arkusza wracają.
+     *
+     * Wymagania: NFR-18, NFR-37
+     */
+    @Test
+    fun hidesCoveredFooter() {
+        var cover by mutableStateOf(300.dp)
+        compose.setContent { Overlay(controlsCover = cover) }
+
+        compose.onNodeWithText(OSM).assertDoesNotExist()
+        compose.onNodeWithContentDescription(INFO).assertDoesNotExist()
+        cover = 0.dp
+        compose.onNodeWithText(OSM).assertExists()
+        compose.onNodeWithContentDescription(INFO).assertExists()
+    }
+
     private fun changeArea(name: String) {
         compose.runOnUiThread { areas.show(name) }
         repeat(FRAMES) {
@@ -232,7 +272,7 @@ class MapOverlayControlsTest {
     ) {
         DostepnyKampusTheme {
             MapOverlay(
-                camera = MapCamera(center = main.bounds.center, zoom = START_ZOOM),
+                camera = { MapCamera(center = main.bounds.center, zoom = START_ZOOM) },
                 hasControls = hasControls,
                 hasPanels = hasPanels,
                 dataDay = null,

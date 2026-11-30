@@ -8,18 +8,23 @@ building	temat	budynek	Budynek, jego wejścia i piętra.
 cache	temat	kopia danych	Kopia danych serwera na urządzeniu do pracy bez sieci.
 camera	temat	kamera mapy	Położenie i ruch widoku mapy.
 campus	temat	kampus na mapie	Wspólne dane mapy kampusu: budynki, tereny, zaznaczenie i dzień danych.
-card	temat	karta	Karta pozycji listy, jej czynność, panel informacyjny i przycisk obrysowany w treści ekranu.
+card	temat	karta	Karta pozycji listy, jej czynność, panel informacyjny, grupa z nagłówkiem i przycisk obrysowany w treści ekranu.
 check	ścieżka	sprawdzenie zgłoszenia	Zgłoszenie wzięte przez Weryfikatora i decyzja o nim (R2).
+choice	temat	wybór	Wybór jednej opcji z grupy.
 conflict	temat	konflikt wersji	Dwie wersje zgłoszenia po odmowie serwera i wybór jednej z nich.
 content	temat	treść zgłoszenia	Typ, grupa, miejsce i piętro bariery w zgłoszeniu.
 edit	ścieżka	edycja zgłoszenia	Zmiana wysłanego zgłoszenia.
 entrance	temat	wejście	Wejście do budynku wybrane na mapie i jego arkusz.
 error	temat	błąd	Błędy wspólne dla modułów i ich odpowiedź HTTP.
+expand	temat	rozwinięcie	Rozwijanie i zwijanie treści pod przyciskiem.
 export	temat	eksport	Eksport barier dla Koordynatora do pliku.
+focus	temat	fokus	Wskaźnik fokusu klawiatury na elementach, które mogą mieć fokus.
 form	ścieżka	formularz zgłoszenia	Pełny formularz nowego zgłoszenia.
 geo	temat	geometria	Punkty, obszary i układy współrzędnych.
+icon	temat	ikona	Budowa ikon ze ścieżek wektorowych.
 inspection	temat	obejrzenie piętra	Znacznik piętra obejrzanego i zmiany znaczników czekające na wysłanie.
 invitation	temat	zaproszenie	Zaproszenie osoby z rolą pracowniczą przez Koordynatora.
+layout	temat	układ	Wymiary okna: próg szerokiego okna, kolumna czytania i tryb układu od wysokości okna i skali czcionki.
 location	temat	położenie	Położenie osoby i dopasowanie go do budynku.
 map	temat	widok mapy	Wybór między mapą a listą budynków, zapamiętany na urządzeniu.
 marking	temat	oznaczenie	Oznaczenie wejścia i bariery: kolor, znak, nazwa.
@@ -44,8 +49,12 @@ search	temat	wyszukiwanie	Pole „Szukaj” i wyniki pod nim.
 server	temat	odpowiedź serwera	Wynik żądania do serwera bez typów klienta HTTP.
 speech	temat	rozpoznawanie mowy	Rozpoznawanie mowy z nagrania przez serwer.
 start	temat	pierwsze uruchomienie	Pierwsze uruchomienie aplikacji i instrukcja otwierana wtedy sama.
+status	temat	stan	Stan pracy ekranu: brak sieci, błąd serwera, brak uprawnień.
+step	temat	krok	Wskaźnik kroków ścieżki z kilku kroków.
 style	temat	styl mapy	Warstwy, kolory i obrazy mapy.
 submission	temat	zgłoszenie	Zgłoszenie bariery i jego cykl życia.
 sync	temat	synchronizacja	Wysyłanie zgłoszeń i pobieranie wyników w tle.
+text	temat	tekst	Nagłówki grup i pozycji oraz styl odnośników w tekście.
 tiles	temat	kafelki mapy	Pobieranie kafelków podkładu mapy z serwera kafelków z nagłówkiem aplikacji.
+time	temat	czas	Zapis dnia i chwili w strefie kampusu.
 trace	temat	ślad systemowy	Sekcje śladu Perfetto do pomiaru wydajności.

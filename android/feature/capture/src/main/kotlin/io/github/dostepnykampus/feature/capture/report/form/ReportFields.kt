@@ -16,8 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
@@ -65,11 +63,6 @@ private fun buildingText(place: ReportPlace): String {
 private fun placeInWords(place: ReportPlace): String {
     val near = place.nearestEntrance?.let { nearEntrance(entrance = it.entrance, meters = it.meters) }
     return measuredPlace(near = near, accuracyMeters = place.accuracyMeters)
-}
-
-@Composable
-internal fun SectionTitle(text: String) {
-    Text(text = text, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 }
 
 /**

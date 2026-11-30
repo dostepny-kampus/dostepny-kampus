@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
@@ -38,15 +39,22 @@ internal data class RoomSheetSources(
     val actions: EntranceActions,
 )
 
-/** Karta [room] albo otwarte z niej szczegóły kroku, z powrotem do tego kroku. Wymagania: US18.2 */
+/**
+ * Karta [room] albo otwarte z niej szczegóły kroku, z powrotem do tego kroku, pokazane sposobem [placement], a z
+ * [onShowMap] na cały ekran.
+ *
+ * Wymagania: US18.2, NFR-22
+ */
 @Composable
 internal fun RoomCardLayer(
     room: OpenRoom,
     sources: RoomSheetSources,
     modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
     onShowMap: (() -> Unit)? = null,
 ) {
     val (onBuilding, barriers, actions) = sources
+    val shown = if (onShowMap != null) SheetPlacement.Full else placement
     val card = room.card
     var detail by rememberSaveable(card.found.building, card.found.room.id) { mutableStateOf<RoomStepDetail?>(null) }
     val number =
@@ -66,7 +74,7 @@ internal fun RoomCardLayer(
                     exits = exits,
                     actions = actions,
                     modifier = modifier,
-                    isFull = onShowMap != null,
+                    placement = shown,
                 )
             }
 
@@ -77,7 +85,7 @@ internal fun RoomCardLayer(
                         exits = exits,
                         modifier = modifier,
                         onReport = actions.onPlanReport,
-                        isFullScreen = onShowMap != null,
+                        placement = shown,
                     )
                 }
             }
@@ -89,6 +97,7 @@ internal fun RoomCardLayer(
             modifier = modifier,
             onShowMap = onShowMap,
             onDetails = { detail = it },
+            placement = shown,
         )
     }
 }
@@ -99,7 +108,7 @@ private fun RoomEntranceDetails(
     barriers: ShownBarriers,
     exits: SheetExits,
     actions: EntranceActions,
-    isFull: Boolean,
+    placement: SheetPlacement,
     modifier: Modifier = Modifier,
 ) {
     val entrance = way.entrance
@@ -115,7 +124,7 @@ private fun RoomEntranceDetails(
             barriers = barriers.barriers.filter { it.entranceId == entrance.id },
             lift = actions.lift?.takeIf { it.entranceId == entrance.id },
         )
-    EntranceSheet(shown = shown, exits = exits, actions = actions, modifier = modifier, isFull = isFull)
+    EntranceSheet(shown = shown, exits = exits, actions = actions, modifier = modifier, placement = placement)
 }
 
 private fun RoomWay.Steps.liftSign(building: String): PlanSign? {

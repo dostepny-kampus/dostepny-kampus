@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val CARD_HEIGHT = 200
@@ -114,13 +115,14 @@ class MapEntranceTouchTest {
     }
 
     /**
-     * Wiersz: wejście zaznaczone z trasy stoi na środku części mapy nad arkuszem: dół kamery zasłania wysokość
-     *   arkusza.
+     * Wiersz: wąskie i wysokie okno, wejście zaznaczone z trasy stoi na środku części mapy nad arkuszem od dołu: dół
+     *   kamery zasłania wysokość arkusza.
      * Scenariusz (częściowo): przegladanie-mapy.feature: Pinezka wejścia jest widoczna nad arkuszem wejścia
      *
      * Wymagania: US3.3, NFR-53
      */
     @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
     fun centersEntranceAboveSheet() {
         start(focus = MapFocus.Entrance(id = "node/1", buildingSymbol = "C-13"))
         val header = compose.onNodeWithText("Wejście").getUnclippedBoundsInRoot()
@@ -226,6 +228,24 @@ class MapEntranceTouchTest {
         compose.runOnIdle { assertEquals("bez karty", emptyList<String>(), opened) }
     }
 
+    /** Wiersz: „Zamknij” w pełnym arkuszu odsłania mapę. Wymagania: NFR-20, NFR-53 */
+    @Test
+    @Config(fontScale = 2f)
+    fun closeFullEntranceToMap() {
+        start(focus = MapFocus.Entrance(id = "node/1", buildingSymbol = "C-13", isFullSheet = true))
+        val zoom = compose.onNodeWithContentDescription("Powiększ")
+        zoom.assertDoesNotExist()
+
+        compose.onNodeWithText("Zamknij").performClick()
+
+        zoom.assertExists()
+        compose.onNodeWithText("Wejście").assertDoesNotExist()
+        compose.runOnIdle {
+            assertTrue("„Zamknij” nie wraca do karty V2", returned.isEmpty())
+            assertTrue("„Zamknij” nie otwiera nowej karty", opened.isEmpty())
+        }
+    }
+
     /** Wiersz: arkusz otwarty przy karcie budynku, „Wstecz” wraca do karty. Wymagania: NFR-15 */
     @Test
     fun backReturnsToCard() {
@@ -252,11 +272,13 @@ class MapEntranceTouchTest {
     }
 
     private fun start(isCardOpen: Boolean = false, focus: MapFocus? = null) {
+        val choice = TestMapListChoice()
+        if (focus is MapFocus.Entrance) choice.savedChoice.value = false
         val viewModel =
             CampusMapViewModel(
                 repository = repository,
                 networkStatus = { flowOf(true) },
-                mapListChoice = TestMapListChoice(),
+                mapListChoice = choice,
                 computeContext = UnconfinedTestDispatcher(),
                 geometry = ::campusMapData,
             )

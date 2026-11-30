@@ -61,7 +61,7 @@ class BuildingCardNoReportsTest {
     private var onBuildings: (List<String>) -> Unit = {}
     private lateinit var mapModel: CampusMapViewModel
     private val fakeMap =
-        CampusMapView { _, _, _, _, _, idle, touch, _, modifier: Modifier ->
+        CampusMapView { _, _, _, _, _, _, idle, touch, _, modifier: Modifier ->
             onIdle = idle
             onBuildings = touch
             Box(modifier)

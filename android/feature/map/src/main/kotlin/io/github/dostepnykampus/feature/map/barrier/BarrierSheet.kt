@@ -16,19 +16,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.campusDay
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.marking.BarrierPhoto
 import io.github.dostepnykampus.core.designsystem.marking.SeverityLabel
 import io.github.dostepnykampus.core.designsystem.marking.barrierPlace
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
+import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
@@ -49,10 +49,16 @@ import io.github.dostepnykampus.feature.map.overlay.SheetExits
  * @param chosen bariera z budynkiem i wejściem
  * @param exits „Zamknij” i wiersz budynku
  * @param modifier położenie arkusza na mapie
+ * @param placement od dołu albo z boku mapy
  */
 @Composable
-internal fun BarrierSheet(chosen: ChosenBarrier, exits: SheetExits, modifier: Modifier = Modifier) {
-    MapSheet(modifier) {
+internal fun BarrierSheet(
+    chosen: ChosenBarrier,
+    exits: SheetExits,
+    modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
+) {
+    MapSheet(modifier = modifier, placement = placement) {
         SheetTop(chosen.barrier.severity, exits.onClose)
         chosen.building?.let { building ->
             BuildingLink(building.symbol, onClick = { exits.onBuilding(building.symbol) })
@@ -63,7 +69,7 @@ internal fun BarrierSheet(chosen: ChosenBarrier, exits: SheetExits, modifier: Mo
 
 @Composable
 private fun SheetTop(severity: Severity, onClose: () -> Unit) {
-    val isLarge = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isLarge = currentLayoutFit().isLargeText
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (isLarge) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {

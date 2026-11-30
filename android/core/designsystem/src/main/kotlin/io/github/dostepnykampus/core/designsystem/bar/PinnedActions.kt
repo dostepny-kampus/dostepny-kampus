@@ -25,6 +25,7 @@ import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Wysokosci
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 
 /**
  * Przypięty pasek czynności nad paskiem dolnym, np. „Zgłoś barierę” i „Anuluj”.
@@ -67,8 +68,9 @@ public fun PinnedButton(
     modifier: Modifier = Modifier,
     kind: PinnedButtonKind = PinnedButtonKind.Filled,
 ) {
-    val buttonModifier = modifier.heightIn(min = CeleDotyku.przypiety)
     val shape = MaterialTheme.shapes.extraLarge
+    val buttonModifier =
+        modifier.focusRing(MaterialTheme.colorScheme.primary, shape).heightIn(min = CeleDotyku.przypiety)
     val label: @Composable () -> Unit = {
         Text(
             text = text,

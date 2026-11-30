@@ -6,7 +6,9 @@
 package io.github.dostepnykampus.feature.capture.measure
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -46,7 +48,7 @@ class SkyMapTest {
     @Test
     fun namesShapesInLegend() {
         show(satellite(GnssSystem.GPS), satellite(GnssSystem.GALILEO), satellite(GnssSystem.QZSS))
-        compose.onNodeWithText("Mapa nieba").assertIsDisplayed()
+        compose.onNodeWithText("Mapa nieba").assertIsDisplayed().assert(isHeading())
         compose.onNodeWithText("GPS").assertIsDisplayed()
         compose.onNodeWithText("Galileo").assertIsDisplayed()
         compose.onNodeWithText("QZSS").assertIsDisplayed()

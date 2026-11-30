@@ -53,6 +53,8 @@ private data class CachedBarrier(
     val description: String? = null,
     val isQuick: Boolean = false,
     val replacesSubmissionId: String? = null,
+    val accuracyMeters: Double? = null,
+    val isManualCorrection: Boolean = false,
 )
 
 @Serializable
@@ -73,6 +75,8 @@ private fun cached(barrier: AcceptedBarrier): CachedBarrier =
         description = barrier.description,
         isQuick = barrier.isQuick,
         replacesSubmissionId = barrier.replacesSubmissionId,
+        accuracyMeters = barrier.accuracyMeters,
+        isManualCorrection = barrier.isManualCorrection,
     )
 
 private fun CachedBarrier.toBarrier(): AcceptedBarrier =
@@ -89,4 +93,6 @@ private fun CachedBarrier.toBarrier(): AcceptedBarrier =
         description = description,
         isQuick = isQuick,
         replacesSubmissionId = replacesSubmissionId,
+        accuracyMeters = accuracyMeters,
+        isManualCorrection = isManualCorrection,
     )

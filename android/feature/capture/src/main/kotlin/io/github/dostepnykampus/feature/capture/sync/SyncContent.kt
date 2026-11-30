@@ -8,16 +8,11 @@ package io.github.dostepnykampus.feature.capture.sync
 import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -25,16 +20,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.data.submission.sync.SyncProgress
 import io.github.dostepnykampus.core.data.submission.sync.SyncStatus
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
-import io.github.dostepnykampus.core.designsystem.campusMoment
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.time.campusMoment
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoWarning
 
@@ -51,19 +47,20 @@ import io.github.dostepnykampus.feature.capture.photo.PhotoWarning
  */
 @Composable
 fun SyncContent(state: SyncUiState, actions: SyncActions, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.synchronizacja_naglowek), onBack = actions.onBack)
-            if (state is SyncUiState.Ready) {
-                Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
-                    verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-                ) {
-                    if (state.phase != SyncPhase.Done) Queue(state.status)
-                    PhaseMessage(phase = state.phase, status = state.status)
-                    if (state.isLowSpace) PhotoWarning { Text(stringResource(R.string.synchronizacja_miejsce)) }
-                    MainAction(phase = state.phase, actions = actions)
-                }
+    ListScreenFrame(
+        title = stringResource(R.string.synchronizacja_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+    ) {
+        if (state is SyncUiState.Ready) {
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
+                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            ) {
+                if (state.phase != SyncPhase.Done) Queue(state.status)
+                PhaseMessage(phase = state.phase, status = state.status)
+                if (state.isLowSpace) PhotoWarning { Text(stringResource(R.string.synchronizacja_miejsce)) }
+                MainAction(phase = state.phase, actions = actions)
             }
         }
     }
@@ -74,6 +71,7 @@ private fun Queue(status: SyncStatus) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         Text(
             text = stringResource(R.string.moje_czeka, status.waiting),
+            modifier = Modifier.semantics { heading() },
             fontWeight = Typografia.wyroznienieWaga,
             style = MaterialTheme.typography.titleLarge,
         )

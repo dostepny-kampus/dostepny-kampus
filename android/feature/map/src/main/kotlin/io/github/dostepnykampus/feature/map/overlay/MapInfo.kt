@@ -25,15 +25,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
-import io.github.dostepnykampus.core.designsystem.campusDay
+import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
+import io.github.dostepnykampus.core.designsystem.text.linkStyles
+import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.core.model.building.AssessmentSource
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.R
@@ -65,6 +64,7 @@ internal fun BuildingCatalog.dataDay(): LocalDate? {
  * @param onOpenChange dotknięcie przycisku albo „Zamknij” w panelu
  * @param modifier położenie na mapie
  * @param hasPlan czy na mapie widać plan piętra i legenda ma część „Plan piętra”
+ * @param hasPanel czy otwarta legenda stoi nad przyciskiem; bez tego stoi w miejscu arkusza poza przyciskiem
  */
 @Composable
 internal fun MapInfo(
@@ -73,10 +73,11 @@ internal fun MapInfo(
     onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     hasPlan: Boolean = false,
+    hasPanel: Boolean = true,
 ) {
     BackHandler(enabled = isOpen) { onOpenChange(false) }
     Column(modifier.padding(horizontal = Odstepy.s), horizontalAlignment = Alignment.End) {
-        if (isOpen) {
+        if (isOpen && hasPanel) {
             val panel = Modifier.weight(weight = 1f, fill = false).padding(bottom = Odstepy.s)
             InfoPanel(
                 dataDay = dataDay,
@@ -100,32 +101,49 @@ private fun InfoPanel(dataDay: LocalDate?, hasPlan: Boolean, onClose: () -> Unit
         shadowElevation = Wysokosci.kontrolkiMapy,
         border = mapControlBorder(),
     ) {
-        val scroll = rememberScrollState()
-        Column {
-            InfoHeader(onClose)
-            HorizontalDivider()
-            val inner = Modifier.weight(weight = 1f, fill = false).verticalScroll(scroll).padding(Odstepy.m)
-            Column(inner, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-                LegendSigns(hasPlan = hasPlan)
+        LegendContent(dataDay = dataDay, hasPlan = hasPlan, onClose = onClose)
+    }
+}
+
+/**
+ * Treść legendy bez ramki: nagłówek z „Zamknij”, znaki mapy (z częścią planu, gdy [hasPlan]) i źródła danych z dniem
+ * stanu danych PWr [dataDay], np. w miejscu arkusza z boku mapy.
+ *
+ * Wymagania: US1.4, US16.1, NFR-37, NFR-40, NFR-22
+ */
+@Composable
+internal fun LegendContent(dataDay: LocalDate?, hasPlan: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val scroll = rememberScrollState()
+    HidingHeader(
+        header = {
+            Column {
+                InfoHeader(onClose)
                 HorizontalDivider()
-                Text(
-                    text = stringResource(R.string.mapa_zrodla),
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                StreetSource()
-                BasemapSource()
-                val day = dataDay?.let { campusDay(it) }
-                val campus =
-                    if (day == null) {
-                        stringResource(R.string.mapa_zrodla_pwr)
-                    } else {
-                        stringResource(R.string.mapa_zrodla_pwr_stan, day)
-                    }
-                Text(text = campus, style = MaterialTheme.typography.bodyLarge)
             }
-            if (scroll.canScrollForward) ScrollHint()
+        },
+        modifier = modifier,
+    ) {
+        val inner = Modifier.weight(weight = 1f, fill = false).verticalScroll(scroll).padding(Odstepy.m)
+        Column(inner, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+            LegendSigns(hasPlan = hasPlan)
+            HorizontalDivider()
+            Text(
+                text = stringResource(R.string.mapa_zrodla),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            StreetSource()
+            BasemapSource()
+            val day = dataDay?.let { campusDay(it) }
+            val campus =
+                if (day == null) {
+                    stringResource(R.string.mapa_zrodla_pwr)
+                } else {
+                    stringResource(R.string.mapa_zrodla_pwr_stan, day)
+                }
+            Text(text = campus, style = MaterialTheme.typography.bodyLarge)
         }
+        if (scroll.canScrollForward) ScrollHint()
     }
 }
 
@@ -147,7 +165,7 @@ private fun InfoHeader(onClose: () -> Unit) {
 
 @Composable
 private fun BasemapSource() {
-    val link = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+    val link = linkStyles()
     val provider = stringResource(R.string.mapa_openfreemap)
     val schema = stringResource(R.string.mapa_openmaptiles)
     val line = stringResource(R.string.mapa_zrodla_podklad, provider, schema)
@@ -156,7 +174,7 @@ private fun BasemapSource() {
             append(line)
             listOf(provider to OPENFREEMAP_SITE, schema to OPENMAPTILES_SITE).forEach { (name, site) ->
                 val start = line.indexOf(name)
-                addLink(LinkAnnotation.Url(site, TextLinkStyles(link)), start = start, end = start + name.length)
+                addLink(LinkAnnotation.Url(site, link), start = start, end = start + name.length)
             }
         }
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
@@ -164,14 +182,13 @@ private fun BasemapSource() {
 
 @Composable
 private fun StreetSource() {
-    val link = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
     val before = stringResource(R.string.mapa_zrodla_osm_przed)
     val name = stringResource(R.string.mapa_osm)
     val after = stringResource(R.string.mapa_zrodla_osm_po)
     val text =
         buildAnnotatedString {
             append(before)
-            withLink(LinkAnnotation.Url(OSM_COPYRIGHT, TextLinkStyles(link))) { append(name) }
+            withLink(LinkAnnotation.Url(OSM_COPYRIGHT, linkStyles())) { append(name) }
             append(after)
         }
     Text(text = text, style = MaterialTheme.typography.bodyLarge)

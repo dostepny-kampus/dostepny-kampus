@@ -32,6 +32,28 @@ import org.springframework.web.context.WebApplicationContext;
 final class PublicRateLimitHttpIT {
 
     @Test
+    void limitsInvalidBearerTokensAndUnauthenticatedDenials(
+        final WebApplicationContext context
+    ) throws Exception {
+        final List<Integer> statuses = new ArrayList<>(60);
+        for (int idx = 0; idx < 60; idx += 1) {
+            statuses.add(
+                PublicRateLimitHttpIT.get(context, "198.51.100.10", "Bearer niepoprawny")
+                    .getStatus()
+            );
+        }
+        MatcherAssert.assertThat(
+            "Niepoprawny Bearer ominął limit albo był liczony wielokrotnie",
+            List.of(
+                statuses.stream().allMatch(status -> status == 401),
+                PublicRateLimitHttpIT.get(context, "198.51.100.10", "Bearer niepoprawny")
+                    .getStatus() == 429
+            ),
+            Matchers.contains(true, true)
+        );
+    }
+
+    @Test
     void refusesSixtyFirstRequestInMinute(final WebApplicationContext context)
         throws Exception {
         final List<Integer> statuses = new ArrayList<>(60);

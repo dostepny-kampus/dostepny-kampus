@@ -38,16 +38,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
 import io.github.dostepnykampus.feature.map.overlay.mapControlBorder
 
-private val AreaRowHeight = 56.dp
 private const val TEN = 10
 private const val HUNDRED = 100
 private val FEW = 2..4
@@ -89,13 +89,40 @@ internal fun AreaPanel(
         shadowElevation = Wysokosci.kontrolkiMapy,
         border = mapControlBorder(),
     ) {
-        Column {
-            AreaPanelHeader(onClose)
-            HorizontalDivider()
-            val list = Modifier.weight(weight = 1f, fill = false).verticalScroll(rememberScrollState())
-            Column(list.padding(Odstepy.s)) {
-                areas.choices.forEach { choice -> AreaRow(choice) { onChoose(choice.name) } }
+        AreaPanelContent(areas = areas, onClose = onClose, onChoose = onChoose)
+    }
+}
+
+/**
+ * Treść panelu „Teren na mapie” bez ramki: nagłówek z „Zamknij”, który się nie przewija, i przewijana lista terenów,
+ * np. w miejscu arkusza z boku mapy.
+ *
+ * Wymagania: US1.7, NFR-20, NFR-22
+ *
+ * @param areas lista terenów
+ * @param onClose dotknięcie „Zamknij”
+ * @param onChoose nazwa terenu wybranego na liście
+ * @param modifier wymiary treści
+ */
+@Composable
+internal fun AreaPanelContent(
+    areas: AreaList,
+    onClose: () -> Unit,
+    onChoose: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    HidingHeader(
+        header = {
+            Column {
+                AreaPanelHeader(onClose)
+                HorizontalDivider()
             }
+        },
+        modifier = modifier,
+    ) {
+        val list = Modifier.weight(weight = 1f, fill = false).verticalScroll(rememberScrollState())
+        Column(list.padding(Odstepy.s)) {
+            areas.choices.forEach { choice -> AreaRow(choice) { onChoose(choice.name) } }
         }
     }
 }
@@ -148,7 +175,7 @@ private fun AreaRow(choice: AreaChoice, onClick: () -> Unit) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = AreaRowHeight)
+                .heightIn(min = CeleDotyku.przycisk)
                 .clip(RoundedCornerShape(Zaokraglenia.srednie))
                 .background(if (isShown) scheme.primaryContainer else scheme.surfaceContainerLowest)
                 .clickable(role = Role.Button, onClick = onClick)

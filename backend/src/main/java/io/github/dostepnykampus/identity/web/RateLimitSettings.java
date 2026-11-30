@@ -10,14 +10,14 @@ import java.util.Objects;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Ustawienia limitów żądań {@code dk.rate-limit}: bez logowania na adres i zapisów na konto.
+ * Ustawienia limitów żądań {@code dk.rate-limit}: bez logowania na adres i wszystkich na konto.
  * Limit mniejszy niż 1 kończy się wyjątkiem IllegalArgumentException; brak listy adresów bez
  * limitu znaczy listę pustą.
  *
  * <p>Wymagania: NFR-34</p>
  *
  * @param publicPerMinute Największa liczba żądań bez logowania z jednego adresu na minutę
- * @param writesPerMinute Największa liczba zapisów jednego zalogowanego konta na minutę
+ * @param writesPerMinute Największa liczba wszystkich żądań zalogowanego konta na minutę
  * @param exempt Adresy klientów bez limitu, np. adres monitoringu
  * @since 0.1.0
  */

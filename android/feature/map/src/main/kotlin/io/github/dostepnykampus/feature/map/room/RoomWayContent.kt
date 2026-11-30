@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
@@ -22,25 +21,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.GroupFrame
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.card.GroupFrame
+import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.entrance.floorWord
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
@@ -146,7 +143,7 @@ private fun RoomWayRow(
     ) {
         Column {
             val isLink = onClick != null
-            if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            if (currentLayoutFit().isLargeText) {
                 LargeStepRow(number = number, step = step, selected = selected, isLink = isLink, modifier = row)
             } else {
                 StepRow(number = number, step = step, selected = selected, isLink = isLink, modifier = row)
@@ -249,10 +246,7 @@ private fun rowTap(
 /** Odsyłacz „Szczegóły …” kroku [detail] z celem dotyku 48 dp. */
 @Composable
 internal fun DetailLink(detail: RoomStepDetail, onClick: (RoomStepDetail) -> Unit) {
-    TextButton(
-        onClick = { onClick(detail) },
-        modifier = Modifier.padding(start = Odstepy.s).heightIn(min = CeleDotyku.minimum),
-    ) {
+    TextAction(onClick = { onClick(detail) }, modifier = Modifier.padding(start = Odstepy.s)) {
         Text(stringResource(detail.title))
         Icon(imageVector = MapControlIcons.Right, contentDescription = null)
     }

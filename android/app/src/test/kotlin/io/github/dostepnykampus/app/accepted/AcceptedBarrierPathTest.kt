@@ -12,7 +12,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -43,6 +42,7 @@ import io.github.dostepnykampus.app.EXPAND_HANDLE
 import io.github.dostepnykampus.app.MainActivity
 import io.github.dostepnykampus.app.TEST_ACCOUNT
 import io.github.dostepnykampus.app.TestMapListChoice
+import io.github.dostepnykampus.app.listedBuilding
 import io.github.dostepnykampus.app.sentSubmission
 import io.github.dostepnykampus.core.data.account.AccountSession
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
@@ -391,7 +391,7 @@ class AcceptedBarrierPathTest {
         const val THRESHOLD_ID = "s-0"
         const val LIFT_NAME = "Niesprawna winda"
         const val REPLACE_BUTTON = "Popraw zgłoszenie"
-        val listedC13 = hasContentDescription("C-13", substring = true)
+        val listedC13 = listedBuilding("C-13")
         val LOCATION = GeoPoint(longitude = 17.05, latitude = 51.125)
         val SYNCED_AT: Instant = Instant.parse("2026-11-12T10:00:00Z")
     }

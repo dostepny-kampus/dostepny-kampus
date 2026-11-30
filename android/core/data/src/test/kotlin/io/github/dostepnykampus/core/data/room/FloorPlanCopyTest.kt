@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.core.data.room
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
 import io.github.dostepnykampus.core.database.room.FloorPlanEntity
@@ -18,9 +19,15 @@ import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import kotlin.coroutines.EmptyCoroutineContext
 
 /**
@@ -29,6 +36,17 @@ import kotlin.coroutines.EmptyCoroutineContext
  * Wymagania: US16.1, NFR-10
  */
 class FloorPlanCopyTest {
+    @TempDir
+    lateinit var temp: File
+
+    private var storeJob = Job()
+    private var damage: FloorPlanDamage? = null
+
+    @AfterEach
+    fun closeDataStore() {
+        runBlocking { storeJob.cancelAndJoin() }
+    }
+
     @Test
     fun readsCopyWithoutNetwork() =
         runBlocking {
@@ -121,10 +139,16 @@ class FloorPlanCopyTest {
             assertEquals(false, damaged.download(C13), "Uszkodzony plan zgłosił sukces")
             val left = listOf(damaged.floors(C13), damaged.rooms(symbol = C13, floor = "P0"))
             assertEquals(listOf(null, null), left, "Kopia budynku z uszkodzonym planem została")
-            assertEquals(true, damaged.isDamaged(C13), "Budynek z uszkodzonym planem nie jest oznaczony")
+            storeJob.cancelAndJoin()
+            storeJob = Job()
+            damage = null
+            val restarted = dao.copy(floors = { ServerReply.Offline })
+            assertEquals(true, restarted.isDamaged(C13), "Odtworzona kopia zgubiła oznaczenie uszkodzenia")
+            assertEquals(false, restarted.download(C13), "Pobranie bez sieci zgłosiło sukces")
+            assertEquals(true, restarted.isDamaged(C13), "Brak sieci usunął oznaczenie uszkodzenia")
             val repaired = dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) })
             assertEquals(true, repaired.download(C13), "Poprawny plan nie dał sukcesu")
-            assertEquals(false, repaired.isDamaged(C13), "Poprawny plan zostawił oznaczenie uszkodzenia")
+            assertEquals(false, dao.copy().isDamaged(C13), "Poprawny plan zostawił oznaczenie uszkodzenia")
         }
 
     @Test
@@ -155,7 +179,24 @@ class FloorPlanCopyTest {
         floors: suspend (String) -> ServerReply<FloorList> = { ServerReply.Ok(FLOORS) },
         rooms: suspend (String, String) -> ServerReply<RoomList> = { _, _ -> ServerReply.Offline },
     ): FloorPlans =
-        FloorPlanCopy(dao = this, fetchFloors = floors, fetchRooms = rooms, ioContext = EmptyCoroutineContext) { 42 }
+        FloorPlanCopy(
+            dao = this,
+            damage = damageStore(),
+            fetchFloors = floors,
+            fetchRooms = rooms,
+            ioContext = EmptyCoroutineContext,
+            now = { 42 },
+        )
+
+    private fun damageStore(): FloorPlanDamage {
+        val stored = damage
+        if (stored != null) return stored
+        val store =
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(storeJob)) {
+                temp.resolve("plany-pieter.preferences_pb")
+            }
+        return FloorPlanDamage(store).also { damage = it }
+    }
 
     private fun plan(floor: String): RoomList =
         RoomList(

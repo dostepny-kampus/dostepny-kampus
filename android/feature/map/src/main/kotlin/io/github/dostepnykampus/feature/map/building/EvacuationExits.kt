@@ -24,10 +24,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.GroupFrame
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
 import io.github.dostepnykampus.core.model.building.EvacuationExit
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
@@ -45,7 +46,7 @@ internal fun EvacuationExits(card: BuildingCardUiState.Ready) {
     val exits = card.evacuationExits
     if (exits.isEmpty()) return
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val state = stringResource(if (isExpanded) R.string.karta_rozwiniete else R.string.karta_zwiniete)
+    val state = expandStateDescription(isExpanded)
     val label = if (isExpanded) R.string.karta_wyjscia_ukryj else R.string.karta_wyjscia_ewakuacyjne
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         OutlinedAction(

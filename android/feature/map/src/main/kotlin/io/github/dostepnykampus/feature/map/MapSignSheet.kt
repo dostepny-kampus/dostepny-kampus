@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -21,9 +22,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.sheetPlacement
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.barrier.ChosenBarrierSheet
@@ -37,6 +43,7 @@ import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.entrance.isFullEntranceSheet
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
+import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.plan.ChosenPlanSheet
 import io.github.dostepnykampus.feature.map.plan.MapPanel
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -235,7 +242,8 @@ internal fun SignSheetState.cardLayout(now: CardLayout): CardLayout {
  * z zasłonięciem i zaznaczeniem dla kamery i układu ekranu według [cardLayout]. [fullEntrance] to wejście, którego
  * arkusz zajmuje cały ekran zamiast mapy; `null`, gdy takiego arkusza nie ma. [cover] to zasłonięty dół okna w px
  * w bieżącej klatce, czytany tylko w fazie układu; `null`, gdy przyciski mapy stoją nad [padding]. [panel] to arkusz
- * nad mapą: budynek, który trzyma plan, i dół mapy zasłonięty dopełnieniem kamery.
+ * nad mapą: budynek, który trzyma plan, i dół mapy zasłonięty dopełnieniem kamery. [placement] to sposób pokazania
+ * arkuszy znaków: od dołu albo z boku, obok węższej mapy.
  *
  * Wymagania: US2.1, US2.8, NFR-20, US16.1
  */
@@ -246,10 +254,16 @@ internal data class ScreenSheet(
     val fullEntrance: String? = null,
     val cover: (() -> Int)? = null,
     val panel: MapPanel = MapPanel(),
+    val placement: SheetPlacement = SheetPlacement.Bottom,
+    val link: PanelLink = PanelLink(open = null, onChange = {}, placement = placement),
 ) {
-    /** Arkusz wejścia zajmuje cały ekran zamiast mapy. */
-    val isEntranceFull: Boolean
-        get() = fullEntrance != null
+    /** Arkusz znaku zajmuje cały ekran zamiast mapy: arkusz wejścia według [fullEntrance] albo każdy w [placement]. */
+    val isSignFull: Boolean
+        get() = fullEntrance != null || (placement == SheetPlacement.Full && signs.chosen != null)
+
+    /** Cały ekran zamiast mapy zajmuje arkusz znaku albo panel „Teren” lub „Legenda” ([link]). */
+    val isFullOverMap: Boolean
+        get() = isSignFull || link.isFull
 
     /** Karta budynku zasłania teraz mapę. */
     val isCardOpen: Boolean
@@ -259,7 +273,7 @@ internal data class ScreenSheet(
 /**
  * Arkusz znaku przy zaznaczeniu [focus] i zasłonięciu ekranu [padding] przez kartę budynku, którą zamyka
  * [onCardClose], a do której arkusz wraca przez [onCardReturn]. Wejście zaznaczone z trasy ma od razu otwarty
- * swój arkusz, raz na zaznaczenie.
+ * swój arkusz, raz na zaznaczenie. Sposób pokazania arkuszy dodaje [placed].
  *
  * Wymagania: US2.1, US2.8, US3.3
  */
@@ -283,34 +297,49 @@ internal fun screenSheet(
         }
     }
     val layout = signs.cardLayout(CardLayout(padding = padding, focus = focus))
-    val full = signs.entranceId?.takeIf { isFullEntranceSheet(id = it, focus = focus) }
-    return ScreenSheet(signs = signs, layout = layout, padding = padding, fullEntrance = full)
+    return ScreenSheet(signs = signs, layout = layout, padding = padding)
 }
 
 /**
- * Arkusz wejścia na cały ekran, gdy [ScreenSheet.fullEntrance] go wskazuje; „Wstecz” i wiersz budynku wracają do
- * karty, którą arkusz zastąpił, a wiersz innego budynku otwiera jego kartę przez [onBuildingClick].
+ * Arkusz znaku pokazany sposobem [placement]: arkusze znaków od dołu albo z boku, a arkusz wejścia na cały ekran, gdy
+ * tak wypada z okna albo gdy [focus] zaznacza wejście z karty budynku otwartej od razu na cały ekran.
  *
- * Wymagania: NFR-19, NFR-20, NFR-51
+ * Wymagania: NFR-19, NFR-20, NFR-22, NFR-51
+ */
+internal fun ScreenSheet.placed(placement: SignPlacement, focus: MapFocus?): ScreenSheet {
+    val full = signs.entranceId?.takeIf { isFullEntranceSheet(id = it, focus = focus, placement = placement.entrance) }
+    return copy(fullEntrance = full, placement = placement.sheet)
+}
+
+/**
+ * Arkusz znaku na cały ekran zamiast mapy, gdy [ScreenSheet.isSignFull]; „Wstecz” i wiersz budynku wracają do karty,
+ * którą arkusz zastąpił, a wiersz innego budynku otwiera jego kartę przez [onBuildingClick].
+ *
+ * Wymagania: NFR-19, NFR-20, NFR-22, NFR-51
  *
  * @param ui stan mapy z katalogiem budynków i wejść oraz barierami ze zgłoszeń przyjętych
- * @param actions czynności arkusza wejścia
+ * @param plan plan piętra na mapie ze znakiem arkusza; `null`, gdy planu nie widać
+ * @param actions czynności arkusza wejścia i zgłoszenie z arkusza znaku planu
  * @param onBuildingClick V2 budynku o podanym symbolu
  */
 @Composable
-internal fun ScreenSheet.FullEntranceSheet(
+internal fun ScreenSheet.FullSignSheet(
     ui: CampusMapUiState,
+    plan: ShownPlan?,
     actions: EntranceActions,
     onBuildingClick: (String) -> Unit,
 ) {
-    ChosenEntranceSheet(
-        id = fullEntrance,
-        catalog = ui.catalog,
-        barriers = ShownBarriers(ui.barriers),
-        exits = signs.exits(onTap = onBuildingClick),
-        actions = actions,
-        isFull = true,
-    )
+    if (isSignFull) {
+        ChosenSignSheet(
+            signs = signs,
+            barriers = ShownBarriers(ui.barriers),
+            catalog = ui.catalog,
+            plan = plan,
+            onBuildingTap = onBuildingClick,
+            entranceActions = actions,
+            placement = SheetPlacement.Full,
+        )
+    }
 }
 
 /**
@@ -326,7 +355,7 @@ internal fun ScreenSheet.FullEntranceSheet(
  * @param onBuildingTap wiersz budynku w arkuszu bez karty pod spodem, jak dotknięcie konturu
  * @param entranceActions czynności arkusza wejścia i zgłoszenie z arkusza znaku planu
  * @param modifier położenie arkusza na mapie
- * @param hidesEntrance arkusz wejścia stoi poza mapą, na cały ekran, więc tu go nie ma
+ * @param placement od dołu albo z boku mapy; tylko arkusz od dołu podaje swoją wysokość kamerze
  */
 @Composable
 internal fun ChosenSignSheet(
@@ -337,9 +366,12 @@ internal fun ChosenSignSheet(
     onBuildingTap: (String) -> Unit,
     entranceActions: EntranceActions,
     modifier: Modifier = Modifier,
-    hidesEntrance: Boolean = false,
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     val id = signs.chosen?.id
+    val isBottom = placement == SheetPlacement.Bottom
+    val measured = if (isBottom) modifier.onSizeChanged { signs.measure(it.height) } else modifier
+    SideEffect { if (!isBottom) signs.measure(0) }
     when (signs.chosen?.sign) {
         TouchSign.BARRIER -> {
             ChosenBarrierSheet(
@@ -348,17 +380,19 @@ internal fun ChosenSignSheet(
                 catalog = catalog,
                 exits = signs.exits(onTap = onBuildingTap),
                 modifier = modifier,
+                placement = placement,
             )
         }
 
         TouchSign.ENTRANCE -> {
             ChosenEntranceSheet(
-                id = id.takeUnless { hidesEntrance },
+                id = id,
                 catalog = catalog,
                 barriers = barriers,
                 exits = signs.exits(onTap = onBuildingTap),
                 actions = entranceActions,
-                modifier = modifier.onSizeChanged { signs.measure(it.height) },
+                modifier = measured,
+                placement = placement,
             )
         }
 
@@ -368,13 +402,39 @@ internal fun ChosenSignSheet(
                 id = id,
                 plan = plan,
                 exits = exits,
-                modifier = modifier.onSizeChanged { signs.measure(it.height) },
+                modifier = measured,
                 onReport = entranceActions.onPlanReport,
+                placement = placement,
             )
         }
 
         TouchSign.ROOM_STEP, TouchSign.ROOM, null -> {}
     }
+}
+
+/**
+ * Sposób pokazania arkuszy znaków ([sheet]) i arkusza wejścia ([entrance]) w bieżącym oknie; arkusz wejścia przy dużej
+ * czcionce zajmuje cały ekran także w wąskim i wysokim oknie.
+ *
+ * Wymagania: NFR-20, NFR-22, NFR-51, NFR-53
+ */
+internal data class SignPlacement(val sheet: SheetPlacement, val entrance: SheetPlacement)
+
+/**
+ * Sposób pokazania arkuszy znaków w bieżącym oknie, gdy mapa ma szerokość [mapWidth].
+ *
+ * Wymagania: NFR-20, NFR-22, NFR-51, NFR-53
+ */
+@Composable
+@ReadOnlyComposable
+internal fun signPlacement(mapWidth: Dp): SignPlacement {
+    val density = LocalDensity.current
+    val windowWidth = LocalWindowInfo.current.containerSize.width
+    val window = with(density) { windowWidth.toDp() }
+    val fit = currentLayoutFit()
+    val sheet = sheetPlacement(fit = fit, windowWidth = window, mapWidth = mapWidth, isFullWithLargeText = false)
+    val entrance = sheetPlacement(fit = fit, windowWidth = window, mapWidth = mapWidth, isFullWithLargeText = true)
+    return SignPlacement(sheet = sheet, entrance = entrance)
 }
 
 /** Arkusz znaku z [sheet] z barierami [barriers], katalogiem [catalog] i planem [plan] na mapie. */
@@ -384,13 +444,18 @@ internal data class OpenSign(
     val catalog: BuildingCatalog?,
     val plan: ShownPlan?,
     val room: OpenRoom?,
-)
+) {
+    /** Arkusze znaków i karta sali stoją z boku mapy. */
+    val isSide: Boolean
+        get() = sheet.placement == SheetPlacement.Side
+}
 
 /**
- * Arkusze V1 na dole mapy: arkusz znaku z [open] i arkusz „Który budynek?” po dotknięciu kilku budynków naraz
+ * Arkusze V1 nad mapą: arkusz znaku z [open] i arkusz „Który budynek?” po dotknięciu kilku budynków naraz
  * w [state]. Wybór budynku w arkuszu idzie do [onBuilding], a czynności arkusza wejścia do [entranceActions].
+ * Od dołu arkusz stoi na dole mapy z odstępem, a z boku ([OpenSign.isSide]) wypełnia miejsce przy prawej krawędzi.
  *
- * Wymagania: US1.5, US2, US2.1, US3.3, US16.1
+ * Wymagania: US1.5, US2, US2.1, US3.3, US16.1, NFR-22
  */
 @Composable
 internal fun BoxScope.MapSheets(
@@ -398,26 +463,42 @@ internal fun BoxScope.MapSheets(
     state: MapSceneState,
     onBuilding: (String) -> Unit,
     entranceActions: EntranceActions,
-    onRoomHeight: RoomCard.(Int) -> Unit,
 ) {
     val room = open.room
-    val modifier = Modifier.align(Alignment.BottomCenter).padding(Odstepy.s)
+    val placement = if (open.isSide) SheetPlacement.Side else SheetPlacement.Bottom
+    val modifier =
+        if (open.isSide) {
+            Modifier.align(Alignment.TopEnd)
+        } else {
+            Modifier.align(Alignment.BottomCenter).padding(Odstepy.s)
+        }
     if (room != null) {
         val sources = RoomSheetSources({ state.taps.choose(it, onBuilding) }, open.barriers, entranceActions)
-        RoomCardLayer(room, sources, modifier.onSizeChanged { room.card.onRoomHeight(it.height) })
+        val measured = modifier.onSizeChanged { open.sheet.signs.measureRoom(it.height, room.card) }
+        if (open.isSide) SideEffect { open.sheet.signs.measureRoom(height = 0, card = room.card) }
+        val layer = if (open.isSide) modifier else measured
+        RoomCardLayer(room = room, sources = sources, modifier = layer, placement = placement)
         return
     }
-    ChosenSignSheet(
-        signs = open.sheet.signs,
-        barriers = open.barriers,
+    if (!open.sheet.isSignFull) {
+        ChosenSignSheet(
+            signs = open.sheet.signs,
+            barriers = open.barriers,
+            catalog = open.catalog,
+            plan = open.plan,
+            onBuildingTap = { state.taps.choose(it, onBuilding) },
+            entranceActions = entranceActions,
+            modifier = modifier,
+            placement = placement,
+        )
+    }
+    BuildingChoices(
         catalog = open.catalog,
-        plan = open.plan,
-        onBuildingTap = { state.taps.choose(it, onBuilding) },
-        entranceActions = entranceActions,
+        state = state,
+        onChoose = onBuilding,
         modifier = modifier,
-        hidesEntrance = open.sheet.isEntranceFull,
+        placement = placement,
     )
-    BuildingChoices(catalog = open.catalog, state = state, onChoose = onBuilding, modifier = modifier)
 }
 
 @Composable
@@ -426,10 +507,11 @@ private fun BuildingChoices(
     state: MapSceneState,
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     val chosen = catalog?.buildingsOf(state.taps.choice).orEmpty()
     if (chosen.isNotEmpty()) {
-        BuildingChoiceSheet(onClose = state.taps::dismiss, modifier = modifier) {
+        BuildingChoiceSheet(onClose = state.taps::dismiss, modifier = modifier, placement = placement) {
             chosen.forEach { building ->
                 ChoiceLink(building) { state.taps.choose(building.symbol, onChoose) }
             }
@@ -439,3 +521,18 @@ private fun BuildingChoices(
 
 private fun BuildingCatalog.buildingsOf(symbols: List<String>): List<Building> =
     symbols.mapNotNull { symbol -> buildings.firstOrNull { it.symbol == symbol } }
+
+/**
+ * Miejsce z boku mapy: karta [card] z zewnątrz, gdy nie ma wybranego znaku ani wyboru budynku ([isChoosing]), inaczej
+ * arkusze znaków [signs], gdy stoją z boku; `null`, gdy z boku nic nie stoi.
+ *
+ * Wymagania: NFR-51, NFR-22
+ */
+internal fun OpenSign.beside(
+    card: (@Composable () -> Unit)?,
+    isChoosing: Boolean,
+    signs: @Composable BoxScope.() -> Unit,
+): (@Composable BoxScope.() -> Unit)? {
+    val shown = card?.takeIf { sheet.signs.chosen == null && !isChoosing } ?: return signs.takeIf { isSide }
+    return { SideCard(content = shown) }
+}

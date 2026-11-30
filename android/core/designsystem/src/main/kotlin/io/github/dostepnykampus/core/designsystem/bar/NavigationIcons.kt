@@ -6,7 +6,7 @@
 package io.github.dostepnykampus.core.designsystem.bar
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 
 /**
  * Ikony pozycji paska dolnego ([BottomBarItem]) według słownika użytkownika (sekcja „Metafory i ikony”): ścieżki

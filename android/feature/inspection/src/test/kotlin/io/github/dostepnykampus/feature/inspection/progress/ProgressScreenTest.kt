@@ -6,10 +6,12 @@
 package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -61,7 +63,7 @@ class ProgressScreenTest {
     @Test
     fun showsDetailedBuilding() {
         show(ready(DETAILED))
-        compose.onNodeWithText("A-1").assertIsDisplayed()
+        compose.onNodeWithText("A-1").assertIsDisplayed().assert(isHeading())
         compose.onNodeWithText("4 z 5 pięter, 80%").assertIsDisplayed()
         compose.onNodeWithText("Czeka na sprawdzenie: 3").assertIsDisplayed()
         compose.onNodeWithText("Przyjęte: 4").assertIsDisplayed()

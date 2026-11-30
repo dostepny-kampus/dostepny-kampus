@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.core.data.di
 
+import android.app.Application
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -12,6 +13,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.dostepnykampus.core.data.room.FloorPlanCopy
 import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.data.room.RoomSearch
+import io.github.dostepnykampus.core.data.room.floorPlanDamage
 import io.github.dostepnykampus.core.data.room.roomSearchOf
 import io.github.dostepnykampus.core.data.server.toReply
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
@@ -29,10 +31,12 @@ internal object RoomDataModule {
     fun floorPlans(
         api: BuildingsApi,
         dao: FloorPlanDao,
+        app: Application,
         @IoContext ioContext: CoroutineContext,
     ): FloorPlans =
         FloorPlanCopy(
             dao = dao,
+            damage = floorPlanDamage(app),
             fetchFloors = { symbol -> api.floors(symbol).toReply { it } },
             fetchRooms = { symbol, floor -> api.rooms(symbol, floor).toReply { it } },
             ioContext = ioContext,

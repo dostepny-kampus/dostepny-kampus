@@ -93,7 +93,7 @@ open class EntranceSheetFixture {
     private val choice = TestMapListChoice()
     private val repository = BuildingCatalogRepository(ioContext = EmptyCoroutineContext) { CATALOG_JSON }
     private val fakeMap =
-        CampusMapView { _: CampusMapData, selection, _, _, _, _, onBuildingsTouch, onSignTouch, modifier: Modifier ->
+        CampusMapView { _: CampusMapData, selection, _, _, _, _, _, onBuildingsTouch, onSignTouch, modifier: Modifier ->
             selections += selection
             touchBuildings = onBuildingsTouch
             touchSign = onSignTouch
@@ -171,7 +171,7 @@ open class EntranceSheetFixture {
     protected fun assertMapWithoutCard() {
         compose.onNode(cardHeader).assertDoesNotExist()
         compose.onNodeWithContentDescription(EXPAND_HANDLE).assertDoesNotExist()
-        compose.onNodeWithText("Szukaj budynku, np. C-13").assertExists("pole wyszukiwania na mapie")
+        compose.onNodeWithContentDescription("Szukaj budynku, np. C-13").assertExists("pole wyszukiwania na mapie")
         compose.onNodeWithContentDescription("Powiększ").assertExists("przyciski mapy po zamknięciu arkusza")
         assertNull("bez zaznaczenia budynku na mapie", selections.last().building)
     }

@@ -6,7 +6,7 @@
 package io.github.dostepnykampus.core.designsystem.submission
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 
 /** Ikony statusów zgłoszenia i „Otwórz”; tylko wzmacniają słowo obok. Wymagania: NFR-21 */
 public object StatusIcons {

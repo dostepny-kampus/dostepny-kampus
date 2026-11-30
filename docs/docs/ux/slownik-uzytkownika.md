@@ -333,6 +333,7 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 | C4, wysyłanie | „Wysyłamy 2 z 5…” | — | PW-9 |
 | C4, brak sieci | „Bez internetu. Wyślemy wszystko sami, gdy internet wróci.” | — | decyzja 54 |
 | C4, wygasłe zalogowanie | „Logowanie wygasło. Zaloguj się, a wyślemy zgłoszenia same.” | „Zaloguj się” | US9.4, PW-10 |
+| pasek nad każdym ekranem poza C4, wygasłe zalogowanie | „Logowanie wygasło.” | „Zaloguj się” | US9.4, US14.4, PW-10 |
 | C4, błąd serwera | „Serwer chwilowo nie odpowiada. Zgłoszenia czekają w telefonie i wyślą się później.” | — | — |
 | C4, mało miejsca | „W telefonie zostało mniej niż 100 MB. Zwolnij miejsce, aby dalej robić zdjęcia.” | — | PW-10 |
 | C4, konflikt | „Dwie wersje: wybierz jedną. Druga wersja zostanie usunięta.” Przy zgłoszeniu przyjętym drugie zdanie: „Przyjęte zgłoszenie zostanie, a Twoja wersja, jeśli ją wybierzesz, trafi do sprawdzenia jako nowe.” (UC11 3b) | „Zostaw moją wersję”, „Weź wersję z serwera”, „Zdecyduję później” | PW-12 |

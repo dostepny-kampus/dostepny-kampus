@@ -8,31 +8,28 @@ package io.github.dostepnykampus.feature.inspection.progress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
+import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.feature.inspection.R
 import io.github.dostepnykampus.core.designsystem.R as DesignR
 
@@ -94,13 +91,10 @@ fun CollectorMarkersContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack)
-            when (state) {
-                CollectorMarkersUiState.Loading -> Loading()
-                is CollectorMarkersUiState.Ready -> FloorRows(symbol, state, actions)
-            }
+    ListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
+        when (state) {
+            CollectorMarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
+            is CollectorMarkersUiState.Ready -> FloorRows(symbol, state, actions)
         }
     }
 }
@@ -109,7 +103,7 @@ fun CollectorMarkersContent(
 private fun FloorRows(symbol: String, state: CollectorMarkersUiState.Ready, actions: CollectorMarkerActions) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         item {
-            Text(stringResource(R.string.zbierajacy_budynek, symbol), style = MaterialTheme.typography.titleMedium)
+            ItemTitle(stringResource(R.string.zbierajacy_budynek, symbol))
         }
         items(state.rows, key = { it.place.toString() }) { row ->
             FloorCard(
@@ -133,7 +127,7 @@ private fun FloorCard(
 ) {
     ListItemCard {
         val name = row.label ?: stringResource(R.string.znaczniki_caly_budynek)
-        Text(name, style = MaterialTheme.typography.titleMedium)
+        ItemTitle(name)
         if (row.markerId != null) {
             Inspected(row = row, isAsking = isAsking, isUnsaved = isUnsaved, isOffline = isOffline, actions = actions)
         } else {
@@ -159,12 +153,12 @@ private fun Inspected(
             if (row.isMine) R.string.zbierajacy_twoj_znacznik else R.string.zbierajacy_znacznik_innej_osoby
         Text(stringResource(authorText))
         if (!row.isMine) return
-        if (row.isPending) Text(stringResource(R.string.zbierajacy_czeka), fontWeight = FontWeight.Bold)
+        if (row.isPending) Text(stringResource(R.string.zbierajacy_czeka), fontWeight = Typografia.wyroznienieWaga)
         if (row.isPending && isOffline) Text(stringResource(R.string.zbierajacy_zapisany_w_telefonie))
         if (isUnsaved) Text(stringResource(R.string.zbierajacy_blad_zapisu))
         if (isAsking) {
             HorizontalDivider()
-            Text(collectorQuestionText(row.label), fontWeight = FontWeight.Bold)
+            Text(collectorQuestionText(row.label), fontWeight = Typografia.wyroznienieWaga)
             PrimaryAction(onClick = actions.onConfirm, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.znaczniki_cofnij))
             }

@@ -11,6 +11,8 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -18,15 +20,26 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Zapisy jednego konta mają limit na minutę: zapis ponad limit dostaje 429
- * {@code application/problem+json} z Retry-After, a inne konto, odczyt i żądanie bez logowania
- * liczą się osobno albo wcale.
+ * Limit minutowy obejmuje wszystkie żądania danego konta.
+ * Inne konto i żądanie bez logowania mają niezależne budżety.
  *
  * <p>Wymagania: NFR-34</p>
  *
  * @since 0.1.0
  */
 final class AccountRateLimitTest {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE", "TRACE"})
+    void refusesEveryMethodOverAccountLimit(final String method) throws Exception {
+        final AccountRateLimit limit = new AccountRateLimit(1, JsonMapper.builder().build());
+        AccountRateLimitTest.send(limit, method, "konto-a");
+        MatcherAssert.assertThat(
+            "Metoda HTTP ominęła limit konta",
+            AccountRateLimitTest.send(limit, method, "konto-a").getStatus(),
+            Matchers.equalTo(429)
+        );
+    }
 
     @Test
     void refusesWriteOverLimitOfOneAccount() throws Exception {
@@ -47,17 +60,28 @@ final class AccountRateLimitTest {
     }
 
     @Test
-    void countsOtherAccountReadAndAnonymousSeparately() throws Exception {
+    void countsReadsAndWritesTogether() throws Exception {
+        final AccountRateLimit limit = new AccountRateLimit(1, JsonMapper.builder().build());
+        AccountRateLimitTest.send(limit, "GET", "konto-a");
+        MatcherAssert.assertThat(
+            "Odczyt nie zużył wspólnego limitu konta",
+            AccountRateLimitTest.send(limit, "POST", "konto-a").getStatus(),
+            Matchers.equalTo(429)
+        );
+    }
+
+    @Test
+    void countsOtherAccountAndAnonymousSeparately() throws Exception {
         final AccountRateLimit limit = new AccountRateLimit(1, JsonMapper.builder().build());
         AccountRateLimitTest.send(limit, "DELETE", "konto-a");
         MatcherAssert.assertThat(
-            "Inne konto, odczyt albo żądanie bez logowania zostało odrzucone limitem zapisów",
+            "Inne konto albo żądanie bez logowania zostało odrzucone limitem konta",
             List.of(
                 AccountRateLimitTest.send(limit, "POST", "konto-b").getStatus(),
                 AccountRateLimitTest.send(limit, "GET", "konto-a").getStatus(),
                 AccountRateLimitTest.send(limit, "POST", null).getStatus()
             ),
-            Matchers.contains(200, 200, 200)
+            Matchers.contains(200, 429, 200)
         );
     }
 

@@ -87,7 +87,7 @@ class DamagedPlansCardTest {
             return isReadable
         }
 
-        override fun isDamaged(symbol: String): Boolean = symbol in lost
+        override suspend fun isDamaged(symbol: String): Boolean = symbol in lost
 
         override suspend fun floors(symbol: String): FloorList? =
             FloorList(source = SOURCE, floors = listOf(Floor(id = "P0", label = "Parter", order = 0)))

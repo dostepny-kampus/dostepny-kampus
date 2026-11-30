@@ -28,15 +28,55 @@ their width. Text, fields, and actions share constraints at 100% and 200% font s
 Standard content padding remains 16 dp. The app shell applies the column to non-map routes;
 map lists, search, and sheets apply it separately. Maps and floor plans retain the viewport.
 
+AdaptiveScreen measures the header and actions against 25% of the current window height.
+When they exceed the remaining budget, at any font size, they scroll with the content.
+Help resets scroll position when its step changes.
+
 ## 6. Component system
 
-Reuse `core:designsystem`: BackHeader, PinnedActionBar, PinnedButton, and the shared card actions.
+Reuse `core:designsystem`: a screen with "Wstecz" starts from ListScreenFrame or ActionScreenFrame, not its own Surface and BackHeader; PinnedActionBar, PinnedButton, and the shared card actions.
 Screen code owns navigation and state; shared components own presentation and layout.
+
+Each element described in `docs/docs/ux/wymagania-ekranow.md` has one component, so a change of its look
+happens in one place. Screen types are listed in the section "Typy ekranów" of that document.
+
+| Element in the requirements | Component |
+| --- | --- |
+| Header with "Wstecz" | `bar/BackHeader` |
+| Screen frame of a list screen: background, insets, reading column, header with "Wstecz" | `bar/ListScreenFrame` |
+| Screen frame of a form, step or decision screen; header and actions laid out by `AdaptiveScreen` | `bar/ActionScreenFrame` |
+| Pinned elements within 25% of the window (rule 10), used inside the frames | `bar/AdaptiveScreen` |
+| Pinned action bar and its buttons | `bar/PinnedActionBar`, `PinnedButton` |
+| Compact outlined button in content | `card/OutlinedAction` |
+| Action in a list item card | `card/CardAction` |
+| Text button | `card/TextAction` |
+| List item card | `card/ListItemCard` |
+| Information panel | `card/InfoPanel` |
+| Section title (a heading for TalkBack) | `text/SectionTitle` |
+| Item title: list card, building above its list (titleMedium, a heading for TalkBack) | `text/ItemTitle` |
+| Link in text: underlined `primary`; bold only when it stands alone on its line after a label | `text/linkStyles` |
+| Group with a title and a frame | `card/GroupContainer`, `card/GroupFrame` |
+| Validation error with the "!" sign | `status/ProblemText`, sign `status/ImportantSign` |
+| Loading state | `status/LoadingMessage` |
+| Step indicator "Krok N z M" with a segmented bar | `step/StepProgress` |
+| Shared staff states: offline, server error, no permission | `status/StaffProblemMessage` |
+| Offline line and pill | `status/OfflineLine`, `status/OfflinePill` |
+| Floor choice on V4 and C2 | `map/FloorPicker` |
+| Choice of one option in a group (radio card) | `choice/ChoiceOption` |
+| Severity choice and barrier type field | `marking/SeverityChoice`, `marking/BarrierTypeField` |
+| Expanded or collapsed state of a button that reveals content, for TalkBack | `expand/expandStateDescription` |
+| Keyboard focus ring (`primary`, 3 dp, 2 dp off the edge) on every element that can take keyboard focus, in its shape | `focus/focusRing` |
+| Sheet over the map | `MapSheet` in `feature:map` |
+
+A new shared element is added to this table in the same change that adds its component.
 
 ## 7. Card and section style
 
 Preserve InfoPanel, GroupFrame, and ListItemCard with their generated spacing, shapes, and colors.
+All three draw one surface, `card/CardSurface`: a new full-width card changes its look there.
 Do not introduce another card style for wide windows.
+Section titles use SectionTitle (titleLarge, a heading for TalkBack); screens do not restyle a
+plain Text as a section title.
 
 ## 8. Icon system
 

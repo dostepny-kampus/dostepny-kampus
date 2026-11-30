@@ -8,25 +8,36 @@ package io.github.dostepnykampus.feature.capture.report.form
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.ProblemText
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.status.ProblemText
+import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoCamera
 import io.github.dostepnykampus.feature.capture.photo.PhotoPaths
@@ -70,12 +81,7 @@ internal fun PhotoSection(
             }
         }
         if (camera.isFailed) {
-            Text(
-                text = stringResource(R.string.formularz_zdjecie_blad),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                fontWeight = Typografia.wyroznienieWaga,
-            )
+            ProblemText(text = stringResource(R.string.formularz_zdjecie_blad), isUrgent = false)
         }
     }
 }
@@ -91,13 +97,14 @@ internal fun takeLabel(photos: PhotoPaths): String {
 /** „Opis”, obowiązkowy przy TB-29 „inna bariera”. Wymagania: US7.3 */
 @Composable
 internal fun DescriptionSection(text: String, onEdit: (ReportEdit) -> Unit) {
+    val title = stringResource(R.string.formularz_opis)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        SectionTitle(stringResource(R.string.formularz_opis))
+        SectionTitle(title)
         Text(stringResource(R.string.formularz_opis_podpowiedz))
         OutlinedTextField(
             value = text,
             onValueChange = { onEdit(ReportEdit.Description(it.take(DESCRIPTION_MAX_LENGTH))) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
             minLines = 3,
         )
     }
@@ -137,11 +144,7 @@ internal fun ReportBanner(state: ReportUiState, onRetry: () -> Unit) {
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        Text(
-            text = stringResource(message),
-            color = MaterialTheme.colorScheme.error,
-            fontWeight = Typografia.wyroznienieWaga,
-        )
+        ProblemText(text = stringResource(message))
         if (state.stage == ReportStage.SAVE_FAILED) {
             RetrySaveAction(onRetry)
         }
@@ -161,7 +164,7 @@ internal fun SendFailure(isRejected: Boolean, onRetry: () -> Unit) {
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
         verticalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        Text(stringResource(message), color = MaterialTheme.colorScheme.error, fontWeight = Typografia.wyroznienieWaga)
+        ProblemText(text = stringResource(message))
         RetrySaveAction(onRetry)
     }
 }
@@ -171,16 +174,45 @@ private fun RetrySaveAction(onRetry: () -> Unit) {
     OutlinedAction(onClick = onRetry) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
 }
 
-/** „Wyjść bez zapisu?” po „Wstecz” z niezapisanymi zmianami. Wymagania: US7.4, NFR-23 */
+/**
+ * „Wyjść bez zapisu?” po „Wstecz” z niezapisanymi zmianami. Pytanie, opis i oba przyciski przewijają się razem, gdy
+ * nie mieszczą się w oknie, np. w poziomie przy dużej czcionce.
+ *
+ * Wymagania: US7.4, NFR-23, NFR-22
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ExitDialog(onConfirmExit: () -> Unit, onStay: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onStay,
-        title = { Text(stringResource(R.string.formularz_wyjsc_pytanie)) },
-        text = { Text(stringResource(R.string.formularz_wyjsc_opis)) },
-        confirmButton = { TextAction(onClick = onConfirmExit) { Text(stringResource(R.string.formularz_wyjdz)) } },
-        dismissButton = { TextAction(onClick = onStay) { Text(stringResource(R.string.formularz_wroc)) } },
-    )
+    BasicAlertDialog(onDismissRequest = onStay) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(Odstepy.l),
+                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            ) {
+                Text(
+                    text = stringResource(R.string.formularz_wyjsc_pytanie),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = AlertDialogDefaults.titleContentColor,
+                )
+                Text(
+                    text = stringResource(R.string.formularz_wyjsc_opis),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AlertDialogDefaults.textContentColor,
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Odstepy.s, Alignment.End),
+                ) {
+                    TextAction(onClick = onStay) { Text(stringResource(R.string.formularz_wroc)) }
+                    TextAction(onClick = onConfirmExit) { Text(stringResource(R.string.formularz_wyjdz)) }
+                }
+            }
+        }
+    }
 }
 
 /** Najdłuższy opis, który przyjmie serwer (`maxLength` w api/openapi.yaml); dłuższy byłby odrzucony. */

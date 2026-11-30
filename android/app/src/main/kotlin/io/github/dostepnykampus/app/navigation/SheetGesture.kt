@@ -7,6 +7,7 @@ package io.github.dostepnykampus.app.navigation
 
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.ui.unit.Dp
+import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.feature.map.building.CardMode
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 
@@ -78,16 +79,16 @@ internal fun fullOnlyAnchors(window: Float): DraggableAnchors<SheetHeight> =
         SheetHeight.Closed at window
     }
 
-/** Czy arkusz przy skali czcionki [fontScale] ma tylko cały ekran i zamknięcie. Wymagania: NFR-20, US2.9 */
-internal fun isFullOnlySheet(fontScale: Float): Boolean = cardModeFor(fontScale) == CardMode.Large
+/** Czy arkusz w trybie układu [fit] ma tylko cały ekran i zamknięcie. Wymagania: NFR-20, US2.9 */
+internal fun isFullOnlySheet(fit: LayoutFit): Boolean = cardModeFor(fit) == CardMode.Large
 
 /**
- * Tryb karty V2 w arkuszu przy skali [fontScale]: `Large` od 1,5, inaczej z rozwinięcia.
+ * Tryb karty V2 w arkuszu w trybie [fit]: `Large` od 1,5, inaczej z rozwinięcia.
  *
  * Wymagania: US2.8, US2.9, NFR-20
  */
-internal fun SheetState.cardMode(fontScale: Float): CardMode {
-    val fullScreen = cardModeFor(fontScale)
+internal fun SheetState.cardMode(fit: LayoutFit): CardMode {
+    val fullScreen = cardModeFor(fit)
     return if (isExpanded || fullScreen == CardMode.Large) fullScreen else CardMode.Compact
 }
 

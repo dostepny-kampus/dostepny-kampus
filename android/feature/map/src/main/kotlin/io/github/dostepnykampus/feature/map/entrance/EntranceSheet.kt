@@ -26,14 +26,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Ikony
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -50,8 +49,6 @@ import io.github.dostepnykampus.feature.map.overlay.spokenEntranceTitle
 import kotlin.math.ceil
 import io.github.dostepnykampus.core.designsystem.R as DesignR
 
-private val WIDE_WINDOW = 600.dp
-
 /**
  * Arkusz wejścia o identyfikatorze [id] z [catalog] po dotknięciu jego znaku na mapie V1; bez [id] i bez takiego
  * wejścia w katalogu arkusza nie ma. Pokazane wejście trafia do [EntranceActions.onShow], a winda
@@ -65,7 +62,7 @@ private val WIDE_WINDOW = 600.dp
  * @param exits „Zamknij”, „Wstecz” i wiersz budynku
  * @param actions czynności przy wejściu
  * @param modifier położenie arkusza na mapie
- * @param isFull arkusz na cały ekran, bez mapy
+ * @param placement od dołu, z boku albo na cały ekran, bez mapy
  */
 @Composable
 internal fun ChosenEntranceSheet(
@@ -75,7 +72,7 @@ internal fun ChosenEntranceSheet(
     exits: SheetExits,
     actions: EntranceActions,
     modifier: Modifier = Modifier,
-    isFull: Boolean = false,
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     val found = remember(id, catalog, barriers) { id?.let { catalog?.shownEntrance(it, barriers.barriers) } }
     val entrance = found?.entrance
@@ -86,31 +83,26 @@ internal fun ChosenEntranceSheet(
     val shown = found?.copy(lift = actions.lift?.takeIf { it.entranceId == found.entrance.id })
     BackHandler(enabled = shown != null, onBack = exits.onBack)
     if (shown != null) {
-        EntranceSheet(shown = shown, exits = exits, actions = actions, modifier = modifier, isFull = isFull)
+        EntranceSheet(shown = shown, exits = exits, actions = actions, modifier = modifier, placement = placement)
     }
 }
 
 /**
- * Czy arkusz wejścia [id] zajmuje cały ekran: przy skali czcionki co najmniej 1,5, w oknie szerokim na co najmniej
- * 600 dp i gdy [focus] zaznacza to wejście z ekranu budynku otwartego od razu na cały ekran.
+ * Czy arkusz wejścia [id] zajmuje cały ekran: gdy tak wypada z [placement] dla bieżącego okna i czcionki oraz gdy
+ * [focus] zaznacza to wejście z ekranu budynku otwartego od razu na cały ekran.
  *
- * Wymagania: NFR-19, NFR-20, NFR-51
+ * Wymagania: NFR-19, NFR-20, NFR-22, NFR-51
  */
-@Composable
-@ReadOnlyComposable
-internal fun isFullEntranceSheet(id: String, focus: MapFocus?): Boolean {
-    val density = LocalDensity.current
-    val window = LocalWindowInfo.current.containerSize
-    val width = with(density) { window.width.toDp() }
+internal fun isFullEntranceSheet(id: String, focus: MapFocus?, placement: SheetPlacement): Boolean {
     val isFromFullCard = (focus as? MapFocus.Entrance)?.let { it.isFullSheet && it.id == id } == true
-    return density.fontScale >= LARGE_FONT_SCALE || width >= WIDE_WINDOW || isFromFullCard
+    return placement == SheetPlacement.Full || isFromFullCard
 }
 
 /**
- * Arkusz wejścia [shown] na dole mapy V1, ten sam przy każdym wejściu: znak oznaczenia przy nagłówku, wiersz budynku,
+ * Arkusz wejścia [shown] nad mapą V1, ten sam przy każdym wejściu: znak oznaczenia przy nagłówku, wiersz budynku,
  * słowo oznaczenia, „Zalecane.” przy wejściu zalecanym, dzień ze źródłem, nazwa, bariery, dojście, drzwi i winda
  * z danych oraz zgłoszenie bariery. Nagłówek z fokusem i wiersz budynku stoją nad treścią, która się przewija.
- * Arkusz na mapie ma najwyżej połowę wysokości okna.
+ * Arkusz od dołu mapy ma najwyżej połowę wysokości okna.
  *
  * Wymagania: US2.1, US2.2, US2.8, US3.3, US4.6, US17.1, US17.3, BR-25, BR-27, NFR-18, NFR-20, NFR-21, NFR-53
  *
@@ -118,7 +110,7 @@ internal fun isFullEntranceSheet(id: String, focus: MapFocus?): Boolean {
  * @param exits „Zamknij” i wiersz budynku
  * @param actions „Zgłoś barierę przy wejściu”
  * @param modifier położenie arkusza na mapie
- * @param isFull arkusz na cały ekran, bez mapy
+ * @param placement od dołu, z boku albo na cały ekran, bez mapy
  */
 @Composable
 internal fun EntranceSheet(
@@ -126,7 +118,7 @@ internal fun EntranceSheet(
     exits: SheetExits,
     actions: EntranceActions,
     modifier: Modifier = Modifier,
-    isFull: Boolean = false,
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     val entrance = shown.entrance
     val title = spokenEntranceTitle(entrance.name, isFromData = entrance.hasName)
@@ -139,8 +131,8 @@ internal fun EntranceSheet(
             BuildingLink(entrance.buildingSymbol, onClick = { exits.onBuilding(entrance.buildingSymbol) })
         }
     }
-    val bounded = if (isFull) modifier else modifier.heightIn(max = halfWindow())
-    MapSheet(modifier = bounded, isFull = isFull, header = header) {
+    val bounded = if (placement == SheetPlacement.Bottom) modifier.heightIn(max = halfWindow()) else modifier
+    MapSheet(modifier = bounded, placement = placement, header = header) {
         Text(
             text = markingLine(entrance),
             style = MaterialTheme.typography.titleMedium,

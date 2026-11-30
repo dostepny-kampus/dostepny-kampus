@@ -16,6 +16,7 @@ import io.github.dostepnykampus.app.navigation.cardMode
 import io.github.dostepnykampus.app.navigation.isExpanded
 import io.github.dostepnykampus.app.navigation.isSlide
 import io.github.dostepnykampus.app.navigation.sheetBackOffset
+import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.feature.map.building.CardMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,19 +77,19 @@ class SheetGestureTest {
      */
     @Test
     fun givesCardMode() {
-        assertEquals(CardMode.Compact, SheetState().cardMode(fontScale = 1f))
-        assertEquals(CardMode.Expanded, SheetState(isExpanded = true).cardMode(fontScale = 1f))
+        assertEquals(CardMode.Compact, SheetState().cardMode(fit = LayoutFit.Regular))
+        assertEquals(CardMode.Expanded, SheetState(isExpanded = true).cardMode(fit = LayoutFit.Regular))
     }
 
     /**
-     * Wiersz: V2 przy skali czcionki co najmniej 1,5 → karta na cały ekran nad mapą, także w zwiniętym arkuszu.
+     * Wiersz: V2 przy dużej czcionce → karta na cały ekran nad mapą, także w zwiniętym arkuszu.
      *
      * Wymagania: US2.9, NFR-20
      */
     @Test
     fun opensLargeForLargeFont() {
-        assertEquals(CardMode.Large, SheetState().cardMode(fontScale = 2f))
-        assertEquals(CardMode.Large, SheetState(isExpanded = true).cardMode(fontScale = 2f))
+        assertEquals(CardMode.Large, SheetState().cardMode(fit = LayoutFit.LargeText))
+        assertEquals(CardMode.Large, SheetState(isExpanded = true).cardMode(fit = LayoutFit.LargeText))
     }
 
     /**

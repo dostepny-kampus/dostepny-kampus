@@ -18,12 +18,13 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import kotlin.math.roundToInt
 
@@ -78,7 +79,7 @@ internal fun Animatable<Float, AnimationVector1D>.isBarShown(
 @Composable
 @ReadOnlyComposable
 internal fun isMapCovered(sheet: PaddingValues, isRoomOpen: Boolean): Boolean =
-    sheet.calculateBottomPadding() > 0.dp || (isRoomOpen && LocalDensity.current.fontScale < LARGE_FONT_SCALE)
+    sheet.calculateBottomPadding() > 0.dp || (isRoomOpen && !currentLayoutFit().isLargeText)
 
 /** Góra mapy zasłonięta paskiem wysokim na [bar] px; `null`, gdy mapa zasłonięta ([isCovered]) i pasek odjechał. */
 @Composable
@@ -96,8 +97,9 @@ internal fun Modifier.slideUp(hidden: Animatable<Float, AnimationVector1D>): Mod
     }
 
 /**
- * Miejsce góry V1: przy liście ([isList]) cała wysokość ekranu, a pasek odjeżdża w górę o część [barExit]
- * swojej wysokości. [onHeight] dostaje wysokość całej góry z wynikami w pikselach.
+ * Miejsce góry V1: przy liście ([isList]) cała wysokość ekranu, która przyjmuje każde dotknięcie, więc mapa pod
+ * listą go nie dostaje; pasek odjeżdża w górę o część [barExit] swojej wysokości. [onHeight] dostaje wysokość całej
+ * góry z wynikami w pikselach.
  *
  * Wymagania: US1.1, US18.1
  */
@@ -106,6 +108,6 @@ internal fun Modifier.searchBarArea(
     barExit: Animatable<Float, AnimationVector1D>,
     onHeight: (Int) -> Unit,
 ): Modifier =
-    then(if (isList) Modifier.fillMaxSize() else Modifier)
+    then(if (isList) Modifier.fillMaxSize().pointerInput(Unit) {} else Modifier)
         .slideUp(barExit)
         .onSizeChanged { onHeight(it.height) }

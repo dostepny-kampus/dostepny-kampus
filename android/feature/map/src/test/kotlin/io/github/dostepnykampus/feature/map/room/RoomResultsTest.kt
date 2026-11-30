@@ -118,7 +118,7 @@ class RoomResultsTest {
         compose.onNodeWithText("W danych PWr budynku A-1 nie ma sali 999.").assertExists()
         compose.onNodeWithText("Budynek A-1", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Nie znaleźliśmy", substring = true).assertDoesNotExist()
-        compose.onNodeWithContentDescription("A-1").performClick()
+        compose.onNodeWithContentDescription("Budynek A-1").performClick()
         assertEquals("Wiersz budynku nie otworzył budynku A-1", listOf("A-1"), opened)
     }
 

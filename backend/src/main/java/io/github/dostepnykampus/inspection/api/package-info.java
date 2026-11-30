@@ -5,7 +5,8 @@
  */
 
 /**
- * Interfejs modułu znaczników dla innych modułów: zmiany znaczników pięter od kursora.
+ * Interfejs modułu znaczników dla innych modułów: zmiany znaczników pięter od kursora oraz
+ * zapis i cofanie znaczników z paczki.
  *
  * @since 0.1.0
  */

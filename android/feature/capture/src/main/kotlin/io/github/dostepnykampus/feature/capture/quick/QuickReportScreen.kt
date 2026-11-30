@@ -8,17 +8,9 @@ package io.github.dostepnykampus.feature.capture.quick
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,10 +27,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.status.ProblemText
+import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionGate
@@ -47,6 +41,8 @@ import io.github.dostepnykampus.feature.capture.navigation.ReportStep
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import java.io.File
+
+private const val STEPS_BEFORE_SENDING = 3
 
 /**
  * V4 Zgłoszenie szybkie na kroku z [route]: zdjęcie, grupa barier z piętrem, wysłanie i potwierdzenie (`SENT`).
@@ -69,47 +65,49 @@ fun QuickReportScreen(
     modifier: Modifier = Modifier,
     models: QuickReportModels = QuickReportModels(),
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
-            var isLeaving by rememberSaveable { mutableStateOf(false) }
-            BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
-            val back: () -> Unit = {
-                if (isPhotoTaken) {
-                    isLeaving = true
-                } else {
-                    actions.onBack()
+    val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
+    var isLeaving by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
+    val back: () -> Unit = {
+        if (isPhotoTaken) {
+            isLeaving = true
+        } else {
+            actions.onBack()
+        }
+    }
+    val slot = remember { QuickPinnedSlot() }
+
+    ActionScreenFrame(
+        title = stringResource(R.string.szybkie_naglowek),
+        onBack = back,
+        modifier = modifier,
+        actions = { slot.content?.let { PinnedActionBar(content = it) } },
+    ) {
+        if (route.step == ReportStep.SENT && route.isSavedOffline) QuickOfflineLine(models.offline)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
+            verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+        ) {
+            when {
+                route.step == ReportStep.SENT -> {
+                    QuickSentMessage(isSavedOffline = route.isSavedOffline)
+                    MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
+                }
+
+                isLeaving -> {
+                    QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
+                }
+
+                else -> {
+                    QuickSteps(
+                        route = route,
+                        actions = actions,
+                        models = models,
+                        slot = slot,
+                        onGiveUp = { isLeaving = true },
+                    )
                 }
             }
-            BackHeader(title = stringResource(R.string.szybkie_naglowek), onBack = back)
-            if (route.step == ReportStep.SENT && route.isSavedOffline) QuickOfflineLine(models.offline)
-            val slot = remember { QuickPinnedSlot() }
-            Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
-                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-            ) {
-                when {
-                    route.step == ReportStep.SENT -> {
-                        QuickSentMessage(isSavedOffline = route.isSavedOffline)
-                        MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
-                    }
-
-                    isLeaving -> {
-                        QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
-                    }
-
-                    else -> {
-                        QuickSteps(
-                            route = route,
-                            actions = actions,
-                            models = models,
-                            slot = slot,
-                            onGiveUp = { isLeaving = true },
-                        )
-                    }
-                }
-            }
-            slot.content?.let { PinnedActionBar(content = it) }
         }
     }
 }
@@ -172,7 +170,8 @@ private fun QuickStep(
         return
     }
     SideEffect { where.start(route.entranceId, route.place) }
-    QuickStepProgress(step = route.step.ordinal + 1)
+    val step = route.step.ordinal + 1
+    StepProgress(step = step, count = STEPS_BEFORE_SENDING, label = stringResource(R.string.szybkie_krok, step))
     when (route.step) {
         ReportStep.PHOTO -> {
             QuickPositionWarmUp(where)
@@ -274,7 +273,7 @@ private fun QuickSendStep(
             Text(stringResource(R.string.szybkie_zrezygnuj))
         }
     } else {
-        if (stage == QuickSendStage.FAILED) Text(stringResource(R.string.formularz_blad_zapisu))
+        if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
         MainButton(
             text = stringResource(R.string.szybkie_wyslij),
             onClick = { viewModel.send(report) },

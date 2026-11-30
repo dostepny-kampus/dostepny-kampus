@@ -8,16 +8,11 @@ package io.github.dostepnykampus.feature.capture.conflict
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -30,7 +25,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
@@ -56,20 +51,21 @@ import io.github.dostepnykampus.feature.capture.R
  */
 @Composable
 fun VersionConflictContent(state: ConflictUiState, actions: ConflictActions, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.synchronizacja_naglowek), onBack = actions.onBack)
-            if (state is ConflictUiState.Ready) {
-                Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
-                    verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-                ) {
-                    Effect(isAccepted = state.isAccepted)
-                    Differences(state)
-                    Version(title = R.string.konflikt_moja, content = state.conflict.own, state = state)
-                    Version(title = R.string.konflikt_serwer, content = state.conflict.server.content, state = state)
-                    Choices(actions)
-                }
+    ListScreenFrame(
+        title = stringResource(R.string.synchronizacja_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+    ) {
+        if (state is ConflictUiState.Ready) {
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
+                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            ) {
+                Effect(isAccepted = state.isAccepted)
+                Differences(state)
+                Version(title = R.string.konflikt_moja, content = state.conflict.own, state = state)
+                Version(title = R.string.konflikt_serwer, content = state.conflict.server.content, state = state)
+                Choices(actions)
             }
         }
     }

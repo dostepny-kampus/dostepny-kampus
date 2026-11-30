@@ -160,7 +160,7 @@ Czynność główna: wybór piętra w kolumnie pięter.
 | --- | --- |
 | Plan pojawia się sam przy powiększeniu co najmniej 17 dla budynku szczegółowego na środku mapy; inne budynki przygaszone z podpisami | US16.1, NFR-11 |
 | Na start piętro wejścia zalecanego; gdy dane go nie podają, parter | US16.1, BR-25 |
-| Kolumna pięter po lewej pod przyciskiem terenu: „Piętro”, najwyższe u góry, wybrane w kółku, numery zamiast etykiet; TalkBack czyta pełną etykietę. Po „Pokaż na planie” budynek stoi obok kolumny, nie pod nią | US16.1, US1.3, US1.4, NFR-17, NFR-18, NFR-21 |
+| Kolumna pięter po lewej pod przyciskiem terenu: „Piętro”, pod nim linia, najwyższe u góry, wybrane w kółku, numery zamiast etykiet; TalkBack czyta pełną etykietę. Po „Pokaż na planie” budynek stoi obok kolumny, nie pod nią | US16.1, US1.3, US1.4, NFR-17, NFR-18, NFR-21 |
 | Pod „ⓘ” w legendzie źródło PWr („Źródło: Politechnika Wrocławska”); na samej mapie V1 nie stoi | NFR-40, decyzja z 20.11.2026 |
 
 ### V1: budynek bez planu
@@ -248,7 +248,8 @@ Czynność główna: brak; odpowiedź, którym wejściem wejść, podała już k
 | --- | --- |
 | Wejście „Niedostępne” albo niezalecane | znak i słowo oznaczenia, data i źródło bez „Zalecane.”; nazwa, uwaga i części z nagłówkami jak przy wejściu zalecanym, gdy są w danych (US2.1) |
 | Wejście „Brak danych” | cichy romb i słowo, zdanie „Nie mamy danych o dostępności tego wejścia.” (US17.1) |
-| Duża czcionka, okno co najmniej 600 dp | arkusz na cały ekran, bez mapy, z „Zamknij” w nagłówku. „Zamknij” zostawia mapę, a „Wstecz” wraca do karty V2 albo do mapy, skąd otwarto arkusz (reguła 6 sekcji „Duża czcionka”, NFR-20) |
+| Duża czcionka albo okno bez miejsca na arkusz z boku | arkusz na cały ekran, bez mapy, z „Zamknij” w nagłówku. „Zamknij” zamyka arkusz razem z kartą V2 i zostawia mapę. „Wstecz” wraca do karty V2 albo do mapy, skąd otwarto arkusz (reguła 6 sekcji „Duża czcionka”, NFR-20) |
+| Szerokie okno z miejscem na arkusz z boku, zwykła czcionka | arkusz z boku mapy przy prawej krawędzi, mapa z pinezką obok; otwarty z karty V2 stoi w jej miejscu (sekcja „Niskie i szerokie okno”, NFR-51) |
 
 ### V1: arkusz toalety
 
@@ -376,7 +377,7 @@ Czynność główna: „Pokaż wejście na mapie”.
 
 | Element | AC/BR/NFR |
 | --- | --- |
-| Karta otwiera się od razu na cały ekran przy skali czcionki co najmniej 1,5 i w oknie co najmniej 600 dp. Tak samo poziomo i po wyborze z listy przy TalkBack. Mapy nie ma | NFR-19, NFR-20, NFR-22, NFR-51 |
+| Karta otwiera się od razu na cały ekran, bez mapy, przy skali czcionki co najmniej 1,5 i w oknie bez miejsca na arkusz z boku. Tak samo po wyborze z listy przy TalkBack. W szerokim oknie z miejscem na arkusz z boku karta stoi z boku mapy | NFR-19, NFR-20, NFR-22, NFR-51 |
 | Dwie wysokości: cały ekran i zamknięta; przeciągnięcie w dół zamyka kartę | US2.8, NFR-53 |
 | Pod „Pokaż wejście na mapie” obrysowany „Pokaż budynek na mapie”, a bez wejścia zalecanego pod wierszem o wejściach. Zmienia zapamiętany wybór V1 na „Mapa” | US2.9, NFR-19, NFR-20 |
 | Dalej pełny opis jak na wzorcu | US2 |

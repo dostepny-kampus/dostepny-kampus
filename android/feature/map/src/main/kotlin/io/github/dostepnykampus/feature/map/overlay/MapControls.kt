@@ -31,11 +31,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.PanDirection
@@ -43,8 +44,6 @@ import io.github.dostepnykampus.feature.map.camera.moved
 import io.github.dostepnykampus.feature.map.camera.zoomedIn
 import io.github.dostepnykampus.feature.map.camera.zoomedOut
 
-/** Cel dotyku pływającej kontrolki mapy. Wymagania: NFR-17 */
-internal val MapControlTouchSize = 48.dp
 internal val ControlCircleSize = 44.dp
 
 /**
@@ -74,14 +73,14 @@ internal fun MapTogglePill(
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.heightIn(min = MapControlTouchSize).then(modifier),
+        modifier = Modifier.heightIn(min = CeleDotyku.minimum).then(modifier),
         shape = CircleShape,
         color = if (isOpen) scheme.primaryContainer else scheme.surfaceContainerLowest,
         shadowElevation = Wysokosci.kontrolkiMapy,
         border = mapControlBorder(),
     ) {
         Row(
-            modifier = Modifier.heightIn(min = MapControlTouchSize).then(rowModifier),
+            modifier = Modifier.heightIn(min = CeleDotyku.minimum).then(rowModifier),
             horizontalArrangement = Arrangement.spacedBy(Odstepy.xs),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
@@ -98,23 +97,23 @@ internal fun MapTogglePill(
  * Wymagania: NFR-53, NFR-17, NFR-18
  */
 @Composable
-internal fun MapControls(camera: MapCamera, onCameraChange: (MapCamera) -> Unit, modifier: Modifier = Modifier) {
-    val move = { direction: PanDirection -> onCameraChange(camera.moved(direction)) }
+internal fun MapControls(camera: () -> MapCamera, onCameraChange: (MapCamera) -> Unit, modifier: Modifier = Modifier) {
+    val move = { direction: PanDirection -> onCameraChange(camera().moved(direction)) }
     Column(modifier.padding(Odstepy.s)) {
         Row {
-            Spacer(Modifier.size(MapControlTouchSize))
+            Spacer(Modifier.size(CeleDotyku.minimum))
             MapButton(R.string.mapa_przesun_w_gore, MapControlIcons.Up) { move(PanDirection.UP) }
-            MapButton(R.string.mapa_powieksz, MapControlIcons.Plus) { onCameraChange(camera.zoomedIn()) }
+            MapButton(R.string.mapa_powieksz, MapControlIcons.Plus) { onCameraChange(camera().zoomedIn()) }
         }
         Row {
             MapButton(R.string.mapa_przesun_w_lewo, MapControlIcons.Left) { move(PanDirection.LEFT) }
-            Spacer(Modifier.size(MapControlTouchSize))
+            Spacer(Modifier.size(CeleDotyku.minimum))
             MapButton(R.string.mapa_przesun_w_prawo, MapControlIcons.Right) { move(PanDirection.RIGHT) }
         }
         Row {
-            Spacer(Modifier.size(MapControlTouchSize))
+            Spacer(Modifier.size(CeleDotyku.minimum))
             MapButton(R.string.mapa_przesun_w_dol, MapControlIcons.Down) { move(PanDirection.DOWN) }
-            MapButton(R.string.mapa_pomniejsz, MapControlIcons.Minus) { onCameraChange(camera.zoomedOut()) }
+            MapButton(R.string.mapa_pomniejsz, MapControlIcons.Minus) { onCameraChange(camera().zoomedOut()) }
         }
     }
 }
@@ -125,9 +124,9 @@ internal fun MapButton(name: Int, icon: ImageVector, isActive: Boolean = false, 
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier =
-            Modifier.size(MapControlTouchSize).clickable(
+            Modifier.size(CeleDotyku.minimum).clickable(
                 interactionSource = interactions,
-                indication = ripple(bounded = false, radius = MapControlTouchSize / 2),
+                indication = ripple(bounded = false, radius = CeleDotyku.minimum / 2),
                 onClickLabel = null,
                 role = Role.Button,
                 onClick = onClick,

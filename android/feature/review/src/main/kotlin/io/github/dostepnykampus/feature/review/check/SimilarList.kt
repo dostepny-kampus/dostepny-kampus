@@ -15,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
@@ -25,6 +23,7 @@ import io.github.dostepnykampus.core.designsystem.marking.floorText
 import io.github.dostepnykampus.core.designsystem.submission.StatusLine
 import io.github.dostepnykampus.core.designsystem.submission.icon
 import io.github.dostepnykampus.core.designsystem.submission.nameRes
+import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.review.SimilarSubmission
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.feature.review.R
@@ -41,11 +40,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SimilarList(similar: SimilarReports) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Text(
-            text = stringResource(R.string.sprawdzenie_podobne),
-            modifier = Modifier.padding(top = Odstepy.m).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        SectionTitle(text = stringResource(R.string.sprawdzenie_podobne), modifier = Modifier.padding(top = Odstepy.m))
         if (similar.items.isEmpty()) {
             Text(stringResource(R.string.sprawdzenie_brak_podobnych), style = MaterialTheme.typography.bodyLarge)
         }

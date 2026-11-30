@@ -33,7 +33,8 @@ private const val RGB_MASK = 0xFFFFFF
 fun interface CampusMapView {
     /**
      * Mapa [data] z zaznaczeniem [selection] po ruchu [move] (raz na ruch) z dopełnieniem [inset], którego zmiana
-     * nie przerywa ruchu; granice w spoczynku i podkład z [frame]. Po geście zgłasza widok przez [onCameraIdle].
+     * nie przerywa ruchu; granice w spoczynku i podkład z [frame]. Start i koniec prawdziwego ruchu kamery zgłasza
+     * do [motion]. Po geście zgłasza widok przez [onCameraIdle].
      * Dotknięcie wewnątrz konturu zgłasza przez [onBuildingsTouch] symbole tego konturu, dotknięcie obok konturów
      * symbole konturów w zasięgu dotknięcia, a dotknięcie pustej mapy pustą listę. Dotknięcie znaku zgłasza
      * przez [onSignTouch] rodzaj znaku i identyfikator jego obiektu i nie zgłasza konturu pod znakiem.
@@ -47,6 +48,7 @@ fun interface CampusMapView {
         move: CameraTransition,
         inset: MapInset,
         frame: MapFrame,
+        motion: MapMotion?,
         onCameraIdle: (MapCamera) -> Unit,
         onBuildingsTouch: (List<String>) -> Unit,
         onSignTouch: (TouchSign, String) -> Unit,

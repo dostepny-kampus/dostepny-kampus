@@ -8,8 +8,10 @@ package io.github.dostepnykampus.feature.map.barrier
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
@@ -20,6 +22,7 @@ import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.core.model.submission.SubmissionFloor
 import io.github.dostepnykampus.feature.map.CampusMapScreen
 import io.github.dostepnykampus.feature.map.CampusMapUiState
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,16 +67,19 @@ class MapBarrierNamesTest {
     }
 
     /**
-     * Wiersz: V1 z planem budynku A-1, TalkBack dopowiada „piętro nieznane” tylko barierze tego budynku bez piętra.
+     * Wiersz: V1 z planem budynku A-1, TalkBack dopowiada „piętro nieznane” tylko barierze tego budynku bez piętra;
+     *   bariera z numerem piętra budynku podstawowego ma piętro znane.
      *
      * Wymagania: NFR-18, US16.1, BR-14
      */
     @Test
     fun namesUnknownFloorOnPlan() {
         val known = stairs.copy(id = "known", type = BarrierType.CURB, floor = SubmissionFloor(floorId = "P1"))
+        val numbered = stairs.copy(id = "numbered", type = null, floor = SubmissionFloor(number = 2))
+        val shown = ShownBarriers(listOf(stairs, known, numbered, untyped))
         compose.setContent {
             DostepnyKampusTheme {
-                BarrierDescriptions(barriers = ShownBarriers(listOf(stairs, known, untyped)), planBuilding = "A-1")
+                BarrierDescriptions(barriers = shown, planBuilding = "A-1")
             }
         }
 
@@ -81,7 +87,25 @@ class MapBarrierNamesTest {
             .onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1, piętro nieznane")
             .assertExists()
         compose.onNodeWithContentDescription("Blokada: krawężnik, budynek A-1").assertExists()
+        compose.onNodeWithContentDescription("Blokada, budynek A-1").assertExists()
         compose.onNodeWithContentDescription("Tylko z pomocą, budynek C-13").assertExists()
+    }
+
+    /**
+     * Wiersz: czynność węzła bariery dla TalkBack otwiera jej arkusz, jak dotknięcie znaku.
+     *
+     * Wymagania: NFR-19, US1.5
+     */
+    @Test
+    fun opensSheetFromNode() {
+        val opened = mutableListOf<String>()
+        val shown = ShownBarriers(listOf(stairs))
+        compose.setContent { DostepnyKampusTheme { BarrierDescriptions(barriers = shown, onOpen = { opened += it }) } }
+
+        compose
+            .onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals("arkusz bariery z węzła", listOf(stairs.id), opened)
     }
 
     /** Wiersz: mapa nad małą kartą, TalkBack nie czyta mapy pod kartą. Wymagania: NFR-19 */
@@ -101,7 +125,7 @@ class MapBarrierNamesTest {
                 onSearch = {},
                 onBuildingClick = {},
                 contentPadding = PaddingValues(bottom = sheet),
-                mapView = { _, _, _, _, _, _, _, _, _ -> },
+                mapView = { _, _, _, _, _, _, _, _, _, _ -> },
             )
         }
     }

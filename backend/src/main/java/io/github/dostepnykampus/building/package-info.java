@@ -7,9 +7,9 @@
 /**
  * Moduł building: budynki kampusu z konturami i wejściami.
  *
- * <p>Zadanie: lista i karta budynku z wejściami, dopasowanie punktu, plany PWr.</p>
+ * <p>Zadanie: budynki z wejściami, dopasowanie punktu, plany i ścieżki PWr.</p>
  *
- * <p>API: pakiet {@code api}; HTTP {@code /buildings}.</p>
+ * <p>API: pakiet {@code api}; HTTP {@code /buildings}, {@code /accessible-paths}.</p>
  *
  * <p>Zależności: {@code shared}.</p>
  *

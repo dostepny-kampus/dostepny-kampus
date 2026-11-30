@@ -386,6 +386,10 @@ obramowania:
     dp: 3
     uzycie: wskaźnik fokusu klawiatury, w kolorze `primary`, 2 dp od elementu; ramkę fokusu TalkBack rysuje system
     zrodlo: NFR-15 (WCAG 2.4.7), NFR-16
+  fokus_odstep:
+    dp: 2
+    uzycie: odstęp ramki fokusu klawiatury od krawędzi elementu, żeby ramka nie zlewała się z jego obrysem
+    zrodlo: NFR-15 (WCAG 2.4.7)
 
 zaokraglenia:
   standard:

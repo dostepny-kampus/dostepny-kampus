@@ -27,6 +27,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.PositionAverage
 import io.github.dostepnykampus.feature.capture.R
@@ -134,11 +135,11 @@ private fun MeasureBody(
             }
 
             MeasureUiState.LocationOff -> {
-                Notice(stringResource(R.string.pomiar_lokalizacja_wylaczona))
+                ProblemText(text = stringResource(R.string.pomiar_lokalizacja_wylaczona), isUrgent = false)
             }
 
             MeasureUiState.Failed -> {
-                Notice(stringResource(R.string.pomiar_blad))
+                ProblemText(text = stringResource(R.string.pomiar_blad), isUrgent = false)
             }
 
             is MeasureUiState.Measuring -> {
@@ -174,16 +175,6 @@ private fun MeasureActions(state: MeasureUiState, onRepeat: () -> Unit, onNext: 
             next?.let { PinnedButton(text = stringResource(R.string.pomiar_dalej), onClick = { onNext(it) }) }
         }
     }
-}
-
-@Composable
-private fun Notice(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        fontWeight = Typografia.wyroznienieWaga,
-    )
 }
 
 @Composable

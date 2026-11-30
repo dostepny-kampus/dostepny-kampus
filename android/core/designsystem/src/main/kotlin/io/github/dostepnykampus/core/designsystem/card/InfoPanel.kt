@@ -6,9 +6,6 @@
 package io.github.dostepnykampus.core.designsystem.card
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.dostepnykampus.core.designsystem.Odstepy
@@ -21,11 +18,5 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
  */
 @Composable
 public fun InfoPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-    ) {
-        CardColumn(content)
-    }
+    CardSurface(isFramed = false, modifier = modifier) { CardColumn(content) }
 }
