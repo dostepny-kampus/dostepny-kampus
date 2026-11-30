@@ -23,6 +23,9 @@ public enum class InviteOutcome {
     /** Konto z tym adresem istniało i dostało rolę obok dotychczasowych. */
     ROLE_ADDED,
 
+    /** Konto z tym adresem ma już tę rolę (409 `rola-juz-nadana`); serwer niczego nie zmienił. */
+    ROLE_ALREADY_GRANTED,
+
     /** Serwer odrzucił adres e-mail (400). */
     INVALID_EMAIL,
 
@@ -47,15 +50,20 @@ internal class ServerInvitations(private val send: suspend (String, StaffRole) -
     override suspend fun invite(email: String, role: StaffRole): InviteOutcome =
         when (val reply = send(email, role)) {
             is ApiResult.Success -> if (reply.value.isExistingAccount) InviteOutcome.ROLE_ADDED else InviteOutcome.SENT
-            is ApiResult.ServerError -> refused(reply.code)
+            is ApiResult.ServerError -> refused(reply)
             is ApiResult.NetworkError -> InviteOutcome.OFFLINE
             ApiResult.NotFound -> InviteOutcome.FAILED
         }
 
-    private fun refused(code: Int): InviteOutcome =
-        when (code) {
-            HTTP_BAD_REQUEST -> InviteOutcome.INVALID_EMAIL
-            HTTP_FORBIDDEN -> InviteOutcome.FORBIDDEN
+    private fun refused(reply: ApiResult.ServerError): InviteOutcome =
+        when {
+            reply.problemType == ROLE_GRANTED_TYPE -> InviteOutcome.ROLE_ALREADY_GRANTED
+            reply.code == HTTP_BAD_REQUEST -> InviteOutcome.INVALID_EMAIL
+            reply.code == HTTP_FORBIDDEN -> InviteOutcome.FORBIDDEN
             else -> InviteOutcome.FAILED
         }
+
+    private companion object {
+        const val ROLE_GRANTED_TYPE = "urn:dostepny-kampus:rola-juz-nadana"
+    }
 }

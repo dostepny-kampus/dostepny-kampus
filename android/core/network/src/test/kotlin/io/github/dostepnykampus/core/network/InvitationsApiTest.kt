@@ -41,7 +41,21 @@ class InvitationsApiTest {
     @Test
     fun badRequestIsServerError() {
         val result = served(code = 400, body = """{"type":"about:blank"}""").first
-        assertEquals(ApiResult.ServerError(400), result, "zły adres")
+        assertEquals(ApiResult.ServerError(code = 400, problemType = "about:blank"), result, "zły adres")
+    }
+
+    @Test
+    fun conflictCarriesProblemType() {
+        val body = """{"type":"urn:dostepny-kampus:rola-juz-nadana","title":"Rola już nadana","status":409}"""
+        val result = served(code = 409, body = body).first
+        val expected = ApiResult.ServerError(code = 409, problemType = "urn:dostepny-kampus:rola-juz-nadana")
+        assertEquals(expected, result, "konto ma już tę rolę")
+    }
+
+    @Test
+    fun bodyWithoutProblemHasNoType() {
+        val result = served(code = 502, body = "<html>Bad Gateway</html>").first
+        assertEquals(ApiResult.ServerError(502), result, "treść spoza JSON")
     }
 
     private fun answer(existed: Boolean): String = """{"email":"$EMAIL","role":"VERIFIER","accountExisted":$existed}"""

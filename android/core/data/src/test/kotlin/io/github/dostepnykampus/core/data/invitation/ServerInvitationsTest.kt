@@ -31,6 +31,18 @@ class ServerInvitationsTest {
     }
 
     @Test
+    fun roleAlreadyGrantedIsOwnOutcome() {
+        val reply = ApiResult.ServerError(code = 409, problemType = "urn:dostepny-kampus:rola-juz-nadana")
+        assertEquals(InviteOutcome.ROLE_ALREADY_GRANTED, invite(reply), "409 rola-juz-nadana")
+    }
+
+    @Test
+    fun conflictWithOtherTypeFails() {
+        val reply = ApiResult.ServerError(code = 409, problemType = "urn:dostepny-kampus:inny")
+        assertEquals(InviteOutcome.FAILED, invite(reply), "409 innego typu")
+    }
+
+    @Test
     fun mapsFailures() {
         val expected =
             mapOf(
