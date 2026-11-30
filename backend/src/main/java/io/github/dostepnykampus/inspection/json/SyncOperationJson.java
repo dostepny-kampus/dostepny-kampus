@@ -10,6 +10,7 @@ import io.github.dostepnykampus.inspection.domain.NewMarker;
 import io.github.dostepnykampus.shared.error.InvalidInput;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Jedna zmiana z telefonu w żądaniu, schemat SyncOperation w OpenAPI.
@@ -18,12 +19,38 @@ import org.jspecify.annotations.Nullable;
  * @param type Rodzaj zmiany albo null, gdy nie podano
  * @param marker Znacznik przy rodzaju SET_INSPECTION_MARKER albo null
  * @param markerId Cofany znacznik przy rodzaju REVOKE_INSPECTION_MARKER albo null
+ * @param newSubmission Treść nowego zgłoszenia albo null
+ * @param submissionId Identyfikator edytowanego zgłoszenia albo null
+ * @param submissionUpdate Treść edycji zgłoszenia albo null
  * @since 0.1.0
  */
 public record SyncOperationJson(
     @Nullable UUID clientOperationId, @Nullable String type, @Nullable Marker marker,
-    @Nullable UUID markerId
+    @Nullable UUID markerId, @Nullable JsonNode newSubmission,
+    @Nullable String submissionId, @Nullable JsonNode submissionUpdate
 ) {
+
+    /**
+     * Rozpoznaje zapis zgłoszenia.
+     *
+     * @return Prawda przy utworzeniu lub edycji zgłoszenia
+     */
+    public boolean writesSubmission() {
+        return "CREATE_SUBMISSION".equals(this.type) || "UPDATE_SUBMISSION".equals(this.type);
+    }
+
+    /**
+     * Odczytuje identyfikator zgłoszenia do edycji.
+     *
+     * @return Identyfikator z pola submissionId
+     */
+    public UUID edited() {
+        try {
+            return UUID.fromString(this.submissionId == null ? "" : this.submissionId);
+        } catch (final IllegalArgumentException error) {
+            throw new InvalidInput("Niepoprawny identyfikator w polu submissionId", error);
+        }
+    }
 
     /**
      * Identyfikator operacji z telefonu.

@@ -12,7 +12,7 @@
  * <p>Zależności: {@code barrier :: api}, {@code building :: api}, {@code identity :: api},
  * {@code shared}.</p>
  *
- * <p>Nie robi: nie przyjmuje zgłoszeń barier.</p>
+ * <p>Nie robi: nie przechowuje zgłoszeń, tylko wyniki operacji z paczki.</p>
  *
  * <p>Kiedy dodawać tutaj: kod znaczników piętra; zgłoszenia barier zostają w module barrier.</p>
  *

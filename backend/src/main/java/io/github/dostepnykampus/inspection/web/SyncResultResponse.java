@@ -6,20 +6,27 @@
 package io.github.dostepnykampus.inspection.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.dostepnykampus.shared.error.InvalidInput;
+import java.net.URI;
+import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Wynik jednej operacji z paczki, schematy AppliedResult i RejectedResult w OpenAPI.
  *
  * @param clientOperationId Identyfikator operacji z żądania
- * @param outcome Rodzaj wyniku: APPLIED albo REJECTED
+ * @param outcome Rodzaj wyniku: APPLIED, CONFLICT albo REJECTED
+ * @param submission Zgłoszenie po zapisie lub przy konflikcie, poza tym null
  * @param problem Powód odrzucenia albo null przy zapisie
  * @since 0.1.0
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-record SyncResultResponse(UUID clientOperationId, String outcome, @Nullable Reason problem) {
+record SyncResultResponse(
+    UUID clientOperationId, String outcome, @Nullable JsonNode submission, @Nullable Reason problem
+) {
 
     /**
      * Wynik operacji zapisanej.
@@ -28,7 +35,7 @@ record SyncResultResponse(UUID clientOperationId, String outcome, @Nullable Reas
      * @return Wynik APPLIED
      */
     static SyncResultResponse applied(final UUID id) {
-        return new SyncResultResponse(id, "APPLIED", null);
+        return new SyncResultResponse(id, "APPLIED", null, null);
     }
 
     /**
@@ -43,7 +50,18 @@ record SyncResultResponse(UUID clientOperationId, String outcome, @Nullable Reas
         final UUID id, final HttpStatus status, final String detail
     ) {
         return new SyncResultResponse(
-            id, "REJECTED", new Reason(status.getReasonPhrase(), status.value(), detail)
+            id, "REJECTED", null, new Reason(status.getReasonPhrase(), status.value(), detail, null)
+        );
+    }
+
+    static SyncResultResponse invalid(final UUID id, final InvalidInput error) {
+        final HttpStatus status = HttpStatus.BAD_REQUEST;
+        return new SyncResultResponse(
+            id, "REJECTED", null,
+            new Reason(
+                status.getReasonPhrase(), status.value(),
+                Objects.requireNonNull(error.getMessage()), error.type().orElse(null)
+            )
         );
     }
 
@@ -53,8 +71,10 @@ record SyncResultResponse(UUID clientOperationId, String outcome, @Nullable Reas
      * @param title Krótki opis rodzaju błędu
      * @param status Kod odpowiedzi HTTP
      * @param detail Opis tego wystąpienia błędu
+     * @param type Rodzaj błędu albo null, gdy domyślny
      * @since 0.1.0
      */
-    record Reason(String title, int status, String detail) {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Reason(String title, int status, String detail, @Nullable URI type) {
     }
 }

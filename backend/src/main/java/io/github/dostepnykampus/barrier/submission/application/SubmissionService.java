@@ -20,6 +20,7 @@ import io.github.dostepnykampus.building.api.Outlines;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -84,7 +85,7 @@ public class SubmissionService {
      * @param command Komenda utworzenia
      * @return Wynik zapisu
      */
-    @Transactional
+    @Transactional(propagation = Propagation.NESTED)
     public CreateResult create(final NewSubmission command) {
         final SubmissionPoint point = command.content().place().point();
         if (!this.area.covers(point.latitude(), point.longitude())) {
@@ -107,7 +108,7 @@ public class SubmissionService {
      * @param command Komenda edycji
      * @return Wynik edycji
      */
-    @Transactional
+    @Transactional(propagation = Propagation.NESTED)
     public EditResult update(final SubmissionEdit command) {
         final EditResult result = this.repository.update(
             new SubmissionEdit(

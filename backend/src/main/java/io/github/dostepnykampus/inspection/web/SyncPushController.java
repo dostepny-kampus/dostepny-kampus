@@ -23,10 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Wysyłka zmian z telefonu: serwer zapisuje i cofa znaczniki piętra obejrzanego, a pozostałe
- * rodzaje zmian odrzuca jako jeszcze nieobsługiwane.
- *
- * <p>TODO(#2139): przyjmować operacje CREATE_SUBMISSION i UPDATE_SUBMISSION.</p>
+ * Wysyłka zmian z telefonu: zapis zgłoszeń oraz zapis i cofanie znaczników piętra.
  *
  * <p>Wymagania: US15.1, US15.2, US15.3, BR-9, BR-20</p>
  *
@@ -45,14 +42,21 @@ public final class SyncPushController {
      */
     private final SyncOperationReader reader;
 
-    SyncPushController(final MarkerService service, final SyncOperationReader reader) {
+    /** Operacje zapisujące zgłoszenia. */
+    private final SyncSubmissionOperations submissions;
+
+    SyncPushController(
+        final MarkerService service, final SyncOperationReader reader,
+        final SyncSubmissionOperations submissions
+    ) {
         this.service = service;
         this.reader = reader;
+        this.submissions = submissions;
     }
 
     /**
-     * Zapisuje znaczniki z paczki w jednej transakcji, raz na identyfikator; wynik każdej
-     * operacji jest osobny, a błąd danych jednej daje jej REJECTED 400. Cofnięcia idą po
+     * Zapisuje zgłoszenia i znaczniki z paczki. Operacje zgłoszeń są wykonywane w kolejności
+     * żądania, raz na identyfikator i konto. Błąd danych daje wynik REJECTED 400. Cofnięcia idą po
      * zapisach: własny znacznik, także powtórnie, jest cofnięty, cudzy albo nieistniejący
      * odrzucony. Znacznik i jego cofnięcie od konta bez roli Zbierającego dostają 403. 400 dla
      * całej paczki daje tylko zła liczba operacji albo brak clientOperationId.
@@ -90,6 +94,8 @@ public final class SyncPushController {
                     case ReadOperation.Broken broken -> SyncResultResponse.rejected(
                         broken.id(), HttpStatus.BAD_REQUEST, broken.detail()
                     );
+                    case ReadOperation.Valid valid when valid.operation().writesSubmission() ->
+                        this.submissions.apply(valid.operation(), author, request::isUserInRole);
                     case ReadOperation.Valid valid -> SyncPushController.allowed(
                         valid.operation(), collector
                     ).orElseGet(
