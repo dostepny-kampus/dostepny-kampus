@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -46,12 +45,10 @@ import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.area.rememberMapAreas
 import io.github.dostepnykampus.feature.map.area.rememberNoticeHeight
-import io.github.dostepnykampus.feature.map.barrier.BarrierDescriptions
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
-import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
@@ -215,7 +212,7 @@ fun CampusMapScreen(
         val isList = if (room == null) state.isListSaved ?: isLarge else false
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
-            MapArea(state = state, sheet = placed, search = search, plan = plan?.building, hidden = hidden) { shown ->
+            MapArea(state = state, sheet = placed, search = search, hidden = hidden) { shown ->
                 CampusMap(
                     ui = state,
                     barriers = shown,
@@ -323,7 +320,6 @@ private fun MapArea(
     state: CampusMapUiState,
     sheet: ScreenSheet,
     search: SearchFocus,
-    plan: String?,
     hidden: MapHidden,
     content: @Composable (ShownBarriers) -> Unit,
 ) {
@@ -332,17 +328,8 @@ private fun MapArea(
         Modifier
             .fillMaxSize()
             .releasesSearchOnTouch(search)
-            .then(if (sheet.isSignFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
             .alpha(if (hidden.isUnderList) 0f else 1f)
-    Box(modifier) {
-        content(shown)
-        BarrierDescriptions(
-            barriers = shown,
-            planBuilding = plan,
-            selected = sheet.signs.barrierId,
-            onOpen = { sheet.signs.open(sign = TouchSign.BARRIER, id = it) },
-        )
-    }
+    Box(modifier) { content(shown) }
 }
 
 @Composable
@@ -381,13 +368,12 @@ private fun CampusMap(
         )
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
     val open = OpenSign(sheet = sheet, barriers = barriers, catalog = ui.catalog, plan = plan.shown, room = shownRoom)
-    val sheets: @Composable BoxScope.() -> Unit = {
-        MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
-    }
+    val sheets = signSheets(open = open, state = state, onBuilding = onBuildingClick, entrance = entrance)
     val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
     Box(modifier) {
-        MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame.hiddenUnder(sheet.link)) {
+        val covered = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList)
+        MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = covered) {
             val move = state.move
             if (state.scene != null && move != null && state.limits != null) {
                 mapView.SceneMap(
@@ -420,12 +406,19 @@ private fun CampusMap(
                     content = sheets.takeUnless { open.isSide } ?: {},
                 )
             }
+            BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
         }
         sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     }
 }
 
-private fun Modifier.hiddenUnder(panel: PanelLink): Modifier = if (panel.isFull) clearAndSetSemantics {} else this
+private fun signSheets(
+    open: OpenSign,
+    state: MapSceneState,
+    onBuilding: (String) -> Unit,
+    entrance: EntranceActions,
+): @Composable BoxScope.() -> Unit =
+    { MapSheets(open = open, state = state, onBuilding = onBuilding, entranceActions = entrance) }
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
