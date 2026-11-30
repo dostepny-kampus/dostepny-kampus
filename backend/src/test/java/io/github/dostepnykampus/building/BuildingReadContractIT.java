@@ -8,6 +8,7 @@ package io.github.dostepnykampus.building;
 import io.github.dostepnykampus.IntegrationTest;
 import io.github.dostepnykampus.SampleBuilding;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.stream.StreamSupport;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.MissingNode;
 
 /**
  * Kontrakt odczytu budynku: pełne metadane wejść, wejście główne
@@ -138,6 +140,43 @@ final class BuildingReadContractIT {
                 card.at("/entrances/1/markingDate").asString()
             ),
             Matchers.equalTo("2026-11-04 2026-11-02")
+        );
+    }
+
+    /**
+     * Wejście na odcinku ścieżki ma pole accessiblePath z uwagą odcinka, a wejście bez ścieżki
+     * nie ma tego pola.
+     *
+     * <p>Wymagania: US3.3, BR-G6, NFR-19</p>
+     *
+     * @param context Kontekst testowy aplikacji
+     * @throws Exception Gdy żądanie karty budynku się nie uda
+     */
+    @Test
+    void showsPathLeadingToEntranceOnlyWhenThereIsOne(final WebApplicationContext context)
+        throws Exception {
+        context.getBean(JdbcClient.class).sql(
+            """
+            INSERT INTO accessible_paths (id, line, remarks) VALUES ('g-900', ST_SetSRID(
+                ST_MakeLine(ST_MakePoint(0.0004, 0), ST_MakePoint(0.0006, 0)), 4326
+            ), 'Na ścieżkę wystaje krzak');
+            INSERT INTO entrances (id, building_symbol, main, location, marking, marking_date,
+                marking_source)
+            VALUES ('node/10', 'G-900', true, ST_SetSRID(ST_MakePoint(0.0005, 0), 4326),
+                'ACCESSIBLE', DATE '2026-11-01', 'IMPORT'),
+                ('node/11', 'G-900', false, ST_SetSRID(ST_MakePoint(0, 0.0005), 4326),
+                'ACCESSIBLE', DATE '2026-11-01', 'IMPORT')
+            """
+        ).update();
+        final JsonNode card = BuildingReadContractIT.get(context, "/buildings/G-900");
+        MatcherAssert.assertThat(
+            "Ścieżka do wejścia nie ma uwagi odcinka albo stoi przy wejściu bez ścieżki",
+            List.of(card.at("/entrances/0/accessiblePath"), card.at("/entrances/1/accessiblePath")),
+            Matchers.contains(
+                context.getBean(ObjectMapper.class)
+                    .readTree("{\"remarks\":\"Na ścieżkę wystaje krzak\"}"),
+                MissingNode.getInstance()
+            )
         );
     }
 

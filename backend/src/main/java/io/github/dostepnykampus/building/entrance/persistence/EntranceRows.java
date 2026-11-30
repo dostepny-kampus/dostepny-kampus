@@ -16,9 +16,11 @@ import org.springframework.jdbc.core.RowMapper;
  * Wiersz wejścia z regułą nazwy i oznaczenia oraz szerokość drzwi wejścia albo wyjścia. Nazwa
  * wejścia z planów PWr wygrywa z OpenStreetMap; wejście bez nazwy w danych ma nazwę „Wejście”
  * albo „Wejście główne” i opis położenia, które nadaje import. Oznaczenie z datą: obchód, potem
- * plany PWr, potem OpenStreetMap.
+ * plany PWr, potem OpenStreetMap. Wejście leżące na odcinku ścieżki dostosowanej albo z dojściem
+ * do niego ma ścieżkę z uwagą odcinka; z kilku odcinków wygrywa ten z uwagą, potem pierwszy
+ * według identyfikatora.
  *
- * <p>Wymagania: US2, US2.1, BR-24, BR-25, BR-27, US17.3</p>
+ * <p>Wymagania: US2, US2.1, BR-24, BR-25, BR-27, US17.3, US3.3, BR-G6</p>
  *
  * @since 0.1.0
  */
@@ -38,8 +40,21 @@ public final class EntranceRows implements RowMapper<Entrance> {
             entrance_current(marking_source, marking_date, pwr_marking_date)::text
                 AS marking_date,
             marking_source,
-            pwr_marking IS NOT NULL AS pwr, approach, door_width_cm
+            pwr_marking IS NOT NULL AS pwr, approach, door_width_cm,
+            reach.path_id IS NOT NULL AS on_path, reach.path_remarks
         FROM entrances LEFT JOIN entrance_places AS place USING (id, building_symbol)
+        LEFT JOIN accessible_path_approaches AS path_approach
+            ON path_approach.entrance_building = entrances.building_symbol
+                AND path_approach.entrance_id = entrances.id
+        LEFT JOIN LATERAL (
+            SELECT path.id AS path_id, path.remarks AS path_remarks
+            FROM accessible_paths AS path
+            WHERE path.id = path_approach.path_id OR ST_DWithin(
+                entrances.location::geography, path.line::geography, 0.001
+            )
+            ORDER BY path.remarks IS NULL, path.id
+            LIMIT 1
+        ) AS reach ON TRUE
         """;
 
     /** Nazwa kolumny z szerokością drzwi w centymetrach. */
@@ -69,8 +84,10 @@ public final class EntranceRows implements RowMapper<Entrance> {
             ),
             rows.getString("type"),
             rows.getBoolean("main"),
-            EntranceRows.text(rows, "location"),
-            rows.getString("floor_id"),
+            new Entrance.Place(
+                EntranceRows.text(rows, "location"), rows.getString("floor_id"),
+                EntranceRows.reach(rows)
+            ),
             new Entrance.Marking(
                 EntranceRows.text(rows, "marking"),
                 EntranceRows.text(rows, "marking_date"),
@@ -106,6 +123,18 @@ public final class EntranceRows implements RowMapper<Entrance> {
             );
         } else {
             result = new Entrance.Layer.Unlisted();
+        }
+        return result;
+    }
+
+    private static Entrance.Reach reach(final ResultSet rows) throws SQLException {
+        final Entrance.Reach result;
+        if (rows.getBoolean("on_path")) {
+            result = new Entrance.Reach.OnPath(
+                EntranceRows.approach(rows.getString("path_remarks"))
+            );
+        } else {
+            result = new Entrance.Reach.OffPath();
         }
         return result;
     }

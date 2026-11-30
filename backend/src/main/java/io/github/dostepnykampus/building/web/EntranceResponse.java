@@ -15,14 +15,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * Wejście budynku w odpowiedzi HTTP, zgodne ze schematem Entrance.
  *
- * <p>Wymagania: US2, US17, BR-24, US18.2, BR-27, BR-25</p>
+ * <p>Wymagania: US2, US17, BR-24, US18.2, BR-27, BR-25, US3.3, NFR-19, BR-G6</p>
  *
  * @param id Identyfikator wejścia, np. node/1167953448
  * @param buildingSymbol Budynek, do którego prowadzi wejście
  * @param naming Nazwa wejścia, w JSON pola obok pozostałych
  * @param type Rodzaj wejścia z OpenStreetMap albo null
  * @param main Czy to wejście główne
- * @param place Położenie i piętro wejścia, w JSON pola obok pozostałych
+ * @param place Położenie, piętro i ścieżka do wejścia, w JSON pola obok pozostałych
  * @param marking Oznaczenie wejścia, w JSON pola obok pozostałych
  * @param plan Dane z planów PWr, w JSON pola obok pozostałych; null przy wejściu spoza warstwy
  * @since 0.1.0
@@ -50,7 +50,7 @@ public record EntranceResponse(
             entrance.id(), building,
             Naming.of(entrance.name()),
             entrance.type(), entrance.main(),
-            new Place(entrance.location(), entrance.floorId()), entrance.marking(),
+            Place.of(entrance.place()), entrance.marking(),
             Plan.of(entrance.layer())
         );
     }
@@ -84,16 +84,30 @@ public record EntranceResponse(
     }
 
     /**
-     * Położenie i piętro wejścia w odpowiedzi HTTP.
+     * Położenie, piętro i ścieżka do wejścia w odpowiedzi HTTP.
      *
-     * <p>Wymagania: US2, US18.2</p>
+     * <p>Wymagania: US2, US18.2, US3.3, NFR-19, BR-G6</p>
      *
      * @param location Położenie wejścia jako punkt GeoJSON z bazy, wstawiany bez zmian
      * @param floorId Piętro wejścia albo null, gdy dane go nie podają
+     * @param accessiblePath Dostosowana ścieżka do wejścia; null, gdy żadna do niego nie prowadzi
      * @since 0.1.0
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Place(@JsonRawValue String location, @Nullable String floorId) {
+    public record Place(
+        @JsonRawValue String location, @Nullable String floorId,
+        @Nullable EntrancePath accessiblePath
+    ) {
+
+        /**
+         * Odpowiedź z miejsca wejścia.
+         *
+         * @param place Miejsce wejścia z domeny
+         * @return Położenie, piętro i ścieżka do wejścia
+         */
+        static Place of(final Entrance.Place place) {
+            return new Place(place.location(), place.floorId(), EntrancePath.of(place.reach()));
+        }
     }
 
     /**
@@ -124,6 +138,33 @@ public record EntranceResponse(
                 );
                 case Entrance.Layer.Unlisted _ -> null;
                 case null -> throw new IllegalStateException("Brak obecności wejścia w warstwie");
+            };
+        }
+    }
+
+    /**
+     * Dostosowana ścieżka, która prowadzi do wejścia, w odpowiedzi HTTP.
+     *
+     * <p>Wymagania: US3.3, NFR-19, BR-G6</p>
+     *
+     * @param remarks Uwaga odcinka z danych PWr albo null, gdy odcinek jej nie ma
+     * @since 0.1.0
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record EntrancePath(@Nullable String remarks) {
+
+        /**
+         * Odpowiedź ze ścieżki do wejścia.
+         *
+         * @param reach Dostosowana ścieżka do wejścia albo jej brak
+         * @return Dostosowana ścieżka albo null, gdy żadna nie prowadzi do wejścia
+         */
+        static @Nullable EntrancePath of(final Entrance.Reach reach) {
+            return switch (reach) {
+                case Entrance.Reach.OnPath path ->
+                    new EntrancePath(path.remarks().text().orElse(null));
+                case Entrance.Reach.OffPath _ -> null;
+                case null -> throw new IllegalStateException("Brak ścieżki do wejścia");
             };
         }
     }
