@@ -343,7 +343,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Jeżeli Zbierający po obchodzie oznaczy to wejście jako „niedostępne”
     Wtedy ścieżki dostosowane nie mają już dojścia do tego wejścia
 
-  # @do-zrobienia #4586: odcinek z barierą nie różni się jeszcze na mapie; wiązanie bariery z odcinkiem też w #4586.
+  # @do-zrobienia #4663: odcinek z barierą nie różni się jeszcze na mapie.
   @US1.3 @US1.4 @NFR-19 @NFR-21 @aplikacja @do-zrobienia
   Scenariusz: Odcinek ścieżki z przyjętą blokadą wygląda inaczej, a arkusz bariery mówi o ścieżce
     Zakładając, że Weryfikator przyjął barierę „Blokada” poza budynkiem 3 m od odcinka ścieżki dostosowanej

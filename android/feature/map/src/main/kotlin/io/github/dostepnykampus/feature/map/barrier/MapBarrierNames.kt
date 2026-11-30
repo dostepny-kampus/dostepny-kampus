@@ -24,9 +24,14 @@ import io.github.dostepnykampus.feature.map.campus.isUnknownOnPlan
 
 private val NodeSize = 1.dp
 
-/** Bariery [barriers], których znaki mapa pokazuje; lista w klasie stabilnej dla Compose. */
+/**
+ * Bariery, których znaki mapa pokazuje, w klasie stabilnej dla Compose.
+ *
+ * @property barriers bariery ze znakami na mapie
+ * @property onPath identyfikatory barier należących do odcinka ścieżki dostosowanej
+ */
 @Immutable
-internal data class ShownBarriers(val barriers: List<AcceptedBarrier>)
+internal data class ShownBarriers(val barriers: List<AcceptedBarrier>, val onPath: Set<String> = emptySet())
 
 /**
  * Węzły dla TalkBack: natywna mapa nie opisuje znaków barier, więc każda bariera z [barriers] ma tu nazwę, np.

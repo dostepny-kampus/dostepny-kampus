@@ -28,6 +28,7 @@ import io.github.dostepnykampus.feature.map.campus.CampusMapDataCache
 import io.github.dostepnykampus.feature.map.campus.MapServer
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import io.github.dostepnykampus.feature.map.campus.withBarriers
+import io.github.dostepnykampus.feature.map.path.barrierPaths
 import io.github.dostepnykampus.feature.map.path.withPaths
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -67,6 +68,8 @@ private const val STOP_TIMEOUT_MS = 5_000L
  *   geometria nie jest gotowa, a po zmianie katalogu poprzednie dane, aż policzy się nowa. Dane mają
  *   bariery ze zgłoszeń przyjętych i ścieżki dostosowane, gdy serwer albo kopia w telefonie je podały
  * @property barriers bariery pokazane na mapie, do nazw znaków dla TalkBack
+ * @property barrierPaths odcinki ścieżek dostosowanych, do których należą [barriers]: identyfikator bariery na
+ *   identyfikator odcinka
  * @property knownBarriers [barriers], gdy są z serwera albo z kopii w telefonie; `null`, gdy telefon nie ma jeszcze
  *   danych o barierach, więc pusta lista nie znaczy „brak zgłoszeń przyjętych”
  * @property syncedAt chwila pobrania najstarszych danych z serwera pokazanych na mapie: listy budynków albo barier,
@@ -80,6 +83,7 @@ data class CampusMapUiState(
     val isListSaved: Boolean? = null,
     val mapData: CampusMapData? = null,
     val barriers: List<AcceptedBarrier> = emptyList(),
+    val barrierPaths: Map<String, String> = emptyMap(),
     val knownBarriers: KnownBarriers? = null,
     val syncedAt: Instant? = null,
     val search: BuildingSearch = BuildingSearch(),
@@ -134,6 +138,7 @@ class CampusMapViewModel(
                 isListSaved = isListSaved,
                 mapData = data,
                 barriers = fetched.barriers,
+                barrierPaths = fetched.barrierPaths,
                 knownBarriers = fetched.barriers.takeIf { fetched.syncedAt != null }?.let(::KnownBarriers),
                 syncedAt = listOfNotNull(repository.syncedAt(), fetched.syncedAt).minOrNull(),
             )
@@ -225,7 +230,10 @@ class CampusMapViewModel(
     }
 
     /** Bariery, ścieżki dostosowane i pochylnie z jednego pytania źródeł razem z chwilą pobrania barier. */
-    private data class Fetched(val barriers: List<AcceptedBarrier>, val syncedAt: Instant?, val network: PathNetwork)
+    private data class Fetched(val barriers: List<AcceptedBarrier>, val syncedAt: Instant?, val network: PathNetwork) {
+        /** Odcinki, do których należą [barriers]. */
+        val barrierPaths: Map<String, String> = network.barrierPaths(barriers)
+    }
 
     /** Zapamiętuje widok: listę przy [isList], inaczej mapę. Wymagania: NFR-19 */
     fun chooseList(isList: Boolean) {

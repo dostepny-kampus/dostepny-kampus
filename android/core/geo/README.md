@@ -2,12 +2,13 @@
 
 ## Zadanie
 
-Geometria kampusu: obszary, odległości, wyszukiwanie i dopasowanie budynku do pozycji.
+Geometria kampusu: obszary, odległości, wyszukiwanie i dopasowanie budynku do pozycji, odcinek ścieżki przy punkcie.
 
 ## Pakiety
 
 - `core.geo` — geometria GeoJSON, tereny kampusu i punkt podpisu obszaru.
 - `core.geo.building` — odczyt katalogu budynków, budynek dla punktu, odległość do wejścia i wyszukiwanie budynków.
+- `core.geo.path` — odcinek ścieżki dostosowanej najbliższy punktowi, np. barierze, w promieniu `PATH_REACH_METERS`.
 
 ## API
 
