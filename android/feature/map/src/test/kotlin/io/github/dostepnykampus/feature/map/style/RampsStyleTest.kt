@@ -22,9 +22,7 @@ import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.path.withPaths
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.double
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -36,7 +34,7 @@ import org.junit.jupiter.api.Test
 class RampsStyleTest {
     private val data = campusMapData(styleCatalog()).withPaths(PathNetwork(paths = emptyList(), ramps = listOf(RAMP)))
     private val style = Json.parseToJsonElement(campusMapStyle(data, data.selection(), styleColors())).jsonObject
-    private val ids = style.getValue("layers").jsonArray.map { it.jsonObject.text("id") }
+    private val ids = style.array("layers").map { it.jsonObject.text("id") }
 
     /**
      * Znak i słowo leżą nad ścieżkami, a pod znakami wejść i barier oraz symbolami budynków.
@@ -68,7 +66,7 @@ class RampsStyleTest {
         val layout = signs.obj("layout")
         assertEquals(RAMP_SIGN_IMAGE, layout.text("icon-image"), "obraz znaku")
         assertEquals("true", layout.getValue("icon-allow-overlap").toString(), "znak zawsze widoczny")
-        val size = layout.getValue("icon-size").jsonArray.drop(SIZE_HEAD)
+        val size = layout.array("icon-size").drop(SIZE_HEAD)
         val scales = size.map { it.jsonPrimitive.double }.chunked(2) { (zoom, scale) -> zoom to scale }
         val expected = STOPS.map { (zoom, dp) -> zoom to dp / RAMP_SIGN_DP }
         assertEquals(expected, scales, "bok znaku 22 dp przy 16,25 i 30 dp przy 17,5 względem obrazu")
@@ -96,15 +94,11 @@ class RampsStyleTest {
     @Test
     fun putsRampsIntoSource() {
         val source = Json.parseToJsonElement(data.sourceTexts().getValue(RAMPS_SOURCE)).jsonObject
-        val features = source.getValue("features").jsonArray
+        val features = source.array("features")
         val feature = features.single().jsonObject
         assertEquals("Point", feature.obj("geometry").text("type"), "punkt")
         assertEquals(RAMP.id, feature.obj("properties").text("id"), "identyfikator pochylni")
     }
-
-    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 
     private companion object {
         const val SIZE_HEAD = 3

@@ -19,9 +19,7 @@ import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.path.withPaths
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.double
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -33,7 +31,7 @@ class PathRemarksStyleTest {
     private val network = PathNetwork(paths = listOf(WITH_REMARK, BLANK_REMARK, NO_REMARK), ramps = emptyList())
     private val data = campusMapData(styleCatalog()).withPaths(network)
     private val style = Json.parseToJsonElement(campusMapStyle(data, data.selection(), styleColors())).jsonObject
-    private val ids = style.getValue("layers").jsonArray.map { it.jsonObject.text("id") }
+    private val ids = style.array("layers").map { it.jsonObject.text("id") }
 
     /**
      * Znak leży nad ścieżką i pochylnią, a pod znakami wejść i barier oraz symbolami budynków.
@@ -61,7 +59,7 @@ class PathRemarksStyleTest {
         val layout = signs.obj("layout")
         assertEquals(REMARK_SIGN_IMAGE, layout.text("icon-image"), "obraz znaku")
         assertEquals("true", layout.getValue("icon-allow-overlap").toString(), "znak zawsze widoczny")
-        val size = layout.getValue("icon-size").jsonArray.drop(SIZE_HEAD)
+        val size = layout.array("icon-size").drop(SIZE_HEAD)
         val scales = size.map { it.jsonPrimitive.double }.chunked(2) { (zoom, scale) -> zoom to scale }
         val expected = MapaPochylnia.znakDp.map { it.zoom to it.dp / RAMP_SIGN_DP }
         assertEquals(expected, scales, "bok znaku jak znak pochylni")
@@ -75,21 +73,12 @@ class PathRemarksStyleTest {
     @Test
     fun putsHalfwayOfRemarkedPath() {
         val source = Json.parseToJsonElement(data.sourceTexts().getValue(REMARKS_SOURCE)).jsonObject
-        val feature =
-            source
-                .getValue("features")
-                .jsonArray
-                .single()
-                .jsonObject
+        val feature = source.array("features").single().jsonObject
         assertEquals(WITH_REMARK.id, feature.obj("properties").text("id"), "identyfikator odcinka")
-        val coordinates = feature.obj("geometry").getValue("coordinates").jsonArray
+        val coordinates = feature.obj("geometry").array("coordinates")
         val (longitude, latitude) = coordinates.map { it.jsonPrimitive.double }
         assertEquals(halfwayAlong(WITH_REMARK.line), GeoPoint(longitude = longitude, latitude = latitude), "połowa")
     }
-
-    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 
     private companion object {
         const val SIZE_HEAD = 3

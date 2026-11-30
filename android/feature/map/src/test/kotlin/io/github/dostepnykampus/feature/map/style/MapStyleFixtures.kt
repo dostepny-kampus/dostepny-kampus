@@ -10,6 +10,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -61,6 +62,9 @@ internal fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.
 
 /** Pole [key] obiektu JSON jako obiekt. */
 internal fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
+
+/** Pole [key] obiektu JSON jako tablica. */
+internal fun JsonObject.array(key: String): JsonArray = getValue(key).jsonArray
 
 /** Warstwa [id] stylu JSON. */
 internal fun JsonObject.layerById(id: String): JsonObject =
