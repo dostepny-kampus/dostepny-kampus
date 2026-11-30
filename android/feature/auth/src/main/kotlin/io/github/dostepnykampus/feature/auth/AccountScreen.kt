@@ -45,11 +45,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.em
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
@@ -62,6 +59,7 @@ import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
+import io.github.dostepnykampus.core.designsystem.linkStyles
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 
@@ -220,11 +218,10 @@ private fun ClauseSection(
 @Composable
 private fun RepositoryLink() {
     val color = MaterialTheme.colorScheme.primary
-    val span = SpanStyle(color, fontWeight = Typografia.wyroznienieWaga, textDecoration = TextDecoration.Underline)
     val label = stringResource(R.string.konto_klauzula_kontakt_odnosnik)
     val text =
         buildAnnotatedString {
-            withLink(LinkAnnotation.Url(url = REPOSITORY_URL, styles = TextLinkStyles(span))) {
+            withLink(LinkAnnotation.Url(url = REPOSITORY_URL, styles = linkStyles(isStandalone = true))) {
                 append("$label ")
                 appendInlineContent(id = LINK_ID, alternateText = " ")
             }

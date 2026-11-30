@@ -25,15 +25,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.campusDay
+import io.github.dostepnykampus.core.designsystem.linkStyles
 import io.github.dostepnykampus.core.model.building.AssessmentSource
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.R
@@ -147,7 +145,7 @@ private fun InfoHeader(onClose: () -> Unit) {
 
 @Composable
 private fun BasemapSource() {
-    val link = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+    val link = linkStyles()
     val provider = stringResource(R.string.mapa_openfreemap)
     val schema = stringResource(R.string.mapa_openmaptiles)
     val line = stringResource(R.string.mapa_zrodla_podklad, provider, schema)
@@ -156,7 +154,7 @@ private fun BasemapSource() {
             append(line)
             listOf(provider to OPENFREEMAP_SITE, schema to OPENMAPTILES_SITE).forEach { (name, site) ->
                 val start = line.indexOf(name)
-                addLink(LinkAnnotation.Url(site, TextLinkStyles(link)), start = start, end = start + name.length)
+                addLink(LinkAnnotation.Url(site, link), start = start, end = start + name.length)
             }
         }
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
@@ -164,14 +162,13 @@ private fun BasemapSource() {
 
 @Composable
 private fun StreetSource() {
-    val link = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
     val before = stringResource(R.string.mapa_zrodla_osm_przed)
     val name = stringResource(R.string.mapa_osm)
     val after = stringResource(R.string.mapa_zrodla_osm_po)
     val text =
         buildAnnotatedString {
             append(before)
-            withLink(LinkAnnotation.Url(OSM_COPYRIGHT, TextLinkStyles(link))) { append(name) }
+            withLink(LinkAnnotation.Url(OSM_COPYRIGHT, linkStyles())) { append(name) }
             append(after)
         }
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
