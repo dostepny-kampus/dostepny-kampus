@@ -53,6 +53,6 @@ class MapSymbolIconTest {
         val image = node.captureToImage().asAndroidBitmap()
         val pixels = IntArray(image.width * image.height)
         image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
-        assertTrue("znak windy ma kontur i wypełnienie `tusz`", pixels.any { it == ink })
+        assertTrue("znak windy ma kontur i wypełnienie `tusz`", ink in pixels)
     }
 }
