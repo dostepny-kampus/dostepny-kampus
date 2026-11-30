@@ -6,8 +6,6 @@
 package io.github.dostepnykampus.inspection.application;
 
 import io.github.dostepnykampus.building.api.KnownBuildings;
-import io.github.dostepnykampus.inspection.api.MarkerWrites;
-import io.github.dostepnykampus.inspection.api.PlacedMarker;
 import io.github.dostepnykampus.inspection.domain.MarkerPlace;
 import io.github.dostepnykampus.inspection.domain.MarkerRepository;
 import io.github.dostepnykampus.inspection.domain.NewMarker;
@@ -30,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 0.1.0
  */
 @Service
-public class MarkerService implements MarkerWrites {
+public class MarkerService {
 
     /**
      * Zapis znaczników.
@@ -54,12 +52,10 @@ public class MarkerService implements MarkerWrites {
      * @param markers Znaczniki w kolejności zapisu w telefonie
      * @return Identyfikatory znaczników pominiętych z powodu nieznanego budynku albo piętra
      */
-    @Override
     @Transactional
-    public Set<UUID> place(final List<PlacedMarker> markers) {
+    public Set<UUID> place(final List<NewMarker> markers) {
         final Set<UUID> unknown = new HashSet<>(0);
-        for (final PlacedMarker placed : markers) {
-            final NewMarker marker = MarkerService.toMarker(placed);
+        for (final NewMarker marker : markers) {
             if (this.exists(marker.place())) {
                 this.repository.place(marker);
             } else {
@@ -77,7 +73,6 @@ public class MarkerService implements MarkerWrites {
      * @param author Identyfikator konta z tokenu
      * @return Identyfikatory znaczników, których konto nie ma
      */
-    @Override
     @Transactional
     public Set<UUID> revoke(final List<UUID> ids, final String author) {
         final Set<UUID> missing = new HashSet<>(0);
@@ -114,15 +109,6 @@ public class MarkerService implements MarkerWrites {
             }
             this.repository.revoke(id, actor);
         }
-    }
-
-    private static NewMarker toMarker(final PlacedMarker placed) {
-        final String floor = placed.floor();
-        MarkerPlace place = new MarkerPlace.Building(placed.building());
-        if (floor != null) {
-            place = new MarkerPlace.Floor(placed.building(), floor);
-        }
-        return new NewMarker(placed.id(), place, placed.author());
     }
 
     private boolean exists(final MarkerPlace place) {

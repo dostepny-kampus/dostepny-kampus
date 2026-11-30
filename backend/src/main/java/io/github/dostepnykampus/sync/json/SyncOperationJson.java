@@ -145,7 +145,13 @@ public record SyncOperationJson(
             if (this.id == null || this.buildingSymbol == null || this.buildingSymbol.isBlank()) {
                 throw new InvalidInput("Znacznik wymaga pól marker.id i marker.buildingSymbol");
             }
-            return new PushedMarker(this.id, this.buildingSymbol, this.floorId, author);
+            PushedMarker marker = new PushedMarker.Building(this.id, this.buildingSymbol, author);
+            if (this.floorId != null) {
+                marker = new PushedMarker.Floor(
+                    this.id, this.buildingSymbol, this.floorId, author
+                );
+            }
+            return marker;
         }
     }
 }

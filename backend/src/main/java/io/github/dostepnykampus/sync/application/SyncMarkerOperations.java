@@ -38,11 +38,7 @@ public final class SyncMarkerOperations {
      */
     public Set<UUID> place(final List<PushedMarker> pushed) {
         return this.markers.place(
-            pushed.stream().map(
-                marker -> new PlacedMarker(
-                    marker.id(), marker.building(), marker.floor(), marker.author()
-                )
-            ).toList()
+            pushed.stream().map(SyncMarkerOperations::toPlaced).toList()
         );
     }
 
@@ -55,5 +51,17 @@ public final class SyncMarkerOperations {
      */
     public Set<UUID> revoke(final List<UUID> ids, final String author) {
         return this.markers.revoke(ids, author);
+    }
+
+    private static PlacedMarker toPlaced(final PushedMarker marker) {
+        return switch (marker) {
+            case PushedMarker.Building building -> new PlacedMarker(
+                building.id(), building.building(), null, building.author()
+            );
+            case PushedMarker.Floor floor -> new PlacedMarker(
+                floor.id(), floor.building(), floor.floor(), floor.author()
+            );
+            case null -> throw new IllegalStateException("Brak znacznika z paczki");
+        };
     }
 }
