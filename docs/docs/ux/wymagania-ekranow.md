@@ -91,7 +91,7 @@ Każdy ekran należy do jednego typu. Ekrany jednego typu mają ten sam układ i
 | Lista | osoba przegląda pozycje i działa na jednej z nich | bez pasa czynności i bez czynności głównej; czynność stoi w karcie pozycji listy jako kompaktowy przycisk obrysowany | L2, C3, C4 (kolejka synchronizacji), C5, R1, K1 | NFR-21, US8.1 |
 | Mapa z arkuszami | osoba ogląda teren i szczegół miejsca bez utraty mapy | szczegół w arkuszu nad mapą z „Zamknij” w nagłówku, ułożonym według [okna](#niskie-okno); ta sama informacja na liście (NFR-19) | V1 | NFR-19, NFR-53 |
 | Karta budynku | opis jednego budynku na wysokościach arkusza | własne zasady V2, bez pasa czynności przy każdej czcionce (reguła 10) | V2 | US2, NFR-52 |
-| Okno dialogowe | pytanie przed czynnością, po której wpisane dane przepadają | przerywa pracę tylko wtedy, gdy osoba straciłaby dane; na każdym ekranie to samo okno: pytanie, opis i dwa przyciski tej samej wielkości jeden pod drugim, wyjście wyżej | wyjście z C2, C6 i C7 bez zapisu, rezygnacja ze zdjęcia w V4 | US7.4, NFR-23 |
+| Okno dialogowe | pytanie przed czynnością, po której wpisane dane przepadają | przerywa pracę tylko wtedy, gdy osoba straciłaby dane. Na każdym ekranie to samo okno: pytanie, opis i dwa równe przyciski jeden pod drugim, wyjście wyżej | wyjście z C2, C6 i C7 bez zapisu, rezygnacja ze zdjęcia w V4 | US7.4, NFR-23 |
 
 ### Zaznaczenie na mapie {#zaznaczenie-na-mapie}
 
