@@ -63,7 +63,7 @@ final class PathImport implements PwrImportStep {
         final List<AccessiblePath> paths = this.source.paths(
             this.campus.service().toString(), this.campus.layers().paths()
         );
-        this.store.replace(paths);
+        this.store.replace(paths, List.of());
         PathImport.LOG.info("Ścieżki dostosowane: {} odcinków z usługi", paths.size());
     }
 }

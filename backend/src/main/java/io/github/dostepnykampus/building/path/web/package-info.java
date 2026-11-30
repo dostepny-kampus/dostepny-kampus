@@ -5,7 +5,7 @@
  */
 
 /**
- * Operacja HTTP ścieżek dostosowanych z liniami GeoJSON jako drzewem JSON.
+ * Operacja HTTP ścieżek dostosowanych i pochylni z geometrią GeoJSON jako drzewem JSON.
  *
  * @since 0.1.0
  */

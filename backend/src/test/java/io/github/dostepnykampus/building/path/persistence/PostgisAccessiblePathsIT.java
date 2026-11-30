@@ -8,7 +8,9 @@ package io.github.dostepnykampus.building.path.persistence;
 import io.github.dostepnykampus.IntegrationTest;
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import io.github.dostepnykampus.building.path.AccessiblePaths;
+import io.github.dostepnykampus.building.path.AccessibleRamps;
 import io.github.dostepnykampus.building.path.PathStore;
+import io.github.dostepnykampus.building.path.Ramp;
 import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -18,7 +20,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Odcinki ścieżek dostosowanych z bazy jako linie GeoJSON; import zastępuje wszystkie odcinki.
+ * Odcinki ścieżek dostosowanych z bazy jako linie GeoJSON, pochylnie jako punkty GeoJSON;
+ * import zastępuje wszystkie odcinki i pochylnie.
  * Transakcja testu cofa odcinki, więc nie zostają dla innych testów.
  *
  * <p>Wymagania: US1.4, NFR-40</p>
@@ -60,8 +63,8 @@ final class PostgisAccessiblePathsIT {
         final List<AccessiblePath> paths = List.of(
             new AccessiblePath("a", "{\"type\":\"LineString\",\"coordinates\":[[1,2],[3,4]]}")
         );
-        store.replace(paths);
-        store.replace(paths);
+        store.replace(paths, List.of());
+        store.replace(paths, List.of());
         MatcherAssert.assertThat(
             "Ponowny import zdublował odcinki albo zostawił odcinek sprzed importu",
             context.getBean(AccessiblePaths.class).all(),
@@ -74,7 +77,8 @@ final class PostgisAccessiblePathsIT {
         context.getBean(PathStore.class).replace(
             List.of(
                 new AccessiblePath("a", "{\"type\":\"LineString\",\"coordinates\":[[1,2],[3,4]]}")
-            )
+            ),
+            List.of()
         );
         MatcherAssert.assertThat(
             "Zapisana linia nie ma układu WGS 84",
@@ -163,6 +167,25 @@ final class PostgisAccessiblePathsIT {
             "Dojście powinno zniknąć po zmianie oznaczenia na niedostępne",
             List.of(before, paths.all().stream().map(AccessiblePath::id).toList()),
             Matchers.contains(List.of("entrance:path:2:T-3495:door", "path"), List.of("path"))
+        );
+    }
+
+    @Test
+    void replacesRampsTogetherWithPaths(final ApplicationContext context) {
+        context.getBean(JdbcClient.class).sql(
+            "INSERT INTO accessible_ramps (id, point) VALUES ('stara', 'SRID=4326;POINT(0 0)')"
+        ).update();
+        final PathStore store = context.getBean(PathStore.class);
+        final List<Ramp> ramps = List.of(
+            new Ramp("2", "{\"type\":\"Point\",\"coordinates\":[17.1,51.1]}"),
+            new Ramp("1", "{\"type\":\"Point\",\"coordinates\":[17.2,51.2]}")
+        );
+        store.replace(List.of(), ramps);
+        store.replace(List.of(), ramps);
+        MatcherAssert.assertThat(
+            "Pochylnie po ponownym imporcie nie są tymi z importu według identyfikatora",
+            context.getBean(AccessibleRamps.class).ramps(),
+            Matchers.contains(ramps.get(1), ramps.get(0))
         );
     }
 

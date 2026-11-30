@@ -7,12 +7,14 @@ package io.github.dostepnykampus.building.path.application;
 
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import io.github.dostepnykampus.building.path.AccessiblePaths;
+import io.github.dostepnykampus.building.path.AccessibleRamps;
+import io.github.dostepnykampus.building.path.Ramp;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
- * Odczyt ścieżek dostosowanych dla warstwy web: kontroler nie sięga do portu
- * {@link AccessiblePaths}, tylko do tej usługi.
+ * Odczyt ścieżek dostosowanych i pochylni dla warstwy web: kontroler nie sięga do portów
+ * {@link AccessiblePaths} i {@link AccessibleRamps}, tylko do tej usługi.
  *
  * <p>Wymagania: US1.4</p>
  *
@@ -26,8 +28,14 @@ public final class PathReading {
      */
     private final AccessiblePaths paths;
 
-    PathReading(final AccessiblePaths paths) {
+    /**
+     * Port odczytu pochylni.
+     */
+    private final AccessibleRamps ramps;
+
+    PathReading(final AccessiblePaths paths, final AccessibleRamps ramps) {
         this.paths = paths;
+        this.ramps = ramps;
     }
 
     /**
@@ -37,5 +45,14 @@ public final class PathReading {
      */
     public List<AccessiblePath> paths() {
         return this.paths.all();
+    }
+
+    /**
+     * Wszystkie pochylnie.
+     *
+     * @return Pochylnie według identyfikatora; pusta lista przed pierwszym importem
+     */
+    public List<Ramp> ramps() {
+        return this.ramps.ramps();
     }
 }

@@ -5,7 +5,7 @@
  */
 
 /**
- * Odcinki ścieżek dostosowanych z mapy kampusu PWr do rysowania na mapie.
+ * Odcinki ścieżek dostosowanych i pochylnie z mapy kampusu PWr do rysowania na mapie.
  *
  * @since 0.1.0
  */

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Operacja listAccessiblePaths (odcinki ścieżek dostosowanych mapy kampusu).
+ * Operacja listAccessiblePaths (odcinki ścieżek dostosowanych i pochylnie mapy kampusu).
  *
  * <p>Wymagania: US1.4, NFR-40</p>
  *
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public final class AccessiblePathsController {
 
     /**
-     * Zapisane odcinki ścieżek dostosowanych.
+     * Zapisane odcinki ścieżek dostosowanych i pochylnie.
      */
     private final PathReading paths;
 
@@ -29,12 +29,13 @@ public final class AccessiblePathsController {
     }
 
     /**
-     * Zwraca wszystkie odcinki ścieżek dostosowanych.
+     * Zwraca wszystkie odcinki ścieżek dostosowanych i pochylnie.
      *
-     * @return Odcinki z liniami GeoJSON i źródłem danych; pusta lista przed pierwszym importem
+     * @return Odcinki z liniami GeoJSON, pochylnie z punktami GeoJSON i źródło danych; puste
+     *  listy przed pierwszym importem
      */
     @GetMapping("/accessible-paths")
     AccessiblePathListResponse listAccessiblePaths() {
-        return new AccessiblePathListResponse(this.paths.paths());
+        return new AccessiblePathListResponse(this.paths.paths(), this.paths.ramps());
     }
 }

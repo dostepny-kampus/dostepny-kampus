@@ -8,26 +8,33 @@ package io.github.dostepnykampus.building.path.web;
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import io.github.dostepnykampus.building.domain.FloorList;
 import io.github.dostepnykampus.building.path.AccessiblePath;
+import io.github.dostepnykampus.building.path.Ramp;
 import java.util.List;
 
 /**
- * Odcinki ścieżek dostosowanych w odpowiedzi HTTP, zgodne ze schematem AccessiblePathList.
+ * Odcinki ścieżek dostosowanych i pochylnie w odpowiedzi HTTP, zgodne ze schematem
+ * AccessiblePathList.
  *
  * <p>Wymagania: US1.4, NFR-40</p>
  *
  * @param source Nazwa źródła danych PWr
  * @param paths Odcinki według identyfikatora
+ * @param ramps Pochylnie według identyfikatora
  * @since 0.1.0
  */
-public record AccessiblePathListResponse(String source, List<Path> paths) {
+public record AccessiblePathListResponse(String source, List<Path> paths, List<Point> ramps) {
 
     /**
-     * Odpowiedź z odcinków.
+     * Odpowiedź z odcinków i pochylni.
      *
      * @param paths Odcinki według identyfikatora
+     * @param ramps Pochylnie według identyfikatora
      */
-    public AccessiblePathListResponse(final List<AccessiblePath> paths) {
-        this(FloorList.PWR_SOURCE, paths.stream().map(Path::new).toList());
+    public AccessiblePathListResponse(final List<AccessiblePath> paths, final List<Ramp> ramps) {
+        this(
+            FloorList.PWR_SOURCE, paths.stream().map(Path::new).toList(),
+            ramps.stream().map(Point::new).toList()
+        );
     }
 
     /**
@@ -46,6 +53,25 @@ public record AccessiblePathListResponse(String source, List<Path> paths) {
          */
         public Path(final AccessiblePath path) {
             this(path.id(), path.line());
+        }
+    }
+
+    /**
+     * Pochylnia w odpowiedzi HTTP, zgodna ze schematem Ramp.
+     *
+     * @param id Identyfikator pochylni
+     * @param point Położenie pochylni jako GeoJSON
+     * @since 0.1.0
+     */
+    public record Point(String id, @JsonRawValue String point) {
+
+        /**
+         * Odpowiedź z pochylni.
+         *
+         * @param ramp Pochylnia z mapy kampusu
+         */
+        public Point(final Ramp ramp) {
+            this(ramp.id(), ramp.point());
         }
     }
 }

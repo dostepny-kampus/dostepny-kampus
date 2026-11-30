@@ -97,5 +97,5 @@ class AccessiblePathsApiTest {
     private fun line(coordinates: String): String = """{"type":"LineString","coordinates":$coordinates}"""
 
     private fun list(line: String): String =
-        """{"source":"Politechnika Wrocławska","paths":[{"id":"p-1","line":$line}]}"""
+        """{"source":"Politechnika Wrocławska","paths":[{"id":"p-1","line":$line}],"ramps":[]}"""
 }
