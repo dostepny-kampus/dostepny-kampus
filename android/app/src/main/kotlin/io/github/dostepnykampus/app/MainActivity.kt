@@ -59,16 +59,15 @@ class MainActivity : ComponentActivity() {
                 val queue = graph.submissionQueue()
                 val isQueueWaiting by queue.loginExpired.collectAsStateWithLifecycle()
                 val isRejected by graph.accountSession().loginExpired.collectAsStateWithLifecycle()
-                LoginExpiredGate(isExpired = isQueueWaiting || isRejected) {
-                    isFirst?.let { first ->
-                        AppShell(
-                            firstLaunch = first,
-                            roles = graph.roles(),
-                            onFirstHelpLeft = firstLaunch::markHelpSeen,
-                            onChooseMap = onChooseMap,
-                            onRestore = { kept -> lifecycleScope.launch { deleteOrphanPhotos(queue, kept) } },
-                        )
-                    }
+                isFirst?.let { first ->
+                    AppShell(
+                        firstLaunch = first,
+                        roles = graph.roles(),
+                        onFirstHelpLeft = firstLaunch::markHelpSeen,
+                        onChooseMap = onChooseMap,
+                        onRestore = { kept -> lifecycleScope.launch { deleteOrphanPhotos(queue, kept) } },
+                        isLoginExpired = isQueueWaiting || isRejected,
+                    )
                 }
             }
         }

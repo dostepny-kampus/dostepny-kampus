@@ -56,6 +56,8 @@ import io.github.dostepnykampus.app.navigation.currentCardWindow
 import io.github.dostepnykampus.app.navigation.isCaptureRoute
 import io.github.dostepnykampus.app.navigation.sceneStrategies
 import io.github.dostepnykampus.app.navigation.selectedItem
+import io.github.dostepnykampus.app.navigation.showsLoginExpired
+import io.github.dostepnykampus.app.navigation.signInFromBanner
 import io.github.dostepnykampus.app.navigation.startBackStack
 import io.github.dostepnykampus.core.data.account.RoleProvider
 import io.github.dostepnykampus.core.designsystem.bar.BottomBar
@@ -82,8 +84,9 @@ private val RestartsSaver =
  * pierwszego uruchomienia zejdzie z wierzchu, a [onChooseMap] zapisuje wybór „Mapa” po „Pokaż budynek na mapie”.
  * [content] rysuje ekran trasy; cały pasek jest dla treści zużytym wcięciem. V2 jest arkuszem nad V1
  * ([SheetSceneStrategy]) albo osobnym ekranem karty `Direct`; [onRestore] dostaje zdjęcia odtworzonych szkiców.
+ * Przy [isLoginExpired] nad ekranem stoi pasek „Logowanie wygasło.” ([LoginExpiredGate]), oprócz C4.
  *
- * Wymagania: US5.1, NFR-22, US2.9, NFR-51
+ * Wymagania: US5.1, NFR-22, US2.9, NFR-51, BR-26
  */
 @Composable
 fun AppShell(
@@ -93,6 +96,7 @@ fun AppShell(
     modifier: Modifier = Modifier,
     onChooseMap: () -> Unit = {},
     onRestore: (keptPhotos: Set<String>) -> Unit = {},
+    isLoginExpired: Boolean = false,
     content: @Composable AppNavigator.(NavKey) -> Unit = { AppScreen(it) },
 ) {
     val backStack = rememberNavBackStack(elements = startBackStack(firstLaunch).toTypedArray())
@@ -126,7 +130,16 @@ fun AppShell(
             entryDecorators =
                 listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
         )
-    BoxWithConstraints(modifier = modifier) {
+    LoginExpiredGate(
+        isExpired = navigator.showsLoginExpired(isLoginExpired),
+        onSignIn = navigator::signInFromBanner,
+        modifier = modifier,
+    ) { ShellFrame(navigator = navigator, entries = entries, items = items) }
+}
+
+@Composable
+private fun ShellFrame(navigator: AppNavigator, entries: List<NavEntry<NavKey>>, items: BottomBarItems) {
+    BoxWithConstraints {
         val isWide = hasSideNavigation(windowWidth = maxWidth, fit = currentLayoutFit())
         val selected = selectedItem(navigator.current)?.ordinal
         var bar by remember { mutableStateOf(IntSize.Zero) }
