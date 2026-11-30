@@ -64,13 +64,23 @@ class FloorPlanDaoTest {
             assertEquals(
                 "sale budynku bez geometrii po piętrach i identyfikatorach, z numerem i piętrami windy",
                 listOf(
-                    FloorRoomFact("P0", id = "1", number = "101", "ELEVATOR", "Winda", liftFloorsJson = LIFT),
-                    FloorRoomFact("P0", id = "2", number = null, "CORRIDOR", "Korytarz", liftFloorsJson = null),
-                    FloorRoomFact("P1", id = "3", number = "103", "CLASSROOM", "Sala", liftFloorsJson = null),
+                    fact(floor = "P0", id = "1", number = "101", category = "ELEVATOR", lift = LIFT),
+                    fact(floor = "P0", id = "2", number = null, category = "CORRIDOR", lift = null),
+                    fact(floor = "P1", id = "3", number = "103", category = "CLASSROOM", lift = null),
                 ),
                 dao.roomFacts("C-13"),
             )
         }
+
+    private fun fact(floor: String, id: String, number: String?, category: String, lift: String?) =
+        FloorRoomFact(
+            floor = floor,
+            id = id,
+            number = number,
+            category = category,
+            function = FUNCTIONS.getValue(category),
+            liftFloorsJson = lift,
+        )
 
     private fun stored(check: suspend (FloorPlanDao) -> Unit) {
         val database =
@@ -121,6 +131,8 @@ class FloorPlanDaoTest {
             isLabelled = id != "2",
         )
 }
+
+private val FUNCTIONS = mapOf("ELEVATOR" to "Winda", "CORRIDOR" to "Korytarz", "CLASSROOM" to "Sala")
 
 private const val LIFT = """["P0","P1"]"""
 

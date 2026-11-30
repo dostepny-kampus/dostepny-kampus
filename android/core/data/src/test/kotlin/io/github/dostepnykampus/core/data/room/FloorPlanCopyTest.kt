@@ -171,8 +171,17 @@ class FloorPlanCopyTest {
 
     private fun floorSummaries(floor: String): List<RoomSummary> =
         listOf(
-            RoomSummary("$floor.1", "101", "elevator", RoomCategory.ELEVATOR, liftFloors = listOf("P0", "P1")),
-            RoomSummary("$floor.2", number = null, "corridor", RoomCategory.CORRIDOR, liftFloors = emptyList()),
+            summary(id = "$floor.1", number = "101", category = RoomCategory.ELEVATOR, liftFloors = listOf("P0", "P1")),
+            summary(id = "$floor.2", number = null, category = RoomCategory.CORRIDOR, liftFloors = emptyList()),
+        )
+
+    private fun summary(id: String, number: String?, category: RoomCategory, liftFloors: List<String>) =
+        RoomSummary(
+            id = id,
+            number = number,
+            function = category.name.lowercase(),
+            category = category,
+            liftFloors = liftFloors,
         )
 
     private fun FakeFloorPlanDao.copy(
@@ -256,8 +265,18 @@ private class FakeFloorPlanDao : FloorPlanDao {
             .asSequence()
             .filter { it.building == building }
             .sortedWith(compareBy({ it.floor }, { it.id }))
-            .map { FloorRoomFact(it.floor, it.id, it.number, it.category, it.function, it.liftFloorsJson) }
+            .map { it.fact() }
             .toList()
+
+    private fun FloorRoomEntity.fact() =
+        FloorRoomFact(
+            floor = floor,
+            id = id,
+            number = number,
+            category = category,
+            function = function,
+            liftFloorsJson = liftFloorsJson,
+        )
 
     override suspend fun deleteRooms(building: String) {
         rooms.removeAll { it.building == building }
