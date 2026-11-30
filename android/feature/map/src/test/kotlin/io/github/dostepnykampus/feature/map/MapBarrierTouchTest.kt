@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -32,11 +33,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.coroutines.EmptyCoroutineContext
 
 /** Dotknięcie znaku bariery na mapie V1 otwiera arkusz bariery, na widoku zastępczym mapy. Wymagania: US1.5, NFR-17 */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w360dp-h800dp-xhdpi")
 class MapBarrierTouchTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -60,6 +63,26 @@ class MapBarrierTouchTest {
                 }
             """{"type":"FeatureCollection","attribution":"© OpenStreetMap contributors","features":[$features]}"""
         }
+
+    /**
+     * Wiersz: okno niskie i wąskie, 560 × 360 dp → arkusz bariery na całym ekranie, bez przycisków mapy i pola
+     *   wyszukiwania; „Zamknij” wraca do mapy.
+     *
+     * Wymagania: NFR-19, NFR-20, NFR-22
+     */
+    @Test
+    @Config(qualifiers = "w560dp-h360dp-xhdpi")
+    fun coversMapInLowNarrowWindow() {
+        start()
+        compose.runOnIdle { touchBarrier("z1") }
+
+        compose.onNodeWithText("Próg").assertExists()
+        compose.onNodeWithContentDescription("Powiększ").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+        compose.onNodeWithText("Zamknij").performClick()
+        compose.onNodeWithText("Próg").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Powiększ").assertExists()
+    }
 
     /** Wiersz: V1, dotknięcie znaku bariery otwiera arkusz bariery; „Zamknij” wraca do samej mapy. Wymagania: US1.5 */
     @Test
