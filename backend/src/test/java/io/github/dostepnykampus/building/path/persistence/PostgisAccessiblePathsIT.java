@@ -86,7 +86,7 @@ final class PostgisAccessiblePathsIT {
     }
 
     /**
-     * Scenariusz: przegladanie-mapy.feature: Serwer łączy tylko jednoznaczną przerwę między ścieżkami.
+     * Scenariusz: przegladanie-mapy.feature: Serwer łączy tylko jednoznaczną przerwę ścieżek.
      *
      * <p>Wymagania: US1.4, BR-G6</p>
      *

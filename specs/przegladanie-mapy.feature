@@ -331,7 +331,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Oraz legenda objaśnia słowem każdy znak, także „Wejście bez danych”
 
   @US1.4 @BR-G6 @serwer
-  Scenariusz: Serwer łączy tylko jednoznaczną przerwę między ścieżkami
+  Scenariusz: Serwer łączy tylko jednoznaczną przerwę ścieżek
     Zakładając, że koniec ścieżki 73 leży 6 mm od końca ścieżki 74
     Oraz koniec ścieżki 29 ma w odległości 77 mm końce dwóch innych ścieżek
     Oraz koniec ścieżki 98 leży 2,58 m od końca ścieżki 99
