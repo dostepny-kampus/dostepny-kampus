@@ -10,6 +10,6 @@
  * @since 0.1.0
  */
 @NullMarked
-package io.github.dostepnykampus.inspection.json;
+package io.github.dostepnykampus.sync.json;
 
 import org.jspecify.annotations.NullMarked;

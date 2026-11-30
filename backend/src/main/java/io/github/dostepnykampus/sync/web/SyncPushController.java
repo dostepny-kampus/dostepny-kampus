@@ -3,15 +3,15 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.inspection.web;
+package io.github.dostepnykampus.sync.web;
 
-import io.github.dostepnykampus.inspection.application.MarkerService;
-import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations;
-import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations.Operation;
-import io.github.dostepnykampus.inspection.json.ReadOperation;
-import io.github.dostepnykampus.inspection.json.SyncOperationJson;
-import io.github.dostepnykampus.inspection.json.SyncOperationReader;
-import io.github.dostepnykampus.inspection.json.SyncPushRequest;
+import io.github.dostepnykampus.inspection.api.MarkerWrites;
+import io.github.dostepnykampus.sync.application.SyncSubmissionOperations;
+import io.github.dostepnykampus.sync.application.SyncSubmissionOperations.Operation;
+import io.github.dostepnykampus.sync.json.ReadOperation;
+import io.github.dostepnykampus.sync.json.SyncOperationJson;
+import io.github.dostepnykampus.sync.json.SyncOperationReader;
+import io.github.dostepnykampus.sync.json.SyncPushRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.util.List;
@@ -37,7 +37,7 @@ public final class SyncPushController {
     /**
      * Zapis znaczników piętra w transakcji.
      */
-    private final MarkerService service;
+    private final MarkerWrites service;
 
     /**
      * Odczyt każdej operacji osobno.
@@ -48,7 +48,7 @@ public final class SyncPushController {
     private final SyncSubmissionOperations submissions;
 
     SyncPushController(
-        final MarkerService service, final SyncOperationReader reader,
+        final MarkerWrites service, final SyncOperationReader reader,
         final SyncSubmissionOperations submissions
     ) {
         this.service = service;

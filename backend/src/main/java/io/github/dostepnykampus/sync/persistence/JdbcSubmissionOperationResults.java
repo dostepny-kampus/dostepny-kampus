@@ -3,9 +3,9 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.inspection.persistence;
+package io.github.dostepnykampus.sync.persistence;
 
-import io.github.dostepnykampus.inspection.domain.SubmissionOperationResults;
+import io.github.dostepnykampus.sync.application.SubmissionOperationResults;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.jdbc.core.simple.JdbcClient;

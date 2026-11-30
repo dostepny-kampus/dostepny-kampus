@@ -3,11 +3,11 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.inspection.web;
+package io.github.dostepnykampus.sync.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonRawValue;
-import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations.Result;
+import io.github.dostepnykampus.sync.application.SyncSubmissionOperations.Result;
 import java.net.URI;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;

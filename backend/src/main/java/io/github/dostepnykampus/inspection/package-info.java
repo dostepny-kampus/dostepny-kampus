@@ -7,12 +7,12 @@
 /**
  * Zadanie: zapis znaczników Zbierających, ich zmiany od kursora i odczyt postępu inwentaryzacji.
  *
- * <p>API: pakiet {@code api}; HTTP /sync/push, /inspection-markers/{id}, /progress.</p>
+ * <p>API: pakiet {@code api}; HTTP /inspection-markers/{id}, /progress.</p>
  *
  * <p>Zależności: {@code barrier :: api}, {@code building :: api}, {@code identity :: api},
  * {@code shared}.</p>
  *
- * <p>Nie robi: nie przechowuje zgłoszeń, tylko wyniki operacji z paczki.</p>
+ * <p>Nie robi: nie przyjmuje paczki zmian telefonu; znaczniki z paczki dostaje przez API.</p>
  *
  * <p>Kiedy dodawać tutaj: kod znaczników piętra; zgłoszenia barier zostają w module barrier.</p>
  *
