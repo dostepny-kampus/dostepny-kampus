@@ -77,7 +77,7 @@ class FloorFactsTest {
             )
         val summaries =
             rooms.mapValues { (_, list) ->
-                list.rooms.map { RoomSummary(category = it.category, function = it.function) }
+                list.rooms.map { RoomSummary(it.id, it.number, it.function, it.category) }
             }
         assertEquals(
             floorFacts(FLOORS, rooms),
