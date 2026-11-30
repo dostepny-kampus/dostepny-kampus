@@ -39,7 +39,7 @@ public fun FocusedResult(
     content: @Composable () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    val last = remember { LastResult(value = if (isNew) Unseen else result) }
+    val last = remember { mutableStateOf(if (isNew) Unseen else result) }
     var isResult by remember { mutableStateOf(false) }
     LaunchedEffect(result) {
         if (result != last.value) {
@@ -55,5 +55,3 @@ public fun FocusedResult(
 }
 
 private object Unseen
-
-private class LastResult(var value: Any?)
