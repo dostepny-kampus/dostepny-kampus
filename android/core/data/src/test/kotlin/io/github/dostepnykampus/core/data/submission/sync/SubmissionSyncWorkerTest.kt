@@ -56,7 +56,7 @@ class SubmissionSyncWorkerTest {
      */
     @ParameterizedTest
     @ValueSource(ints = [429, 500, 503])
-    fun `awaria 5xx i limit 429 ponawiają zadanie`(code: Int): Unit =
+    fun `5xx i 429 ponawiają zadanie`(code: Int): Unit =
         runBlocking {
             val target = queue()
             target.save(content(), photos())
