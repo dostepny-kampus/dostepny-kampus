@@ -46,6 +46,7 @@ import io.github.dostepnykampus.core.designsystem.MapaSciezka
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
+import io.github.dostepnykampus.core.map.style.RAMP_SIGN_IMAGE
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.submission.Severity
@@ -53,6 +54,7 @@ import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.style.PLAN_CHOSEN_OUTLINE_WIDTH
 import io.github.dostepnykampus.feature.map.style.barrierSign
 import io.github.dostepnykampus.feature.map.style.entranceSign
+import io.github.dostepnykampus.feature.map.style.rampSign
 import kotlin.math.ceil
 
 private val SampleWidth = 34.dp
@@ -76,8 +78,8 @@ private val ENTRANCE_WORDS =
 private data class BuildingLevel(val word: String, val fill: Color, val stroke: Dp)
 
 /**
- * Znaki mapy V1, każdy z napisem, do arkusza legendy: budynki obu poziomów, ścieżka dostosowana, znaki wejść
- * i barier, a gdy [hasPlan], część „Plan piętra” ze znakami planu i zgłoszeniem bez piętra.
+ * Znaki mapy V1, każdy z napisem, do arkusza legendy: budynki obu poziomów, ścieżka dostosowana, pochylnia, znaki
+ * wejść i barier, a gdy [hasPlan], część „Plan piętra” ze znakami planu i zgłoszeniem bez piętra.
  *
  * Wymagania: US1.4, NFR-21, US1.3, US16.1, US18.1
  */
@@ -102,7 +104,12 @@ internal fun LegendSigns(hasPlan: Boolean = false) {
             RectSample(fill = level.fill, outlineColor = mapColors.pwrKontur, stroke = level.stroke)
         }
     }
-    LegendRow(stringResource(R.string.mapa_legenda_sciezka)) { PathBandAtLastZoomStop() }
+    val pathRows: List<Pair<Int, @Composable () -> Unit>> =
+        listOf(
+            R.string.mapa_legenda_sciezka to { PathBandAtLastZoomStop() },
+            R.string.mapa_pochylnia to { SignSample(RAMP_SIGN_IMAGE, ::rampSign) },
+        )
+    pathRows.forEach { (word, sample) -> LegendRow(stringResource(word), sample) }
     ENTRANCE_WORDS.forEach { (marking, word) ->
         LegendRow(stringResource(word)) {
             SignSample(marking) { colors, density -> entranceSign(marking, colors, density) }

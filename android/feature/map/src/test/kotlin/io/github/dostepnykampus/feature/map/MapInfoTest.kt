@@ -71,9 +71,9 @@ class MapInfoTest {
     }
 
     /**
-     * Arkusz „Legenda” objaśnia każdy znak mapy słowem, także oba poziomy budynków i znaki barier; znaki wejść
-     * i barier różnią się kształtem. Na końcu są „Źródła danych” z licencją i dniem stanu danych, a „Zamknij”
-     * zamyka arkusz.
+     * Arkusz „Legenda” objaśnia każdy znak mapy słowem, także oba poziomy budynków, pochylnię i znaki barier,
+     * w kolejności z wymagań ekranu; znaki wejść i barier różnią się kształtem. Na końcu są „Źródła danych”
+     * z licencją i dniem stanu danych, a „Zamknij” zamyka arkusz.
      * Scenariusz (częściowo): przegladanie-mapy.feature: Mapa pokazuje wejścia i ścieżki, a legenda objaśnia znaki
      *   słowem
      *
@@ -85,6 +85,9 @@ class MapInfoTest {
         compose.onNodeWithContentDescription(NAME).performClick()
         compose.onNodeWithText("Legenda").assertExists()
         SIGNS.forEach { compose.onNodeWithText(it).assertExists() }
+        val tops = SIGNS.map { compose.onNodeWithText(it).getUnclippedBoundsInRoot() }.map { it.top.value }
+        assertEquals("kolejność pozycji legendy", tops.sorted(), tops)
+        assertEquals("każda pozycja w osobnym wierszu", SIGNS.size, tops.distinct().size)
         compose.onNodeWithText("Źródła danych").assertExists()
         val street = "Mapa ulic i kontury budynków: © OpenStreetMap contributors, dane na otwartej licencji ODbL."
         compose.onNodeWithText(street).assertExists()
@@ -284,6 +287,7 @@ class MapInfoTest {
                 "Budynek z planem pięter",
                 "Budynek bez planu",
                 "Ścieżka dostosowana",
+                "Pochylnia",
                 "Wejście dostępne",
                 "Wejście niedostępne",
                 "Wejście bez danych",
