@@ -140,8 +140,11 @@ fun BuildingCardContent(
     val top = @Composable { CardTop(symbol = symbol, card = card, mode = mode, isOnline = isOnline, onClose = onClose) }
     val column = modifier.readableWidth()
     Column(if (isFullScreen) column.fillMaxSize() else column) {
-        if (mode == CardMode.Direct) DirectHeader(symbol = symbol, card = card, onBack = onBack)
-        val header = @Composable { if (isHeaderFixed) Box(Modifier.fixedTopPadding()) { top() } }
+        val header =
+            @Composable {
+                if (mode == CardMode.Direct) DirectHeader(symbol = symbol, card = card, onBack = onBack)
+                if (isHeaderFixed) Box(Modifier.fixedTopPadding()) { top() }
+            }
         HidingHeader(header = header, modifier = Modifier.weight(1f, isFullScreen)) {
             Box(Modifier.weight(1f, isFullScreen)) {
                 Column(

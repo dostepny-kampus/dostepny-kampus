@@ -46,6 +46,7 @@ private const val SYMBOL_WEIGHT = 800
 private const val SYMBOL_SP = 36
 private const val NAME_SP = 22
 private const val LONG_LIST = 12
+private const val BACK = "Wstecz"
 
 /** Nagłówek karty V2: symbol, nazwa i odpowiedź o wejściach. Wymagania: US2, US3.1, NFR-16, NFR-18 */
 @RunWith(RobolectricTestRunner::class)
@@ -194,6 +195,28 @@ class BuildingCardHeaderTest {
         compose.onRoot().performTouchInput { swipeDown() }
         compose.waitForIdle()
         compose.onNodeWithText("A-1", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    /**
+     * Reguła N1: w niskim oknie pasek „Wstecz” karty otwartej z listy chowa się przy przewijaniu w dół i wraca
+     * przy przewijaniu w górę.
+     *
+     * Wymagania: NFR-52, NFR-22
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun hidesBackBarInLowWindow() {
+        val doors = (1..LONG_LIST).map { door("Wejście $it", EntranceMarking.INACCESSIBLE) }
+        val card = BuildingCardUiState.Ready(symbol = "A-1", name = "Gmach Główny", entrances = orderedEntrances(doors))
+        showCard(card = card, mode = CardMode.Direct)
+        compose.onNodeWithText(BACK).assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(BACK).assertIsNotDisplayed()
+        compose.onRoot().performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        compose.onNodeWithText(BACK).assertIsDisplayed()
     }
 
     private fun styleOf(text: String): TextStyle {
