@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -116,7 +117,7 @@ class HelpScreenTest {
     fun readsExampleAloud() {
         show()
         compose.onNodeWithContentDescription("Przykład z mapy kampusu", substring = true).assertExists()
-        compose.onAllNodesWithText("Szukaj budynku, np. C-13").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Szukaj budynku, np. C-13").assertCountEquals(0)
         compose.onNodeWithText("Dalej").performClick()
         compose.onNodeWithContentDescription("Przykład z opisu budynku A-1", substring = true).assertExists()
         compose.onAllNodesWithText("Wejście dostosowane").assertCountEquals(0)

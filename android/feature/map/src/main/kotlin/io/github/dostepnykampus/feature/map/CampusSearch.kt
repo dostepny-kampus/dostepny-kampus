@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -296,13 +297,15 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
                 )
             },
         )
+    val name = stringResource(R.string.mapa_szukaj_podpowiedz)
     BasicTextField(
         state = state,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = OutlinedTextFieldDefaults.MinHeight)
-                .onFocusChanged { if (!it.isFocused) onLeave() },
+                .onFocusChanged { if (!it.isFocused) onLeave() }
+                .semantics { contentDescription = name },
         textStyle = textStyle,
         keyboardOptions =
             KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Search),
@@ -324,7 +327,7 @@ private fun FieldWithHint(isEmpty: Boolean, style: TextStyle, content: @Composab
     Box(contentAlignment = Alignment.CenterStart, propagateMinConstraints = true) {
         Text(
             text = stringResource(R.string.mapa_szukaj_podpowiedz),
-            modifier = if (isEmpty) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+            modifier = (if (isEmpty) Modifier else Modifier.alpha(0f)).clearAndSetSemantics {},
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = if (isWrapped) Int.MAX_VALUE else 1,
             overflow = TextOverflow.Ellipsis,

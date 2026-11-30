@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
@@ -134,6 +135,20 @@ class SearchFieldTest {
         }
     }
 
+    /**
+     * Pole wyszukiwania ma dla TalkBack nazwę z podpowiedzi także po wpisaniu tekstu, gdy podpowiedzi nie widać.
+     *
+     * Wymagania: NFR-18
+     */
+    @Test
+    fun keepsFieldNameWithText() {
+        compose.setContent { Search(onBuildingClick = {}) }
+        val field = compose.onNode(hasSetTextAction())
+        field.assert(hasContentDescription(FIELD_NAME))
+        field.performTextInput("c13")
+        field.assert(hasContentDescription(FIELD_NAME))
+    }
+
     @Composable
     private fun Search(
         onBuildingClick: (String) -> Unit,
@@ -162,6 +177,7 @@ class SearchFieldTest {
         BuildingCatalog(symbols.map(::unitSquareBuilding), entrances = emptyList(), attribution = "")
 
     private companion object {
+        const val FIELD_NAME = "Szukaj budynku, np. C-13"
         const val RESULT = "Budynek testowy, Budynek C-13"
     }
 }

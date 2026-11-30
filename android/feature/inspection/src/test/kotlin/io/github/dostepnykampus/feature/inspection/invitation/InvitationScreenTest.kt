@@ -7,7 +7,9 @@ package io.github.dostepnykampus.feature.inspection.invitation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -109,6 +111,17 @@ class InvitationScreenTest {
         show(InvitationUiState(stage = InvitationStage.FORBIDDEN))
         compose.onNodeWithText("Wróć do mapy").performClick()
         assertEquals("ponowienie i mapa", listOf("send", "leave"), events)
+    }
+
+    /**
+     * Pole adresu ma dla TalkBack nazwę „Adres e-mail” jak tytuł nad nim, także z wpisanym adresem.
+     *
+     * Wymagania: NFR-18
+     */
+    @Test
+    fun namesEmailField() {
+        show(InvitationUiState(email = "jan@pwr.edu.pl"))
+        compose.onNode(hasSetTextAction()).assert(hasContentDescription("Adres e-mail"))
     }
 
     private fun show(next: InvitationUiState) {
