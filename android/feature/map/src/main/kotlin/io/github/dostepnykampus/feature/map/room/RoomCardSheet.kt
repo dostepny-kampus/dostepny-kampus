@@ -20,7 +20,12 @@ import io.github.dostepnykampus.feature.map.overlay.BuildingLink
 import io.github.dostepnykampus.feature.map.overlay.MapSheet
 import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
 
-/** Karta [room] z drogą tekstem i powrotem do planu [onShowMap]. Wymagania: US18.1, US18.2, US18.3 */
+/**
+ * Karta [room] z drogą tekstem i powrotem do planu [onShowMap], pokazana sposobem [placement]: z [onShowMap] na cały
+ * ekran, bez niego od dołu albo z boku mapy.
+ *
+ * Wymagania: US18.1, US18.2, US18.3, NFR-22
+ */
 @Composable
 internal fun RoomCardSheet(
     room: OpenRoom,
@@ -28,11 +33,11 @@ internal fun RoomCardSheet(
     modifier: Modifier = Modifier,
     onShowMap: (() -> Unit)? = null,
     onDetails: ((RoomStepDetail) -> Unit)? = null,
+    placement: SheetPlacement = if (onShowMap != null) SheetPlacement.Full else SheetPlacement.Bottom,
 ) {
     val (card, onClose, onStep) = room
     val found = card.found
     val title = stringResource(R.string.mapa_sala, found.room.number.orEmpty())
-    val placement = if (onShowMap != null) SheetPlacement.Full else SheetPlacement.Bottom
     MapSheet(modifier = modifier, placement = placement) {
         if (onShowMap == null) {
             MapSheetHeader(title = title, onClose = onClose)

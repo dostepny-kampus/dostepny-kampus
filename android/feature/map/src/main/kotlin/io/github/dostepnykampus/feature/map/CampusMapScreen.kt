@@ -382,7 +382,6 @@ private fun CampusMap(
     val sheets: @Composable BoxScope.() -> Unit = {
         MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
     }
-    // TODO(#4450): karta sali z boku.
     val beside = open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
     MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame) {
         val move = state.move
