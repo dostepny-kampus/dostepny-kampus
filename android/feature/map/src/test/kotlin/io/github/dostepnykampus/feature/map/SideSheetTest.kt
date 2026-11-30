@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -16,8 +18,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.feature.map.camera.TouchSign
+import io.github.dostepnykampus.feature.map.room.OpenRoom
+import io.github.dostepnykampus.feature.map.room.RoomCard
+import io.github.dostepnykampus.feature.map.room.RoomCardFixtures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -36,8 +42,8 @@ private val ENTRANCE = entranceFeature(symbol = "C-13", id = "node/1", tags = TA
 private val ZoomIn = hasContentDescription("Powiększ")
 
 /**
- * Arkusz znaku z boku w szerokim oknie, gdy obok zostaje co najmniej 320 dp mapy, np. w telefonie w poziomie:
- * arkusz stoi przy prawej krawędzi, a mapa obok zachowuje przyciski i podpis OSM.
+ * Arkusz znaku i karta sali z boku w szerokim oknie, gdy obok zostaje co najmniej 320 dp mapy, np. w telefonie w
+ * poziomie: arkusz stoi przy prawej krawędzi, a mapa obok zachowuje przyciski i podpis OSM.
  *
  * Wymagania: NFR-19, NFR-22, NFR-51, NFR-53
  */
@@ -87,6 +93,34 @@ class SideSheetTest {
         compose.runOnIdle { map.touchSign(TouchSign.ENTRANCE, "node/1") }
 
         compose.onNodeWithText(HEADER).assertExists()
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Wiersz: okno 800 × 360 dp, karta sali → karta z boku mapy, przyciski mapy na wolnej mapie obok; zrzut. */
+    @Test
+    fun showsRoomBesideMap() {
+        val model = testMapViewModel(repository = unitSquareCatalog(symbol = "C-13"))
+        val room = OpenRoom(card = RoomCard(found = RoomCardFixtures.FOUND, way = null), onClose = {}, onStep = {})
+        compose.setContent {
+            DostepnyKampusTheme {
+                val state by model.uiState.collectAsState()
+                CampusMapScreen(
+                    state = state,
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = {},
+                    mapView = map.view,
+                    room = room,
+                )
+            }
+        }
+        compose.waitUntil { model.uiState.value.mapData != null }
+
+        val sheetStart = compose.onRoot().getBoundsInRoot().right - SideSheetWidth
+        val title = compose.onNodeWithText("Sala 329").getBoundsInRoot()
+        val zoom = compose.onNode(ZoomIn).getBoundsInRoot()
+        assertTrue("karta sali z boku: $title", title.left >= sheetStart)
+        assertTrue("przyciski mapy obok karty: $zoom", zoom.right <= sheetStart)
         compose.onRoot().captureRoboImage()
     }
 

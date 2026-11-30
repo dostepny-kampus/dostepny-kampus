@@ -440,9 +440,9 @@ internal data class OpenSign(
     val plan: ShownPlan?,
     val room: OpenRoom?,
 ) {
-    /** Arkusze znaków stoją z boku mapy; karta sali zostaje na razie od dołu. */
+    /** Arkusze znaków i karta sali stoją z boku mapy. */
     val isSide: Boolean
-        get() = sheet.placement == SheetPlacement.Side && room == null
+        get() = sheet.placement == SheetPlacement.Side
 }
 
 /**
@@ -469,7 +469,10 @@ internal fun BoxScope.MapSheets(
         }
     if (room != null) {
         val sources = RoomSheetSources({ state.taps.choose(it, onBuilding) }, open.barriers, entranceActions)
-        RoomCardLayer(room, sources, modifier.onSizeChanged { open.sheet.signs.measureRoom(it.height, room.card) })
+        val measured = modifier.onSizeChanged { open.sheet.signs.measureRoom(it.height, room.card) }
+        if (open.isSide) SideEffect { open.sheet.signs.measureRoom(height = 0, card = room.card) }
+        val layer = if (open.isSide) modifier else measured
+        RoomCardLayer(room = room, sources = sources, modifier = layer, placement = placement)
         return
     }
     if (!open.sheet.isSignFull) {
