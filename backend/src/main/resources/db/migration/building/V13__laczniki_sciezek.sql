@@ -2,6 +2,9 @@
 -- Author: Vladyslav Yevkov
 -- Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
 
+CREATE INDEX accessible_paths_geography_gist ON accessible_paths USING GIST ((line::geography));
+CREATE INDEX entrances_geography_gist ON entrances USING GIST ((location::geography));
+
 CREATE VIEW accessible_path_lines AS
 WITH endpoints AS MATERIALIZED (
     SELECT path.id, endpoint.number, endpoint.point

@@ -194,8 +194,9 @@ paths:
       operationId: listAccessiblePaths
       summary: Ścieżki dostosowane kampusu
       description: >-
-        Odcinki ścieżek dostosowanych z mapy kampusu PWr do rysowania na mapie kampusu (US1.4, NFR-40). Pusta lista,
-        gdy serwer nie ma jeszcze danych ścieżek.
+        Odcinki ścieżek z mapy kampusu PWr oraz obliczone łączniki (US1.4, BR-24, NFR-40). Serwer łączy
+        jednoznaczne wolne końce do 0,25 m i dodaje dojścia do dostępnych wejść do 2 m. Łącznik nie
+        przecina wnętrza budynku. Pusta lista, gdy serwer nie ma jeszcze danych ścieżek.
       tags: [building]
       security: []
       responses:
