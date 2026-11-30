@@ -16,7 +16,7 @@ import org.springframework.transaction.support.TransactionOperations;
 /**
  * Import ścieżek PWr i odczyt odcinków wraz z łącznikami.
  *
- * <p>Wymagania: US1.4, NFR-40</p>
+ * <p>Wymagania: US1.4, BR-G6, NFR-40</p>
  *
  * @since 0.1.0
  */

@@ -8,7 +8,7 @@ package io.github.dostepnykampus.building.path;
 /**
  * Odcinek z mapy kampusu PWr lub wyznaczony przez serwer łącznik.
  *
- * <p>Wymagania: US1.4, NFR-40</p>
+ * <p>Wymagania: US1.4, BR-G6, NFR-40</p>
  *
  * @param id Identyfikator odcinka albo łącznika
  * @param line Przebieg odcinka jako GeoJSON LineString w WGS84

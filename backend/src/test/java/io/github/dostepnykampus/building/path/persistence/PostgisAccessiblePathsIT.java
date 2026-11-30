@@ -85,6 +85,13 @@ final class PostgisAccessiblePathsIT {
         );
     }
 
+    /**
+     * Scenariusz: przegladanie-mapy.feature: Serwer łączy tylko jednoznaczną przerwę między ścieżkami.
+     *
+     * <p>Wymagania: US1.4, BR-G6</p>
+     *
+     * @param context Kontekst testowy aplikacji
+     */
     @Test
     void closesOnlyUnambiguousGaps(final ApplicationContext context) {
         final JdbcClient jdbc = context.getBean(JdbcClient.class);
@@ -105,13 +112,20 @@ final class PostgisAccessiblePathsIT {
             """
         ).update();
         MatcherAssert.assertThat(
-            "Import danych powinien domknąć tylko jednoznaczną przerwę 6 mm",
+            "Odczyt ścieżek powinien domknąć tylko jednoznaczną przerwę 6 mm",
             context.getBean(AccessiblePaths.class).all().stream().map(AccessiblePath::id)
                 .filter(id -> id.startsWith("join:")).toList(),
             Matchers.contains("join:73:2:74:1")
         );
     }
 
+    /**
+     * Scenariusz: przegladanie-mapy.feature: Dojście znika, gdy wejście przestaje być dostępne.
+     *
+     * <p>Wymagania: US1.4, BR-G6, BR-24</p>
+     *
+     * @param context Kontekst testowy aplikacji
+     */
     @Test
     void usesCurrentEntranceMarkingForApproach(final ApplicationContext context) {
         final JdbcClient jdbc = context.getBean(JdbcClient.class);
