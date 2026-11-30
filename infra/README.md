@@ -13,6 +13,20 @@ docker compose -f infra/docker-compose.yml down -v
 
 Baza, magazyn i usługa logowania są gotowe, gdy `ps` pokazuje stan `healthy`. Porty są otwarte tylko na `127.0.0.1`. `down -v` usuwa kontenery razem z danymi.
 
+## Usługa mowy
+
+Profil `mowa` uruchamia Whisper na adresie `127.0.0.1:8090`. W sieci compose usługa odpowiada pod `http://mowa:8080`. Skrypt sprawdza SHA-256 modelu przed uruchomieniem serwera i zachowuje plik w wolumenie `mowa-modele`.
+
+```sh
+docker compose --env-file infra/.env -f infra/docker-compose.yml --profile mowa up -d --wait
+curl -fsS http://127.0.0.1:8090/health
+curl -fsS -F 'file=@nagranie.wav' -F 'language=pl' http://127.0.0.1:8090/inference
+```
+
+`DK_SPEECH_MODEL` wybiera model, a `DK_SPEECH_MODEL_SHA256` określa jego sumę kontrolną. Domyślny `tiny` służy do lokalnego sprawdzenia usługi. Port hosta można ustawić przez `DK_SPEECH_PORT`.
+
+Obraz [whisper.cpp](https://github.com/ggml-org/whisper.cpp) i [modele GGML](https://huggingface.co/ggerganov/whisper.cpp) są na licencji MIT. Przypięty obraz obsługuje `linux/amd64`.
+
 ## Serwer w compose
 
 Obraz serwera powstaje z `backend/Dockerfile` z pliku JAR zbudowanego wcześniej. Profil `serwer` uruchamia serwer razem z bazą, magazynem zdjęć i usługą logowania:
