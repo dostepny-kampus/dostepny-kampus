@@ -15,6 +15,7 @@ import io.github.dostepnykampus.core.map.style.basemapNameLayers
 import io.github.dostepnykampus.core.map.style.basemapShapeLayers
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.path.withPaths
@@ -31,7 +32,7 @@ import org.junit.jupiter.api.Test
 /** Ścieżki dostosowane na mapie V1: dwie warstwy linii pod budynkami, w barwach i grubościach z tokenów. */
 class AccessiblePathsStyleTest {
     private val colors = styleColors().copy(path = PathColors(edge = "#3D7C88", inside = "#EFE2C4"))
-    private val data = campusMapData(styleCatalog()).withPaths(listOf(PATH))
+    private val data = campusMapData(styleCatalog()).withPaths(PathNetwork(paths = listOf(PATH), ramps = emptyList()))
     private val style = Json.parseToJsonElement(campusMapStyle(data, data.selection(), colors)).jsonObject
 
     /** Wstęga ścieżki leży nad kształtami podkładu, pod jego nazwami, budynkami PWr i znakami. Wymagania: US1.4 */
@@ -90,11 +91,7 @@ class AccessiblePathsStyleTest {
         return values.chunked(2) { (zoom, dp) -> zoom to dp }
     }
 
-    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
-
     private fun JsonObject.array(key: String): JsonArray = getValue(key).jsonArray
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 
     private companion object {
         const val WIDTH_HEAD = 3

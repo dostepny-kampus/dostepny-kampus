@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.designsystem.MapaPlan
 import io.github.dostepnykampus.core.designsystem.ZoomStop
 import io.github.dostepnykampus.core.geo.toGeometry
 import io.github.dostepnykampus.core.geo.toPosition
+import io.github.dostepnykampus.core.map.style.byZoom
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.lineLayer
 import io.github.dostepnykampus.core.map.style.paint
@@ -203,11 +204,6 @@ internal fun planLayers(colors: PlanColors, floor: String? = null, room: String?
             ),
         )
     return listOf(ground, fill, walls) + chosen + above
-}
-
-private fun byZoom(stops: List<ZoomStop>): JsonElement {
-    val values = stops.flatMap { listOf(JsonPrimitive(it.zoom), JsonPrimitive(it.dp)) }
-    return JsonArray(listOf(JsonPrimitive("interpolate"), expression("linear"), expression("zoom")) + values)
 }
 
 private fun signOrder(): JsonElement =

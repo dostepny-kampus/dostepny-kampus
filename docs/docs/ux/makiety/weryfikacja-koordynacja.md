@@ -54,6 +54,13 @@ Czynność główna: „Weź do sprawdzenia” przy wybranym zgłoszeniu. Przyci
 | Komunikat „Ktoś inny wziął już to zgłoszenie. Wybierz inne.” nad listą | UC14 2a, BR-11 |
 | Zgłoszenia „próg” z C-13 już nie ma na liście | US10.4, BR-11 |
 
+![Makieta R1 po decyzji na R2: komunikat Zgłoszenie przyjęte. nad listą, bez sekcji Wzięte przeze mnie](../../_generated/m-r1-kolejka-weryfikacji-po-decyzji.svg)
+
+| Element | AC/BR/NFR |
+| --- | --- |
+| Komunikat „Zgłoszenie przyjęte.” albo „Zgłoszenie odrzucone.” nad listą, z fokusem | UC14, NFR-18 |
+| Zgłoszenia, o którym zdecydowano, nie ma już we „Wziętych przeze mnie” | US10.7 |
+
 ![Makieta R1 w stanie pustym: nagłówek i komunikat Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.](../../_generated/m-r1-kolejka-weryfikacji-pusty.svg)
 
 | Element | AC/BR/NFR |

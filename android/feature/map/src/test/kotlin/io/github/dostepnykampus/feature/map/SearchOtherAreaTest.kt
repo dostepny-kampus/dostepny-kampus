@@ -89,11 +89,12 @@ class SearchOtherAreaTest {
         var search by remember { mutableStateOf(BuildingSearch()) }
         DostepnyKampusTheme {
             CampusSearch(
-                catalog = catalog,
-                search = search,
+                ui =
+                    CampusMapUiState(
+                        catalog = catalog,
+                        search = search,
+                    ),
                 onSearch = { query -> search = BuildingSearch(query, searchBuildings(query, catalog.buildings)) },
-                isOnline = true,
-                syncedAt = null,
                 isList = false,
                 areas = areas,
                 onListChange = {},

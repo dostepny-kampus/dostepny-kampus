@@ -10,6 +10,7 @@
     <string name="mapa_legenda_budynek_szczegolowy">Budynek z planem pięter</string>
     <string name="mapa_legenda_budynek_podstawowy">Budynek bez planu</string>
     <string name="mapa_legenda_sciezka">Ścieżka dostosowana</string>
+    <string name="mapa_pochylnia">Pochylnia</string>
     <string name="mapa_legenda_wejscie_niedostepne">Wejście niedostępne</string>
     <string name="mapa_legenda_wejscie_bez_danych">Wejście bez danych</string>
     <string name="mapa_legenda_plan">Plan piętra</string>
@@ -60,6 +61,7 @@
     <string name="mapa_budynki">Budynki %1$s</string>
     <string name="mapa_zaznaczone_wejscie">Zaznaczone wejście: %1$s, budynek %2$s</string>
     <string name="mapa_bariera_typ">%1$s: %2$s</string>
+    <string name="mapa_bariera_z_miejscem">%1$s (%2$s)</string>
     <string name="mapa_bariera_w_budynku">%1$s, budynek %2$s</string>
     <string name="mapa_zaznaczona_bariera">Zaznaczona bariera: %1$s</string>
     <string name="mapa_zaznaczona_bariera_typ">Zaznaczona bariera: %1$s, %2$s</string>

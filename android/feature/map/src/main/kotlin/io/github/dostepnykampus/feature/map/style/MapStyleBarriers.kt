@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.style
 
 import io.github.dostepnykampus.core.map.style.BESIDE_SIGN
 import io.github.dostepnykampus.core.map.style.OVERLAP
+import io.github.dostepnykampus.core.map.style.SIGN_WORD_GAP_DP
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
 import io.github.dostepnykampus.core.map.style.property
@@ -49,7 +50,7 @@ internal const val BARRIER_WORD_ZOOM = 17
 /** Powiększenie, od którego widać „Utrudnienie” i „Tylko z pomocą”; „Blokadę” widać przy każdym. */
 internal const val MINOR_BARRIER_ZOOM = 16
 
-private const val WORD_OFFSET_DP = BARRIER_SIGN_DP / 2 + 4
+private const val WORD_OFFSET_DP = BARRIER_SIGN_DP / 2 + SIGN_WORD_GAP_DP
 private const val PINNED_BARRIER_DP = 48.0
 
 private const val ICON_OFFSET = "icon-offset"
@@ -75,7 +76,7 @@ internal class BesideEntrance(val minZoom: Double, val buildings: List<String>?,
     fun signOffset(): JsonElement = shifted(key = BARRIER_OFFSET, atAnchor = 0.0)
 
     /** Pole `icon-offset` słowa uciążliwości: obok znaku bariery tam, gdzie stoi znak. */
-    fun wordOffset(): JsonElement = shifted(key = BARRIER_WORD_OFFSET, atAnchor = WORD_OFFSET_DP.toDouble())
+    fun wordOffset(): JsonElement = shifted(key = BARRIER_WORD_OFFSET, atAnchor = WORD_OFFSET_DP)
 
     /** Przesunięcie podpisu o [gap] dp poniżej środka znaku. */
     fun captionOffset(gap: Double): JsonElement = shifted(key = BARRIER_CAPTION_OFFSET, atAnchor = 0.0, below = gap)

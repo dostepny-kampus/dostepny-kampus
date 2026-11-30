@@ -81,6 +81,7 @@ private val CAMPUS_MARGIN = 100.meters
  * @property buildingOutlines pełny kontur budynku każdego symbolu, z otworami i częściami
  * @property paths odcinki ścieżek dostosowanych, każdy jako linia z właściwością `id`; pusta kolekcja, dopóki ich
  *   nie ma
+ * @property ramps pochylnie, każda jako punkt z właściwością `id`; pusta kolekcja, dopóki ich nie ma
  */
 data class CampusMapData(
     val buildings: JsonElement,
@@ -97,6 +98,7 @@ data class CampusMapData(
     val entrancePoints: Map<String, GeoPoint> = emptyMap(),
     val buildingOutlines: Map<String, GeoArea> = emptyMap(),
     val paths: JsonElement = featureCollection(emptyList()),
+    val ramps: JsonElement = featureCollection(emptyList()),
 )
 
 /**

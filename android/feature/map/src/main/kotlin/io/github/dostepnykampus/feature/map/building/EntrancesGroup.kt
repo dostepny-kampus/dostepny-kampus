@@ -45,7 +45,8 @@ import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.barrier.EntranceBarrierLine
+import io.github.dostepnykampus.feature.map.barrier.BarrierLine
+import io.github.dostepnykampus.feature.map.barrier.ChosenBarrier
 import java.util.Locale
 
 private val NEXT_LINE_PEEK_HEIGHT = 24.dp
@@ -270,7 +271,7 @@ private fun EntranceFacts(listed: OrderedEntrance, withAssessment: Boolean, modi
             val door = stringResource(R.string.karta_szerokosc_drzwi, entrance.doorWidthCm)
             Text(text = door, color = secondary, style = MaterialTheme.typography.bodyLarge)
         }
-        listed.barrier?.let { EntranceBarrierLine(it) }
+        listed.barrier?.let { BarrierLine(ChosenBarrier(it, building = null, entrance = null)) }
         if (withAssessment) listed.entrance.assessment?.let { AssessmentLine(it) }
     }
 }

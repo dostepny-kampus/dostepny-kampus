@@ -8,11 +8,14 @@ package io.github.dostepnykampus.feature.review.queue
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
+import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -73,9 +76,61 @@ class ReviewQueueScreenTest {
 
     @Test
     fun showsTakenNotice() {
-        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), isTaken = true))
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), refusal = ClaimRefusal.TAKEN))
         compose.onNodeWithText("Ktoś inny wziął już to zgłoszenie.").assertIsDisplayed()
         compose.onNodeWithText("Wybierz inne.").assertIsDisplayed()
+    }
+
+    /** 403 przy wzięciu: komunikat o własnym zgłoszeniu nad listą, lista zostaje. Wymagania: BR-4 */
+    @Test
+    fun showsOwnSubmissionNotice() {
+        assertRefusal(
+            refusal = ClaimRefusal.OWN,
+            title = "To Twoje zgłoszenie.",
+            message = "Własne zgłoszenia sprawdza inny Weryfikator. Wybierz inne.",
+        )
+    }
+
+    /** 429 przy wzięciu: komunikat „za chwilę” nad listą, lista zostaje. Wymagania: NFR-34 */
+    @Test
+    fun showsTryLaterNotice() {
+        assertRefusal(
+            refusal = ClaimRefusal.TRY_LATER,
+            title = "Nie udało się wziąć zgłoszenia.",
+            message = "Serwer ma teraz dużo zapytań. Spróbuj ponownie za chwilę.",
+        )
+    }
+
+    private fun assertRefusal(refusal: ClaimRefusal, title: String, message: String) {
+        show(refused(refusal))
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithText(message).assertIsDisplayed()
+        compose.onNodeWithText("Weź do sprawdzenia").assertIsDisplayed()
+    }
+
+    private fun refused(refusal: ClaimRefusal): ReviewQueueUiState =
+        ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), refusal = refusal)
+
+    /**
+     * Wiersz: R1 po przyjęciu albo odrzuceniu zgłoszenia na R2, nad listą komunikat z fokusem, więc TalkBack czyta go
+     * od razu.
+     *
+     * Wymagania: UC14, NFR-18
+     */
+    @Test
+    fun focusesDecisionMessage() {
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList()), decided = ReviewDecision.ACCEPTED)
+        compose.onNode(hasText("Zgłoszenie przyjęte.") and isFocused()).assertIsDisplayed()
+        val message = compose.onNodeWithText("Zgłoszenie przyjęte.").getUnclippedBoundsInRoot()
+        val heading = compose.onNodeWithText("Do sprawdzenia").getUnclippedBoundsInRoot()
+        assertTrue("komunikat nad listą", message.bottom <= heading.top)
+    }
+
+    /** Wiersz: R1 po odrzuceniu na R2. Wymagania: UC14 */
+    @Test
+    fun showsRejection() {
+        show(ReviewQueueUiState.Ready(waiting = emptyList(), mine = emptyList()), decided = ReviewDecision.REJECTED)
+        compose.onNodeWithText("Zgłoszenie odrzucone.").assertIsDisplayed()
     }
 
     @Test
@@ -99,7 +154,7 @@ class ReviewQueueScreenTest {
         assertEquals("powrót bez uprawnień", 1, backs)
     }
 
-    private fun show(state: ReviewQueueUiState, onBack: () -> Unit = {}) {
+    private fun show(state: ReviewQueueUiState, onBack: () -> Unit = {}, decided: ReviewDecision? = null) {
         compose.setContent {
             DostepnyKampusTheme {
                 ReviewQueueContent(
@@ -108,6 +163,7 @@ class ReviewQueueScreenTest {
                     onOpen = { opened += it },
                     onClaim = { claimed += it },
                     onRetry = { retries++ },
+                    decided = decided,
                 )
             }
         }

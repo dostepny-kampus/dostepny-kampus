@@ -129,6 +129,21 @@ final class PublicRateLimitHttpIT {
     }
 
     @Test
+    void countsBuildingPlanInReadPool(final WebApplicationContext context) throws Exception {
+        for (int idx = 0; idx < 100; idx += 1) {
+            PublicRateLimitHttpIT.get(context, "198.51.100.21", "", "/buildings/G-999/plan");
+        }
+        MatcherAssert.assertThat(
+            "Odczyt planu budynku nie liczy się w puli odczytów danych publicznych",
+            "%d %d".formatted(
+                PublicRateLimitHttpIT.get(context, "198.51.100.21", "").getStatus(),
+                PublicRateLimitHttpIT.get(context, "198.51.100.21", "", "/me").getStatus()
+            ),
+            Matchers.equalTo("429 401")
+        );
+    }
+
+    @Test
     void sharesPoolWithinNetworkPrefix(final WebApplicationContext context) throws Exception {
         final List<Integer> statuses = new ArrayList<>(60);
         for (int idx = 0; idx < 60; idx += 1) {

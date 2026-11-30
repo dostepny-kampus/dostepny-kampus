@@ -11,7 +11,9 @@ import kotlinx.serialization.Serializable
 /**
  * R1 Kolejka weryfikacji, bez paska nawigacji; wejście z L2 „Konto i praca” tylko dla Weryfikatora.
  *
- * Wymagania: US10.4
+ * Wymagania: US10.4, UC14, NFR-18
+ *
+ * @property decided werdykt zapisany właśnie na R2; `null` przy wejściu z L2
  */
 @Serializable
-data object ReviewQueueRoute : NavKey
+data class ReviewQueueRoute(val decided: ReviewDecision? = null) : NavKey

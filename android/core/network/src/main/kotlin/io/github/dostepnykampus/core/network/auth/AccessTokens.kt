@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.network.auth
@@ -53,7 +53,8 @@ public class AccessTokens
             current.value = null
         }
 
-        internal fun reject() {
+        /** Zgłasza odmowę 401 serwera aplikacji do [rejections]. */
+        public fun reject() {
             rejected.tryEmit(Unit)
         }
 

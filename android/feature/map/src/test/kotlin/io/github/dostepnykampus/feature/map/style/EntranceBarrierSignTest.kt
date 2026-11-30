@@ -231,8 +231,6 @@ class EntranceBarrierSignTest {
             entranceId = entrance,
         )
 
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
-
     private fun JsonObject.offset(): List<Int>? =
         get(BARRIER_OFFSET)?.run { jsonArray.map { it.jsonPrimitive.double.roundToInt() } }
 

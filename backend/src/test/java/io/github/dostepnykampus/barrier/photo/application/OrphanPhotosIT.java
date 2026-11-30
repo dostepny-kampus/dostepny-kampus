@@ -121,6 +121,31 @@ final class OrphanPhotosIT {
     }
 
     @Test
+    void sweepsPhotosLeftByFailedCleanup(final ApplicationContext context) {
+        final PhotoStore store = context.getBean(PhotoStore.class);
+        final UUID gone = UUID.randomUUID();
+        final UUID live = UUID.randomUUID();
+        final UUID kept = UUID.randomUUID();
+        store.put(gone, UUID.randomUUID(), new byte[] {1});
+        OrphanPhotosIT.create(context, live, kept);
+        store.put(live, kept, new byte[] {2});
+        store.put(live, UUID.randomUUID(), new byte[] {3});
+        context.getBean(OrphanPhotos.class).sweep();
+        Assertions.assertAll(
+            () -> MatcherAssert.assertThat(
+                "Zdjęcia zgłoszenia spoza bazy zostały po uzgodnieniu magazynu",
+                store.stored(gone),
+                Matchers.empty()
+            ),
+            () -> MatcherAssert.assertThat(
+                "Uzgodnienie magazynu zmieniło zdjęcia istniejącego zgłoszenia",
+                OrphanPhotosIT.left(context, live),
+                Matchers.contains(kept)
+            )
+        );
+    }
+
+    @Test
     void keepsGoingWhenStoreFails(final ApplicationContext context) {
         final OrphanPhotos photos = new OrphanPhotos(
             context.getBean(SubmissionFinder.class),

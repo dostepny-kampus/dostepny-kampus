@@ -14,6 +14,7 @@ import io.github.dostepnykampus.core.map.style.BasemapColors
 import io.github.dostepnykampus.core.map.style.OVERLAP
 import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
 import io.github.dostepnykampus.core.map.style.PathColors
+import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
 import io.github.dostepnykampus.core.map.style.basemapNameLayers
 import io.github.dostepnykampus.core.map.style.basemapShapeLayers
 import io.github.dostepnykampus.core.map.style.basemapSource
@@ -22,6 +23,7 @@ import io.github.dostepnykampus.core.map.style.geoJsonSource
 import io.github.dostepnykampus.core.map.style.paint
 import io.github.dostepnykampus.core.map.style.pathLayers
 import io.github.dostepnykampus.core.map.style.property
+import io.github.dostepnykampus.core.map.style.rampLayers
 import io.github.dostepnykampus.core.map.style.styleLayer
 import io.github.dostepnykampus.core.map.style.symbolLayer
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -131,8 +133,8 @@ data class Basemap(val minZoom: Double = 0.0)
  * Styl mapy V1 (ADR-0005, ADR-0014) jako tekst JSON: kontury i podpisy ze źródła w aplikacji zawsze, podkład
  * wektorowy w kolorach tokenów tylko online i od powiększenia [basemap]. Zaznaczony budynek [MapSelection.building]
  * ma grubszy obrys i jako jedyny znaki wejść; wejście [MapSelection.entrance] ma pinezkę z podpisem, a bariery mają
- * znak uciążliwości. Warstwy zaznaczenia są w stylu zawsze, więc style dla różnych zaznaczeń różnią się tylko polami
- * [SelectionLook] z [selectionLook].
+ * znak uciążliwości. Pochylnie mają znak nad ścieżkami, a pod znakami wejść i barier. Warstwy zaznaczenia są
+ * w stylu zawsze, więc style dla różnych zaznaczeń różnią się tylko polami [SelectionLook] z [selectionLook].
  *
  * Wymagania: NFR-10, NFR-39, US1.1, US1.4, US2.8, US2.1, NFR-21, US3.3, NFR-16, US1.3
  */
@@ -175,6 +177,7 @@ private fun sources(data: CampusMapData, look: SelectionLook, plan: JsonElement)
         put(key = ENTRANCES_SOURCE, element = geoJsonSource(data.entrances))
         put(key = BARRIERS_SOURCE, element = geoJsonSource(data.barriers))
         put(key = PATHS_SOURCE, element = geoJsonSource(data.paths))
+        put(key = RAMPS_SOURCE, element = geoJsonSource(data.ramps))
         put(key = CHOSEN_SOURCE, element = geoJsonSource(look.chosenPoint.data))
         put(key = PLAN_SOURCE, element = geoJsonSource(plan))
         put(key = ROOM_STEPS_SOURCE, element = geoJsonSource(look.roomSteps))
@@ -205,6 +208,7 @@ private fun layers(look: SelectionLook, colors: MapStyleColors, basemap: Basemap
         planLayers(colors = colors.plan, floor = look.planFloor, room = look.planRoom).forEach { add(it) }
         add(selectedLayer(look.selectedFilter, colors))
         add(selectedPlanLayer(look.selectedPlanFilter, colors))
+        rampLayers().forEach(::add)
         add(marksLayer(look.entrancesFilter, look.entrancesMinZoom))
         barrierLayers(
             filter = look.barriersFilter,

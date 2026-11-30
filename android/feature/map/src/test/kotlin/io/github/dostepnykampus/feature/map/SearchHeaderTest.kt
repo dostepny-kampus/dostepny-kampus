@@ -124,11 +124,12 @@ class SearchHeaderTest {
         compose.setContent {
             DostepnyKampusTheme {
                 CampusSearch(
-                    catalog = BuildingCatalog(emptyList(), entrances = emptyList(), attribution = ""),
-                    search = BuildingSearch(),
+                    ui =
+                        CampusMapUiState(
+                            catalog = BuildingCatalog(emptyList(), entrances = emptyList(), attribution = ""),
+                            search = BuildingSearch(),
+                        ),
                     onSearch = {},
-                    isOnline = true,
-                    syncedAt = null,
                     isList = isList,
                     areas = AreaOrder(emptyList()),
                     onListChange = {},

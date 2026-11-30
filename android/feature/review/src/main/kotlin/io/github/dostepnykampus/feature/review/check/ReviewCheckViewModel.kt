@@ -41,6 +41,12 @@ enum class CheckNotice {
 
     /** Decyzja wymaga internetu, a zgłoszenie czeka w „Wziętych przeze mnie”. */
     OFFLINE,
+
+    /** Serwer odmówił decyzji (403), bo zgłoszenie sprawdza inny Weryfikator. Wymagania: BR-11 */
+    TAKEN_BY_OTHER,
+
+    /** Serwer nie przyjął decyzji (400), bo łamie regułę zgłoszenia. Wymagania: BR-14 */
+    DECISION_REFUSED,
 }
 
 /** Stan ekranu R2. Wymagania: US10.1, US10.8, NFR-50 */
@@ -187,11 +193,15 @@ class ReviewCheckViewModel
                     when (val reply = reviews.decide(submissionId, decision)) {
                         is ServerReply.Ok -> decided(reply.value, shown, onDone)
                         ServerReply.Offline -> current.value = shown.copy(notice = CheckNotice.OFFLINE)
-                        ServerReply.Missing, is ServerReply.Fault -> current.value = reply.checkFailure()
+                        is ServerReply.Fault -> current.value = refusedDecision(reply, shown)
+                        ServerReply.Missing -> current.value = reply.checkFailure()
                     }
                 }
             }
         }
+
+        private fun refusedDecision(reply: ServerReply.Fault, shown: CheckUiState.Ready): CheckUiState =
+            decisionNoticeOf(reply.code)?.let { shown.copy(notice = it) } ?: reply.checkFailure()
 
         private suspend fun decided(outcome: ReviewOutcome, shown: CheckUiState.Ready, onDone: () -> Unit) {
             when (outcome) {

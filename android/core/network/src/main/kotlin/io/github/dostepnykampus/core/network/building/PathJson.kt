@@ -8,20 +8,27 @@ package io.github.dostepnykampus.core.network.building
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
 import io.github.dostepnykampus.core.model.path.AccessiblePathList
+import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import io.github.dostepnykampus.core.network.decodeContract
 import kotlinx.serialization.json.Json
 import io.github.dostepnykampus.core.network.json.AccessiblePathList as AccessiblePathListJson
 import io.github.dostepnykampus.core.network.json.GeoLineString as GeoLineStringJson
 
 /**
- * Odcinki ścieżek dostosowanych z [body] (`AccessiblePathList`). Linia, która nie jest `LineString`
- * z co najmniej dwoma punktami, to zła treść jak w [decodeBuildingList]. Wymagania: US1.4
+ * Odcinki ścieżek dostosowanych i pochylnie z [body] (`AccessiblePathList`). Linia, która nie jest `LineString`
+ * z co najmniej dwoma punktami, i punkt pochylni, który nie jest `Point`, to zła treść jak w [decodeBuildingList].
+ * Wymagania: US1.4
  */
 internal fun Json.decodeAccessiblePaths(body: String): AccessiblePathList {
     val list = decodeContract(AccessiblePathListJson.serializer(), body)
     return AccessiblePathList(
         source = list.source.value,
-        paths = list.paths.map { AccessiblePath(id = it.id, line = it.line.toModel()) },
+        network =
+            PathNetwork(
+                paths = list.paths.map { AccessiblePath(id = it.id, line = it.line.toModel()) },
+                ramps = list.ramps.map { Ramp(id = it.id, location = it.point.toModel()) },
+            ),
     )
 }
 

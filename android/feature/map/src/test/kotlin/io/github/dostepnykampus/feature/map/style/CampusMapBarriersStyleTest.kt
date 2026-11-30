@@ -177,10 +177,6 @@ class CampusMapBarriersStyleTest {
         val source = obj("sources").obj(BARRIERS_SOURCE)
         return source.obj("data").getValue("features").jsonArray
     }
-
-    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 }
 
 private const val MAPLIBRE_DEFAULT_ICON_PADDING_DP = 2.0

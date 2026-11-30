@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.core.map.style
 
+import io.github.dostepnykampus.core.designsystem.ZoomStop
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -12,6 +13,9 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+/** Odstęp w dp między krawędzią znaku na mapie a słowem obok niego. Wymagania: NFR-21 */
+public const val SIGN_WORD_GAP_DP: Double = 4.0
 
 /** Układ znaku, który rysuje się także wtedy, gdy nachodzi na inny znak. */
 public val OVERLAP: Pair<String, JsonElement> = "icon-allow-overlap" to JsonPrimitive(true)
@@ -71,6 +75,14 @@ public fun expression(name: String, vararg arguments: JsonElement): JsonArray =
 
 /** Wyrażenie, które czyta właściwość [name] obiektu ze źródła. */
 public fun property(name: String): JsonArray = expression("get", JsonPrimitive(name))
+
+/** Wartość rosnąca liniowo z powiększeniem między progami [stops]: wartość progu to jego pole `dp`. */
+public fun byZoom(stops: List<ZoomStop>): JsonArray =
+    JsonArray(listOf(JsonPrimitive("interpolate"), expression("linear"), expression("zoom")) + zoomStops(stops))
+
+/** Progi [stops] jako na przemian powiększenie i wartość `dp`, w kolejności progów. */
+internal fun zoomStops(stops: List<ZoomStop>): List<JsonElement> =
+    stops.flatMap { listOf(JsonPrimitive(it.zoom), JsonPrimitive(it.dp)) }
 
 /** Tablica liczb [values], np. współrzędne albo przesunięcie. */
 public fun numbers(vararg values: Double): JsonArray = JsonArray(values.map { JsonPrimitive(it) })

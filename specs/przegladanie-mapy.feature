@@ -320,7 +320,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | 16           | znaku wejścia nie widać    | w punkcie wejścia                                             |
       | 18           | znak wejścia jest widoczny | tuż obok znaku wejścia, na zewnątrz ściany, i oba się stykają |
 
-  # @do-zrobienia #3494: pochylni nie ma jeszcze na mapie; legendę sprawdza test częściowy.
+  # @do-zrobienia #4575: brak pełnego testu na emulatorze; pochylnie, ścieżki i legendę sprawdzają testy częściowe.
   @US1.4 @aplikacja @do-zrobienia
   Scenariusz: Mapa pokazuje wejścia i ścieżki, a legenda objaśnia znaki słowem
     Zakładając, że Gość niezalogowany ma otwartą mapę kampusu przy budynku A-1

@@ -221,8 +221,6 @@ class CampusMapSelectionStyleTest {
 
     private fun JsonObject.paint(key: String): String = getValue("paint").jsonObject.getValue(key).toString()
 
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
-
     private fun JsonObject.entrances(): List<JsonObject> {
         val sources = getValue("sources").jsonObject
         val data = sources.getValue(ENTRANCES_LAYER).jsonObject.getValue("data")

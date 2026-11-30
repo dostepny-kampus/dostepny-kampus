@@ -18,6 +18,7 @@ import androidx.core.graphics.createBitmap
 import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.core.model.submission.Severity
+import io.github.dostepnykampus.feature.map.R
 import kotlin.math.ceil
 
 private const val LABEL_HALO_PER_TEXT = 0.25f
@@ -51,25 +52,28 @@ private fun textImage(label: String, text: Color, halo: Color, size: Float): Bit
 
 /**
  * Wygląd obrazów mapy w barwach [colors], gęstości ekranu [density] i wysokości podpisu [labelSize] w pikselach,
- * ze słowami uciążliwości w języku ekranu; nowy tylko po zmianie któregoś z nich.
+ * ze słowami uciążliwości i słowem pochylni w języku ekranu; nowy tylko po zmianie któregoś z nich.
  */
 @Composable
 internal fun rememberMapImages(colors: MapColors, density: Float, labelSize: Float): MapImages {
     val words = Severity.entries.map { stringResource(it.nameRes()) }
-    return remember(colors, density, labelSize, words) {
-        MapImages(colors = colors, density = density, labelSize = labelSize, words = words)
+    val rampWord = stringResource(R.string.mapa_pochylnia)
+    return remember(colors, density, labelSize, words, rampWord) {
+        MapImages(colors = colors, density = density, labelSize = labelSize, words = words, rampWord = rampWord)
     }
 }
 
 /**
- * Wygląd obrazów mapy: barwy [colors], gęstość ekranu [density], wysokość podpisu [labelSize] w pikselach i słowa
- * uciążliwości [words] w kolejności [Severity]; bez słów bariery mają same znaki.
+ * Wygląd obrazów mapy: barwy [colors], gęstość ekranu [density], wysokość podpisu [labelSize] w pikselach, słowa
+ * uciążliwości [words] w kolejności [Severity] i słowo pochylni [rampWord]; bez słów bariery i pochylnie mają same
+ * znaki.
  */
 internal data class MapImages(
     val colors: MapColors,
     val density: Float,
     val labelSize: Float,
     val words: List<String> = emptyList(),
+    val rampWord: String? = null,
 )
 
 private const val ROOM_STEP_SIZE_DP = 32f

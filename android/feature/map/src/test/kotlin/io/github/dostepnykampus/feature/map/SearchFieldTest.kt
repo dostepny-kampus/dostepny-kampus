@@ -179,13 +179,14 @@ class SearchFieldTest {
         var search by remember { mutableStateOf(BuildingSearch()) }
         DostepnyKampusTheme {
             CampusSearch(
-                catalog = catalog,
-                search = completed ?: search,
+                ui =
+                    CampusMapUiState(
+                        catalog = catalog,
+                        search = completed ?: search,
+                    ),
                 onSearch = { query ->
                     if (completed == null) search = BuildingSearch(query, searchBuildings(query, catalog.buildings))
                 },
-                isOnline = true,
-                syncedAt = null,
                 isList = false,
                 areas = AreaOrder(emptyList()),
                 onListChange = {},

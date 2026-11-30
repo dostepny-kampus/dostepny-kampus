@@ -41,6 +41,9 @@ import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.barrier.ListedBarrierLines
+import io.github.dostepnykampus.feature.map.barrier.ListedBarriers
+import io.github.dostepnykampus.feature.map.barrier.listedBarriersText
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
 import io.github.dostepnykampus.feature.map.overlay.MapSheet
 import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
@@ -87,7 +90,8 @@ private fun SheetHeader(onClose: () -> Unit) {
 /**
  * Karta budynku [building] pod polem symbolu i na liście budynków:
  * symbol na plakietce, nazwa z danych, a gdy nazwa jest, pod nią „Budynek C-3”; bez nazwy samo „Budynek C-3”.
- * Cała karta to jeden cel dotyku, a TalkBack czyta „nazwa, Budynek C-3” i czynność „otwiera opis budynku”. Wynik
+ * Na liście budynków pod nimi stoją bariery budynku z [ListedBarrierLines]. Cała karta to jeden cel dotyku, a TalkBack
+ * czyta „nazwa, Budynek C-3”, potem bariery i czynność „otwiera opis budynku”. Wynik
  * wyszukiwania z innego terenu niż pokazany na mapie ma pod spodem dopisek „Wittigowo · inny teren”, a TalkBack
  * dodaje „teren Wittigowo, inny teren”.
  *
@@ -95,13 +99,20 @@ private fun SheetHeader(onClose: () -> Unit) {
  *
  * @param building budynek z katalogu: symbol i nazwa z danych, gdy jest
  * @param otherArea nazwa terenu budynku, gdy to inny teren niż pokazany na mapie
+ * @param barriers bariery budynku; `null`, gdy karta nie mówi nic o barierach
  * @param onClick otwiera V2 tego budynku
  */
 @Composable
-internal fun BuildingChoice(building: Building, otherArea: String? = null, onClick: () -> Unit) {
+internal fun BuildingChoice(
+    building: Building,
+    otherArea: String? = null,
+    barriers: ListedBarriers? = null,
+    onClick: () -> Unit,
+) {
     val spokenArea = otherArea?.let { stringResource(R.string.mapa_teren_inny_opis, it) }
     val generic = stringResource(R.string.mapa_budynek, building.symbol)
-    val spoken = listOfNotNull(building.name, generic, spokenArea).joinToString(separator = ", ")
+    val spokenBarriers = barriers?.let { listedBarriersText(it) }
+    val spoken = listOfNotNull(building.name, generic, spokenArea, spokenBarriers).joinToString(separator = ", ")
     ResultCard(
         symbol = building.symbol,
         description = spoken,
@@ -118,6 +129,7 @@ internal fun BuildingChoice(building: Building, otherArea: String? = null, onCli
             Text(text = generic, style = MaterialTheme.typography.bodyLarge, color = color)
         }
         otherArea?.let { OtherAreaNote(it) }
+        barriers?.let { ListedBarrierLines(it) }
     }
 }
 
@@ -159,7 +171,7 @@ internal fun ResultCard(
         Row(
             modifier = Modifier.heightIn(min = CeleDotyku.minimum).padding(Odstepy.m),
             horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             SymbolBadge(symbol)
             Column(content = content)

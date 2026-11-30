@@ -18,11 +18,19 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.geo.building.searchBuildings
 import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
+import io.github.dostepnykampus.core.model.building.Entrance
+import io.github.dostepnykampus.core.model.building.EntranceMarking
+import io.github.dostepnykampus.core.model.submission.BarrierType
+import io.github.dostepnykampus.core.model.submission.Severity
+import io.github.dostepnykampus.core.model.submission.SubmissionFloor
 import io.github.dostepnykampus.feature.map.area.AreaOrder
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.campus.MapArea
 import io.github.dostepnykampus.feature.map.unitSquareBuilding
 import org.junit.Assert.assertEquals
@@ -50,7 +58,7 @@ class BuildingListTest {
     private val catalog =
         BuildingCatalog(
             buildings = listOf("A-1", "T-15", "C-13", "T-16").map(::unitSquareBuilding),
-            entrances = emptyList(),
+            entrances = listOf(CESARSKIE),
             attribution = "",
         )
     private val areas =
@@ -125,14 +133,46 @@ class BuildingListTest {
         assertEquals(listOf("A-1"), chosen)
     }
 
+    /**
+     * Wiersz: V1, karta budynku na liście pokazuje bariery: uciążliwość, typ i miejsce w budynku; TalkBack czyta je
+     * po nazwie.
+     *
+     * Wymagania: US2.5, NFR-19, NFR-18
+     */
+    @Test
+    fun describesBarriersOnCard() {
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
+        val barrier = "Blokada: schody przy wejściu (Cesarskie, parter)"
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek A-1, $barrier").assertExists()
+    }
+
+    /** Wiersz: V1, budynek bez zgłoszeń przyjętych ma na liście „Brak zgłoszonych barier”. Wymagania: US2.5, US2.4 */
+    @Test
+    fun saysNoReportedBarriers() {
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13, Brak zgłoszonych barier").assertExists()
+    }
+
+    /**
+     * Wiersz: V1, bez danych o barierach karta na liście nie mówi nic o barierach.
+     * Scenariusz: przegladanie-mapy.feature: Bez danych o barierach lista i karta budynku nic o barierach nie mówią
+     *
+     * Wymagania: US2.7, NFR-10
+     */
+    @Test
+    fun saysNothingWithoutBarrierData() {
+        compose.setContent { List(query = "", barriers = null) }
+        compose.onNodeWithContentDescription("Budynek testowy, Budynek C-13").assertExists()
+    }
+
     @Test
     fun matchesLightThemeMockup() {
-        compose.setContent { List(query = "") }
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         compose.onRoot().captureRoboImage()
     }
 
     @Composable
-    private fun List(query: String) {
+    private fun List(query: String, barriers: KnownBarriers? = null) {
         DostepnyKampusTheme {
             BuildingList(
                 catalog = catalog,
@@ -140,10 +180,35 @@ class BuildingListTest {
                 search = BuildingSearch(query, searchBuildings(query, catalog.buildings)),
                 areas = areas,
                 onBuildingClick = { chosen += it },
+                barriers = barriers,
             )
         }
     }
 
     private fun area(name: String, vararg symbols: String) =
         MapArea(name, symbols.toList(), CampusBounds(west = 0.0, south = 0.0, east = 1.0, north = 1.0))
+
+    private companion object {
+        val CESARSKIE =
+            Entrance(
+                id = "a1-cesarskie",
+                buildingSymbol = "A-1",
+                name = "Cesarskie",
+                isMain = true,
+                type = null,
+                location = GeoPoint(longitude = 0.5, latitude = 0.5),
+                marking = EntranceMarking.ACCESSIBLE,
+            )
+        val STAIRS =
+            AcceptedBarrier(
+                id = "z1",
+                location = GeoPoint(longitude = 0.5, latitude = 0.5),
+                severity = Severity.BLOCKING,
+                type = BarrierType.STAIRS_AT_ENTRANCE,
+                buildingSymbol = "A-1",
+                verifiedAt = null,
+                entranceId = "a1-cesarskie",
+                floor = SubmissionFloor(number = 0),
+            )
+    }
 }

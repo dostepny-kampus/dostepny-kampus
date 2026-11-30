@@ -72,19 +72,15 @@ import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
-import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.AreaOrder
 import io.github.dostepnykampus.feature.map.building.BuildingList
-import io.github.dostepnykampus.feature.map.building.BuildingSearch
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.SearchResults
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
 import kotlinx.coroutines.flow.drop
-import java.time.Instant
 
 private val ListIcon =
     pathIcon("M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z")
@@ -98,19 +94,16 @@ private val ClearIcon =
  *
  * Wymagania: NFR-19, US1.1, UC1, NFR-21, NFR-20, NFR-53, NFR-18, US2.5, NFR-11, US1.8, NFR-15
  *
- * @param catalog katalog budynków; `null`, dopóki się wczytuje
- * @param search wynik wyszukiwania z modelu widoku; ekran pokazuje go tylko dla zapytania z pola
+ * @param ui katalog budynków, wynik wyszukiwania z modelu widoku (pokazany tylko dla zapytania z pola), stan
+ *   internetu i chwila pobrania danych do [OfflineLine] oraz bariery do kart listy budynków
  * @param onSearch nowe zapytanie z pola, do policzenia w modelu widoku
- * @param isOnline czy jest internet; bez niego pod polem stoi [OfflineLine]
- * @param syncedAt chwila pobrania najstarszych danych z serwera do daty w [OfflineLine]
  * @param isList czy widok to lista; wtedy pod górą jest lista budynków
  * @param areas tereny w kolejności nagłówków listy budynków
  * @param onListChange wybór widoku w wierszu tytułu albo przejście do listy z karty „brak wyniku”
  * @param onBuildingClick symbol wybranego wyniku albo budynku z listy; ekran otwiera V2 i zaznacza budynek. Wybór
  *   zdejmuje fokus z pola, chowa klawiaturę ekranową i wyniki, a tekst w polu zostaje; utrata fokusu z innego powodu
  *   też chowa wyniki. Wyniki wracają po dotknięciu pola albo zmianie tekstu. Pierwsze „Wstecz” zamyka V2
- * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym, a lista
- *   budynków w kolumnie czytania
+ * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym
  * @param onRoomClick wybrany wynik sali; wybór chowa wyniki i klawiaturę jak wybór budynku
  * @param onBarHeight wysokość w pikselach wiersza tytułu, pola i wiersza bez internetu, bez wyników: tę część mapy
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
@@ -118,11 +111,8 @@ private val ClearIcon =
  */
 @Composable
 internal fun CampusSearch(
-    catalog: BuildingCatalog?,
-    search: BuildingSearch,
+    ui: CampusMapUiState,
     onSearch: (String) -> Unit,
-    isOnline: Boolean,
-    syncedAt: Instant?,
     isList: Boolean,
     areas: AreaOrder,
     onListChange: (Boolean) -> Unit,
@@ -159,10 +149,10 @@ internal fun CampusSearch(
                 isList = isList,
                 onListChange = onListChange,
             )
-            if (!isOnline) OfflineLine(syncedAt)
+            if (!ui.isOnline) OfflineLine(ui.syncedAt)
         }
         SearchResults(
-            search = search,
+            search = ui.search,
             query = query,
             isList = isList,
             isHidden = isHidden,
@@ -174,12 +164,13 @@ internal fun CampusSearch(
         )
         if (isList) {
             BuildingList(
-                catalog = catalog,
+                catalog = ui.catalog,
                 query = query,
                 areas = areas,
-                search = search,
+                search = ui.search,
                 onBuildingClick = choose,
-                modifier = Modifier.weight(1f).readableWidth().releasesSearchOnBlankTap(searchFocus),
+                modifier = Modifier.weight(1f).releasesSearchOnBlankTap(searchFocus),
+                barriers = ui.knownBarriers,
             )
         }
     }

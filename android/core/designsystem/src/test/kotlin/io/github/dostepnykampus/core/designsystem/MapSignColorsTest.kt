@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
+import io.github.dostepnykampus.core.designsystem.marking.mapRampSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapSeverityImage
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.room.RoomCategory
@@ -21,10 +22,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Barwy znaków wejść, barier i planu na mapie z tokenów `mapa.kolory` w obu motywach: wnętrze kształtu, symbol
+ * Barwy znaków wejść, barier, planu i pochylni na mapie z tokenów `mapa.kolory` w obu motywach: wnętrze, symbol
  * w nim, kontur `tusz` i obwódka `papier`. Punkty leżą na siatce znaku 24 × 24.
  *
- * Wymagania: NFR-21, NFR-16, US1.3, US2.1, US16.1
+ * Wymagania: NFR-21, NFR-16, US1.3, US2.1, US16.1, US1.4
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,6 +65,17 @@ class MapSignColorsTest {
                 val expected = planTones(category, colors) + listOf(colors.tusz, colors.papier)
                 assertEquals("$theme $category: wnętrze, symbol, kontur, obwódka", expected.map { it.toArgb() }, seen)
             }
+        }
+    }
+
+    /** Znak pochylni: kwadrat `tusz`, klin `papier`, kontur `tusz` i obwódka `papier` znaków planu. Wymagania: US1.4 */
+    @Test
+    fun colorsRampSignFromTokens() {
+        themes.forEach { (theme, colors) ->
+            val image = mapRampSignImage(sizePx = SIZE, colors = colors)
+            val seen = RAMP_POINTS.map { (x, y) -> image.pixelOnSignGrid(x, y) }
+            val expected = listOf(colors.tusz, colors.papier, colors.tusz, colors.papier)
+            assertEquals("$theme pochylnia: wnętrze, klin, kontur, obwódka", expected.map { it.toArgb() }, seen)
         }
     }
 
@@ -125,5 +137,8 @@ class MapSignColorsTest {
                 RoomCategory.ACCESSIBLE_TOILET to listOf(4f to 12f, 10.5f to 6.1f, 12f to 1f, 12f to -0.4f),
                 RoomCategory.STAIRCASE to listOf(4f to 12f, 7.2f to 17.9f, 12f to 1f, 12f to -0.4f),
             )
+
+        /** Punkty wnętrza, klina, konturu i obwódki znaku pochylni. */
+        val RAMP_POINTS = listOf(4f to 12f, 15.7f to 15.7f, 12f to 1f, 12f to -0.4f)
     }
 }

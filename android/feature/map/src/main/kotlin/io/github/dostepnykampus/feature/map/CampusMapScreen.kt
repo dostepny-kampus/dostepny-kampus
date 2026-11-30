@@ -237,11 +237,8 @@ fun CampusMapScreen(
         if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isFullOverMap)) {
             states.SaveableStateProvider(TOP_STATE) {
                 CampusSearch(
-                    catalog = state.catalog,
-                    search = state.search,
+                    ui = state,
                     onSearch = onSearch,
-                    isOnline = state.isOnline,
-                    syncedAt = state.syncedAt,
                     isList = isList,
                     areas = areas.order,
                     onListChange = onListChange,

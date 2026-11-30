@@ -6,28 +6,28 @@
 package io.github.dostepnykampus.feature.map.path
 
 import io.github.dostepnykampus.core.geo.toPosition
-import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.featureCollection
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.LineString
+import org.maplibre.spatialk.geojson.Point
 
-/** Właściwość linii ścieżki z identyfikatorem odcinka z danych PWr. */
+/** Właściwość linii ścieżki i punktu pochylni z identyfikatorem z danych PWr. */
 const val PATH_ID = "id"
 
 /**
- * Dane mapy z odcinkami ścieżek dostosowanych [paths] jako liniami GeoJSON z właściwością [PATH_ID] zamiast
- * poprzednich ścieżek.
+ * Dane mapy z siecią [network] zamiast poprzedniej: odcinki ścieżek dostosowanych jako linie GeoJSON i pochylnie
+ * jako punkty GeoJSON, każde z właściwością [PATH_ID].
  *
  * Wymagania: US1.4
  */
-fun CampusMapData.withPaths(paths: List<AccessiblePath>): CampusMapData {
-    val features =
-        paths.map { path ->
-            val properties = buildJsonObject { put(key = PATH_ID, value = path.id) }
-            Feature(LineString(path.line.map { it.toPosition() }), properties)
-        }
-    return copy(paths = featureCollection(features))
+fun CampusMapData.withPaths(network: PathNetwork): CampusMapData {
+    val paths = network.paths.map { Feature(LineString(it.line.map { point -> point.toPosition() }), idOf(it.id)) }
+    val ramps = network.ramps.map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
+    return copy(paths = featureCollection(paths), ramps = featureCollection(ramps))
 }
+
+private fun idOf(id: String) = buildJsonObject { put(key = PATH_ID, value = id) }
