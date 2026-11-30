@@ -56,6 +56,14 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | --- | --- | --- |
 | [![Mapa przy C-15 i C-6: na trzech odcinkach ścieżki dostosowanej, w połowie każdego, jasny kwadratowy znak z czarnym wykrzyknikiem. Dwa z nich leżą na znakach pochylni, pod znakami wejść i barier](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp) | [![Te same znaki Uwaga na ścieżce w motywie ciemnym](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp) | [![Te same znaki Uwaga na ścieżce przy czcionce 200%; znaki mapy mają ten sam rozmiar](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp) |
 
+### V1: arkusz uwagi na ścieżce {#v1-arkusz-uwagi-na-sciezce}
+
+`m-v1-mapa-uwaga-arkusz` · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US1.4, NFR-40, NFR-53
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Przy C-15 pinezka wskazuje znak z wykrzyknikiem na ścieżce, pod nią podpis Uwaga na ścieżce. Arkusz na dole: nagłówek Uwaga na ścieżce z przyciskiem Zamknij, zdanie Na ścieżkę wystaje krzak. i niżej Źródło: Politechnika Wrocławska](obrazy/m-v1-mapa-uwaga-arkusz-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-arkusz-jasny.webp) | [![Ten sam arkusz uwagi na ścieżce w motywie ciemnym](obrazy/m-v1-mapa-uwaga-arkusz-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-arkusz-ciemny.webp) | [![Ten sam arkusz przy czcionce 200%: przycisk Zamknij nad nagłówkiem, treść uwagi i źródło w kilku wierszach](obrazy/m-v1-mapa-uwaga-arkusz-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-arkusz-jasny-200.webp) |
+
 ### V1: arkusz wejścia po dotknięciu znaku {#v1-arkusz-wejscia}
 
 `m-v1-mapa-wejscie` · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US2.1, US3.3, NFR-20
