@@ -61,6 +61,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
@@ -214,7 +216,7 @@ private fun FloorCircles(
                         option = option,
                         isSelected = option.key == selectedKey,
                         onSelect = onSelect,
-                        onHeight = { floorHeight = maxOf(floorHeight, it) },
+                        onHeight = { height -> if (height > floorHeight) floorHeight = height },
                     )
                 }
             }
@@ -236,8 +238,8 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
         val placeables = measurables.map { it.measure(loose) to it.layoutId }
         val floors = placeables.first { (_, id) -> id == null }.first
         val widest = placeables.maxOf { (placeable, _) -> placeable.width }
-        val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = floors.height.coerceIn(constraints.minHeight, constraints.maxHeight)
+        val width = constraints.constrainWidth(widest)
+        val height = constraints.constrainHeight(floors.height)
         return layout(width = width, height = height) {
             placeables.forEach { (placeable, id) ->
                 val y = if (id == ARROW_DOWN) height - placeable.height else 0
@@ -281,9 +283,9 @@ private fun FloorCircle(
     val shown = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val margin = with(LocalDensity.current) { ArrowHeight.toPx() }
-    val measured: (IntSize) -> Unit = {
-        size = it
-        onHeight(it.height)
+    val measured: (IntSize) -> Unit = { measuredSize ->
+        size = measuredSize
+        onHeight(measuredSize.height)
     }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {

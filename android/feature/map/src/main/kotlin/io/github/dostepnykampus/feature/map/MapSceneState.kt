@@ -73,7 +73,6 @@ private val ChoiceSaver = listSaver<List<String>, String>(save = { it }, restore
  * @property cover czy arkusz V2 zasłania dół mapy i czy nad nim mieszczą się przyciski mapy
  * @property taps wybór budynku dotykiem i arkusz „Który budynek?”
  * @param onCamera zapis widoku kamery po ruchu osoby i po wyborze terenu, zob. [cameraKeeper]
- * @param floorColumn zmierzona szerokość kolumny pięter w pikselach, od której kamera odsuwa pokazany budynek
  */
 internal class MapSceneState(
     val scene: MapScene?,
@@ -82,7 +81,6 @@ internal class MapSceneState(
     val cover: MapCover,
     val taps: MapPicking,
     private val onCamera: CameraKeeper,
-    private val floorColumn: MutableIntState,
 ) {
     /**
      * Widok, w którym stoi mapa, także po geście osoby; czyta go tylko to, co od widoku zależy, bo jego zmiana
@@ -110,7 +108,7 @@ internal class MapSceneState(
 
     /** Zapisuje zmierzoną szerokość kolumny pięter [width] w pikselach. Wymagania: US16.1, NFR-20 */
     fun measureFloorColumn(width: Int) {
-        floorColumn.intValue = width
+        onCamera.floorColumn.intValue = width
     }
 
     /** Zapisuje widok [idle] po geście osoby, bez przebudowy ekranu. */
@@ -215,12 +213,17 @@ internal fun rememberMapSceneState(
         frame = frame,
         cover = mapCover(isCovered, hasControls = free.hasRoomForControls),
         taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
-        onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last),
-        floorColumn = floorColumn,
+        onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last, column = floorColumn),
     )
 }
 
-private fun keeperOf(isCovered: Boolean, view: CameraView, picks: BuildingPick, last: ShownCamera): CameraKeeper =
+private fun keeperOf(
+    isCovered: Boolean,
+    view: CameraView,
+    picks: BuildingPick,
+    last: ShownCamera,
+    column: MutableIntState,
+): CameraKeeper =
     cameraKeeper(
         isCovered = isCovered,
         onMap = { idle ->
@@ -230,7 +233,7 @@ private fun keeperOf(isCovered: Boolean, view: CameraView, picks: BuildingPick, 
         onCard = picks::keep,
         onLand = view.land,
         onMove = view.move,
-    ).copy(latest = last.view)
+    ).copy(latest = last.view, floorColumn = column)
 
 /**
  * Ruch mapy V1 do pokazania.
@@ -269,7 +272,8 @@ internal fun mapCover(isCovered: Boolean, hasControls: Boolean): MapCover =
 
 /**
  * Zapis widoku kamery: [keep] po geście osoby, [move] po przycisku mapy, [land] po wyborze terenu. [latest] to
- * widok, w którym stoi mapa.
+ * widok, w którym stoi mapa, a [floorColumn] zmierzona szerokość kolumny pięter w pikselach, od której kamera
+ * odsuwa pokazany budynek.
  *
  * Wymagania: US1.7, US2.8
  */
@@ -278,6 +282,7 @@ internal data class CameraKeeper(
     val land: (MapCamera) -> Unit,
     val move: (MapCamera) -> Unit = keep,
     val latest: State<MapCamera?> = mutableStateOf(null),
+    val floorColumn: MutableIntState = mutableIntStateOf(0),
 )
 
 /**
@@ -362,7 +367,8 @@ internal data class MapWithColumn(
  */
 internal fun Density.besideFloorColumn(camera: MapCamera, symbol: String?, map: MapWithColumn): MapCamera {
     val detailed = map.catalog?.detailed.orEmpty()
-    val outline = map.layers?.outlinesBySymbol.orEmpty()[symbol].takeIf { symbol in detailed }
+    val outlines = map.layers?.outlinesBySymbol.orEmpty()
+    val outline = outlines[symbol].takeIf { symbol in detailed }
     val widthDp = (map.size.width / density).toDouble()
     val startDp = (map.column / density).toDouble()
     if (outline == null || widthDp <= startDp) return camera
