@@ -12,6 +12,10 @@
     <string name="kolejka_zajete_wybierz">Wybierz inne.</string>
     <string name="kolejka_bez_zdjec">Zdjęcia tego zgłoszenia jeszcze nie dotarły na serwer.</string>
     <string name="kolejka_bez_zdjec_pozniej">Spróbuj później.</string>
+    <string name="kolejka_wlasne">To Twoje zgłoszenie.</string>
+    <string name="kolejka_wlasne_inna_osoba">Sprawdzi je inna osoba.</string>
+    <string name="kolejka_zajety_serwer">Serwer jest teraz zajęty.</string>
+    <string name="kolejka_za_chwile">Spróbuj za chwilę.</string>
     <string name="kolejka_przyjete">Zgłoszenie przyjęte.</string>
     <string name="kolejka_odrzucone">Zgłoszenie odrzucone.</string>
     <string name="kolejka_pomiar">Zgłoszenie z pomiaru</string>

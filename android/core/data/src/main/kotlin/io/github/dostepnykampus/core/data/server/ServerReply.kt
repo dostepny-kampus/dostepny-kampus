@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EvacuationExit
 import io.github.dostepnykampus.core.model.submission.Submission
+import io.github.dostepnykampus.core.network.ServerFailure
 
 /**
  * Odpowiedź serwera bez typów klienta HTTP.
@@ -37,6 +38,15 @@ public sealed interface ServerReply<out T> {
      */
     public data class Fault(val code: Int) : ServerReply<Nothing>
 }
+
+/**
+ * Czy ten błąd jest chwilowy (5xx, 429) według jedynej klasyfikacji kodów [ServerFailure]: ta sama operacja
+ * przejdzie później.
+ *
+ * Wymagania: BR-9, NFR-34
+ */
+public val ServerReply.Fault.isTemporary: Boolean
+    get() = ServerFailure.fromCode(code) == ServerFailure.TRY_LATER
 
 /**
  * Lista budynków z serwera z atrybucją i listą budynków mających plany pięter.

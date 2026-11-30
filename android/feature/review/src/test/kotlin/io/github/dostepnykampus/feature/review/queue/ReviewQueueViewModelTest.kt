@@ -78,6 +78,21 @@ class ReviewQueueViewModelTest {
         }
 
     @Test
+    fun refusalKeepsList() {
+        val cases = mapOf(FORBIDDEN to ClaimNotice.OWN, TOO_MANY to ClaimNotice.BUSY)
+        cases.forEach { (code, notice) ->
+            queueTest(claim = ServerReply.Fault(code)) { model ->
+                runCurrent()
+                model.claim(OLDER.id) {}
+                runCurrent()
+                val expected =
+                    ReviewQueueUiState.Ready(waiting = listOf(OLDER, NEWER), mine = emptyList(), notice = notice)
+                assertEquals(expected, model.state.value, "odmowa $code zostawia listę z komunikatem")
+            }
+        }
+    }
+
+    @Test
     fun showsCommonStates() {
         val cases =
             mapOf(
@@ -151,6 +166,7 @@ class ReviewQueueViewModelTest {
 
     private companion object {
         const val FORBIDDEN = 403
+        const val TOO_MANY = 429
         const val SERVER_ERROR = 500
         val OLDER = queued(id = "a", day = 26)
         val NEWER = queued(id = "b", day = 27)

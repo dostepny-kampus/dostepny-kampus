@@ -145,6 +145,8 @@ private fun ClaimNoticeMessage(notice: ClaimNotice) {
         when (notice) {
             ClaimNotice.TAKEN -> R.string.kolejka_zajete to R.string.kolejka_zajete_wybierz
             ClaimNotice.PHOTOS_MISSING -> R.string.kolejka_bez_zdjec to R.string.kolejka_bez_zdjec_pozniej
+            ClaimNotice.OWN -> R.string.kolejka_wlasne to R.string.kolejka_wlasne_inna_osoba
+            ClaimNotice.BUSY -> R.string.kolejka_zajety_serwer to R.string.kolejka_za_chwile
         }
     StaffResultMessage(title = stringResource(title), message = stringResource(message), isAnnounced = false)
 }

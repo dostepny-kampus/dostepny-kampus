@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.review.ReviewQueue
 import io.github.dostepnykampus.core.data.review.Reviews
 import io.github.dostepnykampus.core.data.server.ServerReply
+import io.github.dostepnykampus.core.data.server.isTemporary
 import io.github.dostepnykampus.core.model.review.ReviewClaim
 import io.github.dostepnykampus.core.model.submission.Submission
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,12 @@ enum class ClaimNotice {
 
     /** Serwer nie ma jeszcze wszystkich zdjęć; zgłoszenie zostaje na liście. */
     PHOTOS_MISSING,
+
+    /** Własne zgłoszenie (403); lista zostaje. */
+    OWN,
+
+    /** Serwer chwilowo nie przyjmuje żądań (429, 5xx); lista zostaje. */
+    BUSY,
 }
 
 /** Stan ekranu R1. Wymagania: US10.4, US10.7, NFR-50 */
@@ -87,10 +94,12 @@ class ReviewQueueViewModel
         fun claim(submissionId: String, onClaimed: (String) -> Unit) {
             viewModelScope.launch {
                 val reply = reviews.claim(submissionId)
-                if (reply is ServerReply.Ok) {
-                    claimed(reply.value, submissionId, onClaimed)
-                } else {
-                    current.value = reply.failure()
+                val notice = reply.claimNotice()
+                val shown = current.value
+                when {
+                    reply is ServerReply.Ok -> claimed(reply.value, submissionId, onClaimed)
+                    notice != null && shown is ReviewQueueUiState.Ready -> current.value = shown.copy(notice = notice)
+                    else -> current.value = reply.failure()
                 }
             }
         }
@@ -119,6 +128,14 @@ class ReviewQueueViewModel
                 ServerReply.Offline -> ReviewQueueUiState.Offline
                 is ServerReply.Fault -> faultState(code)
                 ServerReply.Missing, is ServerReply.Ok -> ReviewQueueUiState.ServerError
+            }
+
+        private fun ServerReply<*>.claimNotice(): ClaimNotice? =
+            when {
+                this !is ServerReply.Fault -> null
+                code == FORBIDDEN -> ClaimNotice.OWN
+                isTemporary -> ClaimNotice.BUSY
+                else -> null
             }
 
         private fun faultState(code: Int): ReviewQueueUiState =
