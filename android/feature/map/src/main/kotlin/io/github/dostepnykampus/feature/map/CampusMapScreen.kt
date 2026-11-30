@@ -8,6 +8,8 @@ package io.github.dostepnykampus.feature.map
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -30,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -58,6 +59,7 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
+import io.github.dostepnykampus.feature.map.overlay.MapBesideSheet
 import io.github.dostepnykampus.feature.map.plan.chosenSign
 import io.github.dostepnykampus.feature.map.plan.mapPanel
 import io.github.dostepnykampus.feature.map.plan.roomAt
@@ -208,11 +210,12 @@ fun CampusMapScreen(
     var barHeight by remember { mutableIntStateOf(0) }
     var headerHeight by remember { mutableIntStateOf(0) }
     val search = rememberSearchFocus()
-    sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
+    sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge, mapWidth ->
+        val placed = sheet.placed(placement = signPlacement(mapWidth = mapWidth), focus = focus)
         val isList = if (room == null) state.isListSaved ?: isLarge else false
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
-            MapArea(state = state, sheet = sheet, search = search, plan = plan?.building, hidden = hidden) { shown ->
+            MapArea(state = state, sheet = placed, search = search, plan = plan?.building, hidden = hidden) { shown ->
                 CampusMap(
                     ui = state,
                     barriers = shown,
@@ -220,7 +223,7 @@ fun CampusMapScreen(
                     areas = areas,
                     top = mapTop(isCovered = isCovered, bar = barHeight),
                     cameraTop = mapTop(isCovered = isCovered, bar = headerHeight) ?: 0.dp,
-                    sheet = sheet.copy(cover = sheetCover),
+                    sheet = placed.copy(cover = sheetCover),
                     mapView = remember(mapView, search) { mapView.closingSearchFirst(search) },
                     motion = motion,
                     plan = PlanLink(shown = plan, onView = onCamera, onFloor = onFloorChoose, onHide = onMapHide),
@@ -234,7 +237,7 @@ fun CampusMapScreen(
                 )
             }
         }
-        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = sheet.isEntranceFull)) {
+        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isEntranceFull)) {
             states.SaveableStateProvider(TOP_STATE) {
                 CampusSearch(
                     catalog = state.catalog,
@@ -253,7 +256,7 @@ fun CampusMapScreen(
                 )
             }
         }
-        sheet.FullEntranceSheet(ui = state, actions = entranceActions, onBuildingClick = onBuildingClick)
+        placed.FullEntranceSheet(ui = state, actions = entranceActions, onBuildingClick = onBuildingClick)
     }
 }
 
@@ -296,7 +299,7 @@ private fun ScreenSheet.RoomLayout(
     room: OpenRoom?,
     roomSheets: RoomSheetSources,
     modifier: Modifier = Modifier,
-    content: @Composable (isLarge: Boolean) -> Unit,
+    content: @Composable (isLarge: Boolean, mapWidth: Dp) -> Unit,
 ) {
     val isLarge = currentLayoutFit().isLargeText
     val found = room?.run { card.found }
@@ -311,7 +314,7 @@ private fun ScreenSheet.RoomLayout(
     if (room != null && isLarge && !isPlanShown) {
         RoomCardLayer(room, roomSheets, modifier) { isPlanShown = true }
     } else {
-        Box(modifier.fillMaxSize()) { content(isLarge) }
+        BoxWithConstraints(modifier.fillMaxSize()) { content(isLarge, maxWidth) }
     }
 }
 
@@ -371,7 +374,14 @@ private fun CampusMap(
             room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
             isHidden = hidden.isUnderList,
         )
-    Box(modifier.consumeWindowInsets(topInset).onSizeChanged { size = it }) {
+    val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
+    val open = OpenSign(sheet = sheet, barriers = barriers, catalog = ui.catalog, plan = plan.shown, room = shownRoom)
+    val sheets: @Composable BoxScope.() -> Unit = {
+        MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
+    }
+    // TODO(#4450): karta sali z boku, a arkusze znaków na cały ekran w oknie bez miejsca na arkusz z boku.
+    val frame = modifier.consumeWindowInsets(topInset)
+    MapBesideSheet(side = sheets.takeIf { open.isSide }, top = top, onMapSize = { size = it }, modifier = frame) {
         val move = state.move
         if (state.scene != null && move != null && state.limits != null) {
             val pinned = sheet.signs.rememberPinnedEntrance(ui.catalog, state.scene.selection.entrance)
@@ -405,14 +415,8 @@ private fun CampusMap(
                 motion = motion,
                 roomCover = rooms.mapCover,
                 plan = plan.copy(isHidden = hidden.isUnderList),
-            ) {
-                val shown = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
-                val open =
-                    OpenSign(sheet = sheet, barriers = barriers, catalog = ui.catalog, plan = plan.shown, room = shown)
-                MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance) {
-                    sheet.signs.measureRoom(height = it, card = this)
-                }
-            }
+                content = sheets.takeUnless { open.isSide } ?: {},
+            )
         }
     }
 }

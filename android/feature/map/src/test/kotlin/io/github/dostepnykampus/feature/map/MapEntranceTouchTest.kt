@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val CARD_HEIGHT = 200
@@ -114,13 +115,14 @@ class MapEntranceTouchTest {
     }
 
     /**
-     * Wiersz: wejście zaznaczone z trasy stoi na środku części mapy nad arkuszem: dół kamery zasłania wysokość
-     *   arkusza.
+     * Wiersz: wąskie i wysokie okno, wejście zaznaczone z trasy stoi na środku części mapy nad arkuszem od dołu: dół
+     *   kamery zasłania wysokość arkusza.
      * Scenariusz (częściowo): przegladanie-mapy.feature: Pinezka wejścia jest widoczna nad arkuszem wejścia
      *
      * Wymagania: US3.3, NFR-53
      */
     @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
     fun centersEntranceAboveSheet() {
         start(focus = MapFocus.Entrance(id = "node/1", buildingSymbol = "C-13"))
         val header = compose.onNodeWithText("Wejście").getUnclippedBoundsInRoot()

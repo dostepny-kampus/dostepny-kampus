@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
@@ -41,6 +42,7 @@ import java.util.Locale
  * @param exits „Zamknij”, „Wstecz” i wiersz budynku
  * @param modifier położenie arkusza na mapie
  * @param onReport przycisk zgłoszenia przy obiekcie
+ * @param placement od dołu albo z boku mapy
  */
 @Composable
 internal fun ChosenPlanSheet(
@@ -49,9 +51,12 @@ internal fun ChosenPlanSheet(
     exits: SheetExits,
     modifier: Modifier = Modifier,
     onReport: (PlanReport) -> Unit = {},
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     val sign = id?.let { plan?.signOf(it) }
-    if (sign != null) PlanSignSheet(sign = sign, exits = exits, modifier = modifier, onReport = onReport)
+    if (sign != null) {
+        PlanSignSheet(sign = sign, exits = exits, modifier = modifier, onReport = onReport, placement = placement)
+    }
 }
 
 /** Arkusz gotowego znaku [sign]. Wymagania: US16.1, US18.2 */
@@ -61,12 +66,12 @@ internal fun PlanSignSheet(
     exits: SheetExits,
     onReport: (PlanReport) -> Unit,
     modifier: Modifier = Modifier,
-    isFullScreen: Boolean = false,
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     BackHandler(onBack = exits.onBack)
     val isLift = sign.liftFloors.isNotEmpty()
     val isFull = isLift && currentLayoutFit().isLargeText
-    MapSheet(modifier = if (isFull) modifier.fillMaxHeight() else modifier, isFull = isFullScreen) {
+    MapSheet(modifier = if (isFull) modifier.fillMaxHeight() else modifier, placement = placement) {
         MapSheetHeader(title = stringResource(sign.title), onClose = exits.onClose, back = exits.back)
         BuildingLink(sign.building, onClick = { exits.onBuilding(sign.building) })
         Text(text = sign.floor, style = MaterialTheme.typography.bodyLarge)

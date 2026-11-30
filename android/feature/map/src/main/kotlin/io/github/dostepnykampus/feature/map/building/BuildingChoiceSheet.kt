@@ -38,6 +38,7 @@ import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
@@ -54,16 +55,18 @@ import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
  *
  * @param onClose „Zamknij” i „Wstecz” zamykają arkusz
  * @param modifier położenie arkusza na mapie
+ * @param placement od dołu albo z boku mapy
  * @param content wiersze [ChoiceLink] budynków trafionych dotknięciem, w kolejności podpisu konturu
  */
 @Composable
 internal fun BuildingChoiceSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = onClose)
-    MapSheet(modifier) {
+    MapSheet(modifier = modifier, placement = placement) {
         SheetHeader(onClose)
         content()
     }

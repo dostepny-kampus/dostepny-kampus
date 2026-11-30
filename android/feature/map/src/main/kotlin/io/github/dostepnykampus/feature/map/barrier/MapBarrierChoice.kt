@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.barrier
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 
@@ -23,6 +24,7 @@ import io.github.dostepnykampus.feature.map.overlay.SheetExits
  * @param catalog katalog budynków i wejść; `null` przed jego wczytaniem
  * @param exits „Zamknij”, „Wstecz” i wiersz budynku
  * @param modifier położenie arkusza na mapie
+ * @param placement od dołu albo z boku mapy
  */
 @Composable
 internal fun ChosenBarrierSheet(
@@ -31,10 +33,11 @@ internal fun ChosenBarrierSheet(
     catalog: BuildingCatalog?,
     exits: SheetExits,
     modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     val chosen = id?.let { barriers.chosen(it, catalog) }
     BackHandler(enabled = chosen != null, onBack = exits.onBack)
-    if (chosen != null) BarrierSheet(chosen = chosen, exits = exits, modifier = modifier)
+    if (chosen != null) BarrierSheet(chosen = chosen, exits = exits, modifier = modifier, placement = placement)
 }
 
 private fun ShownBarriers.chosen(id: String, catalog: BuildingCatalog?): ChosenBarrier? {

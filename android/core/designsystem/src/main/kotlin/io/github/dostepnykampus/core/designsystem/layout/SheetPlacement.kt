@@ -57,7 +57,7 @@ public fun sheetPlacement(
     mapWidth: Dp,
     isFullWithLargeText: Boolean,
 ): SheetPlacement {
-    // TODO(#4450): kontener arkuszy V1 wybiera sposób pokazania tą funkcją; karta V2 w #4451.
+    // TODO(#4451): karta V2 wybiera sposób pokazania tą funkcją.
     val isWide = windowWidth >= WideWindowWidth
     val hasMapBeside = mapWidth - SideSheetWidth >= MapBesideSheetWidth
     val isFullInNarrow = fit.isLargeText && isFullWithLargeText
