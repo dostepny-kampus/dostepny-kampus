@@ -31,6 +31,7 @@ internal fun frameHeightFor(maxWidth: Dp, windowHeight: Dp): Dp =
  */
 @Composable
 public fun photoFrameHeight(maxWidth: Dp): Dp {
-    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    return frameHeightFor(maxWidth, windowHeight)
+    val containerSize = LocalWindowInfo.current.containerSize
+    val windowHeight = with(LocalDensity.current) { containerSize.height.toDp() }
+    return frameHeightFor(maxWidth = maxWidth, windowHeight = windowHeight)
 }
