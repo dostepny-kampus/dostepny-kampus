@@ -5,7 +5,7 @@
  */
 
 /**
- * Odcinki ścieżek dostosowanych z obiektów GeoJSON warstwy usługi ArcGIS PWr.
+ * Odcinki ścieżek dostosowanych i pochylnie z obiektów GeoJSON warstw usługi ArcGIS PWr.
  *
  * @since 0.1.0
  */

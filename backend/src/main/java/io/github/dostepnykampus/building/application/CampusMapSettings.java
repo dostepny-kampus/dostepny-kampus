@@ -27,8 +27,9 @@ public record CampusMapSettings(URI service, Layers layers) {
      *
      * @param entrances Warstwa wejść do budynków z uwagami i szerokością drzwi
      * @param paths Warstwa ścieżek dostosowanych (polilinie)
+     * @param ramps Warstwa pochylni (punkty)
      * @since 0.1.0
      */
-    public record Layers(int entrances, int paths) {
+    public record Layers(int entrances, int paths, int ramps) {
     }
 }
