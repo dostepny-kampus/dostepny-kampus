@@ -362,14 +362,23 @@ jobs:
           # testy: check (testy jednostkowe wszystkich modułów, Kover, zrzuty Roborazzi) bez lint i detekt.
           # analiza-statyczna: lint wszystkich wariantów (w tym lintJvm modułów JVM) i detekt wszystkich zbiorów źródeł.
           # --continue: błąd jednego narzędzia nie zatrzymuje pozostałych, więc przebieg pokazuje wszystkie uwagi.
+          # detektRelease bez źródeł release sprawdza te same pliki co detektDebug, a wymaga kompilacji wariantu release.
+          # --profile: raport czasu zadań (build/reports/profile) trafia do artefaktu raporty-<część>.
           read -ra detekt <<<"$DETEKT"
           if [[ $CZESC == testy ]]; then
             zadania=(check verifyRoborazziDebug)
             for zadanie in lint "${detekt[@]}"; do zadania+=(-x "$zadanie"); done
           else
             zadania=(lint "${detekt[@]}")
+            zrodla_release="$(find . -path '*/src/release' -type d -not -path '*/build/*')"
+            if [[ -n $zrodla_release ]]; then
+              echo "Źródła release: ${zrodla_release//$'\n'/, }; detektRelease uruchomiony."
+            else
+              echo "Brak katalogów src/release: detektRelease pominięty, pliki src/main sprawdza detektDebug."
+              zadania+=(-x detektRelease)
+            fi
           fi
-          ./gradlew "${zadania[@]}" --continue --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          ./gradlew "${zadania[@]}" --continue --profile --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       - name: Sprawdź, czy Robolectric użył tylko obrazów pobranych przed testami
         if: ${{ !cancelled() && matrix.czesc == 'testy' }}
         run: bash ../.github/scripts/obrazy-robolectric.sh sprawdz
