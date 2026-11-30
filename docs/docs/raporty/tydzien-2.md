@@ -1,171 +1,158 @@
-# Raport „Tydzień 2”: Dostępny Kampus
+# Raport „Tydzień 2”: wybór tematu i plan projektu
 
-| Pole | Wartość |
+| | |
 | --- | --- |
-| Projekt | Dostępny Kampus — aplikacja mobilna i serwer do inwentaryzacji barier architektonicznych na kampusie Politechniki Wrocławskiej (PWr) |
-| Kurs | Mobilne systemy informatyczne – Projekt (W04IST-SM0302G) [7] |
-| Prowadzący | dr inż. Zbigniew Telec |
-| Autor | Vladyslav Yevkov |
-| Członek zespołu | Myroslav Hryniuka |
-| Członek zespołu | Yevhenii Lukianenko |
-| Data | 27.10.2026 |
-| Zakres raportu | stan po etapie projektu aplikacji: temat, funkcje, wstępna architektura, sposób pracy i ryzyka |
+| Projekt | **Dostępny Kampus** — aplikacja na Androida i serwer, które pokazują, jak wejść do budynków Politechniki Wrocławskiej bez barier, i pozwalają zgłaszać nowe bariery |
+| Kurs | Mobilne systemy informatyczne — Projekt (W04IST-SM0302G), dr inż. Zbigniew Telec |
+| Zespół | Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko |
+| Etap kursu | Tydzień 2: wybór projektu, opis funkcjonalności, wstępna architektura |
+| Stan opisany w raporcie | 27.10.2026 |
+| Repozytorium | <https://github.com/dostepny-kampus/dostepny-kampus> (publiczne) |
 
-Szczegóły każdej sekcji są w dokumentacji projektu. Raport podaje skrót i odsyła do identyfikatorów: potrzeb N, historyjek US, reguł BR, ryzyk R.
+Osoba na wózku albo z laską nie wie przed wyjściem z domu, którym wejściem wejdzie do budynku PWr. Aplikacja pokaże dostępne wejścia na mapie kampusu, a zespół zbierający dane zgłosi bariery z telefonu, także bez internetu. Raport opisuje problem, użytkowników, funkcje, wstępną architekturę i plan sześciu sprintów.
 
-## 1. Temat i problem
+## 1. Problem
 
-| Fakt | Źródło |
-| --- | --- |
-| Podmiot publiczny zapewnia dostępność architektoniczną i co 4 lata raportuje jej stan. | [1] |
-| Na 1.01.2025 kampus główny PWr ma 44 budynki. W 13, m.in. A-1, dostosowane jest tylko wejście inne niż główne. | [3] |
-| Informację publikuje 67 deklaracji budynków: sam tekst, bez mapy i zdjęć. 66 z 67 ma datę „marzec 2024”. | [2] |
-| Cyfrowy Przewodnik opisuje 25 budynków. Jego Interaktywna Mapa Kampusu pokazuje położenie i plany pięter wybranych budynków, z danymi z semestru zimowego 2022/2023. | [4], [8] |
-| Żaden kanał nie pokazuje bieżących awarii, np. niesprawnej windy. Aktualności Cyfrowego Przewodnika są puste. | [5] |
+Uczelnia publiczna musi zapewniać dostępność architektoniczną i co 4 lata raportować jej stan [1]. Dane o barierach na PWr istnieją, ale trudno z nich skorzystać:
 
-Dane o dostępności istnieją, ale są rozproszone i rzadko aktualizowane. Osoba na wózku nie sprawdzi przed wizytą, którym wejściem wejdzie do budynku i czy winda działa. Pełny opis dzisiejszego procesu i problemów P-1…P-9 jest na stronie [Proces AS-IS](../biznes/procesy/as-is.md).
+- kampus główny ma 44 budynki; w 13 z nich, m.in. w A-1, dostosowane jest tylko wejście inne niż główne [3];
+- informację publikuje 67 deklaracji budynków w postaci samego tekstu, bez mapy i zdjęć; 66 z 67 ma datę „marzec 2024” [2];
+- interaktywna mapa kampusu pokazuje plany pięter części budynków, ale z danymi z semestru zimowego 2022/2023 [4];
+- żaden kanał nie mówi o bieżących awariach, np. o niesprawnej windzie [5].
 
-Cel projektu pochodzi z [Wizji](../biznes/wizja.md):
+Dziś uczelnia zbiera dane o budynkach ankietami dla administratorów obiektów i audytami [7]. Każdy budynek opisuje tekstem deklaracji dostępności [2], a co 4 lata publikuje ustawowy raport o stanie dostępności [1].
 
-> Chcemy rozwiązać problem rozproszonej informacji o barierach na kampusie PWr dotyczący grupy osób starszych i z ograniczoną mobilnością po to, aby planowały wizytę bez przeszkód.
+Osoba, która trafi na barierę, składa wniosek o zapewnienie dostępności przez formularz online. Jeśli uczelnia dostępności nie zapewni, osoba może złożyć skargę e-mailem [1], [8]. Informacja dla planującego wizytę zmienia się więc rzadko, a o awariach nie mówi wcale.
 
-Uczelnia dostaje sprawdzone dane o barierach w formacie GIS.
+![Proces dziś (BPMN AS-IS): ankieta i audyt budynku, tekst deklaracji, raport co 4 lata; osoba z barierą składa wniosek, a po odmowie skargę](../_generated/as-is.svg)
 
-### Grupa docelowa i role
+*Rysunek 1. Proces dziś (BPMN, „AS-IS”), odtworzony z ustawy i publicznych stron PWr. Kolejność kroków przy ankiecie i audycie to nasze założenie: plan uczelni [7] wymienia je jako osobne działania ciągłe.*
 
-| Rola | Kto | Co robi w aplikacji | Potrzeby |
-| --- | --- | --- | --- |
-| Gość niezalogowany (RO-GOS) | każdy, bez konta | przegląda mapę, karty budynków i dostępne wejścia | N1, N2, N4 |
-| Odwiedzający (RO-ODW) | osoba starsza, np. słuchacz Politechniki Trzeciego Wieku [6], osoba odwiedzająca uczelnię | jak Gość, a po rejestracji zgłasza barierę w 3 krokach | N1–N4 |
-| Zbierający (RO-ZBI) | student lub pracownik prowadzący obchód | dokładnie zaznacza barierę na miejscu, także bez sieci | N5–N7 |
-| Weryfikator (RO-WER) | pracownik uczelni | przyjmuje lub odrzuca zgłoszenia, wyłapuje duplikaty | N7, N8 |
-| Koordynator (RO-KOO) | osoba prowadząca inwentaryzację | śledzi postęp, zaprasza ludzi, eksportuje dane do QGIS | N9 |
+Proces z aplikacją: osoba otwiera mapę i widzi dostępne wejście z datą sprawdzenia. Zbierający zgłasza barierę z telefonu, pracownik uczelni ją sprawdza, a po przyjęciu pojawia się na mapie i w eksporcie dla uczelni.
 
-Uprawnienia opisuje [macierz ról](../biznes/role.md). Potrzeby N1–N9 to hipotezy. Sprawdzamy je w wywiadach według [scenariusza wywiadu](../ux/scenariusz-wywiadu.md).
+![Proces z aplikacją (BPMN TO-BE): zgłoszenie z telefonu, weryfikacja przez pracownika uczelni, publikacja na mapie i eksport do GIS](../_generated/to-be.svg)
 
-## 2. Funkcje
+*Rysunek 2. Proces z aplikacją (BPMN, „TO-BE”).*
 
-| Ekran | Funkcja | Rola | Historyjki | Priorytet (MoSCoW) |
-| --- | --- | --- | --- | --- |
-| V1 | Mapa kampusu, wyszukiwanie budynku po symbolu | wszyscy | US1 | Musi być |
-| V2 | Karta budynku: wejścia, windy, bariery ze zdjęciem i datą | wszyscy | US2 | Musi być |
-| V2 | Oznaczenie wejścia: dostępne, niedostępne albo brak danych, z datą i źródłem; zmiana na obchodzie | wszyscy; zmiana: Zbierający | US17 | Musi być |
-| V2 | Plan piętra z przełącznikiem pięter (5 budynków szczegółowych) | wszyscy | US16 | Powinno być |
-| V3 | „Którędy wejść”: które wejście jest dostępne | wszyscy | US3 | Powinno być |
-| V4 | Zgłoszenie szybkie: zdjęcie, grupa barier, pozycja | Odwiedzający | US4 | Musi być |
-| V5 | Pomoc i instrukcja przy pierwszym uruchomieniu | wszyscy | US5 | Powinno być |
-| C1 | Pomiar precyzyjny: uśrednianie GNSS przez 30 s, podpowiedź budynku | Zbierający | US6 | Musi być (korekta na planie piętra i mapa nieba: Powinno być) |
-| C2 | Formularz: typ bariery, uciążliwość („Utrudnienie”, „Tylko z pomocą”, „Blokada”), zdjęcie, piętro | Zbierający | US7 | Musi być |
-| C3 | Moje zgłoszenia ze statusami | Zbierający | US8 | Musi być |
-| C4 | Synchronizacja po pracy offline, wybór wersji przy konflikcie | Zbierający | US9 | Musi być |
-| R1, R2 | Kolejka weryfikacji, decyzja z powodem, podobne zgłoszenia w promieniu 10 m | Weryfikator | US10 | Musi być |
-| K1 | Postęp inwentaryzacji według budynków | Koordynator | US11 | Musi być |
-| K2 | Zaproszenie osoby z rolą | Koordynator | US12 | Powinno być |
-| K3 | Eksport GeoJSON (WGS84) i CSV (PUWG 1992) | Koordynator | US13 | Musi być |
-| L1, L2 | Logowanie i rejestracja | wszyscy z kontem | US14 | Musi być |
+**Cel projektu:** osoba starsza albo z ograniczoną mobilnością planuje wizytę na kampusie bez przeszkód, a uczelnia dostaje sprawdzone dane o barierach w formacie GIS.
 
-Historyjki „Musi być” tworzą MVP. Przy projektowaniu ekranów doszły L1, L2 i C5–C7; piętro obejrzane (US15, Musi być) ma teraz własny ekran C5 ([wymagania do ekranów](../ux/wymagania-ekranow.md)). Kryteria akceptacji każdej historyjki są na stronie [Potrzeby i historyjki](../wymagania/potrzeby-i-historie.md).
+## 2. Dla kogo
 
-- **Może być:** wersja angielska, tryb ciemny, kolejne budynki szczegółowe, dane z deklaracji dostępności.
-- **Nie tym razem:** nawigacja po trasie, iOS, Google Play, sztuczna inteligencja, czat, powiadomienia push.
+Aplikacja ma dwie grupy odbiorców: osoby, które **szukają** informacji, i osoby, które ją **zbierają i sprawdzają**.
 
-### Scenariusz demo w budynku A-1
-
-1. Zbierająca przy wejściu głównym A-1 widzi schody bez pochylni i zaczyna zgłoszenie (US6).
-2. Przez 30 s uśredniania widać satelity według systemów, a dokładność pozycji się poprawia. W trybie demo z nagraną trasą spada z około 6 m poniżej 1 m; cel NFR-1 dotyczy terenu otwartego.
-3. Aplikacja podpowiada A-1, Zbierająca potwierdza, wybiera typ i uciążliwość 3, robi zdjęcie (US7).
-4. W piwnicy nie ma sieci: zgłoszenie czeka w telefonie i wysyła się samo po powrocie sieci (US9).
-5. Weryfikator widzi podobne zgłoszenie 5 m dalej, uznaje, że to nie duplikat, i przyjmuje zgłoszenie (US10).
-6. Słuchacz Politechniki Trzeciego Wieku otwiera kartę A-1: wejście główne ma schody, dostępne jest inne wejście [3] (US2).
-7. Koordynator widzi w A-1 4 z 5 pięter obejrzanych (80%) i pobiera eksport do QGIS (US11, US13).
-
-## 3. Wstępna architektura
-
-**Wersja wstępna.** Architektura może się zmienić po zadaniach próbnych Sprintu 1. Decyzje zapisujemy w dzienniku decyzji.
-
-![Diagram architektury: aplikacja mobilna, usługa logowania, serwer, baza danych przestrzennych, magazyn zdjęć i źródła danych o budynkach](../_generated/architektura-wstepna.svg)
-
-Aplikacja działa także bez sieci: trzyma budynki, bariery i kolejkę zgłoszeń w telefonie. Dane o budynkach importujemy do bazy przy wdrożeniu, więc awaria źródła zewnętrznego nie zatrzymuje aplikacji (NFR-50). Plany pięter PWr nie trafiają do repozytorium, jest tylko skrypt importu (NFR-40).
-
-| Obszar | Technologia | Dlaczego |
+| Rola | Kto to jest | Co robi w aplikacji |
 | --- | --- | --- |
-| Aplikacja | Kotlin 2.x, Jetpack Compose, Material 3 | natywny dostęp do stanu satelitów GNSS i rygorystyczne lintery języka Kotlin |
-| Praca offline | Room, WorkManager | lokalna baza z kolejką operacji, wysyłka sama po powrocie sieci (N6) |
-| Mapa | MapLibre Native, podkład OSM | otwarta biblioteka; kontury i bariery z własnych danych działają też offline |
-| Pozycja i układ PUWG 1992 | Fused Location Provider, GnssStatus, proj4j | uśrednianie pozycji i mapa nieba; przeliczenie układu gotową biblioteką |
-| Serwer | Spring Boot 3, Java 21, Maven | stos najlepiej znany autorowi, z kontrolą granic modułów (Spring Modulith, ArchUnit) |
-| Kontrakt API | OpenAPI, openapi-generator | kontrakt powstaje przed kodem, z niego generujemy interfejsy serwera i klienta |
-| Baza danych | PostgreSQL + PostGIS, Hibernate Spatial, Flyway | zapytania przestrzenne: budynek dla punktu, duplikaty w promieniu, przeliczenie układu |
-| Logowanie i role | Keycloak, AppAuth (OAuth 2.0 + PKCE) | gotowe konta, role, rejestracja i zaproszenia, bez własnego przechowywania haseł |
-| Zdjęcia | MinIO | magazyn zgodny z S3 zamiast własnej obsługi plików na dysku |
-| Import danych | GDAL ogr2ogr | wczytanie konturów OSM i planów ArcGIS do PostGIS bez własnego parsera |
-| Uruchomienie | Docker Compose | cały serwer startuje na laptopie, co zabezpiecza pokaz w sali (R-3) |
+| Gość | każdy, bez konta | ogląda mapę, kartę budynku i dostępne wejścia |
+| Odwiedzający | osoba starsza, np. słuchacz Politechniki Trzeciego Wieku [6] | jak Gość, a po założeniu konta zgłasza barierę w 3 krokach |
+| Zbierający | student albo pracownik na obchodzie | dokładnie zaznacza barierę na miejscu, także bez internetu |
+| Weryfikator | pracownik uczelni | przyjmuje albo odrzuca zgłoszenia, wyłapuje duplikaty |
+| Koordynator | osoba prowadząca inwentaryzację | śledzi postęp, zaprasza ludzi, eksportuje dane do QGIS |
 
-Względem opisu tematu zmieniliśmy stos z „Flutter + FastAPI” na „Kotlin + Spring Boot”, ponieważ natywny Android daje pełny dostęp do GNSS przy uśrednianiu pozycji. Spring Boot ma też gotowe rozwiązania do logowania, mapowania obiektowo-relacyjnego (ORM) i danych przestrzennych.
+Pierwsza persona to **Pani Halina, 72 lata**: chodzi z laską, ma powiększoną czcionkę w telefonie, nie lubi pisać, a wizytę planuje razem z córką. Druga to **Tomasz, 47 lat**, porusza się na wózku: „Jak nie ma informacji, zakładam, że nie wjadę”. Persony powstały w równoległym kursie projektowania doświadczeń użytkownika.
 
-Zasada: własny kod piszemy tylko dla logiki dziedziny, czyli cyklu zgłoszenia, synchronizacji i uśredniania pozycji. Infrastrukturę zapewniają gotowe biblioteki.
+W listopadzie sprawdziliśmy je w wywiadach z 6 osobami w wieku 61–75 lat. Wywiady zmieniły dwie z czterech hipotez: osoby starsze rzadko szukają informacji same i nie zgłaszają barier. Dlatego zgłoszenie musi być bardzo proste, a aplikacja zrozumiała także dla rodziny, która pomaga planować wizytę.
 
-## 4. Sposób pracy
+![Diagram przypadków użycia: Gość i Odwiedzający przeglądają mapę, kartę budynku i wejścia; Odwiedzający zgłasza barierę](../_generated/przypadki-uzycia-odwiedzajacy.svg)
 
-### Repozytorium i gałęzie
+*Rysunek 3. Przypadki użycia osób, które szukają informacji.*
 
-| Element | Ustalenie |
-| --- | --- |
-| Repozytorium kodu | jedno publiczne repozytorium na GitHubie: kontrakt API, serwer, aplikacja, dane budynków |
-| Dokumentacja | katalog `docs/` tego samego repozytorium (`github.com/dostepny-kampus/dostepny-kampus`), strona MkDocs; ten raport jest jej częścią |
-| Gałęzie | `main` ← `sprint/N` ← `feature/<sprint>-<nazwa>` |
-| Ochrona gałęzi | do `main` i `sprint/*` tylko przez PR z zielonym CI i jedną akceptacją |
-| Rozmiar zmiany | PR funkcjonalny ma najwyżej 300 zmienionych linii; jedna gałąź to jedno zamknięte zadanie |
-| Commity | Conventional Commits, sprawdzane przez commitlint |
+![Diagram przypadków użycia zespołu: Zbierający mierzy pozycję i zgłasza barierę, Weryfikator sprawdza zgłoszenia, Koordynator śledzi postęp i eksportuje dane](../_generated/przypadki-uzycia-zespol.svg)
 
-### Kontrola jakości
+*Rysunek 4. Przypadki użycia zespołu, który zbiera i sprawdza dane.*
 
-Używamy tylko gotowych, rygorystycznych zestawów reguł, bez własnych progów. Wyjątek dopuszczamy tylko przy sprzeczności dwóch zestawów, z zapisanym powodem (R-9).
+## 3. Funkcje
 
-| Obszar | Gotowe zestawy i narzędzia |
-| --- | --- |
-| Java (serwer) | qulice (Checkstyle, PMD, Error Prone), NullAway, ArchUnit, Spring Modulith |
-| Kotlin (aplikacja) | detekt ze wszystkimi regułami, ktlint_official, compose-rules, Android Lint, Konsist |
-| Oba moduły | SonarCloud z bramką jakości „Sonar way” |
-| Kontrakt API | Redocly lint, oasdiff (zmiana łamiąca zgodność blokuje scalenie) |
-| Dokumentacja | Vale, markdownlint, kontrola identyfikatorów, budowanie MkDocs w trybie `--strict` |
+Priorytety ustaliliśmy metodą MoSCoW. „Musi być” tworzy minimalną wersję, która zamyka cały obieg: zebrać dane, sprawdzić je i pokazać.
 
-CI działa w GitHub Actions. Osobne przepływy obejmują kontrakt API, serwer, aplikację, testy UI na emulatorze i kontrolę PR. Kontrola PR sprawdza rozmiar zmiany, format commitów i sekrety (gitleaks).
+| Funkcja | Dla kogo | Priorytet |
+| --- | --- | --- |
+| Mapa kampusu i wyszukiwanie budynku po symbolu, np. „C-13”; ta sama treść jako lista dla osób, które nie odczytają mapy | wszyscy | Musi być |
+| Karta budynku: wejścia z oznaczeniem „Dostępne”, „Niedostępne” albo „Brak danych”, z datą i źródłem; windy i bariery ze zdjęciem | wszyscy | Musi być |
+| „Którędy wejść”: które wejście wybrać | wszyscy | Musi być |
+| Zgłoszenie szybkie: zdjęcie, jedna z 6 grup barier, pozycja telefonu | Odwiedzający | Musi być |
+| Pomiar precyzyjny: uśrednianie pozycji GNSS przez 30 s i podpowiedź budynku | Zbierający | Musi być |
+| Formularz bariery: typ, uciążliwość, piętro, zdjęcie | Zbierający | Musi być |
+| Praca bez internetu i wysyłka po powrocie sieci, wybór wersji przy konflikcie | Zbierający | Musi być |
+| Weryfikacja zgłoszeń z podglądem podobnych zgłoszeń w promieniu 10 m | Weryfikator | Musi być |
+| Postęp inwentaryzacji i eksport GeoJSON oraz CSV w układzie PUWG 1992 | Koordynator | Musi być |
+| Logowanie i konta z rolami | wszyscy z kontem | Musi być |
+| Plan piętra, wyszukanie sali, zaproszenia, instrukcja przy pierwszym uruchomieniu | różne | Powinno być |
+
+Świadomie **nie robimy**: nawigacji krok po kroku po ulicach, wersji na iOS, publikacji w Google Play, czatu i powiadomień push.
+
+**Scenariusz pokazu końcowego** w budynku A-1: Zbierająca przy wejściu głównym widzi schody bez pochylni i mierzy pozycję. Potem robi zdjęcie i zapisuje zgłoszenie bez internetu. Po powrocie sieci zgłoszenie samo trafia na serwer. Weryfikator je przyjmuje, bariera pojawia się na mapie, a Koordynator otwiera eksport w QGIS.
+
+## 4. Wstępna architektura
+
+![Diagram kontekstu C4: pięć ról korzysta z systemu Dostępny Kampus; system korzysta z usługi logowania Keycloak, planów budynków PWr, konturów z OpenStreetMap i serwerów podkładu mapy](../_generated/c4-kontekst.svg)
+
+*Rysunek 5. Kontekst systemu (C4, poziom 1), stan aktualny. Aplikacja trzyma budynki, bariery i kolejkę zgłoszeń w telefonie, więc działa bez sieci. Dane o budynkach trafiają do bazy przy wdrożeniu, więc awaria zewnętrznego źródła nie zatrzymuje aplikacji.*
+
+| Część | Technologia | Dlaczego ta |
+| --- | --- | --- |
+| Aplikacja | Kotlin, Jetpack Compose, Material 3 | natywny Android daje pełny dostęp do odbiornika GNSS, potrzebny do uśredniania pozycji |
+| Mapa | MapLibre, dane OpenStreetMap | otwarta licencja, działa bez klucza i bez internetu z zapisanymi danymi |
+| Praca bez sieci | Room (baza w telefonie), WorkManager (zadanie w tle) | gotowe biblioteki Androida: zapis kolejki i wysyłka, gdy wróci sieć |
+| Serwer | Java, Spring Boot, Maven | gotowe logowanie, dostęp do bazy i dane przestrzenne |
+| Baza | PostgreSQL z PostGIS | zapytania przestrzenne, np. „jaki budynek jest najbliżej tego punktu” |
+| Logowanie i role | Keycloak | gotowa usługa kont i ról zamiast własnego logowania |
+| Zdjęcia | magazyn zgodny z S3 (w planie MinIO, od Sprintu 3 RustFS) | pliki poza bazą, bez własnej obsługi dysku |
+| Uruchomienie | Docker Compose | cały serwer startuje na laptopie, co zabezpiecza pokaz w sali |
+| Kontrakt API | OpenAPI | najpierw opis API, potem kod serwera i klienta |
+
+W opisie tematu planowaliśmy Flutter i FastAPI. Zmieniliśmy to na Kotlin i Spring Boot, bo uśrednianie pozycji wymaga surowych odczytów GNSS, a natywny Android daje do nich pełny dostęp.
+
+Własny kod piszemy tylko dla cyklu zgłoszenia, synchronizacji i pomiaru pozycji. Do reszty używamy gotowych bibliotek.
+
+## 5. Sposób pracy
+
+- Jedno publiczne repozytorium na GitHubie: aplikacja, serwer, kontrakt API, dane budynków i dokumentacja.
+- Gałęzie: `main` ← `sprint/N` ← gałąź zadania. Do `main` trafia tylko cały, sprawdzony sprint.
+- Każda zmiana przechodzi przez pull request z automatycznymi kontrolami w GitHub Actions: testy, lintery, rozmiar zmiany, format commitów, skan sekretów.
+- Dokumentacja (wymagania, makiety, decyzje architektoniczne) jest w tym samym repozytorium i powstaje przed kodem.
 
 ### Plan sprintów
 
-| Sprint | Cel | Najważniejsze zadania |
+Plan odpowiada harmonogramowi kursu.
+
+| Sprint | Temat kursu | Co planujemy |
 | --- | --- | --- |
-| S1 | fundament, CI, dane | analiza i dokumentacja, szkielet repozytorium, pierwsza wersja kontraktu API, kontrola PR, szkielety serwera i aplikacji z linterami, eksport budynków z OSM, makiety low-fi |
-| S2 | UI, nawigacja, model danych | model i geometria, system projektowy, nawigacja z rolami, mapa z konturami, baza lokalna, import budynków z oznaczeniami wejść do bazy |
-| S3 | serwer i API | budynki i podpowiedź budynku, zgłoszenia z wersją, zdjęcia, klient API, repozytoria danych |
-| S4 | logika dziedziny | uśrednianie pozycji, PUWG 1992, ekran pomiaru z mapą nieba, formularz ze zdjęciem, podobne zgłoszenia |
-| S5 | logowanie, role, offline | usługa logowania i role, zaproszenia, logowanie w aplikacji, kolejka offline, ekran konfliktu, weryfikacja, zmiana oznaczenia wejścia |
-| S6 | eksport, UX, testy, pokaz | eksport GeoJSON i CSV, ekran postępu, tryb demo z nagraną trasą, dostępność, badanie SUS |
+| 1 | makiety UI, struktura, Git | analiza, makiety wszystkich ekranów, układ repozytorium, zasady pracy z Git |
+| 2 | interfejs, nawigacja, model danych | system projektowy, mapa z budynkami, karta budynku, nawigacja z rolami, model danych |
+| 3 | backend, komunikacja API | serwer z bazą, budynki i zgłoszenia przez API, zdjęcia, klient API w aplikacji, kopia danych w telefonie |
+| 4 | logika biznesowa, integracja | pomiar pozycji, przeliczenie współrzędnych, formularze ze zdjęciem, kolejka i wysyłka |
+| 5 | autoryzacja, rozwój funkcji | logowanie i role, weryfikacja zgłoszeń, konflikt wersji, zaproszenia |
+| 6 | optymalizacja, UX, testy | eksport, postęp inwentaryzacji, dostępność, badanie użyteczności, pokaz |
 
-Na prezentację końcową działa scenariusz z sekcji 2: pomiar offline, weryfikacja z powodem i eksport otwierany w QGIS. Do tego ekran wyboru wersji przy konflikcie, zielone CI i raport z badania SUS (NFR-24).
+## 6. Ryzyka
 
-## 5. Najważniejsze ryzyka
+| Ryzyko | Co robimy |
+| --- | --- |
+| Nie zdążymy wszystkiego | najpierw funkcje „Musi być”; od końca listy priorytetów rezygnujemy najpierw |
+| Projekt zależy od jednej osoby | decyzje zapisane w repozytorium, dokumentacja przed kodem, każde zadanie da się przekazać |
+| Pokaz w sali się nie uda: brak GPS, sieci albo serwera | serwer na laptopie, zgłoszenie zapisuje się bez sieci, próba generalna, nagranie wideo |
+| Słaba dokładność GPS przy ścianach budynków | uśrednianie przez 30 s z widoczną dokładnością, potwierdzenie budynku, ręczna korekta punktu |
+| Dane PWr o planach pięter są niepełne | aplikacja działa bez planów; plany są dodatkiem dla budynków, które je mają |
 
-| Ryzyko | ID | Ocena P×W | Reakcja |
-| --- | --- | --- | --- |
-| Opóźnienie wobec harmonogramu kursu | R-1 | 9 | najpierw funkcje „Musi być”; fazy analizy i makiet najwyżej po 4 dni |
-| Zależność od jednej osoby | R-2 | 9 | decyzje w dzienniku, dokumenty przed kodem, każde zadanie da się przekazać |
-| Awaria pokazu w sali: brak GNSS, sieci lub serwera | R-3 | 9 | tryb demo z nagraną trasą, serwer na laptopie, próba generalna, nagranie wideo |
-| Słaba dokładność GNSS przy ścianach budynków | R-4 | 6 | uśrednianie 30 s z widoczną dokładnością, potwierdzenie budynku, ręczna korekta punktu |
-| Niespójne i niepełne dane planów PWr | R-5 | 6 | ujednolicenie pól przy imporcie, obchód 5 budynków, poziom podstawowy przy braku danych (BR-G3) |
+## Słownik
 
-Pełny rejestr z sygnałami ostrzegawczymi jest na stronie [Ryzyka](../biznes/ryzyka.md).
+| Pojęcie | Znaczenie |
+| --- | --- |
+| Bariera | przeszkoda na drodze osoby o ograniczonej mobilności, np. schody bez pochylni, ciężkie drzwi, zepsuta winda |
+| Oznaczenie wejścia | „Dostępne”, „Niedostępne” albo „Brak danych”, zawsze z datą i źródłem |
+| GNSS | systemy nawigacji satelitarnej (GPS, Galileo, GLONASS, BeiDou) |
+| PUWG 1992 | polski układ współrzędnych płaskich (EPSG:2180), używany w GIS |
+| BPMN, C4 | notacje diagramów: procesu biznesowego i architektury |
 
-## Źródła
+## Źródła (dostęp 27.10.2026)
 
-1. Ustawa z dnia 19 lipca 2019 r. o zapewnianiu dostępności osobom ze szczególnymi potrzebami, art. 4, 6 i 11: <https://eli.gov.pl/eli/DU/2019/1696/ogl/pol/pdf>
+1. Ustawa z dnia 19 lipca 2019 r. o zapewnianiu dostępności osobom ze szczególnymi potrzebami: <https://eli.gov.pl/eli/DU/2019/1696/ogl/pol/pdf>
 2. Deklaracje dostępności budynków PWr: <https://dostepnosc.pwr.edu.pl/dostepnosc-architektoniczna/deklaracje-dostepnosci-budynkow>
-3. Stan dostosowania obiektów PWr na dzień 01.01.2025, kampus główny: <https://dostepnosc.pwr.edu.pl/dostepnosc-architektoniczna/stan-dostosowania-obiektow-pwr-na-dzien-01-01-2025/kampus-glowny-pwr-na-dzien-01-01-2025>
+3. Stan dostosowania obiektów PWr na 01.01.2025, kampus główny: <https://dostepnosc.pwr.edu.pl/dostepnosc-architektoniczna/stan-dostosowania-obiektow-pwr-na-dzien-01-01-2025/kampus-glowny-pwr-na-dzien-01-01-2025>
 4. Interaktywna Mapa Kampusu PWr: <https://mapakampusu.pwr.edu.pl/>
 5. Cyfrowy Przewodnik PWr, Aktualności: <https://przewodnik.pwr.edu.pl/pl/aktualnosci>
-6. „Historyczna inauguracja. Ruszyła Politechnika Trzeciego Wieku”: <https://pwr.edu.pl/uczelnia/aktualnosci/seniorzy-na-pwr-ruszyla-politechnika-trzeciego-wieku-13912.html>
-7. Programy studiów WIT PWr, karta przedmiotu W04IST-SM0302G: <https://wit.pwr.edu.pl/studenci/programy-studiow/2024-2025-studia-ii-stopnia>
-8. Cyfrowy Przewodnik PWr, lista 25 budynków i opis Interaktywnej Mapy Kampusu: <https://przewodnik.pwr.edu.pl/pl/budynki>
+6. „Ruszyła Politechnika Trzeciego Wieku”: <https://pwr.edu.pl/uczelnia/aktualnosci/seniorzy-na-pwr-ruszyla-politechnika-trzeciego-wieku-13912.html>
+7. Plan działania na rzecz poprawy dostępności osobom ze szczególnymi potrzebami na lata 2025–2028, PWr, tabela 1: <https://bip.pwr.edu.pl/d/gGBUKOTtQKxVvBFh6GDxYBxZIQX14QU8OS39DQQpVVm8QRQxpXhsJFXkSGQcBBxNZBUREenlUWx8/plan_poprawy_dostepnosci_2025-28.pdf>
+8. Dział Dostępności PWr, zgłoszenia w sprawie zapewniania dostępności: <https://dzd.pwr.edu.pl/pl/dostepnosc-pwr/wnioskowanie-o-dostepnosc>
+9. Pełny opis wymagań, procesów i decyzji: [dokumentacja projektu w repozytorium](https://github.com/dostepny-kampus/dostepny-kampus/tree/main/docs/docs)
 
-Dostęp do źródeł: 27.10.2026.
