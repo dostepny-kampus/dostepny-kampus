@@ -4,7 +4,7 @@
 
 CREATE FUNCTION entrance_current(source VARCHAR, own ANYELEMENT, pwr ANYELEMENT)
 RETURNS ANYELEMENT LANGUAGE SQL IMMUTABLE
-RETURN CASE WHEN source = 'WALKTHROUGH' THEN own ELSE COALESCE(pwr, own) END;
+AS $$ SELECT CASE WHEN source = 'WALKTHROUGH' THEN own ELSE COALESCE(pwr, own) END $$;
 
 COMMENT ON FUNCTION entrance_current(VARCHAR, ANYELEMENT, ANYELEMENT) IS
     'Bieżąca wartość oznaczenia wejścia albo jego daty: z obchodu, potem z planów PWr, potem własna (BR-24)';
