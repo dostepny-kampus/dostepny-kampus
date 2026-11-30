@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -80,6 +81,25 @@ class SearchFieldTest {
 
         compose.onNodeWithContentDescription(RESULT).assertExists()
         field.assertIsFocused()
+    }
+
+    /**
+     * Wiersz: V1 z kartą „brak wyniku” po obrocie telefonu, zmianie motywu albo czcionki: tekst w polu i karta zostają.
+     * Nowy ekran zaczyna bez fokusu pola, a tylko utrata fokusu po jego zdobyciu chowa wyniki.
+     *
+     * Wymagania: NFR-22, US1.1
+     */
+    @Test
+    fun keepsNoResultAfterRecreation() {
+        val tester = StateRestorationTester(compose)
+        tester.setContent { Search(onBuildingClick = {}) }
+        compose.onNode(hasSetTextAction()).performTextInput("zzz")
+        compose.onNodeWithText("Nie znaleźliśmy budynku „zzz”.").assertIsDisplayed()
+
+        tester.emulateSavedInstanceStateRestore()
+
+        compose.onNode(hasSetTextAction()).assertTextEquals("zzz", includeEditableText = true)
+        compose.onNodeWithText("Nie znaleźliśmy budynku „zzz”.").assertIsDisplayed()
     }
 
     /**

@@ -200,6 +200,8 @@ private fun SearchHeader(
     val fit = currentLayoutFit()
     val title = stringResource(R.string.mapa_kampusu)
     val named = if (fit.isShortWindow) Modifier.semantics { paneTitle = title } else Modifier
+    val focus = remember { FieldFocus() }
+    val onFocus = { isFocused: Boolean -> if (focus.isLost(isFocused)) onFieldLeave() }
     Surface(Modifier.fillMaxWidth().then(named), color = MaterialTheme.colorScheme.surface) {
         Column {
             Column(
@@ -210,11 +212,11 @@ private fun SearchHeader(
             ) {
                 if (fit.isShortWindow) {
                     FieldRow(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) {
-                        SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                        SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
                     }
                 } else {
                     TitleRow(isList, onListChange)
-                    SymbolField(state = field, onTap = onFieldTap, onLeave = onFieldLeave)
+                    SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
                 }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
@@ -283,7 +285,7 @@ private fun rememberTapSource(onTap: () -> Unit): MutableInteractionSource {
 }
 
 @Composable
-private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () -> Unit) {
+private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onFocus: (Boolean) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
     val interactions = rememberTapSource(onTap)
     val scheme = MaterialTheme.colorScheme
@@ -323,7 +325,7 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = OutlinedTextFieldDefaults.MinHeight)
-                .onFocusChanged { if (!it.isFocused) onLeave() }
+                .onFocusChanged { onFocus(it.isFocused) }
                 .semantics { contentDescription = name },
         textStyle = textStyle,
         keyboardOptions =
@@ -362,5 +364,22 @@ private fun FieldWithHint(isEmpty: Boolean, style: TextStyle, content: @Composab
 private fun ClearButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(ClearIcon, contentDescription = stringResource(R.string.mapa_wyczysc_pole))
+    }
+}
+
+/**
+ * Fokus pola symbolu. Utrata liczy się tylko po wcześniejszym fokusie: nowy ekran po obrocie albo zmianie czcionki
+ * zaczyna bez fokusu i nie chowa wyników zapisanych przed zmianą.
+ *
+ * Wymagania: NFR-22
+ */
+internal class FieldFocus {
+    private var isFocused = false
+
+    /** Czy przejście do [isNowFocused] to utrata fokusu, który pole miało. */
+    fun isLost(isNowFocused: Boolean): Boolean {
+        val isLostNow = isFocused && !isNowFocused
+        isFocused = isNowFocused
+        return isLostNow
     }
 }
