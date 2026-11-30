@@ -56,6 +56,12 @@ internal fun shiftedBuilding(symbol: String): Building {
     return Building(symbol = symbol, name = "Budynek testowy $symbol", outline = GeoPolygon(listOf(ring)))
 }
 
+/** Pole [key] obiektu JSON jako tekst. */
+internal fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
+
+/** Pole [key] obiektu JSON jako obiekt. */
+internal fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
+
 /** Warstwa [id] stylu JSON. */
 internal fun JsonObject.layerById(id: String): JsonObject =
     getValue("layers").jsonArray.map { it.jsonObject }.single { it.getValue("id").jsonPrimitive.content == id }

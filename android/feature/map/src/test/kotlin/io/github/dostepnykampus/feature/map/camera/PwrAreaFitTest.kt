@@ -12,12 +12,11 @@ import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.style.campusMapStyle
 import io.github.dostepnykampus.feature.map.style.styleColors
+import io.github.dostepnykampus.feature.map.style.text
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -78,8 +77,6 @@ class PwrAreaFitTest {
         val sources = root.jsonObject.getValue("sources")
         return ids + sources.jsonObject.keys
     }
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 
     /**
      * Wiersz: V1 na terenie „Wittigowo”, „Pomniejsz” do końca → prostokąt terenu wypełnia mapę w krótszym wymiarze,
