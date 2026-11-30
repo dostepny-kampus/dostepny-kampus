@@ -42,8 +42,8 @@ private val ENTRANCE = entranceFeature(symbol = "C-13", id = "node/1", tags = TA
 private val ZoomIn = hasContentDescription("Powiększ")
 
 /**
- * Arkusz znaku i karta sali z boku w szerokim oknie, gdy obok zostaje co najmniej 320 dp mapy, np. w telefonie w
- * poziomie: arkusz stoi przy prawej krawędzi, a mapa obok zachowuje przyciski i podpis OSM.
+ * Arkusz znaku, karta sali, „Teren” i „Legenda” z boku w szerokim oknie, gdy obok zostaje co najmniej 320 dp mapy, np.
+ * w telefonie w poziomie: arkusz stoi przy prawej krawędzi, a mapa obok zachowuje przyciski i podpis OSM.
  *
  * Wymagania: NFR-19, NFR-22, NFR-51, NFR-53
  */
@@ -122,6 +122,32 @@ class SideSheetTest {
         assertTrue("karta sali z boku: $title", title.left >= sheetStart)
         assertTrue("przyciski mapy obok karty: $zoom", zoom.right <= sheetStart)
         compose.onRoot().captureRoboImage()
+    }
+
+    /** Wiersz: okno 800 × 360 dp, przycisk terenu → „Teren na mapie” z boku mapy, przyciski mapy obok. */
+    @Test
+    fun showsAreaPanelBesideMap() {
+        start()
+        compose.onNode(hasContentDescription("Zmień teren", substring = true)).performClick()
+
+        assertBesideMap(header = "Teren na mapie")
+    }
+
+    /** Wiersz: okno 800 × 360 dp, „ⓘ” → „Legenda” z boku mapy, przyciski mapy obok. */
+    @Test
+    fun showsLegendBesideMap() {
+        start()
+        compose.onNode(hasContentDescription("Legenda i źródła mapy")).performClick()
+
+        assertBesideMap(header = "Legenda")
+    }
+
+    private fun assertBesideMap(header: String) {
+        val sheetStart = compose.onRoot().getBoundsInRoot().right - SideSheetWidth
+        val title = compose.onNodeWithText(header).getBoundsInRoot()
+        val zoom = compose.onNode(ZoomIn).getBoundsInRoot()
+        assertTrue("„$header” z boku: $title", title.left >= sheetStart)
+        assertTrue("przyciski mapy obok panelu: $zoom", zoom.right <= sheetStart)
     }
 
     private fun start() {

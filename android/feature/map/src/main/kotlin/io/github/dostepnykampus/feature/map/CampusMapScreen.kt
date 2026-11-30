@@ -378,7 +378,9 @@ private fun CampusMap(
     val sheets: @Composable BoxScope.() -> Unit = {
         MapSheets(open = open, state = state, onBuilding = onBuildingClick, entranceActions = entrance)
     }
-    val beside = open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
+    val panel = rememberPanelLink(isInline = !open.isSide)
+    val panelSheet = panel.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
+    val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
     MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame) {
         val move = state.move
         if (state.scene != null && move != null && state.limits != null) {
@@ -408,6 +410,7 @@ private fun CampusMap(
                 motion = motion,
                 roomCover = rooms.mapCover,
                 plan = plan.copy(isHidden = hidden.isUnderList),
+                panel = panel,
                 content = sheets.takeUnless { open.isSide } ?: {},
             )
         }
