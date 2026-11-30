@@ -144,9 +144,9 @@ internal fun AcceptedBarrier.toReplaceUiState(): ReportUiState {
     val place =
         ReportPlace(
             location = location,
-            accuracyMeters = 0.0,
+            accuracyMeters = accuracyMeters ?: 0.0,
             buildingSymbol = buildingSymbol,
-            isManualCorrection = false,
+            isManualCorrection = isManualCorrection,
         )
     val form =
         ReportForm(

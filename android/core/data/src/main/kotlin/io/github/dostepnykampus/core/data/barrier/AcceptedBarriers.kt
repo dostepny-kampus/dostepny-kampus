@@ -35,6 +35,8 @@ import java.time.Instant
  * @property isQuick czy zgłoszenie pochodzi ze zgłoszenia szybkiego
  * @property replacesSubmissionId zgłoszenie, które to przyjęte zgłoszenie zastąpiło jako zmiana; `null` dla nowej
  *   bariery
+ * @property accuracyMeters dokładność pomiaru miejsca w metrach; `null`, gdy zgłoszenie jej nie ma
+ * @property isManualCorrection czy miejsce poprawiono ręcznie na mapie
  */
 public data class AcceptedBarrier(
     val id: String,
@@ -50,6 +52,8 @@ public data class AcceptedBarrier(
     val description: String? = null,
     val isQuick: Boolean = false,
     val replacesSubmissionId: String? = null,
+    val accuracyMeters: Double? = null,
+    val isManualCorrection: Boolean = false,
 )
 
 /** Bariery ze zgłoszeń przyjętych dla mapy. Wymagania: US1.3, BR-6 */
@@ -160,6 +164,8 @@ internal fun Submission.toBarrier(): AcceptedBarrier? {
             description = content.description,
             isQuick = content.kind == SubmissionKind.QUICK,
             replacesSubmissionId = content.replacesSubmissionId,
+            accuracyMeters = content.accuracyMeters,
+            isManualCorrection = content.isManualCorrection == true,
         )
     }
 }
