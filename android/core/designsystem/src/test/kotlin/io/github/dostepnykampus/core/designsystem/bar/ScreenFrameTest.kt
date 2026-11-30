@@ -5,14 +5,22 @@
  */
 package io.github.dostepnykampus.core.designsystem.bar
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import org.junit.Assert.assertEquals
@@ -64,6 +72,44 @@ class ScreenFrameTest {
         assertTrue("tytuł w kolumnie czytania, nie przy lewej krawędzi okna", title.left > 100.dp)
     }
 
+    /**
+     * Ekran listy w oknie 800 × 360 dp przy czcionce 200%: po przewinięciu listy nagłówek schodzi z ekranu, a lista
+     *   zaczyna się w górnych 25% wysokości okna.
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp", fontScale = 2f)
+    fun freesListHeightInLowWindow() {
+        showList()
+        compose.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(TITLE).assertIsNotDisplayed()
+        val list = compose.onNodeWithTag(LIST).getUnclippedBoundsInRoot()
+        assertTrue("lista od górnych 25% okna: $list", list.top <= LOW_WINDOW * BUDGET)
+    }
+
+    /** Ekran listy w oknie 360 × 800 dp przy czcionce 200%: nagłówek stoi przypięty w budżecie 25% wysokości okna. */
+    @Test
+    @Config(fontScale = 2f)
+    fun keepsListHeaderInBudget() {
+        showList()
+        compose.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+
+        val title = compose.onNodeWithText(TITLE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("nagłówek w 25% okna: $title", title.bottom <= TALL_WINDOW * BUDGET)
+    }
+
+    private fun showList() {
+        compose.setContent {
+            DostepnyKampusTheme {
+                ListScreenFrame(title = TITLE, onBack = {}) {
+                    LazyColumn(Modifier.testTag(LIST)) { items(ROWS) { Text("$CONTENT $it", Modifier.height(48.dp)) } }
+                }
+            }
+        }
+    }
+
     private fun checkHeaderAboveContent() {
         compose.onNodeWithText(TITLE).assertIsDisplayed().assert(isHeading())
         val title = compose.onNodeWithText(TITLE).getUnclippedBoundsInRoot()
@@ -75,5 +121,10 @@ class ScreenFrameTest {
         const val TITLE = "Postęp inwentaryzacji"
         const val CONTENT = "Budynek A-1"
         const val BACK = "Wstecz"
+        const val LIST = "lista"
+        const val ROWS = 40
+        const val BUDGET = 0.25f
+        val LOW_WINDOW = 360.dp
+        val TALL_WINDOW = 800.dp
     }
 }
