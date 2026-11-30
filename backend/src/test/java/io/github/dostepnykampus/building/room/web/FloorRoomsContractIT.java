@@ -77,15 +77,7 @@ final class FloorRoomsContractIT {
         );
     }
 
-    private static MockHttpServletResponse reply(
-        final WebApplicationContext context, final String path
-    ) throws Exception {
-        FloorRoomsContractIT.insertPlan(context);
-        return context.getBean(MockMvc.class).perform(MockMvcRequestBuilders.get(path))
-            .andReturn().getResponse();
-    }
-
-    private static void insertPlan(final WebApplicationContext context) {
+    static void insertPlan(final WebApplicationContext context) {
         final JdbcClient jdbc = context.getBean(JdbcClient.class);
         new SampleBuilding("G-960", "Budynek z planem", "DETAILED")
             .wkt(jdbc, "POLYGON((0 0,0.001 0,0.001 0.001,0 0.001,0 0))");
@@ -93,7 +85,7 @@ final class FloorRoomsContractIT {
             """
             INSERT INTO floors (building_symbol, id, label, sort_order, outline) VALUES
                 ('G-960', 'P0', 'Parter', 0, 'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))'),
-                ('G-960', 'P1', '1 piętro', 1, NULL);
+                ('G-960', 'P1', '1 piętro', 1, 'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))');
             INSERT INTO rooms (
                 building_symbol, floor_id, id, number, function, category, outline,
                 label_point, labelled, lift_id
@@ -109,5 +101,13 @@ final class FloorRoomsContractIT {
                     FALSE, NULL)
             """
         ).update();
+    }
+
+    private static MockHttpServletResponse reply(
+        final WebApplicationContext context, final String path
+    ) throws Exception {
+        FloorRoomsContractIT.insertPlan(context);
+        return context.getBean(MockMvc.class).perform(MockMvcRequestBuilders.get(path))
+            .andReturn().getResponse();
     }
 }

@@ -163,6 +163,42 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/RoomList'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /buildings/{symbol}/plan:
+    get:
+      operationId: getBuildingPlan
+      summary: Plan budynku
+      description: >-
+        Wszystkie piętra budynku szczegółowego z obrysem i pomieszczeniami w jednej odpowiedzi, do kopii planów
+        w telefonie (US16.1, BR-G3, NFR-48). Budynek podstawowy ma pustą listę pięter (BR-G1). `ETag` zmienia się
+        tylko ze zmianą planu; zapytanie z `If-None-Match` równym bieżącemu `ETag` dostaje 304 bez treści.
+        304 liczy się do limitu odczytów tak jak 200 (NFR-34).
+      tags: [building]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/BuildingSymbol'
+        - name: If-None-Match
+          in: header
+          required: false
+          description: "`ETag` planu z kopii w telefonie."
+          schema: {type: string, description: "Wartość nagłówka `ETag` z poprzedniej odpowiedzi."}
+      responses:
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '200':
+          description: Plan budynku i źródło danych.
+          headers:
+            ETag:
+              description: Znacznik planu budynku; ten sam, dopóki plan się nie zmieni.
+              schema: {type: string, description: "Znacznik encji według RFC 9110."}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BuildingPlan'}
+        '304':
+          description: Plan bez zmian od `ETag` z `If-None-Match`; odpowiedź nie ma treści.
+          headers:
+            ETag:
+              description: Znacznik bieżącego planu budynku.
+              schema: {type: string, description: "Znacznik encji według RFC 9110."}
+        '404': {$ref: '#/components/responses/NotFound'}
   /rooms:
     get:
       operationId: searchRooms
@@ -729,8 +765,9 @@ components:
           schema: {$ref: '#/components/schemas/Problem'}
     TooManyRequests:
       description: >-
-        Limit żądań wyczerpany (NFR-34): bez logowania 60 na minutę z jednego adresu, wszystkie żądania zalogowanego konta
-        120 na minutę, wspólnie dla odczytów i zapisów; nagłówek `Retry-After` podaje liczbę sekund do ponowienia.
+        Limit żądań wyczerpany (NFR-34): bez logowania z jednego adresu (IPv6: prefiksu /64) 1200 odczytów danych
+        publicznych mapy i 60 pozostałych żądań na minutę, wszystkie żądania zalogowanego konta 120 na minutę, wspólnie
+        dla odczytów i zapisów; nagłówek `Retry-After` podaje liczbę sekund do ponowienia.
       headers:
         Retry-After:
           description: Liczba sekund do ponowienia.
@@ -996,6 +1033,29 @@ components:
         `CORRIDOR` — korytarz, `STAIRCASE` — klatka schodowa, `ELEVATOR` — winda, `ACCESSIBLE_TOILET` — toaleta
         dostosowana, `TOILET` — toaleta, `OFFICE` — dziekanat i biuro, `OTHER` — inne (US16.1, US18.1).
       enum: [CLASSROOM, LECTURE_HALL, CORRIDOR, STAIRCASE, ELEVATOR, ACCESSIBLE_TOILET, TOILET, OFFICE, OTHER]
+    BuildingPlan:
+      type: object
+      description: Plan budynku szczegółowego, czyli wszystkie piętra z pomieszczeniami, ze źródłem danych.
+      required: [source, floors]
+      properties:
+        source: {$ref: '#/components/schemas/PwrSource'}
+        floors:
+          type: array
+          description: Piętra rosnąco według `order`; budynek podstawowy ma pustą listę.
+          items: {$ref: '#/components/schemas/FloorPlan'}
+    FloorPlan:
+      type: object
+      description: Piętro budynku szczegółowego z obrysem i pomieszczeniami.
+      required: [id, label, order, floorOutline, rooms]
+      properties:
+        id: {type: string, description: "Identyfikator piętra."}
+        label: {type: string, description: "Etykieta piętra wyliczona z nazwy w danych PWr bez symbolu budynku, np. \"Parter\", \"Piwnica\", \"2 piętro\"."}
+        order: {type: integer, description: "Kolejność piętra w budynku; większa liczba to wyższe piętro."}
+        floorOutline: {$ref: '#/components/schemas/GeoArea', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
+        rooms:
+          type: array
+          description: Pomieszczenia piętra.
+          items: {$ref: '#/components/schemas/Room'}
     RoomList:
       type: object
       description: Pomieszczenia piętra ze źródłem danych.
