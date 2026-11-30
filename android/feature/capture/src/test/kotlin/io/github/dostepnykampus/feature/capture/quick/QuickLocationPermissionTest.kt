@@ -61,8 +61,9 @@ class QuickLocationPermissionTest {
         show()
 
         expectNotice(
-            message = "Aby zapisać miejsce bariery, potrzebujemy lokalizacji. " +
-                "Sprawdzimy ją tylko teraz i nie będziemy Cię śledzić.",
+            message =
+                "Aby zapisać miejsce bariery, potrzebujemy lokalizacji. " +
+                    "Sprawdzimy ją tylko teraz i nie będziemy Cię śledzić.",
             action = ALLOW,
         )
         compose.onRoot().captureRoboImage()
@@ -76,8 +77,9 @@ class QuickLocationPermissionTest {
         show(Manifest.permission.ACCESS_COARSE_LOCATION)
 
         expectNotice(
-            message = "Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę. " +
-                "Pozwól na dokładną lokalizację.",
+            message =
+                "Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę. " +
+                    "Pozwól na dokładną lokalizację.",
             action = "Pozwól na dokładną lokalizację",
         )
         compose.onNodeWithText(BACK_TO_MAP).performScrollTo().assertIsDisplayed()
