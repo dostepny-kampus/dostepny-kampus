@@ -19,6 +19,7 @@ import io.github.dostepnykampus.core.geo.building.searchBuildings
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
 import io.github.dostepnykampus.feature.map.building.MissingRoom
@@ -126,7 +127,8 @@ class CampusMapViewModel(
                     .onStart { emit(null) }
                     .withGeometry()
                     .combine(networkStatus.isOnline().onNetworkChange(server)) { (catalog, data), fetched ->
-                        val fresh = data?.run { withBarriers(fetched.barriers).withPaths(fetched.network) }
+                        val paths = fetched.network
+                        val fresh = data?.run { withBarriers(fetched.barriers).withPaths(paths, fetched.blockedPaths) }
                         Triple(catalog, fresh, fetched)
                     },
             flow2 = networkStatus.isOnline(),
@@ -233,6 +235,10 @@ class CampusMapViewModel(
     private data class Fetched(val barriers: List<AcceptedBarrier>, val syncedAt: Instant?, val network: PathNetwork) {
         /** Odcinki, do których należą [barriers]. */
         val barrierPaths: Map<String, String> = network.barrierPaths(barriers)
+
+        /** Odcinki, do których należy przyjęta „Blokada”. */
+        val blockedPaths: Set<String> =
+            barriers.filter { it.severity == Severity.BLOCKING }.mapNotNullTo(mutableSetOf()) { barrierPaths[it.id] }
     }
 
     /** Zapamiętuje widok: listę przy [isList], inaczej mapę. Wymagania: NFR-19 */

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -109,6 +110,7 @@ internal fun LegendSigns(hasPlan: Boolean = false) {
     val pathRows: List<Pair<Int, @Composable () -> Unit>> =
         listOf(
             R.string.mapa_legenda_sciezka to { PathBandAtLastZoomStop() },
+            R.string.mapa_legenda_sciezka_zablokowana to { PathBandAtLastZoomStop(isBlocked = true) },
             R.string.mapa_pochylnia to { SignSample(RAMP_SIGN_IMAGE, ::rampSign) },
             R.string.mapa_uwaga_na_sciezce to { SignSample(REMARK_SIGN_IMAGE, ::remarkSign) },
         )
@@ -231,8 +233,10 @@ private fun FloorlessReportSample() {
     }
 }
 
+private const val LEGEND_DASHES = 3
+
 @Composable
-private fun PathBandAtLastZoomStop() {
+private fun PathBandAtLastZoomStop(isBlocked: Boolean = false) {
     val colors = DostepnyKampusTheme.mapColors
     val band = MapaSciezka.wstegaDp.last()
     val inside = MapaSciezka.wnetrzeDp.last()
@@ -249,6 +253,18 @@ private fun PathBandAtLastZoomStop() {
             strokeWidth = insideWidth,
             cap = StrokeCap.Round,
         )
+        if (isBlocked) {
+            val dash = MapaSciezka.kreskaSzerokosci.toFloat()
+            val gap = MapaSciezka.przerwaSzerokosci.toFloat()
+            val unit = (end.x - start.x) / (LEGEND_DASHES * dash + (LEGEND_DASHES - 1) * gap)
+            drawLine(
+                color = colors.tusz,
+                start = start,
+                end = end,
+                strokeWidth = insideWidth,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash * unit, gap * unit)),
+            )
+        }
     }
 }
 

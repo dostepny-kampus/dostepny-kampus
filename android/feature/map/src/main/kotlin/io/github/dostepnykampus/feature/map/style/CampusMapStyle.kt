@@ -118,7 +118,7 @@ data class MapStyleColors(
     val basemap: BasemapColors? = null,
     val labelSize: Double = Typografia.napisyMapy.value.toDouble(),
     val basicBuilding: String = building,
-    val path: PathColors = PathColors(edge = buildingOutline, inside = land),
+    val path: PathColors = PathColors(edge = buildingOutline, inside = land, blocked = buildingOutline),
 )
 
 /**

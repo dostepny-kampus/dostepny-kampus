@@ -10,6 +10,7 @@
     <string name="mapa_legenda_budynek_szczegolowy">Budynek z planem pięter</string>
     <string name="mapa_legenda_budynek_podstawowy">Budynek bez planu</string>
     <string name="mapa_legenda_sciezka">Ścieżka dostosowana</string>
+    <string name="mapa_legenda_sciezka_zablokowana">Ścieżka zablokowana</string>
     <string name="mapa_pochylnia">Pochylnia</string>
     <string name="mapa_uwaga_na_sciezce">Uwaga na ścieżce</string>
     <string name="mapa_uwaga_zrodlo">Źródło: Politechnika Wrocławska</string>

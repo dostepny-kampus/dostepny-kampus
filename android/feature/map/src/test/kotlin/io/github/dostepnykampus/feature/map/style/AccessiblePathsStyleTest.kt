@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.style
 import io.github.dostepnykampus.core.designsystem.MapaSciezka
 import io.github.dostepnykampus.core.map.style.LINE_GROWTH
 import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
+import io.github.dostepnykampus.core.map.style.PATH_BLOCKED_LAYER
 import io.github.dostepnykampus.core.map.style.PATH_EDGE_LAYER
 import io.github.dostepnykampus.core.map.style.PATH_INSIDE_LAYER
 import io.github.dostepnykampus.core.map.style.PathColors
@@ -31,7 +32,8 @@ import org.junit.jupiter.api.Test
 
 /** Ścieżki dostosowane na mapie V1: dwie warstwy linii pod budynkami, w barwach i grubościach z tokenów. */
 class AccessiblePathsStyleTest {
-    private val colors = styleColors().copy(path = PathColors(edge = "#3D7C88", inside = "#EFE2C4"))
+    private val paths = PathColors(edge = "#3D7C88", inside = "#EFE2C4", blocked = "#181C1D")
+    private val colors = styleColors().copy(path = paths)
     private val data = campusMapData(styleCatalog()).withPaths(PathNetwork(paths = listOf(PATH), ramps = emptyList()))
     private val style = Json.parseToJsonElement(campusMapStyle(data, data.selection(), colors)).jsonObject
 
@@ -44,8 +46,9 @@ class AccessiblePathsStyleTest {
         val shapes = basemapShapeLayers(palette, minZoom = 0.0).map { it.text("id") }
         val names = basemapNameLayers(palette, minZoom = 0.0, textSize = 1.0).map { it.text("id") }
         assertEquals(ids.indexOf(shapes.last()) + 1, edge, "brzeg zaraz nad kształtami podkładu")
-        val next = ids.subList(fromIndex = edge + 1, toIndex = edge + 2 + names.size + 1)
-        assertEquals(listOf(PATH_INSIDE_LAYER) + names + BUILDINGS_LAYER, next, "wnętrze, nazwy podkładu, budynki")
+        val next = ids.subList(fromIndex = edge + 1, toIndex = edge + 3 + names.size + 1)
+        val expected = listOf(PATH_INSIDE_LAYER, PATH_BLOCKED_LAYER) + names + BUILDINGS_LAYER
+        assertEquals(expected, next, "wnętrze, kreski odcinka zablokowanego, nazwy podkładu, budynki")
     }
 
     /** Brzeg i wnętrze w barwach `sciezka_brzeg` i `sciezka_wnetrze`, od powiększenia z tokenu. Wymagania: NFR-16 */

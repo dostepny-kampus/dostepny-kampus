@@ -497,6 +497,9 @@ mapa:
       - {powiekszenie: 15.5, dp: 2}
       - {powiekszenie: 17, dp: 4.8}
       - {powiekszenie: 19, dp: 16}
+    # Odcinek z przyjętą „Blokadą”: poprzeczne kreski `tusz` na wnętrzu; kreska i przerwa w szerokościach wnętrza.
+    kreska_szerokosci: 0.625
+    przerwa_szerokosci: 0.5
     zrodlo: US1.4, NFR-16, NFR-21
   # Pochylnia na mapie V1: znak planu z klinem nad ścieżką dostosowaną, od powiększenia `od_powiekszenia`. Bok znaku
   # rośnie liniowo między progami `znak_dp`; słowo „Pochylnia” stoi obok znaku od `slowo_od_powiekszenia`.
@@ -602,6 +605,7 @@ mapa:
     - {kolor: sciezka_brzeg, tlo: zielen, rodzaj: komponent, gdzie: brzeg ścieżki dostosowanej przez trawnik}
     - {kolor: sciezka_brzeg, tlo: droga, rodzaj: komponent, gdzie: brzeg ścieżki dostosowanej na ulicy}
     - {kolor: sciezka_brzeg, tlo: sciezka_wnetrze, rodzaj: komponent, gdzie: brzeg do wnętrza ścieżki dostosowanej}
+    - {kolor: tusz, tlo: sciezka_wnetrze, rodzaj: komponent, gdzie: kreski odcinka zablokowanego na wnętrzu ścieżki}
     - {kolor: tusz, tlo: lad, rodzaj: komponent, gdzie: "znacznik wejścia, ikona pochylni"}
     - {kolor: tusz, tlo: pwr, rodzaj: komponent, gdzie: znacznik wejścia na budynku PWr}
     - {kolor: tusz, tlo: pwr_podstawowy, rodzaj: komponent, gdzie: znacznik wejścia na budynku podstawowym}
