@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.marking.SeverityIcon
@@ -21,8 +23,8 @@ import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.feature.map.R
 
 /**
- * Wiersz bariery: znak i słowo uciążliwości, po dwukropku typ bariery, a gdy [hasPlace], w nawiasie miejsce w budynku,
- * np. „Blokada: schody przy wejściu (Wejście Cesarskie, parter)”.
+ * Wiersz bariery: znak i pogrubione słowo uciążliwości, po dwukropku typ bariery, a gdy [hasPlace], w nawiasie miejsce
+ * w budynku, np. „Blokada: schody przy wejściu (Wejście Cesarskie, parter)”.
  *
  * Wymagania: US2.2, US2.5, BR-25
  *
@@ -36,9 +38,15 @@ internal fun BarrierLine(chosen: ChosenBarrier, hasPlace: Boolean = false) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SeverityIcon(chosen.barrier.severity)
+        val severity = stringResource(chosen.barrier.severity.nameRes())
+        val text = barrierLineText(chosen, hasPlace)
+        val word = if (text.startsWith("$severity:")) severity.length + 1 else severity.length
         Text(
-            text = barrierLineText(chosen, hasPlace),
-            fontWeight = Typografia.wyroznienieWaga,
+            text =
+                buildAnnotatedString {
+                    append(text)
+                    addStyle(SpanStyle(fontWeight = Typografia.wyroznienieWaga), start = 0, end = word)
+                },
             style = MaterialTheme.typography.bodyLarge,
         )
     }

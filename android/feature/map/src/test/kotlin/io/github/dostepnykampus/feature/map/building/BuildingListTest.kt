@@ -166,7 +166,7 @@ class BuildingListTest {
 
     @Test
     fun matchesLightThemeMockup() {
-        compose.setContent { List(query = "") }
+        compose.setContent { List(query = "", barriers = listOf(STAIRS)) }
         compose.onRoot().captureRoboImage()
     }
 
