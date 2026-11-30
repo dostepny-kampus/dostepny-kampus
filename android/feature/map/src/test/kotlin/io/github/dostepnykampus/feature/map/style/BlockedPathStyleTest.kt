@@ -21,7 +21,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -42,11 +41,7 @@ class BlockedPathStyleTest {
      */
     @Test
     fun dashesBlockedPathInside() {
-        val ids =
-            style
-                .getValue("layers")
-                .jsonArray
-                .map { it.jsonObject.getValue("id").jsonPrimitive.content }
+        val ids = style.getValue("layers").jsonArray.map { it.jsonObject.text("id") }
         assertEquals(ids.indexOf(PATH_INSIDE_LAYER) + 1, ids.indexOf(PATH_BLOCKED_LAYER), "kreski nad wnętrzem: $ids")
         val layer = style.layerById(PATH_BLOCKED_LAYER)
         assertEquals("\"$PATHS_SOURCE\"", layer.getValue("source").toString(), "źródło ścieżek")
@@ -71,7 +66,7 @@ class BlockedPathStyleTest {
     }
 
     private fun blockedOf(properties: JsonObject): Pair<String, String> =
-        properties.getValue("id").jsonPrimitive.content to properties.getValue(PATH_BLOCKED).toString()
+        properties.text("id") to properties.getValue(PATH_BLOCKED).toString()
 
     private fun path(id: String): AccessiblePath =
         AccessiblePath(id = id, line = listOf(GeoPoint(longitude = 0.1, latitude = 0.1), GeoPoint(0.2, 0.2)))
