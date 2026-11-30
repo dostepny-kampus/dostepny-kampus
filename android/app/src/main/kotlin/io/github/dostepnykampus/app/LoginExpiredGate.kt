@@ -29,11 +29,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 
 /**
  * Pasek „Logowanie wygasło.” nad aplikacją po odmowie 401 albo gdy kolejka czeka na ponowne zalogowanie. Gdy
  * [isExpired], nad [content] stoi pasek z tłem `errorContainer` i przyciskiem tekstowym „Zaloguj się”
- * ([onSignIn]). Napis i przycisk stoją w jednym wierszu, a przy dużej czcionce przycisk przechodzi pod napis.
+ * ([onSignIn]). Napis i przycisk stoją w jednym wierszu, a przy dużej czcionce ([currentLayoutFit]) przycisk
+ * stoi pod napisem.
  * TalkBack ogłasza napis raz, gdy pasek się pojawia.
  *
  * Wymagania: BR-26, US9.4, US14.4, NFR-18, NFR-52
@@ -54,20 +56,28 @@ fun LoginExpiredGate(
     Column(modifier = modifier) {
         if (isExpired) {
             Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
-                FlowRow(
-                    modifier = Modifier.windowInsetsPadding(top).padding(horizontal = Odstepy.m, vertical = Odstepy.xs),
-                    horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.logowanie_wygaslo),
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                    TextAction(onClick = onSignIn) { Text(stringResource(R.string.logowanie_zaloguj)) }
+                val inner = Modifier.windowInsetsPadding(top).padding(horizontal = Odstepy.m, vertical = Odstepy.xs)
+                if (currentLayoutFit().isLargeText) {
+                    Column(modifier = inner) { BannerParts(onSignIn) }
+                } else {
+                    FlowRow(
+                        modifier = inner,
+                        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) { BannerParts(onSignIn) }
                 }
             }
         }
         val below = if (isExpired) Modifier.consumeWindowInsets(top) else Modifier
         Box(modifier = Modifier.weight(1f).then(below)) { content() }
     }
+}
+
+@Composable
+private fun BannerParts(onSignIn: () -> Unit) {
+    Text(
+        text = stringResource(R.string.logowanie_wygaslo),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    TextAction(onClick = onSignIn) { Text(stringResource(R.string.logowanie_zaloguj)) }
 }
