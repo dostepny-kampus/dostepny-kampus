@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import io.github.dostepnykampus.core.designsystem.Odstepy
@@ -38,12 +37,9 @@ import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.model.submission.BarrierType
 
-private const val PHOTO_ASPECT_RATIO = 4f / 3f
-private val PhotoMaxHeight = 240.dp
-
 /**
  * Zdjęcie zgłoszenia bariery z adresu [url]. Bez adresu nie rysuje niczego. Rezerwuje stałą ramkę
- * o proporcjach 4:3 (do [PhotoMaxHeight]) na tle `surfaceContainer`, aby treść pod zdjęciem nie
+ * o proporcjach 4:3 (do 240 dp i 40% okna) na tle `surfaceContainer`, aby treść pod zdjęciem nie
  * przesuwała się podczas wczytywania; po błędzie pokazuje komunikat z ponowieniem.
  *
  * Wymagania: US1.5, US2.2, US8.4, BR-17, BR-19, NFR-12, NFR-18, NFR-20, NFR-50
@@ -61,7 +57,7 @@ public fun BarrierPhoto(url: String?, type: BarrierType?, modifier: Modifier = M
     val shape = RoundedCornerShape(Zaokraglenia.srednie)
     val background = MaterialTheme.colorScheme.surfaceContainer
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val frameHeight = (maxWidth / PHOTO_ASPECT_RATIO).coerceAtMost(PhotoMaxHeight)
+        val frameHeight = photoFrameHeight(maxWidth)
         key(attempt) {
             SubcomposeAsyncImage(
                 model = url,
