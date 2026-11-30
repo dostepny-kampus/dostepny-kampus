@@ -6,13 +6,22 @@
 package io.github.dostepnykampus.feature.auth
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -21,6 +30,7 @@ import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -43,6 +53,10 @@ class AccountScreenTest {
 
     private val events = mutableListOf<String>()
 
+    private var ringColor = 0
+
+    private var inputMode: InputModeManager? = null
+
     /** Zbierający i Koordynator: wszystkie role na karcie i czynności obu ról. */
     @Test
     fun staffSeesRolesAndWork() {
@@ -60,6 +74,23 @@ class AccountScreenTest {
         compose.onNodeWithText("Zaproś osobę").performScrollTo().performClick()
         compose.onNodeWithText("Pobierz eksport").performScrollTo().performClick()
         assertEquals("czynności ról", listOf("MEASURE", "MINE", "PROGRESS", "INVITE", "EXPORT"), events)
+    }
+
+    /** Wiersz czynności z fokusem klawiatury ma ramkę `primary` nad swoją krawędzią. Wymagania: NFR-15, NFR-16 */
+    @Test
+    fun drawsFocusRingOnRow() {
+        show(Account.SignedIn())
+        val row = compose.onNodeWithText("Informacja o danych osobowych").performScrollTo()
+        val top = row.getUnclippedBoundsInRoot()
+        val x = with(compose.density) { ((top.left + top.right) / 2).roundToPx() }
+        val y = with(compose.density) { top.top.roundToPx() } - RING_MIDDLE_PX
+        val before = compose.onRoot().captureToImage().asAndroidBitmap().getPixel(x, y)
+        compose.runOnIdle { inputMode?.requestInputMode(InputMode.Keyboard) }
+        row.requestFocus()
+        compose.waitForIdle()
+        val after = compose.onRoot().captureToImage().asAndroidBitmap().getPixel(x, y)
+        assertNotEquals("bez fokusu nad wierszem nie ma ramki", ringColor, before)
+        assertEquals("z fokusem nad wierszem jest ramka", ringColor, after)
     }
 
     /** „Wyloguj się” i „Wstecz” prowadzą poza ekran. */
@@ -136,8 +167,15 @@ class AccountScreenTest {
             )
         compose.setContent {
             DostepnyKampusTheme {
+                ringColor = MaterialTheme.colorScheme.primary.toArgb()
+                inputMode = LocalInputModeManager.current
                 AccountScreen(account = account, actions = actions)
             }
         }
+    }
+
+    private companion object {
+        /** Środek ramki fokusu nad krawędzią: odstęp 2 dp i połowa grubości 3 dp przy xhdpi. */
+        const val RING_MIDDLE_PX = 7
     }
 }

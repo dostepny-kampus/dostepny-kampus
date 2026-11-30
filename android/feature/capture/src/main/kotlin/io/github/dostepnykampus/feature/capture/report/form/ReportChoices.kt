@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.map.FloorOption
 import io.github.dostepnykampus.core.designsystem.map.FloorOptions
 import io.github.dostepnykampus.core.designsystem.map.FloorPicker
@@ -67,9 +68,11 @@ internal fun FloorSection(building: String, floor: ReportFloor?, onEdit: (Report
         )
         Row(
             modifier =
-                Modifier.toggleable(value = isMezzanine, enabled = numbered != null, role = Role.Checkbox) {
-                    onEdit(ReportEdit.Floor(numbered?.copy(isMezzanine = it)))
-                },
+                Modifier
+                    .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                    .toggleable(value = isMezzanine, enabled = numbered != null, role = Role.Checkbox) {
+                        onEdit(ReportEdit.Floor(numbered?.copy(isMezzanine = it)))
+                    },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = isMezzanine, onCheckedChange = null, enabled = numbered != null)
