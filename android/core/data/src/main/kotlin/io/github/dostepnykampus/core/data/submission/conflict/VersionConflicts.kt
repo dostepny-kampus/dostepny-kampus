@@ -69,7 +69,9 @@ internal class StoredVersionConflicts(
         if (find(id) == null) return
         store.pending.together {
             store.pending.markQueued(id)
-            store.history.find(id)?.let { own -> store.history.save(own.copy(state = LOCAL, refusalCode = null)) }
+            store.history.find(id)?.let { own ->
+                store.history.save(own.copy(state = LOCAL, refusalCode = null, refusalProblem = null))
+            }
             store.conflicts.delete(serverVersionKey(id))
         }
         runCatching(onSaved)

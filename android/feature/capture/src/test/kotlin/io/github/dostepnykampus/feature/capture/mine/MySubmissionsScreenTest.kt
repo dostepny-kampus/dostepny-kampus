@@ -167,14 +167,29 @@ class MySubmissionsScreenTest {
      */
     @Test
     fun opensRefusedItem() {
-        val refused = item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.NOT_ACCEPTED)
-        show(refused)
+        showRefused(RefusalReason.NOT_ACCEPTED)
         compose.onNodeWithText("Nie wysłano").assertIsDisplayed()
         val reason = "Serwer nie przyjął zgłoszenia. Otwórz je, popraw i zapisz ponownie."
         compose.onNodeWithText(reason).assertIsDisplayed()
         compose.onNodeWithText("Czeka na wysłanie", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Otwórz").performClick()
         assertEquals(listOf("a"), opened)
+    }
+
+    /**
+     * Wiersz: C3 „Nie wysłano” z miejscem poza terenem PWr podaje tę przyczynę zamiast ogólnego „Serwer nie przyjął”.
+     *
+     * Wymagania: US4.9, BR-G5
+     */
+    @Test
+    fun explainsOutsideCampus() {
+        showRefused(RefusalReason.OUTSIDE_CAMPUS)
+        compose.onNodeWithText("Miejsce zgłoszenia leży poza terenem PWr.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Serwer nie przyjął", substring = true).assertDoesNotExist()
+    }
+
+    private fun showRefused(reason: RefusalReason) {
+        show(item(id = "a", state = SendState.REFUSED).copy(refusal = reason))
     }
 
     /**

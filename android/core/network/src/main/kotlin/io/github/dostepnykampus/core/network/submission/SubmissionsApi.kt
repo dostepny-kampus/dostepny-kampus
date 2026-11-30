@@ -33,7 +33,8 @@ import java.util.concurrent.TimeUnit
  * Klient HTTP zgłoszeń: wysłanie, edycja z kontrolą wersji, zdjęcia i zgłoszenia przyjęte (`/submissions`).
  *
  * Wynik to [ApiResult]: błąd sieci i zła treść nie wychodzą jako wyjątek. Odpowiedź z kodem spoza kontraktu,
- * np. 400 przy złamanej regule zgłoszenia, to [ApiResult.ServerError] z tym kodem. Anulowanie korutyny
+ * np. 400 przy złamanej regule zgłoszenia, to [ApiResult.ServerError] z tym kodem i polem `type` problemu,
+ * np. `urn:dostepny-kampus:poza-terenem-pwr` dla miejsca poza terenem PWr. Anulowanie korutyny
  * wywołującej każdą funkcję `suspend`, także wysyłkę zdjęcia, przerywa jej żądanie HTTP, również w trakcie
  * czytania odpowiedzi, i kończy się [kotlinx.coroutines.CancellationException], nie [ApiResult.NetworkError].
  *

@@ -53,7 +53,7 @@ public interface OwnSubmissionDao {
      *
      * @param id identyfikator zgłoszenia
      */
-    @Query("UPDATE own_submissions SET state = 'SENT', refusal_code = NULL WHERE id = :id")
+    @Query("UPDATE own_submissions SET state = 'SENT', refusal_code = NULL, refusal_problem = NULL WHERE id = :id")
     public suspend fun markSent(id: String)
 
     /**
@@ -61,9 +61,13 @@ public interface OwnSubmissionDao {
      *
      * @param id identyfikator zgłoszenia
      * @param code kod odpowiedzi HTTP; `null`, gdy telefon nie odczytał zgłoszenia (brak pliku zdjęcia, zły wiersz)
+     * @param problem pole `type` problemu z odpowiedzi; `null`, gdy serwer go nie podał
      */
-    @Query("UPDATE own_submissions SET state = 'REFUSED', refusal_code = :code WHERE id = :id")
-    public suspend fun markRefused(id: String, code: Int?)
+    @Query(
+        "UPDATE own_submissions SET state = 'REFUSED', refusal_code = :code, refusal_problem = :problem " +
+            "WHERE id = :id",
+    )
+    public suspend fun markRefused(id: String, code: Int?, problem: String? = null)
 
     /**
      * Pełna treść zgłoszeń przed decyzją, także odrzuconych: ich zdjęcia zostają w telefonie do poprawki.

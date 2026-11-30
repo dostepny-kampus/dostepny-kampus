@@ -39,6 +39,9 @@ public enum class RefusalReason {
     /** Inna odmowa: „Serwer nie przyjął zgłoszenia. Otwórz je, popraw i zapisz ponownie.” */
     NOT_ACCEPTED,
 
+    /** Miejsce zgłoszenia leży poza terenem PWr (400 `poza-terenem-pwr`). Wymagania: US4.9, BR-G5 */
+    OUTSIDE_CAMPUS,
+
     /** Odmowa bez kodu: telefon nie odczytał zgłoszenia, np. brakuje pliku zdjęcia. */
     UNREADABLE,
 
@@ -125,7 +128,13 @@ internal fun OwnSubmissionEntity.toOwnSubmission(isQueued: Boolean = false): Own
         buildingSymbol = buildingSymbol,
         floorNumber = floorNumber,
         state = SendState.valueOf(state.name),
-        refusal = refusalReasonOf(state, refusalCode, isOnServer = serverVersion != null),
+        refusal =
+            refusalReasonOf(
+                state = state,
+                code = refusalCode,
+                problem = refusalProblem,
+                isOnServer = serverVersion != null,
+            ),
         serverStatus = SubmissionStatus.entries.find { it.name == serverStatus },
         rejectionReason = rejectionReason,
         isChangeWaiting = isQueued && state == OwnSubmissionState.SENT,

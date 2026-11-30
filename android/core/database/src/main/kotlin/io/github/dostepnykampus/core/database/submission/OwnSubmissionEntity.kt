@@ -47,6 +47,8 @@ public enum class OwnSubmissionState {
  * @property entranceMarking nowe oznaczenie wejścia w zmianie oznaczenia
  * @property contentJson pełna treść z ostatniego zapisu ze ścieżkami zdjęć, do poprawki wysłanego zgłoszenia bez
  *   sieci; `null` w wierszach sprzed tej kolumny
+ * @property refusalProblem pole `type` problemu przy odmowie, np. `urn:dostepny-kampus:poza-terenem-pwr`; `null`, gdy
+ *   serwer go nie podał albo przed tą kolumną
  */
 @Entity(tableName = "own_submissions")
 public data class OwnSubmissionEntity(
@@ -68,4 +70,5 @@ public data class OwnSubmissionEntity(
     @ColumnInfo(name = "entrance_id") val entranceId: String? = null,
     @ColumnInfo(name = "entrance_marking") val entranceMarking: String? = null,
     @ColumnInfo(name = "content_json") val contentJson: String? = null,
+    @ColumnInfo(name = "refusal_problem") val refusalProblem: String? = null,
 )

@@ -29,11 +29,15 @@ internal class FakeHistory : OwnSubmissionDao {
     }
 
     override suspend fun markSent(id: String) {
-        rows.computeIfPresent(id) { _, row -> row.copy(state = OwnSubmissionState.SENT, refusalCode = null) }
+        rows.computeIfPresent(id) { _, row ->
+            row.copy(state = OwnSubmissionState.SENT, refusalCode = null, refusalProblem = null)
+        }
     }
 
-    override suspend fun markRefused(id: String, code: Int?) {
-        rows.computeIfPresent(id) { _, row -> row.copy(state = OwnSubmissionState.REFUSED, refusalCode = code) }
+    override suspend fun markRefused(id: String, code: Int?, problem: String?) {
+        rows.computeIfPresent(id) { _, row ->
+            row.copy(state = OwnSubmissionState.REFUSED, refusalCode = code, refusalProblem = problem)
+        }
     }
 
     override suspend fun undecidedContents(): List<String> =

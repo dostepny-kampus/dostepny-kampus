@@ -327,6 +327,27 @@ class MigrationTest {
                 assertEquals("wiersz historii zostaje bez treści do poprawki", 1, history)
             }
     }
+
+    /** Migracja 15→16: odmowa w historii zostaje, typ problemu jest pusty. Wymagania: US4.9, BR-26 */
+    @Test
+    fun keepsHistoryFrom15To16() {
+        helper.createDatabase(DB_NAME, 15).use { fifteenth ->
+            fifteenth.execSQL(
+                "INSERT INTO own_submissions (id, saved_at, kind, state, refusal_code) " +
+                    "VALUES ('h', 7, 'PRECISE', 'REFUSED', 400)",
+            )
+        }
+
+        helper
+            .runMigrationsAndValidate(DB_NAME, 16, true, MIGRATION_15_16)
+            .use { sixteenth ->
+                val empty =
+                    "SELECT COUNT(*) FROM own_submissions WHERE id = 'h' AND refusal_code = 400 " +
+                        "AND refusal_problem IS NULL"
+                val history = sixteenth.query(empty).use { row -> readCount(row) }
+                assertEquals("odmowa zostaje bez typu problemu", 1, history)
+            }
+    }
 }
 
 private fun databaseAfterFirstAccount(): DkDatabase {

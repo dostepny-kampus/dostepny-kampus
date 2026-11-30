@@ -34,8 +34,10 @@ public sealed interface ServerReply<out T> {
      * Serwer odpowiedział błędem.
      *
      * @property code kod HTTP odpowiedzi
+     * @property problemType pole `type` problemu z odpowiedzi, np. `urn:dostepny-kampus:poza-terenem-pwr`; `null`,
+     *   gdy serwer go nie podał
      */
-    public data class Fault(val code: Int) : ServerReply<Nothing>
+    public data class Fault(val code: Int, val problemType: String? = null) : ServerReply<Nothing>
 }
 
 /**
