@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.map.building
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,22 +15,18 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
-import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
+import io.github.dostepnykampus.core.designsystem.marking.MapSymbol
+import io.github.dostepnykampus.core.designsystem.marking.MapSymbolIcon
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
 
 internal const val FACT_ICON_TAG = "ikona-faktu"
 
@@ -100,14 +95,5 @@ private fun FactChip(label: String, category: RoomCategory, onClick: () -> Unit)
 
 @Composable
 private fun FactIcon(category: RoomCategory) {
-    val colors = DostepnyKampusTheme.mapColors
-    val density = LocalDensity.current.density
-    val sizePx = ceil(FactIconSize.value * density).toInt()
-    val image =
-        remember(category, colors, sizePx) { mapPlanSignImage(category = category, sizePx = sizePx, colors = colors) }
-    Image(
-        bitmap = image.asImageBitmap(),
-        contentDescription = null,
-        modifier = Modifier.size(FactIconSize).testTag(FACT_ICON_TAG),
-    )
+    MapSymbolIcon(symbol = MapSymbol.Plan(category), modifier = Modifier.testTag(FACT_ICON_TAG), size = FactIconSize)
 }

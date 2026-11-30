@@ -61,12 +61,16 @@ private val PICTOGRAMS: Map<RoomCategory, DrawScope.(Color) -> Unit> =
  *
  * Wymagania: US16.1, NFR-16, NFR-21
  */
-public fun mapPlanSignImage(category: RoomCategory, sizePx: Int, colors: MapColors): Bitmap {
+public fun mapPlanSignImage(category: RoomCategory, sizePx: Int, colors: MapColors): Bitmap =
+    signBitmap(sizePx) { drawPlanSign(category = category, colors = colors) }
+
+/** Znak grupy funkcji [category] jak w [mapPlanSignImage], na krótszym boku [DrawScope]. Wymagania: US16.1, NFR-21 */
+internal fun DrawScope.drawPlanSign(category: RoomCategory, colors: MapColors) {
     val pictogram = requireNotNull(PICTOGRAMS[category]) { "Grupa $category nie ma znaku planu" }
     val isStairs = category == RoomCategory.STAIRCASE
     val fill = if (isStairs) colors.papier else colors.tusz
     val symbol = if (isStairs) colors.tusz else colors.papier
-    return squareSign(sizePx = sizePx, fill = fill, colors = colors) { pictogram(symbol) }
+    drawSquareSign(fill = fill, colors = colors) { pictogram(symbol) }
 }
 
 /**
@@ -76,8 +80,10 @@ public fun mapPlanSignImage(category: RoomCategory, sizePx: Int, colors: MapColo
  * Wymagania: US1.4, NFR-16, NFR-21
  */
 public fun mapRampSignImage(sizePx: Int, colors: MapColors): Bitmap =
-    squareSign(sizePx = sizePx, fill = colors.tusz, colors = colors) {
-        drawPath(path = parse(RAMP_WEDGE), color = colors.papier)
+    signBitmap(sizePx) {
+        drawSquareSign(fill = colors.tusz, colors = colors) {
+            drawPath(path = parse(RAMP_WEDGE), color = colors.papier)
+        }
     }
 
 /**
@@ -87,14 +93,18 @@ public fun mapRampSignImage(sizePx: Int, colors: MapColors): Bitmap =
  * Wymagania: US1.4, NFR-16, NFR-21
  */
 public fun mapRemarkSignImage(sizePx: Int, colors: MapColors): Bitmap =
-    squareSign(sizePx = sizePx, fill = colors.papier, colors = colors) {
-        val bar = Stroke(width = EXCLAMATION_STROKE, cap = StrokeCap.Round)
-        drawPath(path = parse(EXCLAMATION_BAR), color = colors.tusz, style = bar)
-        val dot = Offset(x = EXCLAMATION_X, y = EXCLAMATION_DOT_Y)
-        drawCircle(color = colors.tusz, radius = EXCLAMATION_DOT_RADIUS, center = dot)
+    signBitmap(sizePx) {
+        drawSquareSign(fill = colors.papier, colors = colors) { drawExclamation(colors) }
     }
 
-private fun squareSign(sizePx: Int, fill: Color, colors: MapColors, pictogram: DrawScope.() -> Unit): Bitmap {
+private fun DrawScope.drawExclamation(colors: MapColors) {
+    val bar = Stroke(width = EXCLAMATION_STROKE, cap = StrokeCap.Round)
+    drawPath(path = parse(EXCLAMATION_BAR), color = colors.tusz, style = bar)
+    val dot = Offset(x = EXCLAMATION_X, y = EXCLAMATION_DOT_Y)
+    drawCircle(color = colors.tusz, radius = EXCLAMATION_DOT_RADIUS, center = dot)
+}
+
+private fun DrawScope.drawSquareSign(fill: Color, colors: MapColors, pictogram: DrawScope.() -> Unit) {
     val end = SQUARE_START + SQUARE_SIDE
     val square =
         RoundRect(
@@ -105,7 +115,7 @@ private fun squareSign(sizePx: Int, fill: Color, colors: MapColors, pictogram: D
             cornerRadius = CornerRadius(SQUARE_RADIUS),
         )
     val shape = Path().apply { addRoundRect(square) }
-    return mapSignBitmap(sizePx = sizePx, shape = shape, fill = fill, colors = colors) {
+    drawMapSign(shape = shape, fill = fill, colors = colors) {
         translate(left = SQUARE_START, top = SQUARE_START) {
             scale(scale = SQUARE_SIDE / PICTOGRAM_SIDE, pivot = Offset.Zero) {
                 translate(left = -PICTOGRAM_START, top = -PICTOGRAM_START) { pictogram() }

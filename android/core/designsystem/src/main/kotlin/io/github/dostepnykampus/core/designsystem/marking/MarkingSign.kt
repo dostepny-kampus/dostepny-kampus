@@ -7,19 +7,14 @@ package io.github.dostepnykampus.core.designsystem.marking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.iconSizeLikeText
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 
 /** Znacznik testowy obrazu znaku w [MarkingSign]. */
@@ -42,22 +37,7 @@ public fun MarkingSign(marking: EntranceMarking, modifier: Modifier = Modifier, 
         horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SignImage(marking)
+        MapSymbolIcon(symbol = MapSymbol.Entrance(marking), modifier = Modifier.testTag(MARKING_SIGN_TAG))
         Text(text = label ?: stringResource(marking.look().word), style = MaterialTheme.typography.labelLarge)
     }
-}
-
-@Composable
-private fun SignImage(marking: EntranceMarking) {
-    val colors = DostepnyKampusTheme.mapColors
-    Spacer(
-        modifier =
-            Modifier
-                .size(iconSizeLikeText())
-                .testTag(MARKING_SIGN_TAG)
-                .drawWithCache {
-                    val paths = marking.paths()
-                    onDrawBehind { drawMapMarking(marking = marking, paths = paths, colors = colors) }
-                },
-    )
 }
