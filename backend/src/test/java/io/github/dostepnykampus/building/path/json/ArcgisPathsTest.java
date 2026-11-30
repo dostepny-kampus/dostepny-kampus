@@ -50,6 +50,18 @@ final class ArcgisPathsTest {
     }
 
     @Test
+    void readsRemarksWithoutSpacesAndSkipsBlankOnes() throws IOException {
+        MatcherAssert.assertThat(
+            "Uwaga nie straciła odstępów na końcach albo uwaga ze spacji nie dała braku",
+            ArcgisPathsTest.read(
+                ArcgisPathsTest.remarked("A", "\" Na ścieżkę wystaje krzak \""),
+                ArcgisPathsTest.remarked("B", "\" \"")
+            ).stream().map(AccessiblePath::remarks).toList(),
+            Matchers.contains("Na ścieżkę wystaje krzak", null)
+        );
+    }
+
+    @Test
     void skipsFeatureWithoutIdOrTwoPoints() throws IOException {
         MatcherAssert.assertThat(
             "Obiekt bez GlobalID, bez linii albo z linią krótszą niż dwa punkty dał odcinek",
@@ -76,6 +88,14 @@ final class ArcgisPathsTest {
                 )
             ).stream().map(AccessiblePath::id).toList(),
             Matchers.contains("M/1", "M/3")
+        );
+    }
+
+    private static String remarked(final String id, final String remarks) {
+        return String.format(
+            "{\"geometry\":{\"type\":\"LineString\",\"coordinates\":%s},%s}",
+            ArcgisPathsTest.LINE,
+            String.format("\"properties\":{\"GlobalID\":\"%s\",\"Uwagi\":%s}", id, remarks)
         );
     }
 

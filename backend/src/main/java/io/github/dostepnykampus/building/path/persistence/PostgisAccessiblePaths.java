@@ -49,9 +49,16 @@ public final class PostgisAccessiblePaths implements AccessiblePaths, Accessible
     @Override
     public List<AccessiblePath> all() {
         return this.jdbc.sql(
-            "SELECT id, ST_AsGeoJSON(line) AS line FROM accessible_path_lines ORDER BY id"
+            """
+            SELECT path.id, ST_AsGeoJSON(path.line) AS line, source.remarks
+            FROM accessible_path_lines AS path
+            LEFT JOIN accessible_paths AS source ON source.id = path.id
+            ORDER BY path.id
+            """
         ).query(
-            (rows, num) -> new AccessiblePath(rows.getString("id"), rows.getString("line"))
+            (rows, num) -> new AccessiblePath(
+                rows.getString("id"), rows.getString("line"), rows.getString("remarks")
+            )
         ).list();
     }
 
@@ -77,12 +84,15 @@ public final class PostgisAccessiblePaths implements AccessiblePaths, Accessible
     private void insertPaths(final List<AccessiblePath> paths) {
         this.jdbc.sql(
             """
-            INSERT INTO accessible_paths (id, line)
-            SELECT path.id, ST_SetSRID(ST_GeomFromGeoJSON(path.line), 4326)
-            FROM unnest(CAST(:ids AS TEXT[]), CAST(:lines AS TEXT[])) AS path (id, line)
+            INSERT INTO accessible_paths (id, line, remarks)
+            SELECT path.id, ST_SetSRID(ST_GeomFromGeoJSON(path.line), 4326), path.remarks
+            FROM unnest(
+                CAST(:ids AS TEXT[]), CAST(:lines AS TEXT[]), CAST(:remarks AS TEXT[])
+            ) AS path (id, line, remarks)
             """
         ).param("ids", paths.stream().map(AccessiblePath::id).toArray(String[]::new))
             .param("lines", paths.stream().map(AccessiblePath::line).toArray(String[]::new))
+            .param("remarks", paths.stream().map(AccessiblePath::remarks).toArray(String[]::new))
             .update();
     }
 

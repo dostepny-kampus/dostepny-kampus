@@ -5,11 +5,13 @@
  */
 package io.github.dostepnykampus.building.path.web;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import io.github.dostepnykampus.building.domain.FloorList;
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import io.github.dostepnykampus.building.path.Ramp;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Odcinki ścieżek dostosowanych i pochylnie w odpowiedzi HTTP, zgodne ze schematem
@@ -38,13 +40,17 @@ public record AccessiblePathListResponse(String source, List<Path> paths, List<P
     }
 
     /**
-     * Odcinek w odpowiedzi HTTP, zgodny ze schematem AccessiblePath.
+     * Odcinek w odpowiedzi HTTP, zgodny ze schematem AccessiblePath; bez uwagi pola remarks nie ma.
      *
      * @param id Identyfikator odcinka
      * @param line Przebieg odcinka jako GeoJSON
+     * @param remarks Uwaga odcinka z danych PWr; null bez uwagi
      * @since 0.1.0
      */
-    public record Path(String id, @JsonRawValue String line) {
+    public record Path(
+        String id, @JsonRawValue String line,
+        @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String remarks
+    ) {
 
         /**
          * Odpowiedź z odcinka.
@@ -52,7 +58,7 @@ public record AccessiblePathListResponse(String source, List<Path> paths, List<P
          * @param path Odcinek ścieżki dostosowanej
          */
         public Path(final AccessiblePath path) {
-            this(path.id(), path.line());
+            this(path.id(), path.line(), path.remarks());
         }
     }
 

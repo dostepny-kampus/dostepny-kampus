@@ -171,6 +171,23 @@ final class PostgisAccessiblePathsIT {
     }
 
     @Test
+    void keepsRemarksOfPathsFromImport(final ApplicationContext context) {
+        final List<AccessiblePath> paths = List.of(
+            new AccessiblePath(
+                "a", "{\"type\":\"LineString\",\"coordinates\":[[1,2],[3,4]]}",
+                "Na ścieżkę wystaje krzak"
+            ),
+            new AccessiblePath("b", "{\"type\":\"LineString\",\"coordinates\":[[5,6],[7,8]]}")
+        );
+        context.getBean(PathStore.class).replace(paths, List.of());
+        MatcherAssert.assertThat(
+            "Odczyt zgubił uwagę odcinka z importu albo dał uwagę odcinkowi bez niej",
+            context.getBean(AccessiblePaths.class).all(),
+            Matchers.equalTo(paths)
+        );
+    }
+
+    @Test
     void replacesRampsTogetherWithPaths(final ApplicationContext context) {
         context.getBean(JdbcClient.class).sql(
             "INSERT INTO accessible_ramps (id, point) VALUES ('stara', 'SRID=4326;POINT(0 0)')"

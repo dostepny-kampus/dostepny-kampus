@@ -9,6 +9,7 @@ import io.github.dostepnykampus.building.json.ArcgisLayers;
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import io.github.dostepnykampus.building.path.PathSource;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Odcinki ścieżek dostosowanych z obiektów warstwy usługi ArcGIS PWr, które pobiera
- * {@link ArcgisLayers}. Identyfikator odcinka to pole GlobalID. Każda część MultiLineString
+ * {@link ArcgisLayers}. Identyfikator odcinka to pole GlobalID, uwaga to pole Uwagi bez odstępów
+ * na końcach (z samych odstępów: brak uwagi). Każda część MultiLineString
  * staje się osobnym odcinkiem z numerem części po ukośniku, liczonym od 1 według kolejności
  * w obiekcie, więc numer nie zależy od pominiętych części.
  *
@@ -55,7 +57,9 @@ final class ArcgisPaths implements PathSource {
     }
 
     private Stream<AccessiblePath> segments(final JsonNode feature) {
-        final String id = feature.path("properties").path("GlobalID").asString("").strip();
+        final JsonNode properties = feature.path("properties");
+        final String id = properties.path("GlobalID").asString("").strip();
+        final String remarks = properties.path("Uwagi").asString("").strip();
         final JsonNode geometry = feature.path("geometry");
         final JsonNode coordinates = geometry.path("coordinates");
         final String type = geometry.path("type").asString("");
@@ -64,22 +68,29 @@ final class ArcgisPaths implements PathSource {
             result = Stream.empty();
         } else if ("LineString".equals(type)) {
             result = Stream.of(coordinates).filter(ArcgisPaths::line)
-                .map(line -> this.path(id, line));
+                .map(line -> this.path(id, line, remarks));
         } else if ("MultiLineString".equals(type)) {
             result = IntStream.range(0, coordinates.size())
                 .filter(part -> ArcgisPaths.line(coordinates.get(part)))
-                .mapToObj(part -> this.path(ArcgisPaths.numbered(id, part), coordinates.get(part)));
+                .mapToObj(part -> this.part(id, coordinates, part, remarks));
         } else {
             result = Stream.empty();
         }
         return result;
     }
 
-    private AccessiblePath path(final String id, final JsonNode line) {
+    private AccessiblePath part(
+        final String id, final JsonNode parts, final int part, final String remarks
+    ) {
+        return this.path(ArcgisPaths.numbered(id, part), parts.get(part), remarks);
+    }
+
+    private AccessiblePath path(final String id, final JsonNode line, final String remarks) {
         return new AccessiblePath(
             id,
             this.mapper.createObjectNode().put("type", "LineString").set("coordinates", line)
-                .toString()
+                .toString(),
+            Optional.of(remarks).filter(text -> !text.isEmpty()).orElse(null)
         );
     }
 

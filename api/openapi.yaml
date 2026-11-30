@@ -1029,6 +1029,12 @@ components:
       properties:
         id: {type: string, description: "Identyfikator odcinka PWr albo łącznika wyznaczonego przez serwer."}
         line: {$ref: '#/components/schemas/GeoLineString', description: "Przebieg odcinka."}
+        remarks:
+          type: string
+          minLength: 1
+          description: >-
+            Uwaga odcinka z danych PWr bez odstępów na końcach, np. „Na ścieżkę wystaje krzak” (US1.4). Brak pola, gdy
+            odcinek nie ma uwagi; łącznik wyznaczony przez serwer nigdy jej nie ma.
     Ramp:
       type: object
       description: Pochylnia z mapy kampusu PWr, miejsce zmiany poziomu na ścieżce dostosowanej (US1.4).
