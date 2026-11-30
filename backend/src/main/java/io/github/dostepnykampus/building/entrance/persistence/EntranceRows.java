@@ -34,10 +34,9 @@ public final class EntranceRows implements RowMapper<Entrance> {
             place.place_description,
             type, main,
             ST_AsGeoJSON(location) AS location, floor_id,
-            CASE WHEN marking_source = 'WALKTHROUGH' THEN marking
-                ELSE COALESCE(pwr_marking, marking) END AS marking,
-            CASE WHEN marking_source = 'WALKTHROUGH' THEN marking_date
-                ELSE COALESCE(pwr_marking_date, marking_date) END::text AS marking_date,
+            entrance_current(marking_source, marking, pwr_marking) AS marking,
+            entrance_current(marking_source, marking_date, pwr_marking_date)::text
+                AS marking_date,
             marking_source,
             pwr_marking IS NOT NULL AS pwr, approach, door_width_cm
         FROM entrances LEFT JOIN entrance_places AS place USING (id, building_symbol)

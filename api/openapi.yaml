@@ -194,7 +194,7 @@ paths:
       operationId: listAccessiblePaths
       summary: Ścieżki dostosowane kampusu
       description: >-
-        Odcinki ścieżek z mapy kampusu PWr oraz obliczone łączniki (US1.4, BR-24, NFR-40). Serwer łączy
+        Odcinki ścieżek z mapy kampusu PWr oraz obliczone łączniki (US1.4, BR-G6, NFR-40). Serwer łączy
         jednoznaczne wolne końce do 0,25 m i dodaje dojścia do dostępnych wejść do 2 m. Łącznik nie
         przecina wnętrza budynku. Pusta lista, gdy serwer nie ma jeszcze danych ścieżek.
       tags: [building]
@@ -1023,7 +1023,7 @@ components:
               room: {$ref: '#/components/schemas/Room', description: "Sala do wyróżnienia na planie piętra."}
     AccessiblePath:
       type: object
-      description: Odcinek z mapy kampusu PWr lub krótki łącznik wyznaczony przez serwer (US1.4, BR-24).
+      description: Odcinek z mapy kampusu PWr lub krótki łącznik wyznaczony przez serwer (US1.4, BR-G6).
       required: [id, line]
       properties:
         id: {type: string, description: "Identyfikator odcinka PWr albo łącznika wyznaczonego przez serwer."}

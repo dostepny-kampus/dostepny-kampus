@@ -330,6 +330,20 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Oraz widzi ścieżki dostosowane i pochylnie
     Oraz legenda objaśnia słowem każdy znak, także „Wejście bez danych”
 
+  @US1.4 @BR-G6 @serwer
+  Scenariusz: Serwer łączy tylko jednoznaczną przerwę ścieżek
+    Zakładając, że koniec ścieżki 73 leży 6 mm od końca ścieżki 74
+    Oraz koniec ścieżki 29 ma w odległości 77 mm końce dwóch innych ścieżek
+    Oraz koniec ścieżki 98 leży 2,58 m od końca ścieżki 99
+    Jeżeli Gość pobierze ścieżki dostosowane
+    Wtedy widzi łącznik tylko między ścieżkami 73 i 74
+
+  @US1.4 @BR-G6 @BR-24 @serwer
+  Scenariusz: Dojście znika, gdy wejście przestaje być dostępne
+    Zakładając, że koniec ścieżki leży 1 m od jedynego wejścia budynku z oznaczeniem „dostępne” z planów PWr
+    Jeżeli Zbierający po obchodzie oznaczy to wejście jako „niedostępne”
+    Wtedy ścieżki dostosowane nie mają już dojścia do tego wejścia
+
   @US1.5 @US2.5 @BR-14 @BR-17 @aplikacja
   Scenariusz: Dotknięcie znaku bariery pokazuje jej opis z miejscem
     Zakładając, że Weryfikator przyjął 12.11.2026 zgłoszenie TB-1 „schody przy wejściu” przy wejściu głównym A-1
