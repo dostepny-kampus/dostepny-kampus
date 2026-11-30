@@ -72,7 +72,9 @@ Dotyczą każdego ekranu. Przy ekranach podajemy tylko to, co do nich dochodzi.
 | Po wysłaniu, zapisie albo decyzji formularz i kroki przed nim znikają z historii „Wstecz”. Dotyczy to V4 po „Wyślij”, C1 i C2 po „Zapisz”, C6 i C7 po „Wyślij do sprawdzenia”, C4 po wyborze wersji i R2 po decyzji. „Wstecz” z ekranu, który się wtedy otwiera, wraca tam, skąd zaczęła się praca, np. z C3 do L2 albo V2, z R1 do L2. | NFR-54, US4.7; WCAG 3.2.3 [1]; [mapa nawigacji](mapa-nawigacji.md), P2 |
 | Zdjęcie bariery rezerwuje od początku wczytywania ramkę 4:3 na całą szerokość (do 240 dp wysokości i najwyżej 40% wysokości okna) na tle `surfaceContainer`. Obraz mieści się wewnątrz bez przycinania. Podczas wczytywania i po błędzie ramka trzyma tę samą minimalną wysokość, więc treść pod zdjęciem nie przesuwa się po załadowaniu. Przy dużej czcionce stan błędu może urosnąć z napisem, aby nie ucinać „Spróbuj ponownie”. | NFR-12, NFR-20, NFR-50; US1.5, US2.2, US8.4 |
 
-Niskie okno i arkusze nad mapą w szerokim oknie mają reguły w sekcji [Niskie i szerokie okno](#niskie-okno). Pozostały układ ekranów w szerokim oknie z NFR-51 nie ma jeszcze makiet i zostanie zaprojektowany osobno. Do tego czasu obowiązuje sama miara NFR-51, a ekrany przewijają się jak w pionie. Wyjątek to pasek nawigacji z boku ekranu (decyzja 69). Nie ma osobnych makiet, a jego wygląd sprawdzimy na zrzucie ekranu przy czcionce 200%.
+Niskie okno i arkusze nad mapą w szerokim oknie mają reguły w sekcji [Niskie i szerokie okno](#niskie-okno).
+
+Pozostały układ ekranów w szerokim oknie z NFR-51 nie ma jeszcze makiet i zostanie zaprojektowany osobno. Do tego czasu obowiązuje sama miara NFR-51, a ekrany przewijają się jak w pionie. Wyjątek to pasek nawigacji z boku ekranu (decyzja 69). Nie ma osobnych makiet, a jego wygląd sprawdzimy na zrzucie ekranu przy czcionce 200%.
 
 ### Typy ekranów {#typy-ekranow}
 
@@ -83,7 +85,7 @@ Każdy ekran należy do jednego typu. Ekrany jednego typu mają ten sam układ i
 | Formularz albo krok | osoba wykonuje jedną czynność i kończy ją czynnością główną | pas czynności przypięty na dole, czynność główna w stałym miejscu pod kciukiem; ponad budżet 25% czynności stoją na początku treści (reguła 10) | V4, C1, C2, C6, C7, K2, K3, zasłanianie zdjęcia na R2 | NFR-52, NFR-21 |
 | Ekran decyzji | osoba wybiera jedną z dróg po przeczytaniu tekstu, np. „Zaloguj się” albo „Nie teraz” | ponad budżet 25% czynności stoją na końcu treści, po tekście potrzebnym do decyzji (reguła 10) | V5, L1, C4 (wybór wersji), R2 | NFR-52, NFR-20 |
 | Lista | osoba przegląda pozycje i działa na jednej z nich | bez pasa czynności i bez czynności głównej; czynność stoi w karcie pozycji listy jako kompaktowy przycisk obrysowany | L2, C3, C4 (kolejka synchronizacji), C5, R1, K1 | NFR-21, US8.1 |
-| Mapa z arkuszami | osoba ogląda teren i szczegół miejsca bez utraty mapy | szczegół w arkuszu nad mapą z „Zamknij” w nagłówku, od dołu, z boku albo na cały ekran według okna ([Niskie i szerokie okno](#niskie-okno)); ta sama informacja na liście (NFR-19) | V1 | NFR-19, NFR-53 |
+| Mapa z arkuszami | osoba ogląda teren i szczegół miejsca bez utraty mapy | szczegół w arkuszu nad mapą z „Zamknij” w nagłówku, ułożonym według [okna](#niskie-okno); ta sama informacja na liście (NFR-19) | V1 | NFR-19, NFR-53 |
 | Karta budynku | opis jednego budynku na wysokościach arkusza | własne zasady V2, bez pasa czynności przy każdej czcionce (reguła 10) | V2 | US2, NFR-52 |
 | Okno dialogowe | pytanie przed czynnością, po której wpisane dane przepadają | przerywa pracę tylko wtedy, gdy osoba straciłaby dane | wyjście z C2 bez zapisu | US7.4 |
 
@@ -140,7 +142,7 @@ Reguły włączają się, gdy skala czcionki w telefonie wynosi co najmniej 1,5.
 | 3 | Podpis OpenStreetMap jest odnośnikiem w rogu mapy. Otwarty arkusz znaku na V1 może go zasłonić wraz z „ⓘ”. Przycisk „Zamknij” odsłania podpis i „ⓘ”. Pełna informacja o licencji jest pod „ⓘ” na mapie. | NFR-37 |
 | 4 | Napisy na mapie i na mapie nieba (C1) rosną z czcionką, najwyżej 1,4 raza. Mapa chowa napisy, które się nie mieszczą, i nie nakłada ich. | NFR-20 |
 | 5 | Karta V2 otwiera się od razu na cały ekran, bez mapy, i ma dwie wysokości: cały ekran i zamknięta. Przeciągnięcie w dół zamyka ją od razu. W nagłówku stoi „Zamknij”. Pod nazwą budynku stoi wiersz o wejściach ze zdaniem z odpowiedzią. Pod nim są „Pokaż wejście na mapie” (wypełniony) i „Pokaż budynek na mapie” (obrysowany), przed chipami. Tak samo w oknie, w którym arkusz z boku się nie mieści ([Niskie i szerokie okno](#niskie-okno)), i po wyborze z listy przy TalkBack | NFR-20, NFR-51, NFR-52, NFR-19, US3.2, US2.9 |
-| 6 | Arkusz wejścia otwiera się na cały ekran, bez mapy, z „Zamknij” w nagłówku. Tak samo w oknie, w którym arkusz z boku się nie mieści, i po „Pokaż wejście na mapie” z karty V2 otwartej od razu na cały ekran. Fokus TalkBack staje na nagłówku arkusza, a cała treść arkusza czyta się bez mapy. „Zamknij” arkusza otwartego z karty V2 wraca do tej karty, a arkusza otwartego znakiem na mapie do mapy | NFR-19, NFR-20, NFR-51, NFR-18, US3.3 |
+| 6 | Arkusz wejścia otwiera się na cały ekran, bez mapy, z „Zamknij” w nagłówku. Tak samo w oknie bez miejsca na arkusz z boku i po „Pokaż wejście na mapie” z karty V2 na cały ekran. Fokus TalkBack staje na nagłówku arkusza, a cała treść arkusza czyta się bez mapy. „Zamknij” arkusza otwartego z karty V2 wraca do tej karty, a arkusza otwartego znakiem na mapie do mapy | NFR-19, NFR-20, NFR-51, NFR-18, US3.3 |
 | 7 | V1 otwiera się na liście budynków. Widok mapy V1 się nie przewija: mapa wypełnia miejsce między polem wyszukiwania a paskiem dolnym. „Pokaż budynek na mapie” na V2 otwiera widok mapy, nie listę, i zapamiętuje „Mapa” jako ostatni wybór. | NFR-19, NFR-20, US2.9 |
 | 8 | Pasek dolny ma zawsze jeden rząd z czterema pozycjami, a napis może mieć dwa wiersze. Pasek nie chowa się przy przewijaniu. Wszystkie napisy paska mają jeden rozmiar. Rosną z czcionką telefonu, dopóki najdłuższe słowo wszystkich napisów mieści się w pozycji, ale co najmniej 1,3 raza. Pozycja ma odstęp 8 dp od sąsiedniej pozycji i od krawędzi ekranu. Po jednoliterowym słowie stoi twarda spacja, więc „Konto i praca” łamie się jako „Konto / i praca”, a „i praca” liczy się jako jedno słowo. To [odstępstwo od pełnych 200%](dostepnosc.md#odstepstwo-pasek-dolny). Pasek z boku w oknie co najmniej 600 dp ma te same zasady napisów. Ma stałą szerokość, napis do dwóch wierszy, jeden rozmiar napisów i odstęp 8 dp. Gdy cztery pozycje nie mieszczą się w wysokości okna, pasek z boku się przewija. | NFR-20, NFR-51, NFR-52, wymagania wspólne (pasek dolny); decyzja 53, decyzja 69 |
 | 9 | Widoczny napis mieści się w przycisku bez dzielenia wyrazów, a pełną nazwę czyta TalkBack, np. „Zgłoś barierę przy wejściu” i „Zgłoś barierę przy wejściu: Wejście Cesarskie”. Nazwa dla TalkBack zaczyna się od widocznych słów. | NFR-18, WCAG 2.5.3 [1] |
@@ -412,7 +414,9 @@ V2 to jedna karta nad mapą V1, bez osobnego pełnego ekranu, z dwiema wysokośc
 
 Połowy ekranu nie ma, bo przy budynkach z planami PWr różniła się od niskiej karty o kilka wierszy.
 
-Karta V2 otwiera się od razu na cały ekran przy skali czcionki co najmniej 1,5 i w oknie bez miejsca na arkusz z boku (NFR-20, NFR-22). W szerokim oknie z miejscem na arkusz z boku stoi z boku mapy ([Niskie i szerokie okno](#niskie-okno), NFR-51). Na cały ekran otwiera się też po wyborze budynku z listy przy TalkBack (NFR-19). Ma wtedy dwie wysokości, cały ekran i zamknięta, i tylko wtedy „Pokaż budynek na mapie” (US2.9).
+Karta V2 otwiera się od razu na cały ekran przy dużej czcionce i w oknie bez miejsca na arkusz z boku (NFR-20, NFR-22). W szerokim oknie z miejscem na arkusz z boku stoi z boku mapy ([Niskie i szerokie okno](#niskie-okno), NFR-51).
+
+Na cały ekran karta otwiera się też po wyborze budynku z listy przy TalkBack (NFR-19). Na całym ekranie ma dwie wysokości, cały ekran i zamknięta, i tylko tam „Pokaż budynek na mapie” (US2.9).
 
 Wiersz o wejściach ze zdaniem z odpowiedzią stoi nad przyciskami: „Pokaż wejście na mapie” wypełniony, „Pokaż budynek na mapie” obrysowany (NFR-20, NFR-21).
 
@@ -435,7 +439,7 @@ Mapa nad kartą i plany pięter pokazują to, co już jest na liście, więc Tal
 | Niska wysokość — blokada przy każdym wejściu dostępnym | wiersz „Brak wejścia dostępnego” z ośmiokątem i zdaniem „Jedyne wejście dostępne ma blokadę.”. Przycisku „Pokaż wejście na mapie” nie ma. Wiersz tego wejścia na liście ma oznaczenie „Dostępne” i wiersz „Blokada: [typ bariery]” (US3.1, BR-25) |
 | Niska wysokość — brak danych o wejściach | cichy napis „Brak danych o wejściach”, bez przycisku wypełnionego; nagłówek „Wejścia” wystaje tak samo. Brak danych nie znaczy, że budynek jest niedostępny (US3.1, US17.1) |
 | Rozwinięta | pod kreską pełny opis: chipy, „Wejścia”, „Bariery w budynku”, „Winda i toaleta”, „Piętra” i źródło. Karta zawsze sięga do góry ekranu i się przewija, a pod krótką treścią zostaje puste miejsce (US2.8, NFR-53) |
-| Z boku | szerokie okno z miejscem na arkusz z boku przy zwykłej czcionce: jedna wysokość, cała wysokość mapy, treść jak w karcie rozwiniętej, bez „Pokaż budynek na mapie” (NFR-51, NFR-22) |
+| Z boku | szerokie okno z miejscem na arkusz z boku, zwykła czcionka. Jedna wysokość: cała wysokość mapy. Treść jak w karcie rozwiniętej, bez „Pokaż budynek na mapie” (NFR-51, NFR-22) |
 | Cały ekran od razu | duża czcionka, okno bez miejsca na arkusz z boku albo wybór z listy przy TalkBack. Karta bez mapy: wiersz o wejściach ze zdaniem z odpowiedzią nad przyciskami „Pokaż wejście na mapie” (wypełniony) i „Pokaż budynek na mapie” (obrysowany). Ma dwie wysokości: cały ekran i zamknięta. Po zmianie terenu napis o zmianie terenu czeka na mapę: pojawia się i TalkBack czyta go po „Pokaż budynek na mapie” (US2.9, US1.8, NFR-20, NFR-22) |
 | Zwykły — budynek szczegółowy | pełny opis: chipy, wejścia, lista barier, winda i toaleta, piętra ze zwiniętymi opisami (US2.3, US16.3) |
 | Zwykły — budynek podstawowy | pełny opis: chipy, wejścia, lista barier, napis o braku planu (US16.2, NFR-48) |
@@ -1174,4 +1178,4 @@ Wszystkie 75 kryteriów mają ekran. Kryteria w całości serwerowe nie występu
 
 Wewnętrzne źródła: [Potrzeby i historyjki](../wymagania/potrzeby-i-historie.md), [Przypadki użycia](../wymagania/przypadki-uzycia.md), [Role i uprawnienia](../biznes/role.md), [Reguły biznesowe](../biznes/reguly.md), [Wymagania niefunkcjonalne](../wymagania/niefunkcjonalne.md), [Wizja](../biznes/wizja.md).
 
-Dostęp do źródeł: 28.10.2026, źródła 9–12: 30.11.2026.
+Dostęp do źródeł 1–8: 28 października 2026, do źródeł 9–12: 30 listopada 2026.

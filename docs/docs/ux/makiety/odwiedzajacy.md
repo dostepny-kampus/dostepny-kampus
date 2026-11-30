@@ -377,7 +377,7 @@ Czynność główna: „Pokaż wejście na mapie”.
 
 | Element | AC/BR/NFR |
 | --- | --- |
-| Karta otwiera się od razu na cały ekran przy skali czcionki co najmniej 1,5 i w oknie, w którym arkusz z boku się nie mieści, także po wyborze z listy przy TalkBack; wtedy mapy nie ma. W szerokim oknie z miejscem na arkusz z boku karta stoi z boku mapy | NFR-19, NFR-20, NFR-22, NFR-51 |
+| Karta otwiera się od razu na cały ekran, bez mapy, przy skali czcionki co najmniej 1,5 i w oknie bez miejsca na arkusz z boku. Tak samo po wyborze z listy przy TalkBack. W szerokim oknie z miejscem na arkusz z boku karta stoi z boku mapy | NFR-19, NFR-20, NFR-22, NFR-51 |
 | Dwie wysokości: cały ekran i zamknięta; przeciągnięcie w dół zamyka kartę | US2.8, NFR-53 |
 | Pod „Pokaż wejście na mapie” obrysowany „Pokaż budynek na mapie”, a bez wejścia zalecanego pod wierszem o wejściach. Zmienia zapamiętany wybór V1 na „Mapa” | US2.9, NFR-19, NFR-20 |
 | Dalej pełny opis jak na wzorcu | US2 |
