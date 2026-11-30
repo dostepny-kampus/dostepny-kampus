@@ -15,8 +15,7 @@ Wysłane <i>[data]</i>
 $czynnosc_karty("Otwórz", "arrow-right")
 }
 ..
-<b>Do sprawdzenia</b>
-$przelacznik("Mapa", "Lista", 2)
+{ <b>Do sprawdzenia</b>$dk_spacje(4) | [Pokaż mapę] }
 $ramka()
 <b>próg</b>
 Budynek C-13
