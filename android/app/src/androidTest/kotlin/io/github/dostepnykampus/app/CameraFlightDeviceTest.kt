@@ -32,6 +32,7 @@ import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
+import io.github.dostepnykampus.core.testing.inCatalog
 import io.github.dostepnykampus.feature.map.CampusMapScreen
 import io.github.dostepnykampus.feature.map.CampusMapUiState
 import io.github.dostepnykampus.feature.map.campus.OUTLINE_NUMBER
@@ -95,7 +96,7 @@ class CameraFlightDeviceTest {
         composeRule.runOnUiThread { tracker.attach(map) }
         try {
             composeRule.onNode(hasSetTextAction()).performTextInput(TARGET_BUILDING)
-            val result = hasContentDescription("$TARGET_BUILDING, ", substring = true)
+            val result = inCatalog(TARGET_BUILDING)
             composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(result) }
             composeRule.onNode(result).performClick()
             composeRule.waitUntil(FLIGHT_TIMEOUT_MS) { tracker.starts.get() > 0 && !tracker.isMoving.get() }

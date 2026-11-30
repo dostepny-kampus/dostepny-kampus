@@ -71,7 +71,7 @@ class DeviceStepsTest {
                     text = "A-1",
                     modifier =
                         Modifier
-                            .semantics { contentDescription = "A-1, Budynek główny" }
+                            .semantics { contentDescription = "Budynek główny, Budynek A-1" }
                             .clickable { isCard = true },
                 )
             }
