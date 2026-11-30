@@ -323,6 +323,7 @@ object MapLibreMapView : CampusMapView {
             MapLibre.getInstance(context)
             tiles.install()
             MapView(context, northUpOptions(context, background)).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 addOnDidFailLoadingMapListener { Timber.w("Mapa: błąd stylu: %s", it) }
             }
         }
