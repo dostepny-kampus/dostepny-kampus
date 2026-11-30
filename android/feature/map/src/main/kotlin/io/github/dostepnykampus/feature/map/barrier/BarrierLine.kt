@@ -35,7 +35,7 @@ import io.github.dostepnykampus.feature.map.R
 internal fun BarrierLine(chosen: ChosenBarrier, hasPlace: Boolean = false) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         SeverityIcon(chosen.barrier.severity)
         val severity = stringResource(chosen.barrier.severity.nameRes())

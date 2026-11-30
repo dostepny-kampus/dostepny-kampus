@@ -171,7 +171,7 @@ internal fun ResultCard(
         Row(
             modifier = Modifier.heightIn(min = CeleDotyku.minimum).padding(Odstepy.m),
             horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             SymbolBadge(symbol)
             Column(content = content)
