@@ -27,6 +27,15 @@ public class JdbcSubmissionOperationResults implements SubmissionOperationResult
         this.jdbc = jdbc;
     }
 
+    /**
+     * Rezerwuje identyfikator i zapisuje pierwszy wynik razem ze skutkami operacji.
+     * Ponowienie odczytuje zatwierdzony wynik dla tego samego konta.
+     *
+     * @param author Identyfikator konta
+     * @param id Identyfikator operacji
+     * @param write Operacja zapisu zwracająca wynik w JSON
+     * @return Pierwszy wynik w JSON
+     */
     @Override
     @Transactional
     public String first(final String author, final UUID id, final Supplier<String> write) {
