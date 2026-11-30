@@ -6,26 +6,31 @@
 package io.github.dostepnykampus.feature.capture.photo
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.marking.photoFrameHeight
 import io.github.dostepnykampus.feature.capture.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 private const val PREVIEW_PIXELS = 720
-private val PREVIEW_HEIGHT = 200.dp
 
 /**
  * Ścieżki zrobionych zdjęć; opakowanie listy, żeby Compose wiedział, że się nie zmienia.
@@ -45,12 +50,11 @@ val LocalPhotoDecodeContext = staticCompositionLocalOf { photoDecodeContext() }
 private fun photoDecodeContext(context: CoroutineContext = Dispatchers.IO): CoroutineContext = context
 
 /**
- * Podgląd zrobionych zdjęć nad „Zrób nowe zdjęcie”, jak w hi-fi C2 w stanie edycji. Pliki czyta
- * w [LocalPhotoDecodeContext].
- *
- * Wymagania: US7.1
+ * Podgląd zrobionych zdjęć formularza, jedna ramka na zdjęcie. Pliki czyta w [LocalPhotoDecodeContext].
  *
  * @param photos zdjęcia formularza
+ *
+ * Wymagania: US7.1
  */
 @Composable
 internal fun PhotoPreviews(photos: PhotoPaths) {
@@ -60,12 +64,20 @@ internal fun PhotoPreviews(photos: PhotoPaths) {
             value = withContext(decodeContext) { decodePreview(path) }
         }
         bitmap?.let { preview ->
-            Image(
-                bitmap = preview,
-                contentDescription = stringResource(R.string.formularz_zdjecie_podglad, index + 1, photos.items.size),
-                modifier = Modifier.fillMaxWidth().height(PREVIEW_HEIGHT),
-                contentScale = ContentScale.Crop,
-            )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                Image(
+                    bitmap = preview,
+                    contentDescription =
+                        stringResource(R.string.formularz_zdjecie_podglad, index + 1, photos.items.size),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(photoFrameHeight(maxWidth))
+                            .clip(RoundedCornerShape(Zaokraglenia.srednie))
+                            .background(MaterialTheme.colorScheme.surfaceContainer),
+                    contentScale = ContentScale.Fit,
+                )
+            }
         }
     }
 }
