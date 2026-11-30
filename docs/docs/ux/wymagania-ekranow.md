@@ -115,7 +115,7 @@ Arkusz nad mapą to karta V2, karta sali oraz arkusze wejścia, bariery, windy, 
 
 | Okno | Zwykła czcionka | Skala czcionki co najmniej 1,5 |
 | --- | --- | --- |
-| Wąskie i wysokie, jak telefon w pionie | od dołu, wysokości z wymagań V1 i V2 | karta V2, karta sali i arkusz wejścia na cały ekran (reguły 5, 6 i 13), pozostałe od dołu |
+| Wąskie i wysokie, jak telefon w pionie | od dołu, wysokości z wymagań V1 i V2; panel „Teren na mapie” pod przyciskiem terenu, a „Legenda” nad „ⓘ” | karta V2, karta sali i arkusz wejścia na cały ekran (reguły 5, 6 i 13), „Teren” i „Legenda” jak przy zwykłej czcionce, pozostałe od dołu |
 | Szerokie, a obok arkusza zostaje co najmniej 320 dp szerokości mapy | z boku: przy prawej krawędzi, na całą wysokość mapy, 360 dp szerokości | na cały ekran |
 | Pozostałe: niskie i wąskie albo szerokie bez 320 dp mapy obok arkusza | na cały ekran | na cały ekran |
 
