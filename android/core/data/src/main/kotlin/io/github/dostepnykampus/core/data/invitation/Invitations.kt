@@ -64,7 +64,6 @@ internal class ServerInvitations(private val send: suspend (String, StaffRole) -
         }
 
     private companion object {
-        /** Typ problemu 409, gdy konto ma już zapraszaną rolę (`api/openapi.yaml`, `createInvitation`). */
         const val ROLE_GRANTED_TYPE = "urn:dostepny-kampus:rola-juz-nadana"
     }
 }
