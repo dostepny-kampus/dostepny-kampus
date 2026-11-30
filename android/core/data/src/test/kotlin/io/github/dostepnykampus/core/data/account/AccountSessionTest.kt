@@ -100,8 +100,8 @@ class AccountSessionTest {
         val token = jwtOf("""{"realm_access":{"roles":["VERIFIER"]}}""")
         runBlocking { session.signIn(token) }
         tokens.reject()
-        val asked = session.loginExpired.value
+        val isAsked = session.loginExpired.value
         runBlocking { session.signIn(token) }
-        assertEquals(listOf(true, false), listOf(asked, session.loginExpired.value), "prośba po 401 i po zalogowaniu")
+        assertEquals(listOf(true, false), listOf(isAsked, session.loginExpired.value), "prośba po 401 i po zalogowaniu")
     }
 }
