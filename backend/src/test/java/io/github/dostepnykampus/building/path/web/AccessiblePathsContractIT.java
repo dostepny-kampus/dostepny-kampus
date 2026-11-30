@@ -38,8 +38,9 @@ final class AccessiblePathsContractIT {
             """
             DELETE FROM accessible_paths;
             DELETE FROM accessible_ramps;
-            INSERT INTO accessible_paths (id, line)
-                VALUES ('p-1', 'SRID=4326;LINESTRING(17.05 51.1,17.051 51.101)');
+            INSERT INTO accessible_paths (id, line, remarks) VALUES
+                ('p-1', 'SRID=4326;LINESTRING(17.05 51.1,17.051 51.101)', 'Rampa przed wejściem'),
+                ('p-2', 'SRID=4326;LINESTRING(17.06 51.1,17.061 51.101)', NULL);
             INSERT INTO accessible_ramps (id, point) VALUES ('7', 'SRID=4326;POINT(17.05 51.1)')
             """
         ).update();
@@ -50,7 +51,9 @@ final class AccessiblePathsContractIT {
                 context.getBean(ObjectMapper.class).readTree(
                     """
                     {"source":"Politechnika Wrocławska","paths":[{"id":"p-1",
-                    "line":{"type":"LineString","coordinates":[[17.05,51.1],[17.051,51.101]]}}],
+                    "line":{"type":"LineString","coordinates":[[17.05,51.1],[17.051,51.101]]},
+                    "remarks":"Rampa przed wejściem"},{"id":"p-2",
+                    "line":{"type":"LineString","coordinates":[[17.06,51.1],[17.061,51.101]]}}],
                     "ramps":[{"id":"7","point":{"type":"Point","coordinates":[17.05,51.1]}}]}
                     """
                 )
