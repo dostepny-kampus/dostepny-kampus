@@ -48,6 +48,14 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | --- | --- | --- |
 | [![Na mapie A-1 pinezka wskazuje czerwony znak blokady, pod którym jest podpis Schody przy wejściu. Arkusz pokazuje status Blokada, budynek A-1, rodzaj bariery oraz datę sprawdzenia](obrazy/m-v1-mapa-bariera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-jasny.webp) | [![W motywie ciemnym jasna pinezka wskazuje znak blokady z podpisem Schody przy wejściu. Pod mapą ciemny arkusz bariery](obrazy/m-v1-mapa-bariera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-ciemny.webp) | [![Przy czcionce 200% na mapie widać pinezkę z podpisem Schody przy wejściu. W arkuszu przycisk Zamknij jest nad statusem Blokada](obrazy/m-v1-mapa-bariera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-jasny-200.webp) |
 
+### V1: uwagi na ścieżkach {#v1-uwagi-na-sciezkach}
+
+`m-v1-mapa-uwaga-sciezka` · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US1.4, NFR-21
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Mapa przy C-15 i C-6: na trzech odcinkach ścieżki dostosowanej, w połowie każdego, jasny kwadratowy znak z czarnym wykrzyknikiem. Dwa z nich leżą na znakach pochylni, pod znakami wejść i barier](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny.webp) | [![Te same znaki Uwaga na ścieżce w motywie ciemnym](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-ciemny.webp) | [![Te same znaki Uwaga na ścieżce przy czcionce 200%; znaki mapy mają ten sam rozmiar](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-sciezka-jasny-200.webp) |
+
 ### V1: arkusz wejścia po dotknięciu znaku {#v1-arkusz-wejscia}
 
 `m-v1-mapa-wejscie` · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US2.1, US3.3, NFR-20
@@ -130,7 +138,7 @@ Zrzuty pokazują przykładowy plan piętra A-1.
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Pełna legenda otwarta przyciskiem informacji z przyciskiem Zamknij: oba poziomy budynków PWr, ścieżka dostosowana, pochylnia, trzy znaki wejść, trzy znaki barier, pozycje planu piętra od Sali po Zgłoszenie bez piętra oraz pełna sekcja Źródła danych ze źródłem PWr i datą stanu](obrazy/m-v1-mapa-legenda-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny.webp) | [![Ta sama pełna legenda w motywie ciemnym](obrazy/m-v1-mapa-legenda-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-ciemny.webp) | [![Ta sama legenda przy czcionce 200%: wszystkie pozycje mapy, planu piętra i Źródła danych widoczne w całości nad podpisem OpenStreetMap](obrazy/m-v1-mapa-legenda-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny-200.webp) |
+| [![Pełna legenda otwarta przyciskiem informacji z przyciskiem Zamknij: oba poziomy budynków PWr, ścieżka dostosowana, ścieżka zablokowana, pochylnia, uwaga na ścieżce, trzy znaki wejść, trzy znaki barier, pozycje planu piętra od Sali po Zgłoszenie bez piętra oraz pełna sekcja Źródła danych ze źródłem PWr i datą stanu](obrazy/m-v1-mapa-legenda-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny.webp) | [![Ta sama pełna legenda w motywie ciemnym](obrazy/m-v1-mapa-legenda-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-ciemny.webp) | [![Ta sama legenda przy czcionce 200%: wszystkie pozycje mapy, planu piętra i Źródła danych widoczne w całości nad podpisem OpenStreetMap](obrazy/m-v1-mapa-legenda-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny-200.webp) |
 
 ### V1: bez internetu
 
