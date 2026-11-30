@@ -1,5 +1,7 @@
 name: dostepny-kampus
 
+x-mowa-image: &mowa-image ghcr.io/ggml-org/whisper.cpp:main@sha256:614558e90ffa037ff4c5153cba91daaa0406ab8b42227d936501492cb5c80f38
+
 services:
   postgis:
     image: postgis/postgis:18-3.6
@@ -80,6 +82,36 @@ services:
       retries: 24
       start_period: 60s
     restart: unless-stopped
+  mowa-model:
+    image: *mowa-image
+    profiles: ["mowa"]
+    entrypoint: ["/bin/sh", "/pobierz-model.sh"]
+    environment:
+      DK_SPEECH_MODEL: ${DK_SPEECH_MODEL:-tiny}
+      DK_SPEECH_MODEL_SHA256: ${DK_SPEECH_MODEL_SHA256:-be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21}
+    volumes:
+      - mowa-modele:/models
+      - ./mowa/pobierz-model.sh:/pobierz-model.sh:ro
+    restart: "no"
+  mowa:
+    image: *mowa-image
+    profiles: ["mowa"]
+    entrypoint: ["whisper-server"]
+    command: ["--host", "0.0.0.0", "--model", "/models/ggml-${DK_SPEECH_MODEL:-tiny}.bin"]
+    ports:
+      - "127.0.0.1:${DK_SPEECH_PORT:-8090}:8080"
+    volumes:
+      - mowa-modele:/models:ro
+    depends_on:
+      mowa-model:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
   serwer:
     # Obraz z backend/Dockerfile; najpierw plik JAR: ./mvnw -DskipTests package w katalogu backend/.
     build: ../backend
@@ -123,3 +155,4 @@ services:
 volumes:
   postgis-dane:
   zdjecia-dane:
+  mowa-modele:
