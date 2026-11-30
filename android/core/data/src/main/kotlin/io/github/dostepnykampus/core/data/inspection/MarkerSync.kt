@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.data.inspection
@@ -15,6 +15,7 @@ import io.github.dostepnykampus.core.network.failure
 import io.github.dostepnykampus.core.network.inspection.MarkerChange
 import io.github.dostepnykampus.core.network.inspection.MarkerChangeResult
 import kotlinx.coroutines.flow.first
+import timber.log.Timber
 
 /**
  * Wysyłka kolejki zmian znaczników piętra obejrzanego z telefonu.
@@ -31,8 +32,8 @@ internal class MarkerSync(
     private val push: suspend (String, List<MarkerChange>) -> ApiResult<List<MarkerChangeResult>>,
 ) {
     /**
-     * Wysyła zmiany od najstarszej, po [PUSH_LIMIT] w paczce. Zmianę przyjętą przez serwer usuwa z kolejki,
-     * odrzuconą zostawia. Bez sieci, przy 5xx i 429 kończy do kolejnej próby; inna odmowa, np. 401, kończy wysyłkę
+     * Wysyła zmiany od najstarszej, po [PUSH_LIMIT] w paczce. Zmianę, na którą serwer odpowiedział, usuwa z kolejki:
+     * przyjętą i odrzuconą, więc odrzucona nie wraca w każdej synchronizacji. Bez sieci, przy 5xx i 429 kończy do kolejnej próby; inna odmowa, np. 401, kończy wysyłkę
      * bez ponawiania, a zmiany czekają w kolejce.
      *
      * @return `false`, gdy trzeba spróbować później
@@ -46,9 +47,9 @@ internal class MarkerSync(
     private suspend fun send(owner: String, changes: List<PendingMarkerChangeEntity>): Boolean {
         val result = push(owner, changes.map { it.toOperation() })
         if (result is ApiResult.Success) {
-            result.value
-                .filter { it.isApplied }
-                .forEach { queue.delete(it.operationId) }
+            val refused = result.value.count { !it.isApplied }
+            if (refused > 0) Timber.w("Serwer odrzucił %d zmian znaczników; nie będą ponawiane", refused)
+            result.value.forEach { queue.delete(it.operationId) }
         }
         return when (result) {
             is ApiResult.Success -> true

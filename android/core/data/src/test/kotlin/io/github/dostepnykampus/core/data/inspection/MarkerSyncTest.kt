@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.data.inspection
@@ -89,16 +89,16 @@ class MarkerSyncTest {
             assertEquals(1, phone.queue.rows.size, "zmiana czeka")
         }
 
-    /** Zmiana odrzucona przez serwer zostaje w kolejce; przyjęta znika. */
+    /** Zmiana odrzucona przez serwer znika z kolejki jak przyjęta i nie jest ponawiana. */
     @Test
-    fun keepsRejectedChange() =
+    fun dropsRejectedChange() =
         runBlocking {
             val phone = MarkerPhone()
             phone.markers.mark(buildingSymbol = "A-1", floorId = "p4")
             phone.server.rejected += "id-2"
             phone.markers.mark(buildingSymbol = "A-1", floorId = "p5")
             assertEquals(ListenableWorker.Result.success(), phone.sync.syncResult(), "wysyłka")
-            assertEquals(setOf("id-2"), phone.queue.rows.keys, "w kolejce tylko odrzucona")
+            assertEquals(emptySet<String>(), phone.queue.rows.keys, "odrzucona nie czeka na ponowienie")
         }
 
     /** Paczka ma najwyżej 100 operacji, kolejne idą w następnej, w kolejności zapisu. */
