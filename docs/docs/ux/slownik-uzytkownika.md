@@ -328,6 +328,7 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 | C3, nieaktualne | „Ktoś już zmienił to zgłoszenie. Twoja zmiana trafi do jego aktualnej wersji.” Przy zmianie oznaczenia wejścia: „Oznaczenie tego wejścia już się zmieniło. Sprawdź je i wyślij swoją zmianę ponownie.” | „Wyślij ponownie” | PW-14 |
 | C3, „Nie wysłano”, rola odebrana | „Nie masz już uprawnień do tej czynności. Jeśli to pomyłka, poproś Koordynatora o zaproszenie.” | „Otwórz” | US9.5, US14.1, PW-10 |
 | C3, „Nie wysłano”, serwer odrzucił treść albo zdjęcie | „Serwer nie przyjął zgłoszenia. Otwórz je, popraw i zapisz ponownie.” | „Otwórz” | US9.5, PW-10 |
+| C3, „Nie wysłano”, zmieniane zgłoszenie nie jest już przyjęte | „Zgłoszenie, które zmieniasz, nie jest już przyjęte. Sprawdź jego obecną wersję.” | „Otwórz” | US9.5, BR-23, PW-10 |
 | C3, nieaktualne po usunięciu bariery | „Bariery nie ma już na mapie. Jeśli nadal istnieje, zgłoś ją od nowa.” | „Zmierz i zgłoś barierę” | PW-12 |
 | C4, pusty | „Wszystko wysłane. Ostatnia synchronizacja: 12.11.2026, 10:42.” | — | — |
 | C4, wysyłanie | „Wysyłamy 2 z 5…” | — | PW-9 |

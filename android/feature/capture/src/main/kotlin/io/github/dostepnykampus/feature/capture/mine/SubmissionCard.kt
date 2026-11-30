@@ -154,5 +154,6 @@ private fun RefusalReason.textRes(): Int? =
         RefusalReason.NO_PERMISSION -> R.string.moje_brak_uprawnien
         RefusalReason.NOT_ACCEPTED -> R.string.moje_nie_przyjal
         RefusalReason.UNREADABLE -> R.string.moje_nie_odczytano
+        RefusalReason.TARGET_NOT_ACCEPTED -> R.string.moje_zmieniane_nieprzyjete
         RefusalReason.CHANGED_ON_SERVER -> null
     }

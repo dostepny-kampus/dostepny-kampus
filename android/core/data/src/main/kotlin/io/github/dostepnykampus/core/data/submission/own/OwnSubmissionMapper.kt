@@ -76,16 +76,22 @@ internal fun refusalCodeOf(result: ServerReply<*>): Int? =
 
 /**
  * Powód „Nie wysłano” z kodu odmowy zapisanego w historii obok [refusalCodeOf], jedyne miejsce, które zna znaczenie
- * kodów: 403 to brak uprawnień, 409 konflikt wersji, brak kodu to zgłoszenie, którego telefon nie odczytał, a inne
- * kody, także 404, to „Serwer nie przyjął zgłoszenia”.
+ * kodów: 403 to brak uprawnień, 409 konflikt wersji, a 409 zgłoszenia, którego serwer jeszcze nie miał (zmiana
+ * przyjętego zgłoszenia), to zmieniane zgłoszenie już nieprzyjęte. Brak kodu to zgłoszenie, którego telefon nie
+ * odczytał, a inne kody, także 404, to „Serwer nie przyjął zgłoszenia”.
  *
- * Wymagania: US9.5, BR-10, BR-26
+ * Wymagania: US9.5, BR-10, BR-23, BR-26
+ *
+ * @param state stan zgłoszenia w historii
+ * @param code kod HTTP odmowy; `null`, gdy telefon nie odczytał zgłoszenia
+ * @param isOnServer czy serwer miał już to zgłoszenie (zna jego wersję)
  */
-internal fun refusalReasonOf(state: OwnSubmissionState, code: Int?): RefusalReason? =
+internal fun refusalReasonOf(state: OwnSubmissionState, code: Int?, isOnServer: Boolean = true): RefusalReason? =
     when {
         state != OwnSubmissionState.REFUSED -> null
         code == null -> RefusalReason.UNREADABLE
         code == HTTP_FORBIDDEN -> RefusalReason.NO_PERMISSION
+        code == HTTP_CONFLICT && !isOnServer -> RefusalReason.TARGET_NOT_ACCEPTED
         code == HTTP_CONFLICT -> RefusalReason.CHANGED_ON_SERVER
         else -> RefusalReason.NOT_ACCEPTED
     }
