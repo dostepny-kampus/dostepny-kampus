@@ -19,10 +19,10 @@ import io.github.dostepnykampus.core.geo.building.searchBuildings
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
 import io.github.dostepnykampus.feature.map.building.MissingRoom
 import io.github.dostepnykampus.feature.map.building.isRoomNumberOnly
-import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.CampusMapDataCache
 import io.github.dostepnykampus.feature.map.campus.MapServer

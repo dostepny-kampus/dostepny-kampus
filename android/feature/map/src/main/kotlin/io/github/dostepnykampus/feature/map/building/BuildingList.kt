@@ -73,7 +73,8 @@ internal fun BuildingList(
         remember(buildings, areas) {
             areas.areas.associateWith { area -> buildings.filter { it.symbol in area.symbols } }
         }
-    val listed = remember(barriers, catalog) { barriers?.barriers?.byBuilding(catalog?.entrances.orEmpty()) }
+    val entrances = catalog?.entrances.orEmpty()
+    val listed = remember(barriers, entrances) { barriers?.let { it.barriers.byBuilding(entrances) } }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val scroll = rememberSaveable(areas.areas.isEmpty(), saver = LazyListState.Saver) { LazyListState() }
     LazyColumn(
