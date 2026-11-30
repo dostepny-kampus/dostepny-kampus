@@ -92,11 +92,11 @@ fun ReviewQueueContent(
 @Composable
 private fun Queue(state: ReviewQueueUiState.Ready, onOpen: (String) -> Unit, onClaim: (String) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        if (state.isTaken) {
+        state.refusal?.let { refusal ->
             item {
                 StaffResultMessage(
-                    title = stringResource(R.string.kolejka_zajete),
-                    message = stringResource(R.string.kolejka_zajete_wybierz),
+                    title = stringResource(refusal.titleRes()),
+                    message = stringResource(refusal.messageRes()),
                     isAnnounced = false,
                 )
             }
@@ -111,6 +111,22 @@ private fun Queue(state: ReviewQueueUiState.Ready, onOpen: (String) -> Unit, onC
         }
     }
 }
+
+@StringRes
+private fun ClaimRefusal.titleRes(): Int =
+    when (this) {
+        ClaimRefusal.TAKEN -> R.string.kolejka_zajete
+        ClaimRefusal.OWN -> R.string.kolejka_wlasne
+        ClaimRefusal.TRY_LATER -> R.string.kolejka_nie_wzieto
+    }
+
+@StringRes
+private fun ClaimRefusal.messageRes(): Int =
+    when (this) {
+        ClaimRefusal.TAKEN -> R.string.kolejka_zajete_wybierz
+        ClaimRefusal.OWN -> R.string.kolejka_wlasne_wybierz
+        ClaimRefusal.TRY_LATER -> R.string.kolejka_za_chwile
+    }
 
 private fun LazyListScope.section(
     @StringRes title: Int,

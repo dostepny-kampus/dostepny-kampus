@@ -73,10 +73,31 @@ class ReviewQueueScreenTest {
 
     @Test
     fun showsTakenNotice() {
-        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), isTaken = true))
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), refusal = ClaimRefusal.TAKEN))
         compose.onNodeWithText("Ktoś inny wziął już to zgłoszenie.").assertIsDisplayed()
         compose.onNodeWithText("Wybierz inne.").assertIsDisplayed()
     }
+
+    /** 403 przy wzięciu: komunikat o własnym zgłoszeniu nad listą, lista zostaje. Wymagania: BR-4 */
+    @Test
+    fun showsOwnSubmissionNotice() {
+        show(refused(ClaimRefusal.OWN))
+        compose.onNodeWithText("To Twoje zgłoszenie.").assertIsDisplayed()
+        compose.onNodeWithText("Własne zgłoszenia sprawdza inny Weryfikator. Wybierz inne.").assertIsDisplayed()
+        compose.onNodeWithText("Weź do sprawdzenia").assertIsDisplayed()
+    }
+
+    /** 429 przy wzięciu: komunikat „za chwilę” nad listą, lista zostaje. Wymagania: NFR-34 */
+    @Test
+    fun showsTryLaterNotice() {
+        show(refused(ClaimRefusal.TRY_LATER))
+        compose.onNodeWithText("Nie udało się wziąć zgłoszenia.").assertIsDisplayed()
+        compose.onNodeWithText("Serwer ma teraz dużo zapytań. Spróbuj ponownie za chwilę.").assertIsDisplayed()
+        compose.onNodeWithText("Weź do sprawdzenia").assertIsDisplayed()
+    }
+
+    private fun refused(refusal: ClaimRefusal): ReviewQueueUiState =
+        ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), refusal = refusal)
 
     @Test
     fun showsLoading() {
