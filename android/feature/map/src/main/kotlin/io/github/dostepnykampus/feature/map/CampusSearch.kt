@@ -68,14 +68,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.OfflineLine
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.AreaOrder

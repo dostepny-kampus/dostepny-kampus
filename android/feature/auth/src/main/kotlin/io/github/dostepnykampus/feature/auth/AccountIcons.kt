@@ -6,7 +6,7 @@
 package io.github.dostepnykampus.feature.auth
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 
 /** Ikony wierszy L2: ścieżki z Material Icons na siatce 24 × 24. Wymagania: NFR-21 */
 internal object AccountIcons {

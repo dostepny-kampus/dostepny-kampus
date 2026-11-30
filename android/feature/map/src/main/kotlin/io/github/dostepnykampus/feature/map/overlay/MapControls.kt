@@ -36,7 +36,7 @@ import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
-import io.github.dostepnykampus.core.designsystem.pathIcon
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.PanDirection

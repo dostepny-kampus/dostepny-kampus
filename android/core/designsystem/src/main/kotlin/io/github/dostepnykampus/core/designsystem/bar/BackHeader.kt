@@ -38,9 +38,9 @@ import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.focus.focusRing
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.iconSizeLikeText
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
-import io.github.dostepnykampus.core.designsystem.pathIcon
 
 private val MirroredArrowBack: ImageVector = arrowBack()
 

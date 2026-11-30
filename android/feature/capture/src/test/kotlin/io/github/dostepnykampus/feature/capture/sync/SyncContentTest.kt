@@ -17,7 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import io.github.dostepnykampus.core.data.submission.sync.SyncProgress
 import io.github.dostepnykampus.core.data.submission.sync.SyncStatus
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.IMPORTANT_SIGN_TAG
+import io.github.dostepnykampus.core.designsystem.status.IMPORTANT_SIGN_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

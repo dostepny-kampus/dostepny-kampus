@@ -23,12 +23,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.FloorOption
-import io.github.dostepnykampus.core.designsystem.FloorOptions
-import io.github.dostepnykampus.core.designsystem.FloorPicker
-import io.github.dostepnykampus.core.designsystem.FloorPickerLayout
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.map.FloorOption
+import io.github.dostepnykampus.core.designsystem.map.FloorOptions
+import io.github.dostepnykampus.core.designsystem.map.FloorPicker
+import io.github.dostepnykampus.core.designsystem.map.FloorPickerLayout
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.feature.capture.R

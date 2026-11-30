@@ -35,8 +35,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.core.designsystem.ItemTitle
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.Satellite
 import io.github.dostepnykampus.feature.capture.R
