@@ -20,7 +20,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 /**
- * Czy instrukcja V5 ma się otworzyć sama, bo to pierwsze uruchomienie aplikacji. Zapis jest czytany raz,
+ * Czy instrukcja V5 ma się otworzyć samoczynnie, bo to pierwsze uruchomienie aplikacji. Zapis jest czytany raz,
  * więc obrót ekranu nie czyta go od nowa.
  *
  * Wymagania: US5.1
