@@ -15,7 +15,11 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -77,10 +81,19 @@ class AdaptiveScreenTest {
         compose.onNodeWithTag("actions").assertIsDisplayed()
         compose.onNodeWithTag("last").performScrollTo()
         compose.onNodeWithTag("actions").assertIsNotDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h360dp")
+    fun hidesHeaderOnScrollInLowWindow() {
+        show()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
         compose.onNodeWithTag("header").assertIsNotDisplayed()
-        compose.onNodeWithTag("header").performScrollTo()
+        compose.onRoot().performTouchInput { swipeDown(startY = centerY, endY = bottom) }
+        compose.waitForIdle()
         assertEquals(
-            "Header returns when scrolling to the start",
+            "Header returns when scrolling up",
             0f,
             compose
                 .onNodeWithTag("header")
