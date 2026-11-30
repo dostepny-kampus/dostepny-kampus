@@ -30,7 +30,7 @@ public fun CardAction(
     opensScreen: Boolean = false,
     itemName: String? = null,
 ) {
-    val spoken = itemName?.let { modifier.spokenName(itemActionName(text, it)) } ?: modifier
+    val spoken = itemName?.let { modifier.spokenName(itemActionName(action = text, item = it)) } ?: modifier
     OutlinedAction(onClick = onClick, modifier = spoken) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
         if (opensScreen) {

@@ -183,7 +183,7 @@ private fun EntranceList(
                     Modifier
                         .padding(top = Odstepy.xs)
                         .heightIn(min = CeleDotyku.minimum)
-                        .spokenName(itemActionName(text, entrance)),
+                        .spokenName(itemActionName(action = text, item = entrance)),
             ) {
                 Text(text)
             }

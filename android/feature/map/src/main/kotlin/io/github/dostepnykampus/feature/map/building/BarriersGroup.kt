@@ -67,7 +67,7 @@ internal fun BarriersGroup(
                         PinnedButton(
                             text = text,
                             onClick = { onReplaceBarrier(barrier.id) },
-                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(text, title)),
+                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(action = text, item = title)),
                             kind = PinnedButtonKind.Outlined,
                         )
                     }
@@ -76,7 +76,7 @@ internal fun BarriersGroup(
                         PinnedButton(
                             text = text,
                             onClick = { report(barrier.id) },
-                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(text, title)),
+                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(action = text, item = title)),
                             kind = PinnedButtonKind.Outlined,
                         )
                     }

@@ -69,8 +69,8 @@ class EntranceMarkingChangeTest {
     @Test
     fun namesChangeWithEntrance() {
         group { calls += "change $it" }
-        ENTRANCES.forEach { entrance ->
-            compose.onNode(hasContentDescription("$CHANGE: ${entrance.name}") and hasClickAction()).assertExists()
+        listOf("Główne", "Boczne").forEach { name ->
+            compose.onNode(hasContentDescription("$CHANGE: $name") and hasClickAction()).assertExists()
         }
     }
 
