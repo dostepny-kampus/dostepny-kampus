@@ -10,6 +10,7 @@ import io.github.dostepnykampus.barrier.photo.PhotoStore;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -32,6 +33,13 @@ public final class S3PhotoStore implements PhotoStore {
      * Rozszerzenie klucza zdjęcia w magazynie.
      */
     private static final String JPEG = ".jpg";
+
+    /**
+     * Pierwszy człon klucza pliku zdjęcia: identyfikator zgłoszenia.
+     */
+    private static final Pattern SUBMISSION = Pattern.compile(
+        "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    );
 
     /**
      * Klient magazynu zdjęć.
@@ -138,6 +146,23 @@ public final class S3PhotoStore implements PhotoStore {
                 .toList();
         } catch (final SdkException ex) {
             throw new PhotoStorageException("Nie odczytano listy zdjęć", ex);
+        }
+    }
+
+    @Override
+    public List<UUID> submissions() {
+        try {
+            return this.client.listObjectsV2Paginator(
+                request -> request.bucket(this.settings.bucket()).prefix("")
+            ).contents().stream()
+                .map(S3Object::key)
+                .map(key -> key.substring(0, Math.max(key.indexOf('/'), 0)))
+                .filter(S3PhotoStore.SUBMISSION.asMatchPredicate())
+                .distinct()
+                .map(UUID::fromString)
+                .toList();
+        } catch (final SdkException ex) {
+            throw new PhotoStorageException("Nie odczytano listy zgłoszeń ze zdjęciami", ex);
         }
     }
 
