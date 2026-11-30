@@ -1,0 +1,28 @@
+@startuml moduly-serwera-zaleznosci
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #2a78d6
+skinparam ArrowColor #52514e
+skinparam defaultTextAlignment center
+top to bottom direction
+title Moduły serwera: strzałka „A → B” znaczy „A korzysta z B”
+rectangle "**sync**\nwymiana danych z telefonem\nPOST /sync/push, GET /sync/pull" as sync
+rectangle "**inspection**\nobejrzane piętra i postęp inwentaryzacji\nGET /progress" as insp
+rectangle "**barrier**\nzgłoszenia, zdjęcia, weryfikacja, eksport\n/submissions, /review/queue" as bar
+rectangle "**building**\nbudynki, wejścia, piętra, sale, ścieżki\n/buildings, /rooms" as bld
+rectangle "**identity**\nkonto, role z Keycloak, zaproszenia\nGET /me, POST /invitations" as id
+rectangle "**shared**\nwspólne: geometria, PUWG 1992, format błędów" as sh
+sync --> insp
+sync --> bar
+insp --> bar
+insp --> bld
+insp --> id
+bar --> bld
+bar --> id
+bld --> sh
+id --> sh
+bar --> sh
+insp --> sh
+sync --> sh
+@enduml

@@ -1,0 +1,81 @@
+@startuml baza
+!pragma layout smetana
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+hide circle
+hide empty methods
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #52514e
+skinparam packageBorderColor #b5b4ae
+title Dane serwera (PostgreSQL + PostGIS)
+package "moduł building" {
+  entity "buildings" as b {
+    * symbol «PK»
+    --
+    name, detail_level
+    outline : MULTIPOLYGON
+  }
+  entity "entrances" as e {
+    * id + building_symbol «PK»
+    --
+    location : POINT
+    marking, marking_date, marking_source
+    pwr_marking, door_width_cm, approach
+    floor_id, walkthrough_at
+  }
+  entity "evacuation_exits" as x {
+    location : POINT
+  }
+  entity "floors" as f {
+    * id «PK»
+    --
+    outline : MULTIPOLYGON
+  }
+  entity "rooms" as r {
+    number, category, lift_id
+    label_point : POINT
+  }
+  entity "campus_areas" as ca {
+    obszar terenu uczelni
+  }
+  entity "accessible_paths, accessible_ramps" as p {
+    linie ścieżek, punkty pochylni
+  }
+}
+package "moduł barrier" {
+  entity "submissions" as s {
+    * id : uuid «nadany w telefonie»
+    --
+    version, status, kind
+    content : jsonb
+    author, author_roles
+    reviewer, verified_at, rejected_at
+    rejection_reason, duplicate_of
+    replaces_submission_id
+  }
+  entity "zdjęcia (magazyn RustFS, S3)" as ph {
+    klucz: zgłoszenie / zdjęcie
+  }
+}
+package "moduł inspection" {
+  entity "inspection_markers" as im {
+    * id «PK»
+    --
+    building_symbol, floor_id
+    author, revoked, changed_at
+  }
+}
+package "moduł sync" {
+  entity "sync_submission_operations" as so {
+    wynik każdej operacji wysłanej z telefonu
+  }
+}
+b ||--o{ e
+b ||--o{ x
+b ||--o{ f
+f ||--o{ r
+s ||..o{ ph
+s }o..|| b : symbol w treści
+im }o..|| b
+so }o..|| s
+@enduml
