@@ -82,6 +82,15 @@ class AccessTokenInterceptorTest {
         assertNull(recorded.getHeader(AUTHORIZATION), "brak tokenu w operacji publicznej")
     }
 
+    /** Ścieżki dostosowane to dane mapy bez logowania: stary token nie może ich zepsuć. Wymagania: NFR-35 */
+    @Test
+    fun skipsTokenForAccessiblePaths() {
+        tokens.signIn(TOKEN)
+        server.enqueue(MockResponse())
+        http.newCall(Request.Builder().url(base + "accessible-paths").build()).execute().close()
+        assertNull(server.takeRequest().getHeader(AUTHORIZATION), "brak tokenu w ścieżkach dostosowanych")
+    }
+
     @Test
     fun skipsTokenForOtherAddress() {
         tokens.signIn(TOKEN)

@@ -31,7 +31,7 @@ import tools.jackson.databind.JsonNode;
  * ról to dowolna zalogowana osoba. Operacja zamknięta odpowiada 401 bez tokenu i 403 dla roli
  * spoza kontraktu. Operacje bez handlera też są sprawdzane: serwer zna ich reguły.</p>
  *
- * <p>Wymagania: NFR-33, US14.1</p>
+ * <p>Wymagania: NFR-33, NFR-35, US14.1</p>
  *
  * @since 0.1.0
  */
@@ -113,6 +113,44 @@ final class SecurityContractIT {
                 Matchers.contains(
                     "401 application/problem+json []", "401 application/problem+json []",
                     "403 application/problem+json []"
+                )
+            );
+        }
+    }
+
+    /**
+     * Nieważny token na trasie publicznej daje 401, a bez tokenu ta sama trasa odpowiada.
+     * Dlatego aplikacja nie dołącza tokenu do operacji {@code security: []}: stary token
+     * zepsułby dane mapy (NFR-35).
+     *
+     * @param context Kontekst aplikacji z portem serwera
+     * @throws Exception Gdy wywołanie się nie uda
+     */
+    @Test
+    void rejectsBadTokenOnPublicRead(
+        final WebApplicationContext context
+    ) throws Exception {
+        final String base = "http://localhost:%s".formatted(
+            context.getEnvironment().getProperty("local.server.port")
+        );
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            final List<String> found = new ArrayList<>(0);
+            for (final String operation : List.of("GET /buildings", "GET /accessible-paths")) {
+                for (final String who : List.of(SecurityContractIT.ANONYMOUS, "zly-token")) {
+                    found.add(
+                        "%s %s %d".formatted(
+                            operation, who,
+                            SecurityContractIT.status(client, base, operation, who)
+                        )
+                    );
+                }
+            }
+            MatcherAssert.assertThat(
+                "Trasa publiczna bez tokenu odpowiada, a z nieważnym tokenem daje 401",
+                found,
+                Matchers.contains(
+                    "GET /buildings bez tokenu 200", "GET /buildings zly-token 401",
+                    "GET /accessible-paths bez tokenu 200", "GET /accessible-paths zly-token 401"
                 )
             );
         }
