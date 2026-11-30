@@ -113,6 +113,23 @@ final class S3PhotoStoreTest {
     }
 
     @Test
+    void listsSubmissionsWithPhotos() {
+        final S3PhotoStoreTest.Bucket client = new S3PhotoStoreTest.Bucket();
+        client.keys.add(
+            String.format("%s/%s.jpg", S3PhotoStoreTest.SUBMISSION, S3PhotoStoreTest.PHOTO)
+        );
+        client.keys.add(
+            String.format("%s/%s.jpg", S3PhotoStoreTest.SUBMISSION, UUID.randomUUID())
+        );
+        client.keys.add(String.format("wysylki/%s.jpg", UUID.randomUUID()));
+        Assertions.assertEquals(
+            List.of(S3PhotoStoreTest.SUBMISSION),
+            S3PhotoStoreTest.store(client).submissions(),
+            "Lista zgłoszeń ze zdjęciami ma powtórzenia albo pliki wysyłek"
+        );
+    }
+
+    @Test
     void doesNotCreateBucketOnPut() {
         final S3PhotoStoreTest.NoBucket client =
             new S3PhotoStoreTest.NoBucket();

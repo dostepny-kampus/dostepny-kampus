@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map
 
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,7 +75,10 @@ class MapPathsLoadTest {
         }
 
     private fun TestScope.started(): CampusMapViewModel =
-        mapWithServer(online = online, server = NO_SERVER.copy(paths = { answers.removeFirst() }))
+        mapWithServer(
+            online = online,
+            server = NO_SERVER.copy(paths = { PathNetwork(paths = answers.removeFirst(), ramps = emptyList()) }),
+        )
 
     private fun CampusMapViewModel.pathIds(): List<String> {
         val paths = checkNotNull(uiState.value.mapData).paths

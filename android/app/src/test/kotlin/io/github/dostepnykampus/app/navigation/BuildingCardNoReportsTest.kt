@@ -25,6 +25,7 @@ import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.FloorList
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
@@ -99,7 +100,11 @@ class BuildingCardNoReportsTest {
     private fun startApp() {
         val repo = TwoBuildings.repository()
         val server =
-            MapServer(barriers = { listOf(BARRIER) }, rooms = { ServerReply.Ok(emptyList()) }, paths = { emptyList() })
+            MapServer(
+                barriers = { listOf(BARRIER) },
+                rooms = { ServerReply.Ok(emptyList()) },
+                paths = { PathNetwork.EMPTY },
+            )
         compose.setContent {
             DostepnyKampusTheme {
                 AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) { route ->

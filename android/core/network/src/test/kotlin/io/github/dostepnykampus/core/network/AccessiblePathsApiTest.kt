@@ -8,6 +8,8 @@ package io.github.dostepnykampus.core.network
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
 import io.github.dostepnykampus.core.model.path.AccessiblePathList
+import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import io.github.dostepnykampus.core.network.building.BuildingsApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -24,7 +26,8 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.net.HttpURLConnection.HTTP_OK
 
 /**
- * Odczyt ścieżek dostosowanych (`GET /accessible-paths`) na MockWebServer: odcinki ze źródłem i zła linia.
+ * Odczyt ścieżek dostosowanych (`GET /accessible-paths`) na MockWebServer: odcinki i pochylnie ze źródłem,
+ * zła linia i zły punkt pochylni.
  *
  * Wymagania: US1.4
  */
@@ -42,24 +45,24 @@ class AccessiblePathsApiTest {
     }
 
     @Test
-    fun fetchesPaths() {
-        enqueue(list(line("[[17.06,51.107],[17.061,51.108]]")))
+    fun fetchesPathsAndRamps() {
+        enqueue(list(line("[[17.06,51.107],[17.061,51.108]]"), ramp(point("[17.062,51.109]"))))
+        val path =
+            AccessiblePath(
+                id = "p-1",
+                line =
+                    listOf(
+                        GeoPoint(longitude = 17.06, latitude = 51.107),
+                        GeoPoint(longitude = 17.061, latitude = 51.108),
+                    ),
+            )
+        val ramp = Ramp(id = "7", location = GeoPoint(longitude = 17.062, latitude = 51.109))
         val expected =
             AccessiblePathList(
                 source = "Politechnika Wrocławska",
-                paths =
-                    listOf(
-                        AccessiblePath(
-                            id = "p-1",
-                            line =
-                                listOf(
-                                    GeoPoint(longitude = 17.06, latitude = 51.107),
-                                    GeoPoint(longitude = 17.061, latitude = 51.108),
-                                ),
-                        ),
-                    ),
+                network = PathNetwork(paths = listOf(path), ramps = listOf(ramp)),
             )
-        assertEquals(ApiResult.Success(expected), blocking(), "odcinki ścieżek z serwera")
+        assertEquals(ApiResult.Success(expected), blocking(), "odcinki i pochylnie z serwera")
         val recorded = server.takeRequest()
         assertEquals("/accessible-paths", recorded.path, "adres listy ścieżek")
         assertEquals("application/json", recorded.getHeader("Accept"), "nagłówek Accept")
@@ -80,6 +83,13 @@ class AccessiblePathsApiTest {
         assertInstanceOf(IllegalArgumentException::class.java, error.cause, "przyczyna błędu złej linii")
     }
 
+    @Test
+    fun rejectsRampWithoutPoint() {
+        enqueue(list(line("[[17.06,51.107],[17.061,51.108]]"), ramp(line("[[17.06,51.107],[17.061,51.108]]"))))
+        val error = assertInstanceOf(ApiResult.ServerError::class.java, blocking(), "błąd serwera dla złej pochylni")
+        assertInstanceOf(IllegalArgumentException::class.java, error.cause, "przyczyna błędu złej pochylni")
+    }
+
     private fun blocking(): ApiResult<AccessiblePathList> =
         runBlocking {
             BuildingsApi(http = OkHttpClient(), json = Json, baseUrl = server.url("/").toString()).accessiblePaths()
@@ -96,6 +106,11 @@ class AccessiblePathsApiTest {
 
     private fun line(coordinates: String): String = """{"type":"LineString","coordinates":$coordinates}"""
 
-    private fun list(line: String): String =
-        """{"source":"Politechnika Wrocławska","paths":[{"id":"p-1","line":$line}],"ramps":[]}"""
+    private fun point(coordinates: String): String = """{"type":"Point","coordinates":$coordinates}"""
+
+    private fun ramp(point: String): String = """{"id":"7","point":$point}"""
+
+    private fun list(line: String, vararg ramps: String): String =
+        """{"source":"Politechnika Wrocławska","paths":[{"id":"p-1","line":$line}],""" +
+            """"ramps":[${ramps.joinToString(",")}]}"""
 }

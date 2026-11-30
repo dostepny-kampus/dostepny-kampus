@@ -35,6 +35,7 @@ import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.submission.nameRes
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.feature.review.R
+import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
 
 /**
  * R2 „Sprawdzenie zgłoszenia” [submissionId] ze stanem z modelu widoku.
@@ -60,9 +61,10 @@ fun ReviewCheckScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val decision =
         DecisionActions(
-            onAccept = { viewModel.accept(actions.onDecided) },
+            onAccept = { viewModel.accept { actions.onDecided(ReviewDecision.ACCEPTED) } },
             onReject = { choice ->
-                viewModel.reject(reason = choice.reason, duplicateOf = choice.duplicateOf, onDone = actions.onDecided)
+                val done = { actions.onDecided(ReviewDecision.REJECTED) }
+                viewModel.reject(reason = choice.reason, duplicateOf = choice.duplicateOf, onDone = done)
             },
             onType = viewModel::pickType,
             onSeverity = viewModel::pickSeverity,

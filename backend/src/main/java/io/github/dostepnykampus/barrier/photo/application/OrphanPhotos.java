@@ -17,18 +17,18 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Usuwa z magazynu pliki zdjęć, których bieżący stan bazy już nie zna: spoza listy photoIds
- * zapisanej wersji zgłoszenia albo wszystkie, gdy zgłoszenia nie ma. Decyduje bieżący wiersz
- * czytany pod blokadą zgłoszenia, tą samą co zapis zdjęcia, a nie treść zdarzenia, więc
- * spóźnione porządki starej edycji nie usuną zdjęcia z nowszej. Działa po zatwierdzeniu
- * transakcji, we własnej; błąd magazynu przy jednym zgłoszeniu trafia do logu i nie zatrzymuje
- * pozostałych.
+ * Usuwa z magazynu pliki zdjęć, których bieżący stan bazy nie zna: spoza photoIds zgłoszenia
+ * albo wszystkie, gdy zgłoszenia nie ma. Decyduje wiersz czytany pod blokadą zgłoszenia (tą samą
+ * co zapis zdjęcia), nie treść zdarzenia, więc spóźnione porządki starej edycji nie usuną zdjęcia
+ * nowszej. Działa po zatwierdzeniu transakcji i codziennie dla całego magazynu; błąd magazynu
+ * przy jednym zgłoszeniu trafia do logu i nie zatrzymuje pozostałych.
  *
  * <p>Wymagania: BR-7, BR-8, NFR-29</p>
  *
@@ -86,6 +86,23 @@ public class OrphanPhotos {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void purged(final SubmissionsPurged purged) {
         purged.ids().forEach(this::tidy);
+    }
+
+    /**
+     * Uzgadnia cały magazyn z bazą: dla każdego zgłoszenia, które ma pliki, wykonuje te same
+     * porządki co po edycji, każde we własnej transakcji. Działa po usunięciu odrzuconych
+     * zgłoszeń, więc łapie też pliki, których nie usunął błąd magazynu.
+     */
+    @Scheduled(cron = "0 45 3 * * *")
+    public void sweep() {
+        try {
+            this.photos.submissions().forEach(this::tidy);
+        } catch (final PhotoStorageException ex) {
+            OrphanPhotos.LOG.warn(
+                String.format("Uzgadnianie magazynu zdjęć z bazą przerwane: %s", ex.getMessage()),
+                ex
+            );
+        }
     }
 
     private void tidy(final UUID submission) {

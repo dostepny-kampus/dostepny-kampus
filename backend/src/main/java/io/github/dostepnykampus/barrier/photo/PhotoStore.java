@@ -71,6 +71,14 @@ public interface PhotoStore {
     List<UUID> stored(UUID submission);
 
     /**
+     * Zgłoszenia, które mają w magazynie co najmniej jedno zdjęcie, także te usunięte już
+     * z bazy. Pliki wysyłek sprzed kontroli statusu się nie liczą.
+     *
+     * @return Identyfikatory zgłoszeń bez powtórzeń
+     */
+    List<UUID> submissions();
+
+    /**
      * Usuwa zdjęcie; brak zdjęcia nie jest błędem.
      *
      * @param submission Identyfikator zgłoszenia

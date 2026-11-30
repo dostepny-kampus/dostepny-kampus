@@ -22,12 +22,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
+import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.submission.Submission
 import io.github.dostepnykampus.feature.review.R
+import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
 
 /**
  * R1 „Zgłoszenia do sprawdzenia” ze stanem z modelu widoku.
@@ -37,6 +39,7 @@ import io.github.dostepnykampus.feature.review.R
  * @param onBack powrót do konta
  * @param onOpen otwarcie wziętego zgłoszenia po identyfikatorze
  * @param modifier wymiary nadane przez aplikację
+ * @param decided werdykt zapisany właśnie na R2; `null` bez komunikatu o nim
  * @param viewModel stan kolejki; w aplikacji z grafu Hilt
  */
 @Composable
@@ -44,6 +47,7 @@ fun ReviewQueueScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
+    decided: ReviewDecision? = null,
     viewModel: ReviewQueueViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,6 +58,7 @@ fun ReviewQueueScreen(
         onClaim = { id -> viewModel.claim(id, onOpen) },
         onRetry = viewModel::refresh,
         modifier = modifier,
+        decided = decided,
     )
 }
 
@@ -68,6 +73,7 @@ fun ReviewQueueScreen(
  * @param onClaim „Weź do sprawdzenia”; argument to identyfikator zgłoszenia
  * @param onRetry „Spróbuj ponownie”
  * @param modifier wymiary nadane przez aplikację
+ * @param decided werdykt zapisany właśnie na R2; nad kolejką stoi wtedy komunikat o nim z fokusem
  */
 @Composable
 fun ReviewQueueContent(
@@ -77,11 +83,12 @@ fun ReviewQueueContent(
     onClaim: (String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    decided: ReviewDecision? = null,
 ) {
     ListScreenFrame(title = stringResource(R.string.kolejka_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
             ReviewQueueUiState.Loading -> LoadingMessage(stringResource(R.string.kolejka_wczytujemy))
-            is ReviewQueueUiState.Ready -> Queue(state = state, onOpen = onOpen, onClaim = onClaim)
+            is ReviewQueueUiState.Ready -> Queue(state = state, decided = decided, onOpen = onOpen, onClaim = onClaim)
             ReviewQueueUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
             ReviewQueueUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
             ReviewQueueUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, onBack)
@@ -90,8 +97,14 @@ fun ReviewQueueContent(
 }
 
 @Composable
-private fun Queue(state: ReviewQueueUiState.Ready, onOpen: (String) -> Unit, onClaim: (String) -> Unit) {
+private fun Queue(
+    state: ReviewQueueUiState.Ready,
+    decided: ReviewDecision?,
+    onOpen: (String) -> Unit,
+    onClaim: (String) -> Unit,
+) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
+        decided?.let { decision -> item { DecisionMessage(decision) } }
         state.refusal?.let { refusal ->
             item {
                 StaffResultMessage(
@@ -127,6 +140,16 @@ private fun ClaimRefusal.messageRes(): Int =
         ClaimRefusal.OWN -> R.string.kolejka_wlasne_wybierz
         ClaimRefusal.TRY_LATER -> R.string.kolejka_za_chwile
     }
+
+@Composable
+private fun DecisionMessage(decision: ReviewDecision) {
+    val title =
+        when (decision) {
+            ReviewDecision.ACCEPTED -> R.string.kolejka_przyjete
+            ReviewDecision.REJECTED -> R.string.kolejka_odrzucone
+        }
+    FocusedResult(result = decision, isNew = true) { StaffResultMessage(stringResource(title), isAnnounced = false) }
+}
 
 private fun LazyListScope.section(
     @StringRes title: Int,
