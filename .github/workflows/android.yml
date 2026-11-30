@@ -477,6 +477,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      bez-artefaktu: ${{ steps.budowanie.outputs.jest == 'false' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -523,10 +525,56 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ steps.gradle.outputs.klucz-zaleznosci }}
 
+  odswiez-cache:
+    # Grupa kolejki z drzewem sprawdzonym na PR pomija budowanie i nie zostawia cache, więc bez tego zadania następne
+    # grupy i PR budowały od cache sprzed kilku scaleń. Zadanie buduje scalony kod (obie części `testy`) od cache
+    # gałęzi i zapisuje wynik w cache gałęzi (dla PR) oraz w artefakcie (dla grup kolejki, cache-budowania-sprintu.sh).
+    needs: cache
+    if: ${{ !cancelled() && needs.cache.outputs.bez-artefaktu == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Przygotuj JDK i cache Gradle
+        id: gradle
+        uses: ./.github/actions/android-gradle
+      - name: Postarz wpisy cache budowania przed Gradle
+        run: bash ../.github/scripts/przytnij-cache-budowania.sh postarz "$HOME/.gradle/caches/build-cache-1"
+      - name: Zbuduj zadania obu części testy
+        # Wynik sprawdził PR albo grupa kolejki; tu liczą się wpisy cache, które zostają także po porażce zadania.
+        run: |
+          if ! ./gradlew check verifyRoborazziDebug --continue --console=plain; then
+            echo "::warning title=Odświeżenie cache::Część zadań nie przeszła na scalonym kodzie; cache bez ich wyników."
+          fi
+      - name: Przytnij cache budowania do wpisów tego buildu
+        run: bash ../.github/scripts/przytnij-cache-budowania.sh przytnij "$HOME/.gradle/caches/build-cache-1"
+      - name: Zapisz cache budowania Gradle
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: ${{ steps.gradle.outputs.klucz-budowania }}
+      - name: Udostępnij cache budowania następnym grupom kolejki
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: gradle-build-cache
+          path: ~/.gradle/caches/build-cache-1/
+          if-no-files-found: warn
+          retention-days: 3
+
   czyszczenie-cache:
     # Osobne małe zadanie tylko na push: uprawnienie actions: write nie trafia do zadań uruchamiających kod z PR.
-    needs: cache
-    if: ${{ !cancelled() && needs.cache.result == 'success' }}
+    # Czeka na odświeżenie cache, żeby nie usunąć wpisu, od którego ono startuje.
+    needs: [cache, odswiez-cache]
+    if: ${{ !cancelled() && needs.cache.result == 'success' && needs.odswiez-cache.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
