@@ -28,13 +28,13 @@ import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.core.model.submission.SubmissionFloor
 import io.github.dostepnykampus.feature.capture.photo.PhotoCamera
-import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Instant
 
 /** Ekran C7: zgłoszenie, nowe zdjęcie, błędy i pytanie przed wyjściem. Wymagania: US8.4, US7.4, BR-19, NFR-7 */
 @RunWith(RobolectricTestRunner::class)

@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,28 +28,28 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 
 /**
- * Napisy okna [DataLossDialog].
- *
- * @property question pytanie, np. „Wyjść bez zapisu?”
- * @property text co przepadnie po wyjściu
- * @property leave przycisk wyjścia, po którym dane przepadają
- * @property stay przycisk powrotu do wpisanych danych
- */
-@Immutable
-public data class DataLossTexts(val question: String, val text: String, val leave: String, val stay: String)
-
-/**
- * Okno pytania przed czynnością, po której wpisane dane przepadają (typ „Okno dialogowe”, reguła N6). Pytanie, opis
+ * Okno pytania przed czynnością, po której wpisane dane przepadają (typ „Okno dialogowe”). Pytanie, opis
  * i dwa przyciski tej samej wielkości jeden pod drugim, wyjście wyżej. Okno przewija tekst razem z przyciskami.
  * „Wstecz” i dotknięcie poza oknem zostawiają dane ([onStay]). Pytanie nie ma limitu czasu.
  *
- * Wymagania: US7.4, NFR-20, NFR-23
+ * Wymagania: US7.4, NFR-20, NFR-23, N6
+ *
+ * @param texts pytanie, opis i napisy przycisków
+ * @param onLeave wyjście, po którym dane przepadają
+ * @param onStay powrót do danych
+ * @param modifier wymiary okna
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun DataLossDialog(texts: DataLossTexts, onLeave: () -> Unit, onStay: () -> Unit) {
+public fun DataLossDialog(
+    texts: DataLossTexts,
+    onLeave: () -> Unit,
+    onStay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     BasicAlertDialog(onDismissRequest = onStay) {
         Surface(
+            modifier = modifier,
             shape = AlertDialogDefaults.shape,
             color = AlertDialogDefaults.containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation,

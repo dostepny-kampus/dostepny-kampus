@@ -89,23 +89,19 @@ fun QuickReportScreen(
             modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
             verticalArrangement = Arrangement.spacedBy(Odstepy.m),
         ) {
-            when {
-                route.step == ReportStep.SENT -> {
-                    FocusedResult(result = route.isSavedOffline, isNew = true) {
-                        QuickSentMessage(isSavedOffline = route.isSavedOffline)
-                    }
-                    MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
+            if (route.step == ReportStep.SENT) {
+                FocusedResult(result = route.isSavedOffline, isNew = true) {
+                    QuickSentMessage(isSavedOffline = route.isSavedOffline)
                 }
-
-                else -> {
-                    QuickSteps(
-                        route = route,
-                        actions = actions,
-                        models = models,
-                        slot = slot,
-                        onGiveUp = { isLeaving = true },
-                    )
-                }
+                MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
+            } else {
+                QuickSteps(
+                    route = route,
+                    actions = actions,
+                    models = models,
+                    slot = slot,
+                    onGiveUp = { isLeaving = true },
+                )
             }
         }
         if (isLeaving) {

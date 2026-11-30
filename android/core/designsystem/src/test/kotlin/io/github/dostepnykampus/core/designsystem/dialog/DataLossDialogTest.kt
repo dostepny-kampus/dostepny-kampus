@@ -36,7 +36,7 @@ class DataLossDialogTest {
 
     /** Przyciski tej samej szerokości jeden pod drugim, wyjście wyżej; każdy woła swoją czynność. */
     @Test
-    fun stacksSameSizeButtonsLeaveFirst() {
+    fun stacksLeaveAboveStay() {
         var leaves = 0
         var stays = 0
         compose.setContent {
@@ -50,7 +50,7 @@ class DataLossDialogTest {
         assertTrue("wyjście stoi nad powrotem", leave.bottom <= stay.top)
         compose.onNodeWithText(Texts.leave).performClick()
         compose.onNodeWithText(Texts.stay).performClick()
-        assertEquals(1, leaves)
-        assertEquals(1, stays)
+        assertEquals("„Wyjdź bez zapisu” woła wyjście raz", 1, leaves)
+        assertEquals("„Wróć do formularza” woła powrót raz", 1, stays)
     }
 }

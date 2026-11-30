@@ -13,6 +13,7 @@ check	ścieżka	sprawdzenie zgłoszenia	Zgłoszenie wzięte przez Weryfikatora i
 choice	temat	wybór	Wybór jednej opcji z grupy.
 conflict	temat	konflikt wersji	Dwie wersje zgłoszenia po odmowie serwera i wybór jednej z nich.
 content	temat	treść zgłoszenia	Typ, grupa, miejsce i piętro bariery w zgłoszeniu.
+dialog	temat	okno dialogowe	Okno pytania przed czynnością, po której przepadają wpisane dane.
 edit	ścieżka	edycja zgłoszenia	Zmiana wysłanego zgłoszenia.
 entrance	temat	wejście	Wejście do budynku wybrane na mapie i jego arkusz.
 error	temat	błąd	Błędy wspólne dla modułów i ich odpowiedź HTTP.
