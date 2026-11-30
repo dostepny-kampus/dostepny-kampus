@@ -105,15 +105,7 @@ private fun Queue(
 ) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         decided?.let { decision -> item { DecisionMessage(decision) } }
-        if (state.isTaken) {
-            item {
-                StaffResultMessage(
-                    title = stringResource(R.string.kolejka_zajete),
-                    message = stringResource(R.string.kolejka_zajete_wybierz),
-                    isAnnounced = false,
-                )
-            }
-        }
+        state.notice?.let { notice -> item { ClaimNoticeMessage(notice) } }
         section(R.string.kolejka_wziete, state.mine) { mine -> QueueCard(mine, isMine = true) { onOpen(mine.id) } }
         if (state.waiting.isEmpty()) {
             item { Text(stringResource(R.string.kolejka_pusta), style = MaterialTheme.typography.bodyLarge) }
@@ -145,4 +137,14 @@ private fun LazyListScope.section(
         SectionTitle(stringResource(title))
     }
     items(submissions, key = { it.id }) { card(it) }
+}
+
+@Composable
+private fun ClaimNoticeMessage(notice: ClaimNotice) {
+    val (title, message) =
+        when (notice) {
+            ClaimNotice.TAKEN -> R.string.kolejka_zajete to R.string.kolejka_zajete_wybierz
+            ClaimNotice.PHOTOS_MISSING -> R.string.kolejka_bez_zdjec to R.string.kolejka_bez_zdjec_pozniej
+        }
+    StaffResultMessage(title = stringResource(title), message = stringResource(message), isAnnounced = false)
 }

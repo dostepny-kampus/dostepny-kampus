@@ -60,9 +60,21 @@ class ReviewQueueViewModelTest {
             val opened = mutableListOf<String>()
             model.claim(OLDER.id) { opened += it }
             runCurrent()
-            val expected = ReviewQueueUiState.Ready(waiting = listOf(NEWER), mine = emptyList(), isTaken = true)
+            val expected =
+                ReviewQueueUiState.Ready(waiting = listOf(NEWER), mine = emptyList(), notice = ClaimNotice.TAKEN)
             assertEquals(expected, model.state.value, "zajęte zgłoszenie znika z komunikatem")
             assertEquals(emptyList<String>(), opened, "zajęte zgłoszenie się nie otwiera")
+        }
+
+    @Test
+    fun photosMissingStays() =
+        queueTest(claim = ServerReply.Ok(ReviewClaim.PhotosMissing)) { model ->
+            runCurrent()
+            model.claim(OLDER.id) {}
+            runCurrent()
+            val state = model.state.value as ReviewQueueUiState.Ready
+            assertEquals(ClaimNotice.PHOTOS_MISSING, state.notice, "komunikat o brakujących zdjęciach")
+            assertEquals(2, state.waiting.size, "zgłoszenie bez zdjęć zostaje na liście")
         }
 
     @Test

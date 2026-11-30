@@ -938,6 +938,7 @@ Własnych zgłoszeń, także zmian „bariera usunięta” i zmian oznaczenia we
 | Pusty | „Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.” Bez „Pokaż mapę” (UC14 1b, PW-10) |
 | Ładowanie | „Wczytujemy zgłoszenia…” |
 | Zgłoszenie zajęte | „Ktoś inny wziął już to zgłoszenie. Wybierz inne.” Zgłoszenie znika z listy (UC14 2a, BR-11) |
+| Zdjęcia jeszcze nie dotarły | „Zdjęcia tego zgłoszenia jeszcze nie dotarły na serwer. Spróbuj później.” Zgłoszenie zostaje na liście (BR-7, BR-8) |
 | Po decyzji na R2 | Nad listą panel informacyjny „Zgłoszenie przyjęte.” albo „Zgłoszenie odrzucone.” z fokusem. Zgłoszenia nie ma już na liście. Panel znika przy następnym otwarciu R1 (UC14, NFR-18) |
 | Brak sieci, błąd serwera, brak uprawnień | stany wspólne (UC14 1a, NFR-50) |
 

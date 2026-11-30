@@ -76,7 +76,7 @@ class ReviewQueueScreenTest {
 
     @Test
     fun showsTakenNotice() {
-        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), isTaken = true))
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), notice = ClaimNotice.TAKEN))
         compose.onNodeWithText("Ktoś inny wziął już to zgłoszenie.").assertIsDisplayed()
         compose.onNodeWithText("Wybierz inne.").assertIsDisplayed()
     }

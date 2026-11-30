@@ -18,6 +18,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Powód nieudanego wzięcia zgłoszenia na R1. Wymagania: BR-11, BR-7, BR-8 */
+enum class ClaimNotice {
+    /** Zgłoszenie wziął ktoś inny; znika z listy. */
+    TAKEN,
+
+    /** Serwer nie ma jeszcze wszystkich zdjęć; zgłoszenie zostaje na liście. */
+    PHOTOS_MISSING,
+}
+
 /** Stan ekranu R1. Wymagania: US10.4, US10.7, NFR-50 */
 sealed interface ReviewQueueUiState {
     /** „Wczytujemy zgłoszenia…”. */
@@ -28,9 +37,9 @@ sealed interface ReviewQueueUiState {
      *
      * @property waiting zgłoszenia do wzięcia, od najdawniej wysłanego
      * @property mine zgłoszenia wzięte przez tego Weryfikatora, bez decyzji
-     * @property isTaken czy ostatnie wzięcie się nie udało, bo zgłoszenie wziął ktoś inny
+     * @property notice powód, dla którego ostatnie wzięcie się nie udało; `null`, gdy się udało albo go nie było
      */
-    data class Ready(val waiting: List<Submission>, val mine: List<Submission>, val isTaken: Boolean = false) :
+    data class Ready(val waiting: List<Submission>, val mine: List<Submission>, val notice: ClaimNotice? = null) :
         ReviewQueueUiState
 
     /** Bez internetu: kolejka jest tylko na serwerze. */
@@ -123,7 +132,8 @@ class ReviewQueueViewModel
 internal fun ReviewQueueUiState.Ready.after(claim: ReviewClaim, submissionId: String): ReviewQueueUiState.Ready {
     val left = waiting.filterNot { it.id == submissionId }
     return when (claim) {
-        is ReviewClaim.Claimed -> copy(waiting = left, mine = mine + claim.submission, isTaken = false)
-        ReviewClaim.Taken -> copy(waiting = left, isTaken = true)
+        is ReviewClaim.Claimed -> copy(waiting = left, mine = mine + claim.submission, notice = null)
+        ReviewClaim.Taken -> copy(waiting = left, notice = ClaimNotice.TAKEN)
+        ReviewClaim.PhotosMissing -> copy(notice = ClaimNotice.PHOTOS_MISSING)
     }
 }
