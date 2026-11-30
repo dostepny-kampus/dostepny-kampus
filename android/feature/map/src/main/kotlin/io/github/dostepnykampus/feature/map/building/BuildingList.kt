@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.model.building.Building
@@ -74,7 +73,7 @@ internal fun BuildingList(
             areas.areas.associateWith { area -> buildings.filter { it.symbol in area.symbols } }
         }
     val entrances = catalog?.entrances.orEmpty()
-    val listed = remember(barriers, entrances) { barriers?.let { it.barriers.byBuilding(entrances) } }
+    val listed = remember(barriers, entrances) { barriers?.byBuilding(entrances) }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val scroll = rememberSaveable(areas.areas.isEmpty(), saver = LazyListState.Saver) { LazyListState() }
     LazyColumn(
@@ -101,9 +100,12 @@ internal fun BuildingList(
 
 private const val AREA_KEY = "teren:"
 
-private fun List<AcceptedBarrier>.byBuilding(entrances: List<Entrance>): Map<String?, List<ChosenBarrier>> {
+private fun KnownBarriers.byBuilding(entrances: List<Entrance>): Map<String?, List<ChosenBarrier>> {
     val names = entrances.associate { it.id to it.name }
-    return groupBy({ it.buildingSymbol }) { ChosenBarrier(it, building = null, entrance = names[it.entranceId]) }
+    return barriers.groupBy(
+        keySelector = { it.buildingSymbol },
+        valueTransform = { ChosenBarrier(it, building = null, entrance = names[it.entranceId]) },
+    )
 }
 
 private fun Map<String?, List<ChosenBarrier>>.forBuilding(symbol: String): ListedBarriers =
