@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka, Vladyslav Yevkov
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov, Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.designsystem.map
@@ -8,11 +8,13 @@ package io.github.dostepnykampus.core.designsystem.map
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,8 +61,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -69,6 +75,9 @@ import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
+import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+import kotlinx.coroutines.launch
 
 /**
  * Opcja wyboru piętra.
@@ -99,19 +108,17 @@ public enum class FloorPickerLayout {
 }
 
 /**
- * Wspólny wybór piętra na V4 i C2. TalkBack czyta grupę jako wybór jednej opcji, a każdą opcję z rolą przycisku
- * opcji i stanem „wybrane”. Wybraną opcję widać po obwódce [Obramowania.wybrane] i znaku ✓, nie po samym kolorze.
- * Cel dotyku ma co najmniej [CeleDotyku.minimum], a w liście [CeleDotyku.przycisk]; napis rośnie z czcionką. Kolumna
- * pokazuje krótkie napisy, wybrane w kółku, a TalkBack czyta pełne; gdy się nie mieści, przewija się pod napisem
- * „Piętro” i linią, przy krawędzi z ukrytymi piętrami stoi szewron bez semantyki, a wybrane piętro wraca w pole
- * widzenia poza strzałką. Najmniejsza wysokość własna kolumny to napis, linia, jedno piętro i oba szewrony.
+ * Wspólny wybór piętra na V4, C2 i V1. TalkBack czyta grupę jako wybór jednej opcji z rolą przycisku opcji i stanem
+ * „wybrane”. W niskim oknie, gdy wszystkie piętra nie mieszczą się w jednej kolumnie, kolumna układa je w dwóch
+ * kolumnach jak panel windy (od dołu i od lewej), zachowując kolejność TalkBack od najwyższego piętra. Szewrony
+ * przy krawędzi z ukrytymi piętrami są przyciskami 48 dp przewijającymi o jeden rząd.
  *
- * Wymagania: US4.5, US7.2, NFR-18, NFR-21, NFR-17, NFR-20, US16.1
+ * Wymagania: US4.5, US7.2, NFR-18, NFR-21, NFR-17, NFR-20, NFR-22, US16.1
  *
  * @param options opcje do wyboru
  * @param selectedKey klucz wybranej opcji albo `null`, gdy nic nie wybrano
  * @param onSelect wybrana opcja
- * @param layout lista na całą szerokość albo chipy
+ * @param layout lista na całą szerokość, chipy albo kolumna
  * @param modifier modyfikator zewnętrzny
  */
 @Composable
@@ -168,6 +175,16 @@ private fun FloorColumn(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val fit = currentLayoutFit()
+    var viewportHeight by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val density = LocalDensity.current
+    val singleColumnHeight =
+        with(density) {
+            val count = options.items.size
+            (CeleDotyku.minimum * count + Odstepy.xs * (count + 1)).roundToPx()
+        }
+    val isTwoColumns = fit == LayoutFit.ShortWindow && options.items.size > 1 && viewportHeight < singleColumnHeight
+    val dividerWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
@@ -184,11 +201,13 @@ private fun FloorColumn(
                 modifier = Modifier.padding(Odstepy.xs).semantics { heading() },
                 style = MaterialTheme.typography.labelLarge,
             )
-            HorizontalDivider(modifier = Modifier.width(CeleDotyku.minimum), color = colors.outlineVariant)
+            HorizontalDivider(modifier = Modifier.width(dividerWidth), color = colors.outlineVariant)
             FloorCircles(
                 options = options,
                 selectedKey = selectedKey,
+                isTwoColumns = isTwoColumns,
                 onSelect = onSelect,
+                onViewportHeight = { height -> viewportHeight = height },
                 modifier = Modifier.weight(weight = 1f, fill = false),
             )
         }
@@ -199,39 +218,79 @@ private fun FloorColumn(
 private fun FloorCircles(
     options: FloorOptions,
     selectedKey: String?,
+    isTwoColumns: Boolean,
     onSelect: (FloorOption) -> Unit,
+    onViewportHeight: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     var floorHeight by remember { mutableIntStateOf(0) }
+    val rowStep =
+        (if (floorHeight > 0) floorHeight else with(density) { CeleDotyku.minimum.roundToPx() }) +
+            with(density) { Odstepy.xs.roundToPx() }
+    val order = remember(options.items) { options.items.withIndex().associate { (i, opt) -> opt.key to i.toFloat() } }
     Layout(
         content = {
             Column(
-                modifier = Modifier.verticalScroll(scroll).selectableGroup().padding(vertical = Odstepy.xs),
+                modifier =
+                    Modifier
+                        .verticalScroll(scroll)
+                        .selectableGroup()
+                        .semantics { isTraversalGroup = true }
+                        .padding(vertical = Odstepy.xs),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
             ) {
-                options.items.forEach { option ->
-                    FloorCircle(
-                        option = option,
-                        isSelected = option.key == selectedKey,
-                        onSelect = onSelect,
-                        onHeight = { height -> if (height > floorHeight) floorHeight = height },
-                    )
+                val onHeight: (Int) -> Unit = { height -> if (height > floorHeight) floorHeight = height }
+                if (isTwoColumns) {
+                    elevatorRows(options.items).forEach { pair ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.xs)) {
+                            pair.forEach { option ->
+                                FloorCircle(
+                                    option = option,
+                                    isSelected = option.key == selectedKey,
+                                    order = order.getValue(option.key),
+                                    onSelect = onSelect,
+                                    onHeight = onHeight,
+                                )
+                            }
+                            if (pair.size < TWO_COLUMNS) Spacer(Modifier.size(CeleDotyku.minimum))
+                        }
+                    }
+                } else {
+                    options.items.forEach { option ->
+                        FloorCircle(
+                            option = option,
+                            isSelected = option.key == selectedKey,
+                            order = order.getValue(option.key),
+                            onSelect = onSelect,
+                            onHeight = onHeight,
+                        )
+                    }
                 }
             }
-            if (scroll.canScrollBackward) ScrollArrow(isUp = true, modifier = Modifier.layoutId(ARROW_UP))
-            if (scroll.canScrollForward) ScrollArrow(isUp = false, modifier = Modifier.layoutId(ARROW_DOWN))
+            val arrowWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
+            if (scroll.canScrollBackward) {
+                ScrollArrow(isUp = true, width = arrowWidth, modifier = Modifier.layoutId(ARROW_UP)) {
+                    scope.launch { scroll.animateScrollTo((scroll.value - rowStep).coerceAtLeast(0)) }
+                }
+            }
+            if (scroll.canScrollForward) {
+                ScrollArrow(isUp = false, width = arrowWidth, modifier = Modifier.layoutId(ARROW_DOWN)) {
+                    scope.launch { scroll.animateScrollTo((scroll.value + rowStep).coerceAtMost(scroll.maxValue)) }
+                }
+            }
         },
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { onViewportHeight(it.height) },
         measurePolicy = remember { CirclesPolicy { floorHeight } },
     )
 }
 
-/**
- * Układ pięter z szewronami przy górnej i dolnej krawędzi. Najmniejsza wysokość własna to jedno piętro
- * o wysokości [floorHeight] i oba szewrony, więc kolumna o tej wysokości pokazuje wybrane piętro w całości.
- */
+private fun elevatorRows(items: List<FloorOption>): List<List<FloorOption>> =
+    items.reversed().chunked(TWO_COLUMNS).reversed()
+
 private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -253,20 +312,22 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
 }
 
 @Composable
-private fun ScrollArrow(isUp: Boolean, modifier: Modifier = Modifier) {
+private fun ScrollArrow(isUp: Boolean, width: Dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val label = stringResource(if (isUp) R.string.pietra_wyzej else R.string.pietra_nizej)
     Box(
         modifier =
             modifier
-                .size(width = CeleDotyku.minimum, height = ArrowHeight)
+                .size(width = width, height = ArrowHeight)
                 .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .testTag(if (isUp) FLOORS_ABOVE_TAG else FLOORS_BELOW_TAG)
-                .clearAndSetSemantics {},
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = if (isUp) ChevronIcons.Up else ChevronIcons.Down,
             contentDescription = null,
-            modifier = Modifier.size(ArrowHeight),
+            modifier = Modifier.size(ChevronIconSize),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -276,6 +337,7 @@ private fun ScrollArrow(isUp: Boolean, modifier: Modifier = Modifier) {
 private fun FloorCircle(
     option: FloorOption,
     isSelected: Boolean,
+    order: Float,
     onSelect: (FloorOption) -> Unit,
     onHeight: (Int) -> Unit,
 ) {
@@ -310,7 +372,10 @@ private fun FloorCircle(
                 .clip(CircleShape)
                 .then(mark)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
-                .semantics { contentDescription = option.label },
+                .semantics {
+                    contentDescription = option.label
+                    traversalIndex = order
+                },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -357,7 +422,11 @@ private fun FloorChoice(
 
 private const val CHECK = "✓"
 
-private val ArrowHeight = 20.dp
+private const val TWO_COLUMNS = 2
+
+private val ArrowHeight = CeleDotyku.minimum
+
+private val ChevronIconSize = 20.dp
 
 private const val ARROW_UP = "szewron-w-gore"
 
