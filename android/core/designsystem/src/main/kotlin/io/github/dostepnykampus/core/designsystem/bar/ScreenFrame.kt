@@ -14,13 +14,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
+import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 
 /**
  * Ramka ekranu typu „Lista”: tło `surfaceContainer` na całe okno, kolumna czytania w szerokim oknie, wcięcia
  * systemowe i [BackHeader] z tytułem [title] i powrotem [onBack]. Pod nagłówkiem stoi [content], który przewija się
- * sam, np. lista pozycji; w niskim oknie nagłówek chowa się przy przewijaniu jak w [HidingHeader].
+ * sam, np. lista pozycji; nagłówek układa [HeaderedPane].
  *
  * Wymagania: NFR-51, NFR-52
  */
@@ -32,7 +32,7 @@ public fun ListScreenFrame(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        HidingHeader(
+        HeaderedPane(
             header = { BackHeader(title = title, onBack = onBack) },
             modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing),
             content = content,
@@ -42,8 +42,8 @@ public fun ListScreenFrame(
 
 /**
  * Ramka ekranu typu „Formularz albo krok” i „Ekran decyzji”: to samo tło, kolumna czytania i wcięcia co
- * [ListScreenFrame], a nagłówek [BackHeader] z [title] i [onBack] oraz pas [actions] układa [AdaptiveScreen] w
- * budżecie 25% wysokości okna. [contentKey] i [scrollingActions] znaczą to samo co w [AdaptiveScreen]; [content]
+ * [ListScreenFrame], a nagłówek [BackHeader] z [title] i [onBack] oraz pas [actions] układa [AdaptiveScreen].
+ * [contentKey] i [scrollingActions] znaczą to samo co w [AdaptiveScreen]; [content]
  * nie ma własnego przewijania pionowego.
  *
  * Wymagania: NFR-51, NFR-52

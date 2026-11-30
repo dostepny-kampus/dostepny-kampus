@@ -5,11 +5,14 @@
  */
 package io.github.dostepnykampus.core.designsystem.bar
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -18,8 +21,10 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -100,6 +105,70 @@ class ScreenFrameTest {
         assertTrue("nagłówek w 25% okna: $title", title.bottom <= TALL_WINDOW * BUDGET)
     }
 
+    /** Ekran listy w oknie 800 × 360 dp: przewinięcie w dół chowa nagłówek, a przewinięcie w górę go przywraca. */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun hidesListHeaderInLowWindow() {
+        showList()
+        checkHeaderHidesAndReturns { compose.onNodeWithTag(LIST) }
+    }
+
+    /** Ekran formularza w oknie 800 × 360 dp: przewinięcie w dół chowa nagłówek, a w górę go przywraca. */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun hidesFormHeaderInLowWindow() {
+        showForm()
+        checkHeaderHidesAndReturns { compose.onRoot() }
+    }
+
+    /** Ekran formularza w oknie 800 × 360 dp: pas 72 dp mieści się sam w 25% wysokości okna i stoi przypięty. */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun pinsFormActionsInLowWindow() {
+        showForm()
+        val before = compose.onNodeWithTag(ACTIONS).assertIsDisplayed().getUnclippedBoundsInRoot()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
+
+        assertEquals("pas przypięty", before, compose.onNodeWithTag(ACTIONS).getUnclippedBoundsInRoot())
+    }
+
+    /** Ekran formularza w oknie 360 × 800 dp: po przewinięciu nagłówek stoi przypięty. */
+    @Test
+    fun keepsFormHeaderInTallWindow() {
+        showForm()
+        val before = compose.onNodeWithText(TITLE).getUnclippedBoundsInRoot()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
+
+        assertEquals("nagłówek przypięty", before, compose.onNodeWithText(TITLE).getUnclippedBoundsInRoot())
+    }
+
+    private fun checkHeaderHidesAndReturns(content: () -> SemanticsNodeInteraction) {
+        val title = compose.onNodeWithText(TITLE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        content().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
+        compose.onNodeWithText(TITLE).assertIsNotDisplayed()
+
+        content().performTouchInput { swipeDown(startY = centerY, endY = bottom) }
+        compose.waitForIdle()
+        assertEquals("nagłówek wraca", title, compose.onNodeWithText(TITLE).getUnclippedBoundsInRoot())
+    }
+
+    private fun showForm() {
+        compose.setContent {
+            DostepnyKampusTheme {
+                ActionScreenFrame(
+                    title = TITLE,
+                    onBack = {},
+                    actions = { Box(Modifier.fillMaxWidth().height(72.dp).testTag(ACTIONS)) },
+                ) {
+                    repeat(ROWS) { Text("$CONTENT $it", Modifier.height(48.dp)) }
+                }
+            }
+        }
+    }
+
     private fun showList() {
         compose.setContent {
             DostepnyKampusTheme {
@@ -122,6 +191,7 @@ class ScreenFrameTest {
         const val CONTENT = "Budynek A-1"
         const val BACK = "Wstecz"
         const val LIST = "lista"
+        const val ACTIONS = "czynności"
         const val ROWS = 40
         const val BUDGET = 0.25f
         val LOW_WINDOW = 360.dp

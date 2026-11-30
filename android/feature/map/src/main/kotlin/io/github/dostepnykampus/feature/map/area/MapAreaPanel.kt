@@ -42,7 +42,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
-import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
+import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
@@ -111,7 +111,7 @@ internal fun AreaPanelContent(
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    HidingHeader(
+    HeaderedPane(
         header = {
             Column {
                 AreaPanelHeader(onClose)

@@ -30,7 +30,7 @@ import androidx.compose.ui.text.withLink
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
-import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
+import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.core.model.building.AssessmentSource
@@ -114,7 +114,7 @@ private fun InfoPanel(dataDay: LocalDate?, hasPlan: Boolean, onClose: () -> Unit
 @Composable
 internal fun LegendContent(dataDay: LocalDate?, hasPlan: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState()
-    HidingHeader(
+    HeaderedPane(
         header = {
             Column {
                 InfoHeader(onClose)

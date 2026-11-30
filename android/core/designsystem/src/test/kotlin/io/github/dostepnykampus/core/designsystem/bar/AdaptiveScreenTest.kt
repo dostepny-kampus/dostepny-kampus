@@ -77,17 +77,6 @@ class AdaptiveScreenTest {
         compose.onNodeWithTag("actions").assertIsDisplayed()
         compose.onNodeWithTag("last").performScrollTo()
         compose.onNodeWithTag("actions").assertIsNotDisplayed()
-        compose.onNodeWithTag("header").assertIsNotDisplayed()
-        compose.onNodeWithTag("header").performScrollTo()
-        assertEquals(
-            "Header returns when scrolling to the start",
-            0f,
-            compose
-                .onNodeWithTag("header")
-                .getUnclippedBoundsInRoot()
-                .top.value,
-            1f,
-        )
     }
 
     @Test

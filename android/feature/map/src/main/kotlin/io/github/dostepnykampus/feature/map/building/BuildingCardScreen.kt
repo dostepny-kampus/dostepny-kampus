@@ -36,7 +36,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
+import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
@@ -145,7 +145,7 @@ fun BuildingCardContent(
                 if (mode == CardMode.Direct) DirectHeader(symbol = symbol, card = card, onBack = onBack)
                 if (isHeaderFixed) Box(Modifier.fixedTopPadding()) { top() }
             }
-        HidingHeader(header = header, modifier = Modifier.weight(1f, isFullScreen)) {
+        HeaderedPane(header = header, modifier = Modifier.weight(1f, isFullScreen)) {
             Box(Modifier.weight(1f, isFullScreen)) {
                 Column(
                     modifier =
