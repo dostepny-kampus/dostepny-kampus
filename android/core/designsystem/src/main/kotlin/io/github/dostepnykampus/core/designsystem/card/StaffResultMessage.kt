@@ -19,6 +19,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
  * [message]. Przy [isAnnounced] panel jest regionem na żywo, więc zmiana treści jest ogłaszana.
  *
  * @param title pierwsze zdanie wyniku
+ * @param modifier modyfikator panelu
  * @param message drugie zdanie; `null` bez objaśnienia
  * @param isAnnounced czy zmiana treści ma być ogłaszana czytnikiem ekranu
  *

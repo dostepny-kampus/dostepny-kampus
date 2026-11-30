@@ -175,4 +175,3 @@ private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose:
         Text(text = label, fontWeight = Typografia.wyroznienieWaga)
     }
 }
-
