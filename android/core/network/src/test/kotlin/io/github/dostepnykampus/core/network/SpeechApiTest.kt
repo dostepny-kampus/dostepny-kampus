@@ -69,11 +69,13 @@ class SpeechApiTest {
 
     @Test
     fun closedServerIsNetworkError() {
-        val url = MockWebServer().use { server ->
-            server.start()
-            server.url("/").toString()
-        }
-        val result = runBlocking { SpeechApi(OkHttpClient(), NetworkModule.json(), url).transcribe(shortArrayOf(0)) }
+        val url =
+            MockWebServer().use { server ->
+                server.start()
+                server.url("/").toString()
+            }
+        val api = SpeechApi(http = OkHttpClient(), json = NetworkModule.json(), baseUrl = url)
+        val result = runBlocking { api.transcribe(shortArrayOf(0)) }
         assertTrue(result is ApiResult.NetworkError, "brak połączenia z serwerem")
     }
 
@@ -81,7 +83,8 @@ class SpeechApiTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(code).setBody(body))
             server.start()
-            val api = SpeechApi(OkHttpClient(), NetworkModule.json(), server.url("/").toString())
+            val baseUrl = server.url("/").toString()
+            val api = SpeechApi(http = OkHttpClient(), json = NetworkModule.json(), baseUrl = baseUrl)
             return runBlocking { api.transcribe(samples) } to server.takeRequest()
         }
     }

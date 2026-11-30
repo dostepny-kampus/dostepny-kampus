@@ -46,16 +46,11 @@ public class SpeechApi(http: OkHttpClient, private val json: Json, baseUrl: Stri
      * @param samples próbki nagrania
      */
     public suspend fun transcribe(samples: ShortArray): ApiResult<String?> {
+        val url = base.newBuilder().addPathSegment("speech").addPathSegment("transcriptions").build()
         val request =
             Request
                 .Builder()
-                .url(
-                    base
-                        .newBuilder()
-                        .addPathSegment("speech")
-                        .addPathSegment("transcriptions")
-                        .build(),
-                )
+                .url(url)
                 .header(name = "Accept", value = "application/json, application/problem+json")
                 .post(wav(samples).toRequestBody(WAV))
                 .build()

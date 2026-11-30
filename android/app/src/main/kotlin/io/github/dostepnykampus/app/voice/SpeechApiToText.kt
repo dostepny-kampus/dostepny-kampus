@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.app.voice
 
 import io.github.dostepnykampus.core.network.ApiResult
-import io.github.dostepnykampus.core.network.speech.SpeechApi
 import io.github.dostepnykampus.feature.voice.SpeechResult
 import io.github.dostepnykampus.feature.voice.SpeechToText
 import kotlinx.coroutines.Dispatchers
@@ -20,16 +19,15 @@ import kotlin.coroutines.CoroutineContext
  *
  * TODO(#1536): wiązanie w grafie Hilt modułu głosu.
  *
- * @param transcribe wysyła próbki i zwraca tekst albo `null`, gdy brak mowy
+ * Wymagania: US4, NFR-57
+ *
  * @param workContext kontekst kodowania i wysyłki
+ * @param transcribe wysyła próbki i zwraca tekst albo `null`, gdy brak mowy
  */
 internal class SpeechApiToText(
-    private val transcribe: suspend (ShortArray) -> ApiResult<String?>,
     private val workContext: CoroutineContext = Dispatchers.Default,
+    private val transcribe: suspend (ShortArray) -> ApiResult<String?>,
 ) : SpeechToText {
-    /** Adapter nad klientem [api]. */
-    constructor(api: SpeechApi) : this(api::transcribe)
-
     override suspend fun recognize(samples: ShortArray): SpeechResult {
         if (samples.isEmpty()) return SpeechResult.NoSpeech
         return withContext(workContext) { transcribe(samples).toSpeechResult() }

@@ -12,7 +12,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException
 
-/** Odpowiedź serwera rozpoznawania mowy zamieniona na wynik dla dialogu głosowego. */
+/**
+ * Odpowiedź serwera rozpoznawania mowy zamieniona na wynik dla dialogu głosowego.
+ *
+ * Wymagania: US4, NFR-57
+ */
 class SpeechApiToTextTest {
     @Test
     fun recognizedTextIsSentToDialog() {
