@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -52,7 +53,7 @@ class HeaderedPaneTest {
 
     /** Wiersz: okno 800 × 360 dp, przewinięcie treści w dół chowa nagłówek, a w górę go przywraca. */
     @Test
-    fun hidesHeaderOnScrollInLowWindow() {
+    fun hidesHeaderInLowWindow() {
         show()
         val before = headerHeight()
         compose.onNodeWithTag(CONTENT).performTouchInput { swipeUp() }
@@ -79,7 +80,7 @@ class HeaderedPaneTest {
 
     /** Okno 800 × 360 dp: pas 72 dp mieści się sam w 25% wysokości okna, więc stoi przypięty pod treścią. */
     @Test
-    fun pinsActionsWithinBudgetWithoutHeaderInLowWindow() {
+    fun pinsActionsAloneInLowWindow() {
         show(actionsHeight = 72.dp)
         val before = compose.onNodeWithTag(ACTIONS).assertIsDisplayed().getBoundsInRoot()
         compose.onNodeWithTag(CONTENT).performTouchInput { swipeUp(startY = centerY, endY = top) }
@@ -91,7 +92,7 @@ class HeaderedPaneTest {
 
     /** Okno 800 × 360 dp: pas 120 dp nie mieści się w 25% wysokości okna, więc stoi na początku treści. */
     @Test
-    fun movesTooTallActionsIntoContent() {
+    fun movesTallActionsIntoContent() {
         show(actionsHeight = 120.dp)
         val actions = compose.onNodeWithTag(ACTIONS).getBoundsInRoot()
         val firstRow = compose.onNodeWithText("Wiersz 0").getBoundsInRoot()
@@ -102,7 +103,7 @@ class HeaderedPaneTest {
     /** Okno 360 × 800 dp: nagłówek 80 dp i pas 72 dp mieszczą się razem w 25% wysokości okna. */
     @Test
     @Config(qualifiers = "w360dp-h800dp")
-    fun pinsActionsWithHeaderInTallWindow() {
+    fun pinsActionsUnderTallHeader() {
         show(actionsHeight = 72.dp)
         val before = compose.onNodeWithTag(ACTIONS).getBoundsInRoot()
         compose.onNodeWithTag(CONTENT).performTouchInput { swipeUp(startY = centerY, endY = top) }
@@ -114,7 +115,7 @@ class HeaderedPaneTest {
     /** Okno 360 × 800 dp: nagłówek 80 dp i pas 160 dp nie mieszczą się razem w 25%, więc pas stoi w treści. */
     @Test
     @Config(qualifiers = "w360dp-h800dp")
-    fun countsHeaderInBudgetInTallWindow() {
+    fun countsHeaderInTallWindow() {
         show(actionsHeight = 160.dp)
         val actions = compose.onNodeWithTag(ACTIONS).getBoundsInRoot()
         val firstRow = compose.onNodeWithText("Wiersz 0").getBoundsInRoot()
@@ -133,7 +134,7 @@ class HeaderedPaneTest {
             HeaderedPane(
                 header = { Text(HEADER, Modifier.height(80.dp)) },
                 modifier = Modifier.fillMaxSize(),
-                actions = actionsHeight?.let { height -> { Box(Modifier.fillMaxWidth().height(height).testTag(ACTIONS)) } },
+                actions = actionsHeight?.let { height -> { ActionsBox(height) } },
             ) {
                 val pane = this
                 Column(Modifier.weight(1f).testTag(CONTENT).verticalScroll(rememberScrollState())) {
@@ -143,4 +144,9 @@ class HeaderedPaneTest {
             }
         }
     }
+}
+
+@Composable
+private fun ActionsBox(height: Dp) {
+    Box(Modifier.fillMaxWidth().height(height).testTag(ACTIONS))
 }

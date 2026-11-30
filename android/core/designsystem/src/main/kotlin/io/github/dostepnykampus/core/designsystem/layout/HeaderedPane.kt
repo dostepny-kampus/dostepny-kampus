@@ -21,7 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -74,7 +74,7 @@ public fun HeaderedPane(
     val budget = windowHeight * PINNED_HEIGHT_FRACTION - outside
     val reserved = if (isShort) 0 else band.headerHeight
     val isPinned = actions != null && band.isMeasured && reserved + band.height <= budget
-    val unpinned = if (actions == null || isPinned) NoActions else band.content
+    val unpinned = if (actions == null || isPinned) NoActions else band.bar
     Column(
         modifier.then(scroll).layout { measurable, constraints ->
             paneHeight = constraints.maxHeight
@@ -82,9 +82,9 @@ public fun HeaderedPane(
             layout(width = placeable.width, height = placeable.height) { placeable.place(x = 0, y = 0) }
         },
     ) {
-        HidingSlot(state = state, isHiding = isShort, onHeight = { band.headerHeight = it }, header = header)
+        HidingSlot(state = state, isHiding = isShort, onHeight = { band.headerHeight = it }, content = header)
         PaneScope(column = this, unpinned = unpinned).content()
-        if (isPinned) band.content()
+        if (isPinned) band.bar()
     }
 }
 
@@ -94,10 +94,10 @@ private fun HidingSlot(
     state: TopAppBarState,
     isHiding: Boolean,
     onHeight: (Int) -> Unit,
-    header: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     Box(
-        Modifier.clipToBounds().layout { measurable, constraints ->
+        Modifier.graphicsLayer { clip = isHiding && state.heightOffset < 0f }.layout { measurable, constraints ->
             val placeable = measurable.measure(constraints)
             state.heightOffsetLimit = -placeable.height.toFloat()
             onHeight(placeable.height)
@@ -106,7 +106,7 @@ private fun HidingSlot(
                 placeable.place(x = 0, y = offset)
             }
         },
-    ) { header() }
+    ) { content() }
 }
 
 @Composable
@@ -119,7 +119,7 @@ private class ActionsBand(actions: @Composable () -> Unit) {
     var headerHeight by mutableIntStateOf(-1)
     var height by mutableIntStateOf(0)
     val isMeasured: Boolean get() = headerHeight >= 0 && height > 0
-    val content: @Composable () -> Unit =
+    val bar: @Composable () -> Unit =
         movableContentOf {
             Box(Modifier.fillMaxWidth().onSizeChanged { height = it.height }) { actions() }
         }

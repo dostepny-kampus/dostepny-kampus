@@ -16,15 +16,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 
-/** Położenie czynności, które przewijają się z treścią. */
-public enum class ScrollingActions {
-    /** Bezpośrednio za nagłówkiem, przed pierwszą grupą. */
-    BEFORE_CONTENT,
-
-    /** Za ostatnią grupą treści. */
-    AFTER_CONTENT,
-}
-
 /**
  * Nagłówek [header], przewijana treść [content] i pas czynności [actions] na całą wysokość, ułożone przez
  * [HeaderedPane]. Pas, który nie stoi przypięty, przewija się z treścią w miejscu [scrollingActions]. Treść nie może
