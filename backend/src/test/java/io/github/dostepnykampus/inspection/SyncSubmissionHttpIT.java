@@ -109,12 +109,8 @@ final class SyncSubmissionHttpIT {
 
     @Test
     void rejectsBrokenIdAndKeepsBatch(final WebApplicationContext context) throws Exception {
-        final String broken = """
-            {"clientOperationId":"%s","type":"UPDATE_SUBMISSION","submissionId":"nie-uuid",
-            "submissionUpdate":{"version":1,%s}}
-            """.formatted(UUID.randomUUID(), SyncSubmissionHttpIT.CONTENT);
         final JsonNode results = SyncSubmissionHttpIT.send(
-            context, "COLLECTOR.sync-owner", broken,
+            context, "COLLECTOR.sync-owner", SyncSubmissionHttpIT.brokenEdit(),
             SyncSubmissionHttpIT.create(UUID.randomUUID(), UUID.randomUUID())
         );
         MatcherAssert.assertThat(
@@ -140,13 +136,14 @@ final class SyncSubmissionHttpIT {
             context, "COLLECTOR.sync-owner", outside,
             SyncSubmissionHttpIT.create(UUID.randomUUID(), UUID.randomUUID())
         );
-        final JsonNode retry = SyncSubmissionHttpIT.send(context, "COLLECTOR.sync-owner", outside);
         MatcherAssert.assertThat(
             "Odmowa z zapisu zgłoszenia wycofała paczkę albo nie została zapamiętana",
             List.of(
                 first.path(0).path("problem").path("status").asInt(),
                 first.path(1).path("outcome").asString(),
-                first.path(0).equals(retry.path(0))
+                first.path(0).equals(
+                    SyncSubmissionHttpIT.send(context, "COLLECTOR.sync-owner", outside).path(0)
+                )
             ),
             Matchers.contains(400, "APPLIED", true)
         );
@@ -157,6 +154,13 @@ final class SyncSubmissionHttpIT {
             {"clientOperationId":"%s","type":"CREATE_SUBMISSION",
             "newSubmission":{"id":"%s",%s}}
             """.formatted(operation, id, SyncSubmissionHttpIT.CONTENT);
+    }
+
+    private static String brokenEdit() {
+        return """
+            {"clientOperationId":"%s","type":"UPDATE_SUBMISSION","submissionId":"nie-uuid",
+            "submissionUpdate":{"version":1,%s}}
+            """.formatted(UUID.randomUUID(), SyncSubmissionHttpIT.CONTENT);
     }
 
     private static String edit(final UUID operation, final UUID id) {
