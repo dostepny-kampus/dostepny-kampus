@@ -81,18 +81,27 @@ class ReviewQueueScreenTest {
     /** 403 przy wzięciu: komunikat o własnym zgłoszeniu nad listą, lista zostaje. Wymagania: BR-4 */
     @Test
     fun showsOwnSubmissionNotice() {
-        show(refused(ClaimRefusal.OWN))
-        compose.onNodeWithText("To Twoje zgłoszenie.").assertIsDisplayed()
-        compose.onNodeWithText("Własne zgłoszenia sprawdza inny Weryfikator. Wybierz inne.").assertIsDisplayed()
-        compose.onNodeWithText("Weź do sprawdzenia").assertIsDisplayed()
+        assertRefusal(
+            refusal = ClaimRefusal.OWN,
+            title = "To Twoje zgłoszenie.",
+            message = "Własne zgłoszenia sprawdza inny Weryfikator. Wybierz inne.",
+        )
     }
 
     /** 429 przy wzięciu: komunikat „za chwilę” nad listą, lista zostaje. Wymagania: NFR-34 */
     @Test
     fun showsTryLaterNotice() {
-        show(refused(ClaimRefusal.TRY_LATER))
-        compose.onNodeWithText("Nie udało się wziąć zgłoszenia.").assertIsDisplayed()
-        compose.onNodeWithText("Serwer ma teraz dużo zapytań. Spróbuj ponownie za chwilę.").assertIsDisplayed()
+        assertRefusal(
+            refusal = ClaimRefusal.TRY_LATER,
+            title = "Nie udało się wziąć zgłoszenia.",
+            message = "Serwer ma teraz dużo zapytań. Spróbuj ponownie za chwilę.",
+        )
+    }
+
+    private fun assertRefusal(refusal: ClaimRefusal, title: String, message: String) {
+        show(refused(refusal))
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithText(message).assertIsDisplayed()
         compose.onNodeWithText("Weź do sprawdzenia").assertIsDisplayed()
     }
 
