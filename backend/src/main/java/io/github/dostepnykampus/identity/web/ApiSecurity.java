@@ -110,12 +110,7 @@ public final class ApiSecurity {
             .AuthorizationManagerRequestMatcherRegistry rules
     ) {
         rules.requestMatchers(ApiSecurity::ownSubmissions).hasRole("COLLECTOR");
-        rules.requestMatchers(
-            HttpMethod.GET, "/buildings", "/buildings/locate", "/buildings/{symbol}",
-            "/buildings/{symbol}/floors", "/buildings/{symbol}/floors/{floor}/rooms",
-            "/rooms", "/accessible-paths", "/submissions", "/submissions/{id}",
-            "/submissions/{id}/photos/{photo}"
-        ).permitAll();
+        rules.requestMatchers(new PublicReads()).permitAll();
         rules.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll();
         rules.requestMatchers(HttpMethod.GET, "/actuator/metrics", "/actuator/metrics/**")
             .hasRole("COORDINATOR");
