@@ -215,7 +215,7 @@ class CampusMapViewModel(
 
     private suspend fun MapServer.fetched(): Fetched {
         val shown = barriers.barriers()
-        return Fetched(barriers = shown, syncedAt = barriers.syncedAt(), paths = paths.paths())
+        return Fetched(barriers = shown, syncedAt = barriers.syncedAt(), paths = paths.network().paths)
     }
 
     /** Bariery i ścieżki dostosowane z jednego pytania źródeł razem z chwilą pobrania barier z serwera. */

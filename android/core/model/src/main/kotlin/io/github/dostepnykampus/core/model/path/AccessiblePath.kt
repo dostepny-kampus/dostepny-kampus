@@ -18,9 +18,33 @@ import io.github.dostepnykampus.core.model.GeoPoint
 public data class AccessiblePath(val id: String, val line: List<GeoPoint>)
 
 /**
- * Odcinki ścieżek dostosowanych z atrybucją źródła.
+ * Pochylnia z mapy kampusu PWr: miejsce zmiany poziomu na ścieżce dostosowanej.
+ *
+ * Wymagania: US1.4
+ *
+ * @property id identyfikator pochylni z danych PWr
+ * @property location położenie pochylni
+ */
+public data class Ramp(val id: String, val location: GeoPoint)
+
+/**
+ * Odcinki ścieżek dostosowanych i pochylnie z jednego importu danych PWr.
+ *
+ * @property paths odcinki według identyfikatora
+ * @property ramps pochylnie według identyfikatora
+ */
+public data class PathNetwork(val paths: List<AccessiblePath>, val ramps: List<Ramp>) {
+    /** Stałe sieci ścieżek. */
+    public companion object {
+        /** Brak odcinków i pochylni: przed pierwszym pobraniem i bez kopii. */
+        public val EMPTY: PathNetwork = PathNetwork(paths = emptyList(), ramps = emptyList())
+    }
+}
+
+/**
+ * Odcinki ścieżek dostosowanych i pochylnie z atrybucją źródła.
  *
  * @property source atrybucja danych, np. „Politechnika Wrocławska”
- * @property paths odcinki według identyfikatora
+ * @property network odcinki i pochylnie
  */
-public data class AccessiblePathList(val source: String, val paths: List<AccessiblePath>)
+public data class AccessiblePathList(val source: String, val network: PathNetwork)

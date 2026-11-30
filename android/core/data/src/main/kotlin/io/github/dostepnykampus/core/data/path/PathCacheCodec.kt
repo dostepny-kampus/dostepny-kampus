@@ -12,30 +12,48 @@ import io.github.dostepnykampus.core.database.cache.ACCESSIBLE_PATHS_COPY
 import io.github.dostepnykampus.core.database.cache.ServerCopyDao
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
 import kotlin.coroutines.CoroutineContext
 
-private val cachedList = ListSerializer(CachedPath.serializer())
-
-/** Kopia ścieżek dostosowanych pod kluczem [ACCESSIBLE_PATHS_COPY] w [dao]. Wymagania: NFR-10 */
-internal fun pathCopy(dao: ServerCopyDao, ioContext: CoroutineContext): ServerCopy<List<AccessiblePath>> =
+/**
+ * Kopia odcinków i pochylni pod kluczem [ACCESSIBLE_PATHS_COPY] w [dao]. Kopia w innym kształcie, np. sama lista
+ * odcinków sprzed pochylni, czyta się jak brak kopii; następna odpowiedź serwera ją zastępuje. Wymagania: NFR-10
+ */
+internal fun pathCopy(dao: ServerCopyDao, ioContext: CoroutineContext): ServerCopy<PathNetwork> =
     ServerCopy(
         dao = dao,
         key = ACCESSIBLE_PATHS_COPY,
-        encode = { paths -> encodeCache(cachedList, paths.map(::cached)) },
-        decode = { json -> runCatching { decodeCache(cachedList, json).map(CachedPath::toPath) }.getOrNull() },
+        encode = { network -> encodeCache(CachedNetwork.serializer(), cached(network)) },
+        decode = { json -> runCatching { decodeCache(CachedNetwork.serializer(), json).toNetwork() }.getOrNull() },
         ioContext = ioContext,
     )
+
+@Serializable
+private data class CachedNetwork(val paths: List<CachedPath>, val ramps: List<CachedRamp>)
 
 @Serializable
 private data class CachedPath(val id: String, val line: List<CachedPoint>)
 
 @Serializable
+private data class CachedRamp(val id: String, val location: CachedPoint)
+
+@Serializable
 private data class CachedPoint(val longitude: Double, val latitude: Double)
 
-private fun cached(path: AccessiblePath): CachedPath =
-    CachedPath(id = path.id, line = path.line.map { CachedPoint(longitude = it.longitude, latitude = it.latitude) })
+private fun cached(network: PathNetwork): CachedNetwork =
+    CachedNetwork(
+        paths = network.paths.map { CachedPath(id = it.id, line = it.line.map(::cached)) },
+        ramps = network.ramps.map { CachedRamp(id = it.id, location = cached(it.location)) },
+    )
 
-private fun CachedPath.toPath(): AccessiblePath =
-    AccessiblePath(id = id, line = line.map { GeoPoint(longitude = it.longitude, latitude = it.latitude) })
+private fun cached(point: GeoPoint): CachedPoint = CachedPoint(longitude = point.longitude, latitude = point.latitude)
+
+private fun CachedNetwork.toNetwork(): PathNetwork =
+    PathNetwork(
+        paths = paths.map { AccessiblePath(id = it.id, line = it.line.map(CachedPoint::toPoint)) },
+        ramps = ramps.map { Ramp(id = it.id, location = it.location.toPoint()) },
+    )
+
+private fun CachedPoint.toPoint(): GeoPoint = GeoPoint(longitude = longitude, latitude = latitude)
