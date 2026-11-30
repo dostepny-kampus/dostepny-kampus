@@ -24,9 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
-import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -119,10 +119,10 @@ private fun SubmissionList(
 
 @Composable
 private fun OfflineSaveConfirmation() {
-    InfoPanel(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Text(stringResource(R.string.moje_zapisano_w_telefonie), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.moje_wyslemy_po_powrocie_sieci), style = MaterialTheme.typography.bodyLarge)
-    }
+    StaffResultMessage(
+        title = stringResource(R.string.moje_zapisano_w_telefonie),
+        message = stringResource(R.string.moje_wyslemy_po_powrocie_sieci),
+    )
 }
 
 @Composable

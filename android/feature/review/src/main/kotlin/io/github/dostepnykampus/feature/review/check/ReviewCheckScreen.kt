@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.marking.BarrierTypeField
 import io.github.dostepnykampus.core.designsystem.marking.SeverityChoice
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
@@ -124,10 +125,11 @@ private fun Check(
         if (state.notice == CheckNotice.CHANGED) {
             val names = state.changed.map { stringResource(it.nameRes()).lowercase() }.joinToString(separator = ", ")
             val detail = if (names.isEmpty()) null else stringResource(R.string.sprawdzenie_zmienione_pola, names)
-            Notice(
-                title = R.string.sprawdzenie_zmienione,
-                body = R.string.sprawdzenie_zmienione_sprawdz,
-                detail = detail,
+            val lines = listOfNotNull(stringResource(R.string.sprawdzenie_zmienione_sprawdz), detail)
+            StaffResultMessage(
+                title = stringResource(R.string.sprawdzenie_zmienione),
+                message = lines.joinToString(separator = "\n"),
+                isAnnounced = false,
             )
         }
         SubmissionDetails(shown = state, onCover = onCover)

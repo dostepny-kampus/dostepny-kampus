@@ -106,8 +106,8 @@ class ReviewCheckScreenTest {
         val changed = listOf(SubmissionField.SEVERITY, SubmissionField.DESCRIPTION)
         show(READY.copy(notice = CheckNotice.CHANGED, changed = changed))
         compose.onNodeWithText("Autor zmienił zgłoszenie.").assertIsDisplayed()
-        compose.onNodeWithText("Sprawdź nową wersję przed decyzją.").assertIsDisplayed()
-        compose.onNodeWithText("Zmienione: uciążliwość, opis").assertIsDisplayed()
+        compose.onNodeWithText("Sprawdź nową wersję przed decyzją.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Zmienione: uciążliwość, opis", substring = true).assertIsDisplayed()
         shown.value = READY.copy(notice = CheckNotice.OFFLINE)
         compose.onNodeWithText("Bez internetu").assertIsDisplayed()
     }

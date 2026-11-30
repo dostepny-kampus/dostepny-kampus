@@ -28,8 +28,8 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
-import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.marking.SeverityLabel
 import io.github.dostepnykampus.core.designsystem.marking.barrierPlace
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
@@ -73,17 +73,13 @@ fun VersionConflictContent(state: ConflictUiState, actions: ConflictActions, mod
 
 @Composable
 private fun Effect(isAccepted: Boolean) {
-    InfoPanel {
-        Text(
-            text = stringResource(R.string.konflikt_tytul),
-            fontWeight = Typografia.wyroznienieWaga,
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Text(text = stringResource(R.string.konflikt_skutek), style = MaterialTheme.typography.bodyLarge)
-        if (isAccepted) {
-            Text(text = stringResource(R.string.konflikt_przyjete), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
+    val accepted = if (isAccepted) stringResource(R.string.konflikt_przyjete) else null
+    val effect = listOfNotNull(stringResource(R.string.konflikt_skutek), accepted)
+    StaffResultMessage(
+        title = stringResource(R.string.konflikt_tytul),
+        message = effect.joinToString(separator = "\n"),
+        isAnnounced = false,
+    )
 }
 
 @Composable

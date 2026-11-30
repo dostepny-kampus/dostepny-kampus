@@ -234,9 +234,9 @@ class ReviewChangeDiffTest {
         waitForText("Przyjmij")
         compose.onNodeWithText("Przyjmij").performScrollTo().performClick()
 
-        waitForText("Zmienione: uciążliwość, opis")
+        waitForText("Zmienione: uciążliwość, opis", substring = true)
         compose.onNodeWithText("Autor zmienił zgłoszenie.").assertIsDisplayed()
-        compose.onNodeWithText("Zmienione: uciążliwość, opis").assertIsDisplayed()
+        compose.onNodeWithText("Zmienione: uciążliwość, opis", substring = true).assertIsDisplayed()
     }
 
     private fun claimFirstFromQueue() {
@@ -254,9 +254,9 @@ class ReviewChangeDiffTest {
         compose.onNodeWithText("Weź do sprawdzenia").performClick()
     }
 
-    private fun waitForText(text: String) {
+    private fun waitForText(text: String, substring: Boolean = false) {
         compose.waitUntil(WAIT_MS) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

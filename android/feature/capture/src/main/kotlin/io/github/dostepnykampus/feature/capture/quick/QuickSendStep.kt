@@ -13,6 +13,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -80,7 +81,8 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
  */
 @Composable
 internal fun QuickSentMessage(isSavedOffline: Boolean = false) {
-    Text(stringResource(if (isSavedOffline) R.string.szybkie_zapisane_bez_sieci else R.string.szybkie_dziekujemy))
+    val title = if (isSavedOffline) R.string.szybkie_zapisane_bez_sieci else R.string.szybkie_dziekujemy
+    StaffResultMessage(title = stringResource(title))
 }
 
 /**
