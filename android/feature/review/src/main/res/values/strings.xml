@@ -76,6 +76,12 @@
     <string name="zaslona_wiekszy">Większy</string>
     <string name="zaslona_mniejszy">Mniejszy</string>
     <string name="zaslona_usun">Usuń zasłonę</string>
+    <string name="zaslona_dodaj">Dodaj zasłonę</string>
+    <string name="zaslona_przesun_w_gore">Przesuń zasłonę w górę</string>
+    <string name="zaslona_przesun_w_dol">Przesuń zasłonę w dół</string>
+    <string name="zaslona_przesun_w_lewo">Przesuń zasłonę w lewo</string>
+    <string name="zaslona_przesun_w_prawo">Przesuń zasłonę w prawo</string>
+    <string name="zaslona_polozenie">Położenie zasłony: %1$s, %2$d%% od lewej i %3$d%% od góry.</string>
     <string name="zaslona_zapisz">Zapisz zdjęcie</string>
     <string name="zaslona_zapisujemy">Zapisujemy zdjęcie…</string>
     <string name="zaslona_bez_sieci">Zapisanie zdjęcia wymaga internetu. Połącz się z internetem i zapisz ponownie.</string>

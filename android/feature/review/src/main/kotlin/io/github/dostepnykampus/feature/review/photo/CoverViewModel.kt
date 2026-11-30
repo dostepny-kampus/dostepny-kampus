@@ -109,6 +109,16 @@ class CoverViewModel
             change { it.tap(x = x, y = y) }
         }
 
+        /** Stawia i zaznacza zasłonę na środku zdjęcia, jeśli zapis nie trwa. */
+        internal fun add() {
+            change(Covers::addAtCenter)
+        }
+
+        /** Przesuwa zaznaczoną zasłonę w [direction], jeśli zapis nie trwa. */
+        internal fun move(direction: CoverDirection) {
+            change { it.move(direction) }
+        }
+
         /** „Większy” dla zaznaczonej zasłony. */
         fun bigger() {
             change(Covers::bigger)

@@ -9,17 +9,25 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.pressKey
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -45,6 +53,7 @@ class CoverScreenTest {
 
     private val shown = mutableStateOf<CoverUiState>(CoverUiState.Loading)
     private val done = mutableListOf<String>()
+    private lateinit var inputMode: InputModeManager
 
     @Test
     fun savesPhoto() {
@@ -62,10 +71,20 @@ class CoverScreenTest {
         show(READY)
         compose.onNodeWithText("Dodaj zasłonę").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Przesuń zasłonę w prawo").performScrollTo().performClick()
-        compose.onNodeWithText("Położenie zasłony: pośrodku, 55% od lewej i 50% od góry.")
+        compose
+            .onNodeWithText("Położenie zasłony: pośrodku, 55% od lewej i 50% od góry.")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         compose.onNodeWithContentDescription("Przesuń zasłonę w prawo").performClick()
         compose.onNodeWithText("Położenie zasłony: pośrodku, 60% od lewej i 50% od góry.").assertExists()
+    }
+
+    @Test
+    fun addsAndMovesWithKeyboard() {
+        show(READY)
+        compose.runOnIdle { inputMode.requestInputMode(InputMode.Keyboard) }
+        activateWithTab(hasText("Dodaj zasłonę"))
+        activateWithTab(hasContentDescription("Przesuń zasłonę w górę"))
+        compose.onNodeWithText("Położenie zasłony: pośrodku, 50% od lewej i 45% od góry.").assertExists()
     }
 
     @Test
@@ -102,6 +121,7 @@ class CoverScreenTest {
     private fun show(state: CoverUiState) {
         shown.value = state
         compose.setContent {
+            inputMode = LocalInputModeManager.current
             DostepnyKampusTheme {
                 CoverContent(
                     state = shown.value,
@@ -115,12 +135,24 @@ class CoverScreenTest {
         }
     }
 
+    private fun activateWithTab(target: SemanticsMatcher) {
+        val focused = target and isFocused()
+        val reachable =
+            (1..TAB_LIMIT).any {
+                compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+                compose.onAllNodes(focused).fetchSemanticsNodes().isNotEmpty()
+            }
+        assertEquals("Tab ustawia fokus na przycisku", true, reachable)
+        compose.onRoot().performKeyInput { pressKey(Key.Enter) }
+    }
+
     private fun editCovers(edit: (Covers) -> Covers) {
         val state = shown.value as CoverUiState.Ready
         shown.value = state.copy(covers = edit(state.covers))
     }
 
     private companion object {
+        const val TAB_LIMIT = 12
         val READY = CoverUiState.Ready(photo = CoverPhoto(grayJpeg()))
     }
 }

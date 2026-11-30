@@ -185,7 +185,7 @@ private fun Modifier.besideCover(cover: Cover, width: Dp, height: Dp): Modifier 
     }
 
 @StringRes
-private fun CoverPlace.nameRes(): Int =
+internal fun CoverPlace.nameRes(): Int =
     when (this) {
         CoverPlace.TOP_LEFT -> R.string.zaslona_u_gory_po_lewej
         CoverPlace.TOP -> R.string.zaslona_u_gory

@@ -5,6 +5,7 @@
 Sprawdzanie zgłoszeń przez Weryfikatora: kolejka weryfikacji (R1) z „Wziętymi przeze mnie” i sprawdzenie zgłoszenia (R2).
 
 Ekran zasłaniania zdjęcia korzysta ze wspólnego pomiaru wysokości nagłówka i czynności.
+Zasłonę można dodać na środku zdjęcia i przesuwać o 5% wymiaru zdjęcia w granicach obrazu.
 
 ## Pakiety
 

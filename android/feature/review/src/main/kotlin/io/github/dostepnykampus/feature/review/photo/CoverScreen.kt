@@ -67,6 +67,8 @@ fun CoverScreen(
         CoverActions(
             onBack = onBack,
             onTap = viewModel::tap,
+            onAdd = viewModel::add,
+            onMove = viewModel::move,
             onBigger = viewModel::bigger,
             onSmaller = viewModel::smaller,
             onRemove = viewModel::remove,
@@ -121,7 +123,10 @@ private fun Ready(state: CoverUiState.Ready, actions: CoverActions) {
         }
         Text(stringResource(R.string.zaslona_dotknij), style = MaterialTheme.typography.bodyLarge)
         CoverPhotoView(photo = state.photo, covers = state.covers, onTap = actions.onTap)
-        SelectedCover(covers = state.covers, actions = actions, isLarge = isLarge)
+        OutlinedAction(onClick = actions.onAdd, modifier = Modifier.fillMaxWidth(), enabled = !state.isSaving) {
+            Text(stringResource(R.string.zaslona_dodaj))
+        }
+        SelectedCover(covers = state.covers, actions = actions, isLarge = isLarge, canMove = !state.isSaving)
     }
 }
 
@@ -135,7 +140,7 @@ private fun PinnedActionScope.SaveButton(state: CoverUiState.Ready, actions: Cov
 }
 
 @Composable
-private fun SelectedCover(covers: Covers, actions: CoverActions, isLarge: Boolean) {
+private fun SelectedCover(covers: Covers, actions: CoverActions, isLarge: Boolean, canMove: Boolean) {
     val selected = covers.selected ?: return
     val button = Modifier.heightIn(min = CeleDotyku.przycisk)
     val bigger: @Composable (Modifier) -> Unit = { width ->
@@ -153,6 +158,7 @@ private fun SelectedCover(covers: Covers, actions: CoverActions, isLarge: Boolea
             text = stringResource(R.string.zaslona_ktora_zaznaczona, selected + 1, covers.items.size),
             style = MaterialTheme.typography.titleMedium,
         )
+        CoverMovement(cover = covers.items[selected], onMove = actions.onMove, enabled = canMove)
         if (isLarge) {
             bigger(Modifier.fillMaxWidth())
             smaller(Modifier.fillMaxWidth())
