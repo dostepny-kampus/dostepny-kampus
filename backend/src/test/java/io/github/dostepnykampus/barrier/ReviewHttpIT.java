@@ -323,6 +323,19 @@ final class ReviewHttpIT {
     }
 
     @Test
+    void marksMissingPhotoTypeOnClaim(final WebApplicationContext context) throws Exception {
+        final UUID id = ReviewHttpIT.withoutPhoto(context, "inne-konto");
+        MatcherAssert.assertThat(
+            "Wzięcie zgłoszenia bez zdjęcia nie ma rodzaju błędu brak-zdjecia",
+            context.getBean(MockMvc.class).perform(
+                MockMvcRequestBuilders.post("/submissions/{id}/claim", id)
+                    .with(new AsVerifier())
+            ).andReturn().getResponse().getContentAsString(),
+            Matchers.containsString("urn:dostepny-kampus:brak-zdjecia")
+        );
+    }
+
+    @Test
     void conflictsOnDecisionWithoutPhoto(final WebApplicationContext context)
         throws Exception {
         final UUID id = ReviewHttpIT.sent(context, "inne-konto");
