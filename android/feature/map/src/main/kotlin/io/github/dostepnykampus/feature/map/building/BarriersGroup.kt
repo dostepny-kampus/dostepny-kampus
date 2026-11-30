@@ -20,7 +20,10 @@ import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.card.itemActionName
+import io.github.dostepnykampus.core.designsystem.card.spokenName
 import io.github.dostepnykampus.core.designsystem.marking.SeverityLabel
+import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.barrier.BarrierFacts
 import io.github.dostepnykampus.feature.map.barrier.ChosenBarrier
@@ -28,9 +31,10 @@ import io.github.dostepnykampus.feature.map.barrier.ChosenBarrier
 /**
  * Grupa „Bariery w budynku” na karcie: każde zgłoszenie przyjęte budynku z uciążliwością, typem, miejscem, dniem
  * sprawdzenia, w tych samych słowach co arkusz bariery na mapie. Gdy dane są, a budynek nie ma zgłoszeń przyjętych,
- * grupa jest w stanie pustym z przyciskiem „Zgłoś barierę”; bez danych o barierach grupy nie ma.
+ * grupa jest w stanie pustym z przyciskiem „Zgłoś barierę”; bez danych o barierach grupy nie ma. TalkBack czyta
+ * czynności przy barierze z jej typem, np. „Popraw zgłoszenie: Schody”.
  *
- * Wymagania: US2.2, US2.3, US2.4, US2.5, US2.7, BR-17, NFR-21, US8.4, BR-3, BR-18
+ * Wymagania: US2.2, US2.3, US2.4, US2.5, US2.7, BR-17, NFR-21, US8.4, BR-3, BR-18, NFR-18
  *
  * @param card karta budynku; `null` w [BuildingCardUiState.Ready.barriers] oznacza brak grupy
  * @param onReport „Zgłoś barierę” w stanie pustym: zgłoszenie szybkie V4 z karty tego budynku
@@ -55,21 +59,24 @@ internal fun BarriersGroup(
         Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
             barriers.forEach { barrier ->
                 Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+                    val title = stringResource(barrier.type?.nameRes() ?: R.string.mapa_bariera_bez_typu)
                     SeverityLabel(barrier.severity)
                     BarrierFacts(ChosenBarrier(barrier, building = null, entrance = entranceNames[barrier.entranceId]))
                     if (onReplaceBarrier != null && (barrier.isQuick || barrier.id in card.ownBarrierIds)) {
+                        val text = stringResource(R.string.karta_popraw_zgloszenie)
                         PinnedButton(
-                            text = stringResource(R.string.karta_popraw_zgloszenie),
+                            text = text,
                             onClick = { onReplaceBarrier(barrier.id) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(text, title)),
                             kind = PinnedButtonKind.Outlined,
                         )
                     }
                     onReportRemoval?.let { report ->
+                        val text = stringResource(R.string.karta_bariera_usunieta)
                         PinnedButton(
-                            text = stringResource(R.string.karta_bariera_usunieta),
+                            text = text,
                             onClick = { report(barrier.id) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(text, title)),
                             kind = PinnedButtonKind.Outlined,
                         )
                     }

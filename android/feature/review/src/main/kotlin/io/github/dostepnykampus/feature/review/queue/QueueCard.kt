@@ -28,9 +28,10 @@ import io.github.dostepnykampus.feature.review.R
 import io.github.dostepnykampus.core.designsystem.R as DesignR
 
 /**
- * Pozycja R1: typ albo grupa barier, budynek, rodzaj zgłoszenia, data wysłania i czynność.
+ * Pozycja R1: typ albo grupa barier, budynek, rodzaj zgłoszenia, data wysłania i czynność, którą TalkBack czyta z
+ * typem po dwukropku, np. „Weź do sprawdzenia: Schody”.
  *
- * Wymagania: US10.4, US10.7, BR-14
+ * Wymagania: US10.4, US10.7, BR-14, NFR-18
  *
  * @param submission zgłoszenie
  * @param isMine czy zgłoszenie wziął ten Weryfikator: „Otwórz” zamiast „Weź do sprawdzenia”
@@ -39,18 +40,19 @@ import io.github.dostepnykampus.core.designsystem.R as DesignR
 @Composable
 internal fun QueueCard(submission: Submission, isMine: Boolean, onAction: () -> Unit) {
     val content = submission.content
+    val title = stringResource(content.titleRes())
     ListItemCard {
         Column(
             modifier = Modifier.semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
         ) {
-            Text(text = stringResource(content.titleRes()), style = MaterialTheme.typography.titleMedium)
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
             Text(text = buildingText(content))
             Text(text = stringResource(content.kindRes()))
             Text(text = stringResource(R.string.kolejka_wyslane, campusDay(submission.createdAt)))
         }
         val action = if (isMine) R.string.kolejka_otworz else R.string.kolejka_wez
-        CardAction(text = stringResource(action), onClick = onAction, opensScreen = isMine)
+        CardAction(text = stringResource(action), onClick = onAction, opensScreen = isMine, itemName = title)
     }
 }
 

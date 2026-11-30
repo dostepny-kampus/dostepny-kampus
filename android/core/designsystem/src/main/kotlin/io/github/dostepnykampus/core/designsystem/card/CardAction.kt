@@ -17,12 +17,21 @@ import io.github.dostepnykampus.core.designsystem.submission.StatusIcons
 /**
  * Czynność karty pozycji listy ([ListItemCard]) z napisem [text]: przycisk obrysowany ([OutlinedAction]) szeroki
  * jak napis, napis `labelLarge`. Przy [opensScreen] po napisie stoi strzałka [StatusIcons.Open] bez opisu.
+ * Z [itemName] TalkBack czyta „<napis>: <pozycja>” ([itemActionName]), więc lista przycisków czytnika rozróżnia
+ * pozycje; napis na ekranie się nie zmienia.
  *
- * Wymagania: NFR-16, NFR-17, NFR-20, NFR-21
+ * Wymagania: NFR-16, NFR-17, NFR-20, NFR-21, NFR-18
  */
 @Composable
-public fun CardAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, opensScreen: Boolean = false) {
-    OutlinedAction(onClick = onClick, modifier = modifier) {
+public fun CardAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    opensScreen: Boolean = false,
+    itemName: String? = null,
+) {
+    val spoken = itemName?.let { modifier.spokenName(itemActionName(text, it)) } ?: modifier
+    OutlinedAction(onClick = onClick, modifier = spoken) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
         if (opensScreen) {
             Icon(

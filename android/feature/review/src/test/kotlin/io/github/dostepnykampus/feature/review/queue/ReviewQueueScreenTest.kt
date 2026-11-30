@@ -11,6 +11,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -48,6 +49,13 @@ class ReviewQueueScreenTest {
         }
         compose.onNodeWithText("Weź do sprawdzenia").performClick()
         assertEquals("wzięcie zgłoszenia z kolejki", listOf(WAITING.id), claimed)
+    }
+
+    /** TalkBack czyta „Weź do sprawdzenia” z typem bariery po dwukropku. Wymagania: NFR-18 */
+    @Test
+    fun namesClaimWithType() {
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList()))
+        compose.onNodeWithContentDescription("Weź do sprawdzenia: Próg").assertIsDisplayed()
     }
 
     @Test

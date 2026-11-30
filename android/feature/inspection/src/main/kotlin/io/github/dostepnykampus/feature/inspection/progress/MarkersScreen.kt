@@ -126,8 +126,9 @@ private fun MarkerList(state: MarkersUiState.Ready, actions: MarkerActions) {
 
 @Composable
 private fun MarkerCard(marker: ProgressMarker, floorLabel: String?, isAsking: Boolean, actions: MarkerActions) {
+    val place = placeText(marker.marker.place, floorLabel)
     ListItemCard {
-        ItemTitle(placeText(marker.marker.place, floorLabel))
+        ItemTitle(place)
         InspectedLabel(stringResource(R.string.zbierajacy_obejrzane))
         Text(stringResource(R.string.znaczniki_autor, marker.authorPseudonym))
         if (isAsking) {
@@ -139,7 +140,11 @@ private fun MarkerCard(marker: ProgressMarker, floorLabel: String?, isAsking: Bo
                 Text(stringResource(R.string.znaczniki_zostaw))
             }
         } else {
-            CardAction(text = stringResource(R.string.znaczniki_cofnij), onClick = { actions.onAsk(marker.marker.id) })
+            CardAction(
+                text = stringResource(R.string.znaczniki_cofnij),
+                onClick = { actions.onAsk(marker.marker.id) },
+                itemName = place,
+            )
         }
     }
 }
