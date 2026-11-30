@@ -20,13 +20,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
-import io.github.dostepnykampus.core.designsystem.bar.SideBarWidth
 import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.SheetKind
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.SideBarWidth
 import io.github.dostepnykampus.core.designsystem.layout.WindowLayout
 import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.layout.hasSideNavigation
+import io.github.dostepnykampus.core.designsystem.layout.placement
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -50,8 +51,8 @@ import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCheckRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCoverRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewQueueRoute
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 
 /** Tryb karty z trasy: `Large` przy dużej czcionce trybu [fit], inaczej `Expanded`. Wymagania: US2.9, NFR-20 */
 internal fun cardModeFor(fit: LayoutFit): CardMode = if (fit.isLargeText) CardMode.Large else CardMode.Expanded

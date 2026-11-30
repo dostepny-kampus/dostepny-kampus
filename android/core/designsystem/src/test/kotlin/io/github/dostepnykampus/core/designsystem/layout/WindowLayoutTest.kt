@@ -20,7 +20,7 @@ private val RailWidth = 80.dp
 class WindowLayoutTest {
     /** Wiersz tabeli: wąskie i wysokie okno, zwykła czcionka → każdy arkusz od dołu. */
     @Test
-    fun showsFromBottomInNarrowTallWindow() {
+    fun showsBottomInNarrowTall() {
         val window = window(LayoutFit.Regular, width = 360.dp, height = 800.dp)
 
         assertAll(window, card = SheetPlacement.Bottom, sign = SheetPlacement.Bottom, entrance = SheetPlacement.Bottom)
@@ -44,7 +44,7 @@ class WindowLayoutTest {
 
     /** Wiersz tabeli: szerokie okno z mapą obok, duża czcionka → na cały ekran. */
     @Test
-    fun showsFullInWideWindowWithLargeText() {
+    fun showsFullInWideLargeText() {
         val window = window(LayoutFit.LargeText, width = 1000.dp, height = 800.dp, sideBar = RailWidth)
 
         assertAll(window, card = SheetPlacement.Full, sign = SheetPlacement.Full, entrance = SheetPlacement.Full)
@@ -69,12 +69,7 @@ class WindowLayoutTest {
     private fun window(fit: LayoutFit, width: Dp, height: Dp, sideBar: Dp = 0.dp) =
         WindowLayout(fit = fit, width = width, height = height, mapWidth = width - sideBar)
 
-    private fun assertAll(
-        window: WindowLayout,
-        card: SheetPlacement,
-        sign: SheetPlacement,
-        entrance: SheetPlacement,
-    ) {
+    private fun assertAll(window: WindowLayout, card: SheetPlacement, sign: SheetPlacement, entrance: SheetPlacement) {
         assertEquals("karta", card, window.placement(SheetKind.Card))
         assertEquals("znak", sign, window.placement(SheetKind.Sign))
         assertEquals("wejście", entrance, window.placement(SheetKind.Entrance))

@@ -6,9 +6,7 @@
 package io.github.dostepnykampus.core.designsystem.layout
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -43,38 +41,33 @@ public data class WindowLayout(val fit: LayoutFit, val width: Dp, val height: Dp
     /** Okno szerokie, od [WideWindowWidth]. */
     public val isWide: Boolean
         get() = width >= WideWindowWidth
-
-    /** Sposób pokazania arkusza rodzaju [kind] w tym oknie. */
-    public fun placement(kind: SheetKind): SheetPlacement =
-        sheetPlacement(
-            fit = fit,
-            windowWidth = width,
-            mapWidth = mapWidth,
-            isFullWithLargeText = kind.isFullWithLargeText,
-        )
 }
 
-/** Okno podane przez powłokę aplikacji; `null` poza nią, np. w teście jednego ekranu. */
-public val LocalWindowLayout: ProvidableCompositionLocal<WindowLayout?> = staticCompositionLocalOf { null }
+/**
+ * Sposób pokazania arkusza rodzaju [kind] w oknie [this].
+ *
+ * Wymagania: NFR-22, NFR-51, NFR-53
+ */
+public fun WindowLayout.placement(kind: SheetKind): SheetPlacement =
+    sheetPlacement(
+        fit = fit,
+        windowWidth = width,
+        mapWidth = mapWidth,
+        isFullWithLargeText = kind.isFullWithLargeText,
+    )
 
 /**
- * Bieżące okno: podane przez powłokę aplikacji albo, poza nią, liczone z okna bez paska nawigacji z boku.
+ * Bieżące okno z kompozycji. Mapa jest węższa od okna o pasek nawigacji z boku, gdy ten pasek stoi z boku
+ * ([hasSideNavigation]).
  *
  * Wymagania: NFR-22, NFR-51
  */
 @Composable
 @ReadOnlyComposable
-public fun currentWindowLayout(): WindowLayout = LocalWindowLayout.current ?: windowLayout(sideBar = 0.dp)
-
-/**
- * Okno z kompozycji, gdy mapę zwęża pasek nawigacji z boku szerokości [sideBar].
- *
- * Wymagania: NFR-22, NFR-51
- */
-@Composable
-@ReadOnlyComposable
-public fun windowLayout(sideBar: Dp): WindowLayout {
+public fun currentWindowLayout(): WindowLayout {
     val size = LocalWindowInfo.current.containerSize
     val (width, height) = with(LocalDensity.current) { size.width.toDp() to size.height.toDp() }
-    return WindowLayout(fit = currentLayoutFit(), width = width, height = height, mapWidth = width - sideBar)
+    val fit = currentLayoutFit()
+    val sideBar = if (hasSideNavigation(windowWidth = width, fit = fit)) SideBarWidth else 0.dp
+    return WindowLayout(fit = fit, width = width, height = height, mapWidth = width - sideBar)
 }

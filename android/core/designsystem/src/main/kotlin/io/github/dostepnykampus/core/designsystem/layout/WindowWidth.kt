@@ -7,6 +7,8 @@ package io.github.dostepnykampus.core.designsystem.layout
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.Obramowania
+import io.github.dostepnykampus.core.designsystem.Odstepy
 
 /**
  * Najmniejsza szerokość szerokiego okna, np. telefonu w poziomie: od niej pasek nawigacji stoi z boku, tekst ma
@@ -25,3 +27,14 @@ public val WideWindowWidth: Dp = 600.dp
  */
 public fun hasSideNavigation(windowWidth: Dp, fit: LayoutFit): Boolean =
     windowWidth >= WideWindowWidth || fit.isShortWindow
+
+/** Szerokość pozycji paska nawigacji z boku. */
+internal val SideBarItemWidth: Dp = 80.dp
+
+/**
+ * Szerokość paska nawigacji z boku bez wcięcia na wycięcie ekranu: pozycja, odstępy od krawędzi i krawędź po stronie
+ * treści.
+ *
+ * Wymagania: NFR-22, NFR-51
+ */
+public val SideBarWidth: Dp = SideBarItemWidth + Odstepy.s * 2 + Obramowania.ramka
