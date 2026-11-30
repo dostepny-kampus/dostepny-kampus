@@ -43,6 +43,7 @@ import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.entrance.isFullEntranceSheet
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
+import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.plan.ChosenPlanSheet
 import io.github.dostepnykampus.feature.map.plan.MapPanel
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -512,3 +513,18 @@ private fun BuildingChoices(
 
 private fun BuildingCatalog.buildingsOf(symbols: List<String>): List<Building> =
     symbols.mapNotNull { symbol -> buildings.firstOrNull { it.symbol == symbol } }
+
+/**
+ * Miejsce z boku mapy: karta [card] z zewnątrz, gdy nie ma wybranego znaku ani wyboru budynku ([isChoosing]), inaczej
+ * arkusze znaków [signs], gdy stoją z boku; `null`, gdy z boku nic nie stoi.
+ *
+ * Wymagania: NFR-51, NFR-22
+ */
+internal fun OpenSign.beside(
+    card: (@Composable () -> Unit)?,
+    isChoosing: Boolean,
+    signs: @Composable BoxScope.() -> Unit,
+): (@Composable BoxScope.() -> Unit)? {
+    val shown = card?.takeIf { sheet.signs.chosen == null && !isChoosing } ?: return signs.takeIf { isSide }
+    return { SideCard(content = shown) }
+}

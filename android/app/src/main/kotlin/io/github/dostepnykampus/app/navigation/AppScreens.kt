@@ -17,12 +17,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import io.github.dostepnykampus.core.designsystem.bar.SideBarWidth
 import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
-import io.github.dostepnykampus.core.designsystem.layout.WideWindowWidth
+import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.hasSideNavigation
+import io.github.dostepnykampus.core.designsystem.layout.sheetPlacement
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -56,15 +60,30 @@ internal fun cardModeFor(fit: LayoutFit): CardMode = if (fit.isLargeText) CardMo
 internal data class CardWindow(val fit: LayoutFit, val widthDp: Int)
 
 /**
- * Tryb karty V2 w oknie: `Direct` w oknie od 600 dp albo niskim, inaczej jak [cardModeFor].
+ * Tryb karty V2 w oknie: `Direct` na cały ekran, `Expanded` z boku mapy, a od dołu jak [cardModeFor].
  *
  * Wymagania: NFR-51, NFR-22
  */
-internal fun CardWindow.cardMode(): CardMode = if (isWideOrLandscape) CardMode.Direct else cardModeFor(fit)
+internal fun CardWindow.cardMode(): CardMode =
+    when (placement) {
+        SheetPlacement.Full -> CardMode.Direct
+        SheetPlacement.Side -> CardMode.Expanded
+        SheetPlacement.Bottom -> cardModeFor(fit)
+    }
 
-/** Czy okno ma od 600 dp szerokości albo jest niskie, np. telefon w poziomie. Wymagania: NFR-51, NFR-22 */
-internal val CardWindow.isWideOrLandscape: Boolean
-    get() = widthDp >= WideWindowWidth.value || fit.isShortWindow
+/**
+ * Sposób pokazania karty V2 w oknie: z boku, gdy obok zostaje mapa szerokości co najmniej 320 dp, na cały ekran
+ * w pozostałych oknach szerokich i niskich, a od dołu w wąskim wysokim oknie, także przy dużej czcionce. Mapa ma
+ * szerokość okna bez paska nawigacji z boku.
+ *
+ * Wymagania: NFR-51, NFR-22, NFR-20
+ */
+internal val CardWindow.placement: SheetPlacement
+    get() {
+        val width = widthDp.dp
+        val bar = if (hasSideNavigation(windowWidth = width, fit = fit)) SideBarWidth else 0.dp
+        return sheetPlacement(fit = fit, windowWidth = width, mapWidth = width - bar, isFullWithLargeText = false)
+    }
 
 /** Bieżące okno z kompozycji, więc tryb karty idzie za obrotem i zmianą czcionki w trakcie (UI-05). */
 @Composable

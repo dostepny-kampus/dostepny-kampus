@@ -44,7 +44,7 @@ import org.robolectric.annotation.Config
 private const val SHOW_ON_MAP = "Pokaż budynek na mapie"
 
 /**
- * V2 od razu na pełnym ekranie: szerokie okno albo poziomo bez mapy, duża czcionka na cały ekran nad mapą.
+ * V2 od razu na pełnym ekranie: okno bez miejsca na kartę z boku mapy bez mapy, duża czcionka na cały ekran nad mapą.
  *
  * Wymagania: US2.9, NFR-20, NFR-51
  */
@@ -127,13 +127,13 @@ class SheetDirectTest {
     }
 
     /**
-     * Wiersz: V2, pełny ekran otwarty od razu poziomo, „Wstecz” w górnym pasku albo telefonu → ekran sprzed V2
-     * jednym krokiem.
+     * Wiersz: V2, pełny ekran otwarty od razu poziomo w oknie bez miejsca na kartę z boku, „Wstecz” w górnym pasku
+     * albo telefonu → ekran sprzed V2 jednym krokiem.
      *
      * Wymagania: NFR-15, NFR-51
      */
     @Test
-    @Config(qualifiers = "w800dp-h360dp")
+    @Config(qualifiers = "w640dp-h360dp")
     fun goesBackOneStepFromDirect() {
         show()
         compose.onNodeWithText("Wstecz").performClick()
@@ -150,8 +150,8 @@ class SheetDirectTest {
     }
 
     /**
-     * Wiersz: V2 otwarte, obrót do poziomu albo zmiana czcionki w trakcie → tryb z bieżącego okna: poziomo
-     * i przy czcionce 200 % pełny ekran od razu, pionowo przy zwykłej czcionce mała karta.
+     * Wiersz: V2 otwarte, obrót do poziomu albo zmiana czcionki w trakcie → tryb z bieżącego okna: poziomo w oknie
+     * bez miejsca na kartę z boku i przy czcionce 200 % pełny ekran od razu, pionowo przy zwykłej czcionce mała karta.
      *
      * Wymagania: NFR-51, NFR-20, NFR-22
      */
@@ -165,7 +165,7 @@ class SheetDirectTest {
         }
         compose.onNodeWithText("V1").performClick()
         checkCompact("pionowo")
-        size = DpSize(width = 800.dp, height = 360.dp)
+        size = DpSize(width = 640.dp, height = 360.dp)
         checkDirect("po obrocie do poziomu")
         size = DpSize(width = 360.dp, height = 800.dp)
         checkCompact("po obrocie z powrotem")
