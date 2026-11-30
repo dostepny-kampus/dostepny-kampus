@@ -109,13 +109,13 @@ private fun PlaceQuestion(place: PlaceChoice, actions: PlaceActions, onPick: () 
                 Hint(place.hint)
                 PrimaryAction(onClick = actions.onConfirm) { Text(stringResource(R.string.budynek_potwierdz)) }
                 OutlinedAction(onClick = onPick) { Text(stringResource(R.string.budynek_wybierz_inny)) }
-                TextAction(onClick = actions.onOutside) { Text(stringResource(R.string.budynek_poza)) }
+                OutlinedAction(onClick = actions.onOutside) { Text(stringResource(R.string.budynek_poza)) }
             }
 
             is PlaceChoice.Chosen -> {
                 Text(stringResource(R.string.budynek_wybrany, place.building.label()))
                 OutlinedAction(onClick = onPick) { Text(stringResource(R.string.budynek_wybierz_inny)) }
-                TextAction(onClick = actions.onOutside) { Text(stringResource(R.string.budynek_poza)) }
+                OutlinedAction(onClick = actions.onOutside) { Text(stringResource(R.string.budynek_poza)) }
             }
 
             PlaceChoice.Outside -> {
