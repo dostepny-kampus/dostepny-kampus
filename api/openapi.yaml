@@ -1022,10 +1022,10 @@ components:
               room: {$ref: '#/components/schemas/Room', description: "Sala do wyróżnienia na planie piętra."}
     AccessiblePath:
       type: object
-      description: Odcinek ścieżki dostosowanej z mapy kampusu PWr (US1.4).
+      description: Odcinek z mapy kampusu PWr lub krótki łącznik wyznaczony przez serwer (US1.4, BR-24).
       required: [id, line]
       properties:
-        id: {type: string, description: "Identyfikator odcinka z danych PWr."}
+        id: {type: string, description: "Identyfikator odcinka PWr albo łącznika wyznaczonego przez serwer."}
         line: {$ref: '#/components/schemas/GeoLineString', description: "Przebieg odcinka."}
     AccessiblePathList:
       type: object

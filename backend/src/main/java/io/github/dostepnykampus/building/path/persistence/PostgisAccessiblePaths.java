@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionOperations;
 
 /**
- * Odcinki ścieżek dostosowanych w tabeli accessible_paths.
+ * Import ścieżek PWr i odczyt odcinków wraz z łącznikami.
  *
  * <p>Wymagania: US1.4, NFR-40</p>
  *
@@ -47,7 +47,7 @@ public final class PostgisAccessiblePaths implements AccessiblePaths, PathStore 
     @Override
     public List<AccessiblePath> all() {
         return this.jdbc.sql(
-            "SELECT id, ST_AsGeoJSON(line) AS line FROM accessible_paths ORDER BY id"
+            "SELECT id, ST_AsGeoJSON(line) AS line FROM accessible_path_lines ORDER BY id"
         ).query(
             (rows, num) -> new AccessiblePath(rows.getString("id"), rows.getString("line"))
         ).list();

@@ -6,11 +6,11 @@
 package io.github.dostepnykampus.building.path;
 
 /**
- * Odcinek ścieżki dostosowanej z mapy kampusu PWr.
+ * Odcinek z mapy kampusu PWr lub wyznaczony przez serwer łącznik.
  *
  * <p>Wymagania: US1.4, NFR-40</p>
  *
- * @param id Identyfikator odcinka z danych PWr
+ * @param id Identyfikator odcinka albo łącznika
  * @param line Przebieg odcinka jako GeoJSON LineString w WGS84
  * @since 0.1.0
  */
