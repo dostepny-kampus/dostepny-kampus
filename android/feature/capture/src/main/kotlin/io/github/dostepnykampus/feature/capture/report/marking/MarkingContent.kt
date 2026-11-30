@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.capture.report.marking
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
@@ -30,6 +35,7 @@ import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoPaths
+import io.github.dostepnykampus.feature.capture.report.form.ExitDialog
 import io.github.dostepnykampus.feature.capture.report.form.PhotoSection
 import io.github.dostepnykampus.feature.capture.report.form.ReportFrame
 import io.github.dostepnykampus.feature.capture.report.form.SendFailure
@@ -38,9 +44,10 @@ private val Choices = listOf(EntranceMarking.ACCESSIBLE, EntranceMarking.INACCES
 
 /**
  * Treść C6 „Zmiana oznaczenia wejścia” dla stanu [state], bez ViewModelu: obecne oznaczenie wejścia, wybór nowego,
- * zdjęcie wejścia, błędy walidacji i zapisu oraz przypięte „Wyślij do sprawdzenia”.
+ * zdjęcie wejścia, błędy walidacji i zapisu oraz przypięte „Wyślij do sprawdzenia”. „Wstecz” po wyborze albo
+ * zdjęciu pyta „Wyjść bez zapisu?” jak C2.
  *
- * Wymagania: US17.2, US17.3, BR-24, BR-7, NFR-7, NFR-21, NFR-25, NFR-52
+ * Wymagania: US17.2, US17.3, US7.4, BR-24, BR-7, NFR-7, NFR-21, NFR-23, NFR-25, NFR-52
  *
  * @param state stan ekranu
  * @param actions czynności ekranu
@@ -48,10 +55,14 @@ private val Choices = listOf(EntranceMarking.ACCESSIBLE, EntranceMarking.INACCES
  */
 @Composable
 fun MarkingContent(state: MarkingUiState, actions: MarkingActions, modifier: Modifier = Modifier) {
+    val hasInput = state.isEditable && (state.chosen != null || state.photo != null)
+    var isLeaving by rememberSaveable { mutableStateOf(false) }
+    val back: () -> Unit = { if (hasInput) isLeaving = true else actions.onBack() }
+    BackHandler(enabled = hasInput) { isLeaving = true }
     ReportFrame(
         modifier = modifier,
         title = stringResource(R.string.zmiana_oznaczenia_naglowek),
-        onBack = actions.onBack,
+        onBack = back,
         actionText = stringResource(R.string.usuniecie_wyslij),
         onSubmit = actions.onSend,
     ) {
@@ -72,6 +83,7 @@ fun MarkingContent(state: MarkingUiState, actions: MarkingActions, modifier: Mod
             }
             Text(stringResource(R.string.zmiana_oznaczenia_sprawdzi))
         }
+        if (isLeaving) ExitDialog(onConfirmExit = actions.onBack, onStay = { isLeaving = false })
     }
 }
 

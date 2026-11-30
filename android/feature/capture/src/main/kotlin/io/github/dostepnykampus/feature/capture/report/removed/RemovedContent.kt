@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.capture.report.removed
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -27,16 +32,18 @@ import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoPaths
+import io.github.dostepnykampus.feature.capture.report.form.ExitDialog
 import io.github.dostepnykampus.feature.capture.report.form.PhotoSection
 import io.github.dostepnykampus.feature.capture.report.form.ReportFrame
 import io.github.dostepnykampus.feature.capture.report.form.SendFailure
 
 /**
  * Treść C7 „Usunięcie bariery” dla stanu [state], bez ViewModelu: dane zgłoszenia przyjętego bez edycji, nowe
- * zdjęcie miejsca, błąd walidacji albo zapisu i przypięte „Wyślij do sprawdzenia”. Dzień sprawdzenia liczy się
+ * zdjęcie miejsca, błąd walidacji albo zapisu i przypięte „Wyślij do sprawdzenia”. „Wstecz” po zrobieniu zdjęcia
+ * pyta „Wyjść bez zapisu?” jak C2. Dzień sprawdzenia liczy się
  * w strefie czasu kampusu, nie telefonu.
  *
- * Wymagania: US8.4, BR-19, NFR-7, NFR-25, NFR-52
+ * Wymagania: US8.4, US7.4, BR-19, NFR-7, NFR-23, NFR-25, NFR-52
  *
  * @param state stan ekranu
  * @param actions czynności ekranu
@@ -44,10 +51,14 @@ import io.github.dostepnykampus.feature.capture.report.form.SendFailure
  */
 @Composable
 fun RemovedContent(state: RemovedUiState, actions: RemovedActions, modifier: Modifier = Modifier) {
+    val hasInput = state.isEditable && state.photo != null
+    var isLeaving by rememberSaveable { mutableStateOf(false) }
+    val back: () -> Unit = { if (hasInput) isLeaving = true else actions.onBack() }
+    BackHandler(enabled = hasInput) { isLeaving = true }
     ReportFrame(
         modifier = modifier,
         title = stringResource(R.string.usuniecie_naglowek),
-        onBack = actions.onBack,
+        onBack = back,
         actionText = stringResource(R.string.usuniecie_wyslij),
         onSubmit = actions.onSend,
     ) {
@@ -69,6 +80,7 @@ fun RemovedContent(state: RemovedUiState, actions: RemovedActions, modifier: Mod
             }
             Text(stringResource(R.string.usuniecie_zostaje))
         }
+        if (isLeaving) ExitDialog(onConfirmExit = actions.onBack, onStay = { isLeaving = false })
     }
 }
 

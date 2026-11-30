@@ -18,6 +18,7 @@ import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
 import coil3.test.FakeImageLoaderEngine
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
+import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -35,15 +36,15 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
 
-/** Ekran C7: dane zgłoszenia przyjętego, nowe zdjęcie, błąd walidacji i błąd zapisu. Wymagania: US8.4, BR-19, NFR-7 */
+/** Ekran C7: zgłoszenie, nowe zdjęcie, błędy i pytanie przed wyjściem. Wymagania: US8.4, US7.4, BR-19, NFR-7 */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
 class RemovedContentTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun show(state: RemovedUiState, onSend: () -> Unit = {}) {
-        val actions = RemovedActions(camera = PhotoCamera(onTake = {}), onSend = onSend, onBack = {})
+    private fun show(state: RemovedUiState, onBack: () -> Unit = {}, onSend: () -> Unit = {}) {
+        val actions = RemovedActions(camera = PhotoCamera(onTake = {}), onSend = onSend, onBack = onBack)
         compose.setContent { DostepnyKampusTheme { RemovedContent(state = state, actions = actions) } }
     }
 
@@ -69,6 +70,39 @@ class RemovedContentTest {
         compose.onNodeWithText("Bariera zostanie na mapie", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Wyślij do sprawdzenia").performClick()
         assertEquals("„Wyślij do sprawdzenia” wysyła raz", 1, sends)
+    }
+
+    /**
+     * Wiersz: „Wstecz” po zrobieniu zdjęcia pyta „Wyjść bez zapisu?” jak C2; „Wróć do formularza” zostaje, a „Wyjdź
+     * bez zapisu” wychodzi.
+     *
+     * Wymagania: US7.4, NFR-23
+     */
+    @Test
+    fun asksBeforeLeavingWithPhoto() {
+        var backs = 0
+        val photo = PendingPhotoDraft(photoId = "zdjecie-1", path = "/brak/zdjecie-1.jpg")
+        show(RemovedUiState(previous = LIFT, photo = photo, stage = RemovedStage.EDITING), onBack = { backs++ })
+
+        compose.onNodeWithText("Wstecz").performClick()
+        compose.onNodeWithText("Wyjść bez zapisu?").assertIsDisplayed()
+        compose.onNodeWithText("Wróć do formularza").performClick()
+        compose.onNodeWithText("Wyjść bez zapisu?").assertDoesNotExist()
+        assertEquals("„Wróć do formularza” zostaje na ekranie", 0, backs)
+        compose.onNodeWithText("Wstecz").performClick()
+        compose.onNodeWithText("Wyjdź bez zapisu").performClick()
+        assertEquals("„Wyjdź bez zapisu” wychodzi", 1, backs)
+    }
+
+    /** Wiersz: „Wstecz” bez zdjęcia wychodzi od razu, bez pytania. Wymagania: US7.4 */
+    @Test
+    fun leavesWithoutPhotoAtOnce() {
+        var backs = 0
+        show(RemovedUiState(previous = LIFT, stage = RemovedStage.EDITING), onBack = { backs++ })
+
+        compose.onNodeWithText("Wstecz").performClick()
+        compose.onNodeWithText("Wyjść bez zapisu?").assertDoesNotExist()
+        assertEquals("„Wstecz” bez zdjęcia wychodzi od razu", 1, backs)
     }
 
     /** Wiersz: miejsce słowami od najbliższego wejścia, jak na C2, bez współrzędnych. Wymagania: US8.4, NFR-19 */

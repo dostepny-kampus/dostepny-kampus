@@ -68,7 +68,7 @@ fun QuickReportScreen(
 ) {
     val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
     var isLeaving by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
+    BackHandler(enabled = isPhotoTaken) { isLeaving = true }
     val back: () -> Unit = {
         if (isPhotoTaken) {
             isLeaving = true
@@ -89,28 +89,23 @@ fun QuickReportScreen(
             modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
             verticalArrangement = Arrangement.spacedBy(Odstepy.m),
         ) {
-            when {
-                route.step == ReportStep.SENT -> {
-                    FocusedResult(result = route.isSavedOffline, isNew = true) {
-                        QuickSentMessage(isSavedOffline = route.isSavedOffline)
-                    }
-                    MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
+            if (route.step == ReportStep.SENT) {
+                FocusedResult(result = route.isSavedOffline, isNew = true) {
+                    QuickSentMessage(isSavedOffline = route.isSavedOffline)
                 }
-
-                isLeaving -> {
-                    QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
-                }
-
-                else -> {
-                    QuickSteps(
-                        route = route,
-                        actions = actions,
-                        models = models,
-                        slot = slot,
-                        onGiveUp = { isLeaving = true },
-                    )
-                }
+                MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
+            } else {
+                QuickSteps(
+                    route = route,
+                    actions = actions,
+                    models = models,
+                    slot = slot,
+                    onGiveUp = { isLeaving = true },
+                )
             }
+        }
+        if (isLeaving) {
+            QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
         }
     }
 }
