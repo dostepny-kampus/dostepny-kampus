@@ -7,6 +7,7 @@ package io.github.dostepnykampus.app
 
 import android.app.Application
 import android.os.Trace
+import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -19,13 +20,19 @@ import timber.log.Timber
  * Aplikacja z grafem zależności Hilt na cały proces: repozytoria `core:data` i dostawca ról. Domyślny
  * [ImageLoader] obrazów w całej aplikacji to ten z grafu. Przy starcie sadzi drzewo logów: w wersji debug zapisuje
  * wszystko od DEBUG, w wersji release tylko WARN i ERROR ([ReleaseLogTree]). Start ma sekcję śladu systemowego.
+ * WorkManager startuje na żądanie z [workManagerConfiguration] przy pierwszym planowaniu pracy, a nie na wątku
+ * głównym w `androidx.startup`.
  *
- * Wymagania: NFR-57
+ * Wymagania: NFR-57, NFR-10
  */
 @HiltAndroidApp
 class DostepnyKampusApp :
     Application(),
-    SingletonImageLoader.Factory {
+    SingletonImageLoader.Factory,
+    Configuration.Provider {
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().build()
+
     override fun onCreate() {
         Trace.beginSection("DostepnyKampusApp.onCreate")
         try {
