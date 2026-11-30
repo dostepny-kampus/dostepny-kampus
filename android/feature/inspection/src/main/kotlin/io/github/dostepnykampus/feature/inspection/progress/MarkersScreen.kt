@@ -5,11 +5,9 @@
  */
 package io.github.dostepnykampus.feature.inspection.progress
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -19,11 +17,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
@@ -95,7 +95,7 @@ data class MarkerActions(
  */
 @Composable
 fun MarkersContent(state: MarkersUiState, actions: MarkerActions, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    ListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
+    CardListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
             MarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
             MarkersUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
@@ -105,13 +105,17 @@ fun MarkersContent(state: MarkersUiState, actions: MarkerActions, onBack: () -> 
     }
 }
 
+private const val TOP_KEY = "gora"
+
 @Composable
 private fun MarkerList(state: MarkersUiState.Ready, actions: MarkerActions) {
-    LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        item {
-            ItemTitle(state.building.buildingSymbol)
-            Text(coverageLine(state.building.coverage))
-            state.failure?.let { Text(stringResource(it.message)) }
+    CardGrid(spacing = Odstepy.m) {
+        cardSection(key = TOP_KEY) {
+            Column {
+                ItemTitle(state.building.buildingSymbol)
+                Text(coverageLine(state.building.coverage))
+                state.failure?.let { Text(stringResource(it.message)) }
+            }
         }
         items(state.building.markers, key = { it.marker.id }) { marker ->
             MarkerCard(
