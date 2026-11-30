@@ -293,6 +293,7 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Submission'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
     put:
       operationId: updateSubmission
@@ -335,6 +336,7 @@ paths:
           content:
             image/jpeg:
               schema: {type: string, contentMediaType: image/jpeg, description: "Plik JPEG."}
+        '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '500':
           description: Błąd magazynu zdjęć, np. brak skonfigurowanego zasobnika.

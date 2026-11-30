@@ -119,6 +119,28 @@ final class SecurityContractIT {
     }
 
     @Test
+    void rejectsBadTokenOnOptionalLogin(final WebApplicationContext context) throws Exception {
+        final String base = "http://localhost:%s".formatted(
+            context.getEnvironment().getProperty("local.server.port")
+        );
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            final List<Integer> found = new ArrayList<>(2);
+            for (final String operation : List.of(
+                "GET /submissions/{}", "GET /submissions/{}/photos/{}"
+            )) {
+                found.add(
+                    SecurityContractIT.reply(client, base, operation, "zly-token").statusCode()
+                );
+            }
+            MatcherAssert.assertThat(
+                "Zły token na trasie z logowaniem opcjonalnym nie daje 401 z kontraktu",
+                found,
+                Matchers.contains(401, 401)
+            );
+        }
+    }
+
+    @Test
     void reportsOpenServerForEveryClosedOperation() throws Exception {
         MatcherAssert.assertThat(
             "Serwer otwarty dla każdego przeszedł kontrolę zabezpieczeń",
