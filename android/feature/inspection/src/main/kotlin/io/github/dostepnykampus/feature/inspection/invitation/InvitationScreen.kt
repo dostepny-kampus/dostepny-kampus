@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -160,13 +162,14 @@ private fun Message(state: InvitationUiState) {
 
 @Composable
 private fun EmailField(email: String, isWrong: Boolean, onEdit: (String) -> Unit) {
+    val title = stringResource(R.string.zaproszenie_adres)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        SectionTitle(stringResource(R.string.zaproszenie_adres))
+        SectionTitle(title)
         if (isWrong) ProblemText(stringResource(R.string.zaproszenie_adres_niepelny))
         OutlinedTextField(
             value = email,
             onValueChange = onEdit,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
             isError = isWrong,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),

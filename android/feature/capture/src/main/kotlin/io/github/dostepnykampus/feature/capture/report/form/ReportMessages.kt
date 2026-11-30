@@ -18,6 +18,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
@@ -86,13 +87,14 @@ internal fun takeLabel(photos: PhotoPaths): String {
 /** „Opis”, obowiązkowy przy TB-29 „inna bariera”. Wymagania: US7.3 */
 @Composable
 internal fun DescriptionSection(text: String, onEdit: (ReportEdit) -> Unit) {
+    val title = stringResource(R.string.formularz_opis)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        SectionTitle(stringResource(R.string.formularz_opis))
+        SectionTitle(title)
         Text(stringResource(R.string.formularz_opis_podpowiedz))
         OutlinedTextField(
             value = text,
             onValueChange = { onEdit(ReportEdit.Description(it.take(DESCRIPTION_MAX_LENGTH))) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
             minLines = 3,
         )
     }

@@ -171,7 +171,7 @@ open class EntranceSheetFixture {
     protected fun assertMapWithoutCard() {
         compose.onNode(cardHeader).assertDoesNotExist()
         compose.onNodeWithContentDescription(EXPAND_HANDLE).assertDoesNotExist()
-        compose.onNodeWithText("Szukaj budynku, np. C-13").assertExists("pole wyszukiwania na mapie")
+        compose.onNodeWithContentDescription("Szukaj budynku, np. C-13").assertExists("pole wyszukiwania na mapie")
         compose.onNodeWithContentDescription("Powiększ").assertExists("przyciski mapy po zamknięciu arkusza")
         assertNull("bez zaznaczenia budynku na mapie", selections.last().building)
     }

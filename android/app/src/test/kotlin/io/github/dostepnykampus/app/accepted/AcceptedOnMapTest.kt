@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.app.accepted
 
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -27,6 +26,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.dostepnykampus.app.EXPAND_HANDLE
 import io.github.dostepnykampus.app.MainActivity
 import io.github.dostepnykampus.app.acceptingQueue
+import io.github.dostepnykampus.app.listedBuilding
 import io.github.dostepnykampus.app.offlineQueue
 import io.github.dostepnykampus.app.photoDraft
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
@@ -180,7 +180,7 @@ class AcceptedOnMapTest {
         const val BARRIERS_GROUP = "Bariery w budynku"
         const val THRESHOLD_CODE = "TB-13"
         const val LIFT_CODE = "TB-9"
-        val listedC13: SemanticsMatcher = hasContentDescription("C-13", substring = true)
+        val listedC13: SemanticsMatcher = listedBuilding("C-13")
         val location = GeoPoint(longitude = 17.05, latitude = 51.125)
         val syncedAt: Instant = Instant.parse("2026-11-12T10:00:00Z")
         val accepted =
