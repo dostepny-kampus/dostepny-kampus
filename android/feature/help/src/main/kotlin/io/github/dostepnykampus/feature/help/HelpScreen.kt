@@ -10,11 +10,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,13 +25,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
@@ -40,6 +42,7 @@ import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
+import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 
@@ -123,20 +126,25 @@ private fun StepTitleTextAndImage(content: HelpStep) {
 private fun SearchFieldExample(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(Obramowania.pole, MaterialTheme.colorScheme.outline),
+        shape = SearchFieldLook.shape,
+        color = SearchFieldLook.container,
+        border = BorderStroke(SearchFieldLook.borderWidth, SearchFieldLook.outline),
     ) {
-        Text(
-            text = stringResource(R.string.pomoc_budynek_pole),
+        Row(
             modifier =
                 Modifier
-                    .heightIn(min = CeleDotyku.przycisk)
-                    .wrapContentHeight()
-                    .padding(horizontal = Odstepy.m, vertical = Odstepy.s),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+                    .heightIn(min = OutlinedTextFieldDefaults.MinHeight)
+                    .padding(horizontal = Odstepy.s),
+            horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(SearchFieldLook.icon, contentDescription = null, modifier = Modifier.padding(start = Odstepy.xs))
+            Text(
+                text = stringResource(R.string.pomoc_budynek_pole),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
 

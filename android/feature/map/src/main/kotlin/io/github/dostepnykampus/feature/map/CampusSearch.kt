@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldDecorator
@@ -69,12 +68,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
+import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
@@ -87,12 +86,6 @@ import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
 import kotlinx.coroutines.flow.drop
 import java.time.Instant
 
-private val SearchIcon =
-    pathIcon(
-        "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16" +
-            "c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 " +
-            "9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
-    )
 private val ListIcon =
     pathIcon("M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z")
 private val ClearIcon =
@@ -305,9 +298,9 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
     val scheme = MaterialTheme.colorScheme
     val colors =
         OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = scheme.surfaceContainerLowest,
-            unfocusedContainerColor = scheme.surfaceContainerLowest,
-            unfocusedBorderColor = scheme.outline,
+            focusedContainerColor = SearchFieldLook.container,
+            unfocusedContainerColor = SearchFieldLook.container,
+            unfocusedBorderColor = SearchFieldLook.outline,
         )
     val textStyle = LocalTextStyle.current.merge(TextStyle(color = scheme.onSurface))
     val material =
@@ -317,7 +310,7 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
             lineLimits = TextFieldLineLimits.SingleLine,
             outputTransformation = null,
             interactionSource = interactions,
-            leadingIcon = { Icon(SearchIcon, contentDescription = null) },
+            leadingIcon = { Icon(SearchFieldLook.icon, contentDescription = null) },
             trailingIcon = { if (state.text.isNotEmpty()) ClearButton { state.clearText() } },
             colors = colors,
             container = {
@@ -326,9 +319,9 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
                     isError = false,
                     interactionSource = interactions,
                     colors = colors,
-                    shape = RoundedCornerShape(Zaokraglenia.kapsula),
-                    focusedBorderThickness = Obramowania.pole,
-                    unfocusedBorderThickness = Obramowania.pole,
+                    shape = SearchFieldLook.shape,
+                    focusedBorderThickness = SearchFieldLook.borderWidth,
+                    unfocusedBorderThickness = SearchFieldLook.borderWidth,
                 )
             },
         )
