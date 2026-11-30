@@ -62,11 +62,9 @@ final class OrphanPhotosIT {
         store.put(submission, kept, new byte[] {1});
         store.put(submission, UUID.randomUUID(), new byte[] {2});
         context.getBean(OrphanPhotos.class).edited(OrphanPhotosIT.saved(submission, kept));
-        final List<UUID> left = store.stored(submission);
-        OrphanPhotosIT.remove(context, submission);
         MatcherAssert.assertThat(
             "Zdjęcie spoza listy photoIds zgłoszenia zostało w magazynie",
-            left,
+            OrphanPhotosIT.left(context, submission),
             Matchers.contains(kept)
         );
     }
@@ -82,8 +80,7 @@ final class OrphanPhotosIT {
         store.put(submission, kept, new byte[] {1});
         store.put(submission, dropped, new byte[] {2});
         service.update(new SubmissionEdit(submission, 1, OrphanPhotosIT.content(kept)));
-        final List<UUID> left = store.stored(submission);
-        OrphanPhotosIT.remove(context, submission);
+        final List<UUID> left = OrphanPhotosIT.left(context, submission);
         MatcherAssert.assertThat(
             "Zatwierdzona edycja nie usunęła zdjęcia spoza nowej listy photoIds",
             left,
@@ -93,18 +90,17 @@ final class OrphanPhotosIT {
 
     @Test
     void keepsPhotoOfNewerEditWhenOldCleanupComesLate(final ApplicationContext context) {
-        final SubmissionService service = context.getBean(SubmissionService.class);
-        final PhotoStore store = context.getBean(PhotoStore.class);
         final UUID submission = UUID.randomUUID();
         final UUID first = UUID.randomUUID();
         final UUID added = UUID.randomUUID();
+        final SubmissionService service = context.getBean(SubmissionService.class);
+        final PhotoStore store = context.getBean(PhotoStore.class);
         OrphanPhotosIT.create(context, submission, first);
         store.put(submission, first, new byte[] {1});
         service.update(new SubmissionEdit(submission, 1, OrphanPhotosIT.content(first, added)));
         store.put(submission, added, new byte[] {2});
         context.getBean(OrphanPhotos.class).edited(OrphanPhotosIT.saved(submission, first));
-        final List<UUID> left = store.stored(submission);
-        OrphanPhotosIT.remove(context, submission);
+        final List<UUID> left = OrphanPhotosIT.left(context, submission);
         MatcherAssert.assertThat(
             "Spóźnione porządki starej edycji usunęły zdjęcie nowszej wersji",
             left,
@@ -151,11 +147,13 @@ final class OrphanPhotosIT {
         );
     }
 
-    private static void remove(final ApplicationContext context, final UUID submission) {
+    private static List<UUID> left(final ApplicationContext context, final UUID submission) {
+        final List<UUID> left = context.getBean(PhotoStore.class).stored(submission);
         context.getBean(JdbcClient.class)
             .sql("DELETE FROM submissions WHERE id = :id")
             .param("id", submission)
             .update();
+        return left;
     }
 
     private static EditResult.Saved saved(final UUID submission, final UUID photo) {
