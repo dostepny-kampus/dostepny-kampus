@@ -18,7 +18,7 @@ System(dk, "Dostępny Kampus", "aplikacja mobilna i serwer: mapa barier, zgłosz
 System_Ext(kc, "Usługa logowania", "Keycloak: konta, role, rejestracja, zaproszenia")
 System_Ext(arc, "Plany budynków PWr", "publiczna usługa ArcGIS: piętra, pomieszczenia, wejścia")
 System_Ext(osm, "OpenStreetMap", "kontury budynków, ODbL")
-System_Ext(tiles, "Serwery kafelków OSM", "podkład mapy")
+System_Ext(tiles, "OpenFreeMap", "wektorowy podkład mapy i glify podpisów")
 
 Rel(gos, dk, "sprawdza wejścia i bariery")
 Rel(odw, dk, "zgłasza barierę")
@@ -29,7 +29,7 @@ Rel(koo, dk, "zaprasza, śledzi postęp, eksportuje")
 Rel(dk, kc, "logowanie, role, zaproszenia", "OAuth 2.0, OIDC")
 Rel(dk, arc, "import pięter i pomieszczeń", "HTTPS")
 Rel(dk, osm, "eksport konturów", "Overpass API")
-Rel(dk, tiles, "kafelki, tylko online", "HTTPS")
+Rel(dk, tiles, "kafelki wektorowe, tylko online", "HTTPS")
 
 SHOW_LEGEND()
 @enduml
