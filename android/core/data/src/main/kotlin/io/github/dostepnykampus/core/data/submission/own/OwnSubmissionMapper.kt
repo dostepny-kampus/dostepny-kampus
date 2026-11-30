@@ -17,7 +17,6 @@ private const val HTTP_FORBIDDEN = 403
 private const val HTTP_NOT_FOUND = 404
 private const val HTTP_CONFLICT = 409
 
-/** Typ problemu odmowy zgłoszenia z miejscem poza terenem PWr (`api/openapi.yaml`, `createSubmission`). */
 private const val OUTSIDE_CAMPUS = "urn:dostepny-kampus:poza-terenem-pwr"
 
 /** Czy zgłoszenie trafia na listę C3; szybkie zgłoszenie Odwiedzającego nie trafia. Wymagania: US4.4, US8 */

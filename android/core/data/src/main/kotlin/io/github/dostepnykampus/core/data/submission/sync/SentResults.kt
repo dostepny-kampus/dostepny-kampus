@@ -123,7 +123,6 @@ internal class SentResults(
         return Outcome.REPLACED
     }
 
-    /** Odmowa serwera z odpowiedzią [result]; `null`, gdy telefon nie odczytał zgłoszenia. */
     private suspend fun refused(id: String, result: ServerReply<*>?): Outcome {
         store.markRefused(id)
         history?.markRefused(id = id, code = result?.let(::refusalCodeOf), problem = result?.let(::refusalProblemOf))

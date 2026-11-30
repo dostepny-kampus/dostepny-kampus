@@ -29,7 +29,8 @@ internal class FakeHistory : OwnSubmissionDao {
     }
 
     override suspend fun markSent(id: String) {
-        rows.computeIfPresent(id) { _, row -> row.copy(state = OwnSubmissionState.SENT, refusalCode = null, refusalProblem = null)
+        rows.computeIfPresent(id) { _, row ->
+            row.copy(state = OwnSubmissionState.SENT, refusalCode = null, refusalProblem = null)
         }
     }
 
