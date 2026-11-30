@@ -362,14 +362,27 @@ jobs:
           # testy: check (testy jednostkowe wszystkich modułów, Kover, zrzuty Roborazzi) bez lint i detekt.
           # analiza-statyczna: lint wszystkich wariantów (w tym lintJvm modułów JVM) i detekt wszystkich zbiorów źródeł.
           # --continue: błąd jednego narzędzia nie zatrzymuje pozostałych, więc przebieg pokazuje wszystkie uwagi.
+          # detektRelease modułu bez src/release sprawdza te same pliki co detektDebug, a wymaga kompilacji release
+          # modułu i jego zależności, więc idzie tylko w modułach Androida z katalogiem src/release. Moduł spoza
+          # wzorca wtyczek zostaje z detektRelease; moduł bez tego zadania zatrzymuje Gradle („Task not found”).
+          # --profile: raport czasu zadań (build/reports/profile) trafia do artefaktu raporty-<część>.
           read -ra detekt <<<"$DETEKT"
           if [[ $CZESC == testy ]]; then
             zadania=(check verifyRoborazziDebug)
             for zadanie in lint "${detekt[@]}"; do zadania+=(-x "$zadanie"); done
           else
             zadania=(lint "${detekt[@]}")
+            while read -r plik; do
+              modul="$(dirname "${plik#./}")"
+              if [[ -d $modul/src/release ]]; then
+                echo "detektRelease w :${modul//\//:} (źródła release)."
+              else
+                zadania+=(-x ":${modul//\//:}:detektRelease")
+              fi
+            done < <(grep -rlE --include=build.gradle.kts 'dostepnykampus\.android\.(library|application|feature)"' . |
+              grep -v '^./build-logic/' | sort)
           fi
-          ./gradlew "${zadania[@]}" --continue --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          ./gradlew "${zadania[@]}" --continue --profile --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       - name: Sprawdź, czy Robolectric użył tylko obrazów pobranych przed testami
         if: ${{ !cancelled() && matrix.czesc == 'testy' }}
         run: bash ../.github/scripts/obrazy-robolectric.sh sprawdz
