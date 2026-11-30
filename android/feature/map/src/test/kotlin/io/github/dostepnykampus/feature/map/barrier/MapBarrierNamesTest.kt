@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Nazwy znaków barier dla TalkBack na mapie V1. Wymagania: US1.3, NFR-18 */
 @RunWith(RobolectricTestRunner::class)
@@ -112,6 +114,22 @@ class MapBarrierNamesTest {
     @Test
     fun hidesNamesUnderCard() {
         compose.setContent { Screen(sheet = 300.dp) }
+
+        compose.onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1").assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: okno 640 × 360 dp, „Legenda” na cały ekran zamiast mapy, a TalkBack nie czyta barier mapy pod nią.
+     *
+     * Wymagania: NFR-18, NFR-22
+     */
+    @Test
+    @Config(qualifiers = "w640dp-h360dp")
+    fun hidesNamesUnderFullPanel() {
+        compose.setContent { Screen() }
+        compose.onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1").assertExists()
+
+        compose.onNodeWithContentDescription("Legenda i źródła mapy").performClick()
 
         compose.onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1").assertDoesNotExist()
     }

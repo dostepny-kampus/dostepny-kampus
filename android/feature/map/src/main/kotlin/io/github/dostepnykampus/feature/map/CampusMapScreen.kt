@@ -332,7 +332,7 @@ private fun MapArea(
         Modifier
             .fillMaxSize()
             .releasesSearchOnTouch(search)
-            .then(if (sheet.isSignFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
+            .then(if (sheet.isFullOverMap || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
             .alpha(if (hidden.isUnderList) 0f else 1f)
     Box(modifier) {
         content(shown)
