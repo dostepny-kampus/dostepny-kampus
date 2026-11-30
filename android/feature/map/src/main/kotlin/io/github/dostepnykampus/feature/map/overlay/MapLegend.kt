@@ -47,6 +47,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_IMAGE
+import io.github.dostepnykampus.core.map.style.REMARK_SIGN_IMAGE
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.submission.Severity
@@ -55,6 +56,7 @@ import io.github.dostepnykampus.feature.map.style.PLAN_CHOSEN_OUTLINE_WIDTH
 import io.github.dostepnykampus.feature.map.style.barrierSign
 import io.github.dostepnykampus.feature.map.style.entranceSign
 import io.github.dostepnykampus.feature.map.style.rampSign
+import io.github.dostepnykampus.feature.map.style.remarkSign
 import kotlin.math.ceil
 
 private val SampleWidth = 34.dp
@@ -78,8 +80,8 @@ private val ENTRANCE_WORDS =
 private data class BuildingLevel(val word: String, val fill: Color, val stroke: Dp)
 
 /**
- * Znaki mapy V1, każdy z napisem, do arkusza legendy: budynki obu poziomów, ścieżka dostosowana, pochylnia, znaki
- * wejść i barier, a gdy [hasPlan], część „Plan piętra” ze znakami planu i zgłoszeniem bez piętra.
+ * Znaki mapy V1, każdy z napisem, do arkusza legendy: budynki obu poziomów, ścieżka dostosowana, pochylnia, uwaga na
+ * ścieżce, znaki wejść i barier, a gdy [hasPlan], część „Plan piętra” ze znakami planu i zgłoszeniem bez piętra.
  *
  * Wymagania: US1.4, NFR-21, US1.3, US16.1, US18.1
  */
@@ -108,6 +110,7 @@ internal fun LegendSigns(hasPlan: Boolean = false) {
         listOf(
             R.string.mapa_legenda_sciezka to { PathBandAtLastZoomStop() },
             R.string.mapa_pochylnia to { SignSample(RAMP_SIGN_IMAGE, ::rampSign) },
+            R.string.mapa_uwaga_na_sciezce to { SignSample(REMARK_SIGN_IMAGE, ::remarkSign) },
         )
     pathRows.forEach { (word, sample) -> LegendRow(stringResource(word), sample) }
     ENTRANCE_WORDS.forEach { (marking, word) ->
