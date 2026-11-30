@@ -51,6 +51,7 @@ import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
@@ -335,7 +336,12 @@ private fun MapArea(
             .alpha(if (hidden.isUnderList) 0f else 1f)
     Box(modifier) {
         content(shown)
-        BarrierDescriptions(barriers = shown, planBuilding = plan, selected = sheet.signs.barrierId)
+        BarrierDescriptions(
+            barriers = shown,
+            planBuilding = plan,
+            selected = sheet.signs.barrierId,
+            onOpen = { sheet.signs.open(sign = TouchSign.BARRIER, id = it) },
+        )
     }
 }
 
