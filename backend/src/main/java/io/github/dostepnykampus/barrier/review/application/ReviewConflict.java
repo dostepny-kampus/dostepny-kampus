@@ -43,19 +43,9 @@ public final class ReviewConflict extends RuntimeException {
     }
 
     /**
-     * Konflikt z powodu brakującego w magazynie zdjęcia z listy photoIds.
-     *
-     * @param state Zgłoszenie sprzed operacji
-     * @return Konflikt, dla którego {@link #missingPhotos()} daje {@code true}
-     */
-    static ReviewConflict photosMissing(final Submission state) {
-        return new ReviewConflict("Serwer nie ma jeszcze wszystkich zdjęć zgłoszenia", state, true);
-    }
-
-    /**
      * Czy powodem jest brak zdjęcia w magazynie.
      *
-     * @return {@code true}, gdy w magazynie brakuje zdjęcia zgłoszenia
+     * @return Prawda, gdy w magazynie brakuje zdjęcia zgłoszenia
      */
     public boolean missingPhotos() {
         return this.photos;
@@ -68,5 +58,15 @@ public final class ReviewConflict extends RuntimeException {
      */
     public Submission current() {
         return this.state;
+    }
+
+    /**
+     * Konflikt z powodu brakującego w magazynie zdjęcia z listy photoIds.
+     *
+     * @param state Zgłoszenie sprzed operacji
+     * @return Konflikt, dla którego {@link #missingPhotos()} daje prawdę
+     */
+    static ReviewConflict photosMissing(final Submission state) {
+        return new ReviewConflict("Serwer nie ma jeszcze wszystkich zdjęć zgłoszenia", state, true);
     }
 }
