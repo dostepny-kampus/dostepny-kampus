@@ -143,6 +143,20 @@ class MySubmissionsScreenTest {
     }
 
     /**
+     * Wiersz: C3 „Nie wysłano” z miejscem poza terenem PWr podaje tę przyczynę zamiast ogólnego „Serwer nie przyjął”.
+     *
+     * Wymagania: US4.9, BR-G5
+     */
+    @Test
+    fun explainsOutsideCampus() {
+        val refused = item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.OUTSIDE_CAMPUS)
+        show(refused)
+        val reason = "Miejsce zgłoszenia leży poza terenem PWr. Otwórz je i wybierz miejsce na terenie uczelni."
+        compose.onNodeWithText(reason).assertIsDisplayed()
+        compose.onNodeWithText("Serwer nie przyjął", substring = true).assertDoesNotExist()
+    }
+
+    /**
      * Wiersz: C3 „Nie wysłano” → powód i „Otwórz” do poprawki w C2, bez liczenia w „Czeka na wysłanie”.
      * Scenariusz (częściowo): synchronizacja.feature: Odrzucona treść albo zdjęcie
      *   zostawia zgłoszenie ze statusem „Nie wysłano”
@@ -159,6 +173,20 @@ class MySubmissionsScreenTest {
         compose.onNodeWithText("Czeka na wysłanie", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Otwórz").performClick()
         assertEquals(listOf("a"), opened)
+    }
+
+    /**
+     * Wiersz: C3 „Nie wysłano” z miejscem poza terenem PWr podaje tę przyczynę zamiast ogólnego „Serwer nie przyjął”.
+     *
+     * Wymagania: US4.9, BR-G5
+     */
+    @Test
+    fun explainsOutsideCampus() {
+        val refused = item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.OUTSIDE_CAMPUS)
+        show(refused)
+        val reason = "Miejsce zgłoszenia leży poza terenem PWr. Otwórz je i wybierz miejsce na terenie uczelni."
+        compose.onNodeWithText(reason).assertIsDisplayed()
+        compose.onNodeWithText("Serwer nie przyjął", substring = true).assertDoesNotExist()
     }
 
     /**

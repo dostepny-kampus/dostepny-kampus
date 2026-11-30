@@ -158,6 +158,17 @@ internal val MIGRATION_14_15: Migration =
         }
     }
 
+/**
+ * Migracja 15→16: historia własnych zgłoszeń zapisuje typ problemu odmowy, żeby C3 podał jej przyczynę, np. miejsce
+ * poza terenem PWr. Wymagania: US4.9, BR-26
+ */
+internal val MIGRATION_15_16: Migration =
+    object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `own_submissions` ADD COLUMN `refusal_problem` TEXT")
+        }
+    }
+
 /** Wszystkie migracje od wersji 1 w kolejności wersji. */
 internal val ALL_MIGRATIONS: List<Migration> =
     listOf(
@@ -173,4 +184,5 @@ internal val ALL_MIGRATIONS: List<Migration> =
         MIGRATION_12_13,
         MIGRATION_13_14,
         MIGRATION_14_15,
+        MIGRATION_15_16,
     )

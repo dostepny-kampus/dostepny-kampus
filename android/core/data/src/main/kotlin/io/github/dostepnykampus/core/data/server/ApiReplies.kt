@@ -10,7 +10,7 @@ import io.github.dostepnykampus.core.network.submission.SubmissionEdit
 
 /**
  * Odpowiedź serwera z wyniku klienta HTTP: treść przez [content], brak zasobu jako [ServerReply.Missing], brak
- * połączenia jako [ServerReply.Offline], błąd serwera jako [ServerReply.Fault] z kodem HTTP.
+ * połączenia jako [ServerReply.Offline], błąd serwera jako [ServerReply.Fault] z kodem HTTP i typem problemu.
  *
  * Wymagania: NFR-10
  */
@@ -19,7 +19,7 @@ internal fun <T, R> ApiResult<T>.toReply(content: (T) -> R): ServerReply<R> =
         is ApiResult.Success -> ServerReply.Ok(content(value))
         ApiResult.NotFound -> ServerReply.Missing
         is ApiResult.NetworkError -> ServerReply.Offline
-        is ApiResult.ServerError -> ServerReply.Fault(code)
+        is ApiResult.ServerError -> ServerReply.Fault(code = code, problemType = problemType)
     }
 
 /** Wynik edycji zgłoszenia bez typów klienta HTTP. Wymagania: US9.3, BR-10 */

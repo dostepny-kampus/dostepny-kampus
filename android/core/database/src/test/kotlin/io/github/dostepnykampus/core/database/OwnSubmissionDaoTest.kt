@@ -114,7 +114,7 @@ class OwnSubmissionDaoTest {
     fun keepsServerVersionWhenSent() =
         runTest {
             dao.save(own(id = "a", savedAt = 1))
-            dao.markRefused(id = "a", code = 422)
+            dao.markRefused(id = "a", code = 400, problem = OUTSIDE)
             dao.saveVersion(id = "a", version = 4)
             dao.markSent(id = "a")
 
@@ -123,6 +123,7 @@ class OwnSubmissionDaoTest {
             assertEquals(OwnSubmissionState.SENT, row.state)
             assertEquals(4, row.serverVersion)
             assertEquals(null, row.refusalCode)
+            assertEquals(null, row.refusalProblem)
         }
 
     @Test
@@ -135,8 +136,24 @@ class OwnSubmissionDaoTest {
 
             assertEquals(OwnSubmissionState.REFUSED, row.state)
             assertEquals(422, row.refusalCode)
+            assertEquals(null, row.refusalProblem)
+        }
+
+    /** Odmowa zapisuje typ problemu, żeby C3 podał przyczynę. Wymagania: US4.9 */
+    @Test
+    fun keepsRefusalProblem() =
+        runTest {
+            dao.save(own(id = "a", savedAt = 1))
+            dao.markRefused(id = "a", code = 400, problem = OUTSIDE)
+
+            val row = dao.observe(OWNER).first().single()
+
+            assertEquals(400, row.refusalCode)
+            assertEquals(OUTSIDE, row.refusalProblem)
         }
 }
+
+private const val OUTSIDE = "urn:dostepny-kampus:poza-terenem-pwr"
 
 private fun own(id: String, savedAt: Long) =
     OwnSubmissionEntity(

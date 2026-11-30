@@ -17,6 +17,9 @@ private const val HTTP_FORBIDDEN = 403
 private const val HTTP_NOT_FOUND = 404
 private const val HTTP_CONFLICT = 409
 
+/** Typ problemu odmowy zgłoszenia z miejscem poza terenem PWr (`api/openapi.yaml`, `createSubmission`). */
+private const val OUTSIDE_CAMPUS = "urn:dostepny-kampus:poza-terenem-pwr"
+
 /** Czy zgłoszenie trafia na listę C3; szybkie zgłoszenie Odwiedzającego nie trafia. Wymagania: US4.4, US8 */
 internal fun PendingSubmissionEntity.isOwnHistory(): Boolean = kind != SubmissionKind.QUICK.name
 
@@ -74,16 +77,21 @@ internal fun refusalCodeOf(result: ServerReply<*>): Int? =
         ServerReply.Offline -> null
     }
 
+/** Typ problemu odmowy do zapisania w historii obok [refusalCodeOf]; `null`, gdy serwer go nie podał. */
+internal fun refusalProblemOf(result: ServerReply<*>): String? = (result as? ServerReply.Fault)?.problemType
+
 /**
- * Powód „Nie wysłano” z kodu odmowy zapisanego w historii obok [refusalCodeOf], jedyne miejsce, które zna znaczenie
- * kodów: 403 to brak uprawnień, 409 konflikt wersji, brak kodu to zgłoszenie, którego telefon nie odczytał, a inne
- * kody, także 404, to „Serwer nie przyjął zgłoszenia”.
+ * Powód „Nie wysłano” z kodu odmowy i typu problemu zapisanych w historii obok [refusalCodeOf], jedyne miejsce,
+ * które zna ich znaczenie: problem `poza-terenem-pwr` to miejsce poza terenem PWr, 403 to brak uprawnień, 409
+ * konflikt wersji, brak kodu to zgłoszenie, którego telefon nie odczytał, a inne kody, także 404, to „Serwer nie
+ * przyjął zgłoszenia”.
  *
- * Wymagania: US9.5, BR-10, BR-26
+ * Wymagania: US4.9, US9.5, BR-10, BR-26
  */
-internal fun refusalReasonOf(state: OwnSubmissionState, code: Int?): RefusalReason? =
+internal fun refusalReasonOf(state: OwnSubmissionState, code: Int?, problem: String? = null): RefusalReason? =
     when {
         state != OwnSubmissionState.REFUSED -> null
+        problem == OUTSIDE_CAMPUS -> RefusalReason.OUTSIDE_CAMPUS
         code == null -> RefusalReason.UNREADABLE
         code == HTTP_FORBIDDEN -> RefusalReason.NO_PERMISSION
         code == HTTP_CONFLICT -> RefusalReason.CHANGED_ON_SERVER

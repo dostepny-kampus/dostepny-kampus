@@ -44,6 +44,18 @@ class OwnSubmissionMapperTest {
         assertEquals(null, refusalReasonOf(OwnSubmissionState.SENT, 403), "wysłane zgłoszenie nie ma powodu odmowy")
     }
 
+    /** 400 `poza-terenem-pwr` to miejsce poza terenem PWr, nie ogólne „Serwer nie przyjął”. Wymagania: US4.9 */
+    @Test
+    fun mapsOutsideCampusFromProblem() {
+        val fault = ServerReply.Fault(code = 400, problemType = OUTSIDE)
+        assertEquals(OUTSIDE, refusalProblemOf(fault), "typ problemu z odpowiedzi")
+        assertEquals(null, refusalProblemOf(ServerReply.Missing), "brak zasobu nie ma typu problemu")
+        val reason = refusalReasonOf(state = OwnSubmissionState.REFUSED, code = 400, problem = OUTSIDE)
+        assertEquals(RefusalReason.OUTSIDE_CAMPUS, reason, "miejsce poza terenem PWr")
+        val other = refusalReasonOf(state = OwnSubmissionState.REFUSED, code = 400, problem = "about:blank")
+        assertEquals(RefusalReason.NOT_ACCEPTED, other, "inny problem 400 to nieprzyjęte")
+    }
+
     @Test
     fun takesVersionFromReply() {
         val versions =
@@ -71,3 +83,5 @@ private val submission =
                 photoIds = listOf("p1"),
             ),
     )
+
+private const val OUTSIDE = "urn:dostepny-kampus:poza-terenem-pwr"

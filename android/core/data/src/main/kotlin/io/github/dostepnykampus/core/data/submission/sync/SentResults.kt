@@ -7,6 +7,7 @@ package io.github.dostepnykampus.core.data.submission.sync
 
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.data.submission.own.refusalCodeOf
+import io.github.dostepnykampus.core.data.submission.own.refusalProblemOf
 import io.github.dostepnykampus.core.data.submission.own.versionOf
 import io.github.dostepnykampus.core.database.cache.ServerCopyDao
 import io.github.dostepnykampus.core.database.submission.OwnSubmissionDao
@@ -60,7 +61,7 @@ internal class SentResults(
                 Outcome.SENT
             } else {
                 val outcome = result?.let(::outcomeOf) ?: Outcome.REFUSED
-                if (outcome == Outcome.REFUSED) refused(item.submission.id, result?.let(::refusalCodeOf))
+                if (outcome == Outcome.REFUSED) refused(item.submission.id, result)
                 outcome
             }
         }
@@ -85,7 +86,7 @@ internal class SentResults(
 
     /** Telefon nie odczytał [item]; odmowa bez kodu, więc jeden zły wiersz nie zatrzymuje kolejki. */
     suspend fun unreadable(item: PendingSubmissionWithPhotos): Outcome =
-        ifCurrent(item) { refused(item.submission.id, code = null) }
+        ifCurrent(item) { refused(item.submission.id, result = null) }
 
     private suspend fun ifCurrent(item: PendingSubmissionWithPhotos, write: suspend () -> Outcome): Outcome =
         lock.withLock { inTransaction { if (store.replacementOf(item) == null) write() else Outcome.REPLACED } }
@@ -110,7 +111,7 @@ internal class SentResults(
             history?.saveVersion(id = item.submission.id, version = server.version)
             conflicts?.save(serverVersionRow(server, syncedAt = Instant.now()))
         }
-        if (outcome == Outcome.REFUSED) refused(item.submission.id, refusalCodeOf(result))
+        if (outcome == Outcome.REFUSED) refused(item.submission.id, result)
         return outcome
     }
 
@@ -122,9 +123,10 @@ internal class SentResults(
         return Outcome.REPLACED
     }
 
-    private suspend fun refused(id: String, code: Int?): Outcome {
+    /** Odmowa serwera z odpowiedzią [result]; `null`, gdy telefon nie odczytał zgłoszenia. */
+    private suspend fun refused(id: String, result: ServerReply<*>?): Outcome {
         store.markRefused(id)
-        history?.markRefused(id = id, code = code)
+        history?.markRefused(id = id, code = result?.let(::refusalCodeOf), problem = result?.let(::refusalProblemOf))
         return Outcome.REFUSED
     }
 }

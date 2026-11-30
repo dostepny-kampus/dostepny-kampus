@@ -118,6 +118,9 @@ class SubmissionsApiTest {
     fun reportsRulesAndMissing() {
         enqueue(code = 400, body = """{"status":400}""")
         assertEquals(ApiResult.ServerError(400), blocking { create(ID, quick) }, "Odrzucenie reguł to błąd 400")
+        enqueue(code = 400, body = """{"type":"$OUTSIDE","status":400}""")
+        val outside = ApiResult.ServerError(code = 400, problemType = OUTSIDE)
+        assertEquals(outside, blocking { create(ID, quick) }, "Miejsce poza terenem PWr niesie typ problemu")
         enqueue(code = 404, body = """{"status":404}""")
         val missing = blocking { putPhoto(submissionId = ID, photoId = PHOTO, jpeg = ByteArray(0)) }
         assertEquals(ApiResult.NotFound, missing, "Brak zgłoszenia to NotFound")
@@ -249,3 +252,5 @@ class SubmissionsApiTest {
         const val PHOTO = "5d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
     }
 }
+
+private const val OUTSIDE = "urn:dostepny-kampus:poza-terenem-pwr"

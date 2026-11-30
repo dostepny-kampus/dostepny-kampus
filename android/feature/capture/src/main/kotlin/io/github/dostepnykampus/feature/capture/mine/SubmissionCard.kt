@@ -151,6 +151,7 @@ private fun RefusalReason.textRes(): Int? =
     when (this) {
         RefusalReason.NO_PERMISSION -> R.string.moje_brak_uprawnien
         RefusalReason.NOT_ACCEPTED -> R.string.moje_nie_przyjal
+        RefusalReason.OUTSIDE_CAMPUS -> R.string.moje_poza_terenem
         RefusalReason.UNREADABLE -> R.string.moje_nie_odczytano
         RefusalReason.CHANGED_ON_SERVER -> null
     }
