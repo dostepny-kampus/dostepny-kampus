@@ -41,7 +41,7 @@ class InvitationsApiTest {
     @Test
     fun badRequestIsServerError() {
         val result = served(code = 400, body = """{"type":"about:blank"}""").first
-        assertEquals(ApiResult.ServerError(code = 400, problemType = "about:blank"), result, "zły adres")
+        assertEquals(ApiResult.ServerError(code = 400), result, "zły adres")
     }
 
     @Test
