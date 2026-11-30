@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.data.path.AccessiblePaths
 import io.github.dostepnykampus.core.data.room.RoomSearch
 import io.github.dostepnykampus.core.data.server.ServerReply
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import javax.inject.Inject
 
 /**
@@ -27,4 +28,4 @@ data class MapServer
 
 /** Serwer bez barier, sal i ścieżek, np. w testach i podglądach. */
 internal val NO_SERVER =
-    MapServer(barriers = { emptyList() }, rooms = { ServerReply.Ok(emptyList()) }, paths = { emptyList() })
+    MapServer(barriers = { emptyList() }, rooms = { ServerReply.Ok(emptyList()) }, paths = { PathNetwork.EMPTY })

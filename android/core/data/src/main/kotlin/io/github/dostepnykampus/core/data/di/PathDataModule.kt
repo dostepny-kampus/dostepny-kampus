@@ -22,7 +22,7 @@ import kotlin.coroutines.CoroutineContext
 @Module
 @InstallIn(SingletonComponent::class)
 internal object PathDataModule {
-    /** Ścieżki dostosowane dla mapy, z kopią w bazie na czas bez sieci. Wymagania: US1.4, NFR-10 */
+    /** Ścieżki dostosowane i pochylnie dla mapy, z kopią w bazie na czas bez sieci. Wymagania: US1.4, NFR-10 */
     @Provides
     @Singleton
     fun accessiblePaths(
@@ -32,6 +32,6 @@ internal object PathDataModule {
     ): AccessiblePaths =
         ServerAccessiblePaths(
             copy = pathCopy(copies, ioContext),
-            server = { api.accessiblePaths().toReply { it.paths } },
+            server = { api.accessiblePaths().toReply { it.network } },
         )
 }

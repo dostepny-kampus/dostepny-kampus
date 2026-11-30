@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.model.GeoMultiPolygon
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
@@ -90,7 +91,7 @@ class BuildingRowNoFlightTest {
         MapServer(
             barriers = { listOf(BARRIER) },
             rooms = { ServerReply.Ok(listOf(FOUND_329)) },
-            paths = { emptyList() },
+            paths = { PathNetwork.EMPTY },
         )
 
     /**
