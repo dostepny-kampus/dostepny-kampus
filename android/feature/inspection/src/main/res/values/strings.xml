@@ -60,4 +60,6 @@
     <string name="zaproszenie_wyslane">Zaproszenie wysłane na podany adres.</string>
     <string name="zaproszenie_konto_istnieje">To konto już istnieje.</string>
     <string name="zaproszenie_rola_dodana">Dodaliśmy mu rolę %1$s, dotychczasowe role zostają.</string>
+    <string name="zaproszenie_rola_juz_jest">Ta osoba ma już rolę %1$s.</string>
+    <string name="zaproszenie_nic_nie_zmienione">Nic nie zmieniliśmy.</string>
 </resources>

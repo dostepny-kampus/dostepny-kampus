@@ -62,10 +62,23 @@ class InvitationViewModelTest {
         }
 
     @Test
+    fun roleAlreadyGrantedClearsForm() =
+        invitationTest(InviteOutcome.ROLE_ALREADY_GRANTED) { viewModel ->
+            viewModel.edit(EMAIL)
+            viewModel.choose(StaffRole.VERIFIER)
+            viewModel.send()
+            runCurrent()
+            val expected =
+                InvitationUiState(stage = InvitationStage.ROLE_ALREADY_GRANTED, addedRole = StaffRole.VERIFIER)
+            assertEquals(expected, viewModel.state.value, "pusty formularz i rola, którą konto już ma")
+        }
+
+    @Test
     fun mapsOutcomes() {
         val expected =
             mapOf(
                 InviteOutcome.ROLE_ADDED to InvitationStage.ROLE_ADDED,
+                InviteOutcome.ROLE_ALREADY_GRANTED to InvitationStage.ROLE_ALREADY_GRANTED,
                 InviteOutcome.INVALID_EMAIL to InvitationStage.IDLE,
                 InviteOutcome.OFFLINE to InvitationStage.OFFLINE,
                 InviteOutcome.FORBIDDEN to InvitationStage.FORBIDDEN,

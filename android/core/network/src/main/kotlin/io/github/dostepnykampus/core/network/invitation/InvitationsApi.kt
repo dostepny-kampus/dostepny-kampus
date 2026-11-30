@@ -11,7 +11,7 @@ import io.github.dostepnykampus.core.network.decodeContract
 import io.github.dostepnykampus.core.network.decodedResult
 import io.github.dostepnykampus.core.network.encodeContract
 import io.github.dostepnykampus.core.network.exchange
-import io.github.dostepnykampus.core.network.unexpectedResult
+import io.github.dostepnykampus.core.network.problemResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -37,8 +37,9 @@ public data class Invited(val isExistingAccount: Boolean)
 /**
  * Klient HTTP zaproszeń Koordynatora: `POST /invitations`.
  *
- * Wynik to [ApiResult]: błąd sieci i zła treść nie wychodzą jako wyjątek; 400 przy złym adresie i 403 bez roli
- * Koordynatora to [ApiResult.ServerError] z tym kodem. Anulowanie korutyny przerywa żądanie HTTP.
+ * Wynik to [ApiResult]: błąd sieci i zła treść nie wychodzą jako wyjątek; 400 przy złym adresie, 403 bez roli
+ * Koordynatora i 409 dla konta, które ma już tę rolę, to [ApiResult.ServerError] z tym kodem i polem `type`
+ * problemu. Anulowanie korutyny przerywa żądanie HTTP.
  *
  * Wymagania: US12.1, US12.2, BR-2
  *
@@ -74,7 +75,7 @@ public class InvitationsApi(private val http: OkHttpClient, private val json: Js
                 .post(json.encodeContract(JsonObject.serializer(), payload).toRequestBody(JSON))
                 .build()
         return http.exchange(request) { code, body ->
-            if (code == HTTP_CREATED) decodedResult(code) { invitedOf(body) } else unexpectedResult(code)
+            if (code == HTTP_CREATED) decodedResult(code) { invitedOf(body) } else json.problemResult(code, body)
         }
     }
 

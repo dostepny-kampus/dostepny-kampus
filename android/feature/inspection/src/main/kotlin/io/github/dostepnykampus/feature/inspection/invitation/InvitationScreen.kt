@@ -132,7 +132,12 @@ private fun problemOf(stage: InvitationStage): StaffProblem? =
         InvitationStage.OFFLINE -> StaffProblem.OFFLINE
         InvitationStage.SERVER_ERROR -> StaffProblem.SERVER
         InvitationStage.FORBIDDEN -> StaffProblem.FORBIDDEN
-        InvitationStage.IDLE, InvitationStage.SENDING, InvitationStage.SENT, InvitationStage.ROLE_ADDED -> null
+        InvitationStage.IDLE,
+        InvitationStage.SENDING,
+        InvitationStage.SENT,
+        InvitationStage.ROLE_ADDED,
+        InvitationStage.ROLE_ALREADY_GRANTED,
+        -> null
     }
 
 @Composable
@@ -146,20 +151,21 @@ private fun SendButton(onSend: () -> Unit) {
 
 @Composable
 private fun Message(state: InvitationUiState) {
-    val title =
-        when {
-            state.stage == InvitationStage.SENT -> R.string.zaproszenie_wyslane
-            state.stage == InvitationStage.ROLE_ADDED -> R.string.zaproszenie_konto_istnieje
-            else -> return
-        }
-    val role = state.addedRole
-    val message =
-        if (state.stage == InvitationStage.ROLE_ADDED && role != null) {
-            stringResource(R.string.zaproszenie_rola_dodana, stringResource(genitiveOf(role)))
-        } else {
-            null
-        }
-    StaffResultMessage(title = stringResource(title), message = message)
+    val role = state.addedRole?.let { stringResource(genitiveOf(it)) }
+    when (state.stage) {
+        InvitationStage.SENT -> StaffResultMessage(title = stringResource(R.string.zaproszenie_wyslane))
+        InvitationStage.ROLE_ADDED ->
+            StaffResultMessage(
+                title = stringResource(R.string.zaproszenie_konto_istnieje),
+                message = role?.let { stringResource(R.string.zaproszenie_rola_dodana, it) },
+            )
+        InvitationStage.ROLE_ALREADY_GRANTED ->
+            StaffResultMessage(
+                title = role?.let { stringResource(R.string.zaproszenie_rola_juz_jest, it) }.orEmpty(),
+                message = stringResource(R.string.zaproszenie_nic_nie_zmienione),
+            )
+        else -> Unit
+    }
 }
 
 @Composable

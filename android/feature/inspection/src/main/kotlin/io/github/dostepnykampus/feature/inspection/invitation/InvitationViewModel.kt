@@ -32,6 +32,9 @@ enum class InvitationStage {
     /** Konto istniało i dostało rolę obok dotychczasowych. */
     ROLE_ADDED,
 
+    /** Konto ma już tę rolę; serwer niczego nie zmienił. */
+    ROLE_ALREADY_GRANTED,
+
     /** Bez internetu. */
     OFFLINE,
 
@@ -58,7 +61,8 @@ enum class InvitationProblem {
  * @property role wybrana rola; `null`, dopóki osoba jej nie wybierze
  * @property stage etap wysłania
  * @property problems błędy danych z ostatniej próby wysłania
- * @property addedRole rola dodana istniejącemu kontu przy [InvitationStage.ROLE_ADDED]; `null` w innych etapach
+ * @property addedRole rola z ostatniego zaproszenia przy [InvitationStage.ROLE_ADDED] i
+ *   [InvitationStage.ROLE_ALREADY_GRANTED]; `null` w innych etapach
  */
 data class InvitationUiState(
     val email: String = "",
@@ -112,8 +116,8 @@ class InvitationViewModel
 
         private fun finish(outcome: InviteOutcome, role: StaffRole) {
             val stage = stageOf(outcome)
-            if (stage == InvitationStage.SENT || stage == InvitationStage.ROLE_ADDED) {
-                val added = role.takeIf { stage == InvitationStage.ROLE_ADDED }
+            if (stage in DONE) {
+                val added = role.takeIf { stage != InvitationStage.SENT }
                 current.value = InvitationUiState(stage = stage, addedRole = added)
             } else {
                 val problems =
@@ -122,6 +126,8 @@ class InvitationViewModel
             }
         }
     }
+
+private val DONE = setOf(InvitationStage.SENT, InvitationStage.ROLE_ADDED, InvitationStage.ROLE_ALREADY_GRANTED)
 
 private val EMAIL_SHAPE = Regex("""[^@\s]+@[^@\s]+\.[^@\s]+""")
 
@@ -135,6 +141,7 @@ internal fun stageOf(outcome: InviteOutcome): InvitationStage =
     when (outcome) {
         InviteOutcome.SENT -> InvitationStage.SENT
         InviteOutcome.ROLE_ADDED -> InvitationStage.ROLE_ADDED
+        InviteOutcome.ROLE_ALREADY_GRANTED -> InvitationStage.ROLE_ALREADY_GRANTED
         InviteOutcome.INVALID_EMAIL -> InvitationStage.IDLE
         InviteOutcome.OFFLINE -> InvitationStage.OFFLINE
         InviteOutcome.FORBIDDEN -> InvitationStage.FORBIDDEN

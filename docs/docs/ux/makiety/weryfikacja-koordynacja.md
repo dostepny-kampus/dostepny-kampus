@@ -204,6 +204,7 @@ Czynność główna: „Wyślij zaproszenie”.
 | Stan bez osobnej makiety | Co widać |
 | --- | --- |
 | Sukces, konto istnieje | ten sam układ, komunikat „To konto już istnieje. Dodaliśmy mu rolę Weryfikatora, dotychczasowe role zostają.” (US12.2, BR-1) |
+| Sukces, rola już jest | ten sam układ, komunikat „Ta osoba ma już rolę Weryfikatora. Nic nie zmieniliśmy.” zamiast błędu serwera; serwer odpowiada 409 `rola-juz-nadana` (US12.2) |
 | Błąd walidacji | pod polem „Adres e-mail jest niepełny, np. brakuje znaku @…” albo pod wyborem roli „Wybierz rolę.”; wpisany adres zostaje (PW-10) |
 | Brak sieci, błąd serwera, brak uprawnień | stany wspólne; błąd serwera obejmuje Usługę logowania |
 

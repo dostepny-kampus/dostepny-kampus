@@ -124,6 +124,19 @@ class InvitationScreenTest {
         compose.onNodeWithText("Dodaliśmy mu rolę Zbierającego, dotychczasowe role zostają.").assertIsDisplayed()
     }
 
+    /**
+     * Konto, które ma już zapraszaną rolę: komunikat z nazwą roli zamiast ogólnego błędu serwera.
+     *
+     * Wymagania: US12.2
+     */
+    @Test
+    fun showsRoleAlreadyGranted() {
+        show(InvitationUiState(stage = InvitationStage.ROLE_ALREADY_GRANTED, addedRole = StaffRole.VERIFIER))
+        compose.onNodeWithText("Ta osoba ma już rolę Weryfikatora.").assertIsDisplayed()
+        compose.onNodeWithText("Nic nie zmieniliśmy.").assertIsDisplayed()
+        compose.onNodeWithText("Wyślij zaproszenie").assertIsDisplayed()
+    }
+
     /** Brak sieci ponawia wysłanie, a brak uprawnień wraca do mapy. */
     @Test
     fun handlesFailures() {
