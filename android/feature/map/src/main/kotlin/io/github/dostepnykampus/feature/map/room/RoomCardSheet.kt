@@ -11,9 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
+import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
@@ -54,11 +55,9 @@ internal fun RoomCardSheet(
             RoomWayContent(card = card, onStep = pick, onDetails = onDetails)
         }
         if (onShowMap != null) {
-            PinnedButton(
-                text = stringResource(R.string.mapa_sala_pokaz_na_mapie),
-                onClick = onShowMap,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            PrimaryAction(onClick = onShowMap, modifier = Modifier.fillMaxWidth()) {
+                Text(text = stringResource(R.string.mapa_sala_pokaz_na_mapie), textAlign = TextAlign.Center)
+            }
         }
     }
 }

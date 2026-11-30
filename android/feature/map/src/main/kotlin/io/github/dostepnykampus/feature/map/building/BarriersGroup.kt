@@ -14,10 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.itemActionName
@@ -64,21 +63,11 @@ internal fun BarriersGroup(
                     BarrierFacts(ChosenBarrier(barrier, building = null, entrance = entranceNames[barrier.entranceId]))
                     if (onReplaceBarrier != null && (barrier.isQuick || barrier.id in card.ownBarrierIds)) {
                         val text = stringResource(R.string.karta_popraw_zgloszenie)
-                        PinnedButton(
-                            text = text,
-                            onClick = { onReplaceBarrier(barrier.id) },
-                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(action = text, item = title)),
-                            kind = PinnedButtonKind.Outlined,
-                        )
+                        BarrierAction(text = text, item = title) { onReplaceBarrier(barrier.id) }
                     }
                     onReportRemoval?.let { report ->
                         val text = stringResource(R.string.karta_bariera_usunieta)
-                        PinnedButton(
-                            text = text,
-                            onClick = { report(barrier.id) },
-                            modifier = Modifier.fillMaxWidth().spokenName(itemActionName(action = text, item = title)),
-                            kind = PinnedButtonKind.Outlined,
-                        )
+                        BarrierAction(text = text, item = title) { report(barrier.id) }
                     }
                 }
             }
@@ -103,4 +92,16 @@ private fun EmptyBarriers(onReport: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun BarrierAction(text: String, item: String, onClick: () -> Unit) {
+    OutlinedAction(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = CeleDotyku.przycisk)
+                .spokenName(itemActionName(action = text, item = item)),
+    ) { Text(text = text, textAlign = TextAlign.Center) }
 }

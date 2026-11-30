@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
+import io.github.dostepnykampus.core.designsystem.bar.PinnedActionScope
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
@@ -135,7 +136,7 @@ private fun problemOf(stage: InvitationStage): StaffProblem? =
     }
 
 @Composable
-private fun SendButton(onSend: () -> Unit) {
+private fun PinnedActionScope.SendButton(onSend: () -> Unit) {
     PinnedButton(
         text = stringResource(R.string.zaproszenie_wyslij),
         onClick = onSend,

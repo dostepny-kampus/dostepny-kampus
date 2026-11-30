@@ -162,12 +162,10 @@ private fun EntranceExample(modifier: Modifier = Modifier) {
 private fun NextAndSkipButtons(isLast: Boolean, onNext: () -> Unit, onOpenMap: () -> Unit) {
     val next = stringResource(if (isLast) R.string.pomoc_zacznij else R.string.pomoc_dalej)
     val skip = stringResource(R.string.pomoc_pomin)
-    val buttons: @Composable (Modifier) -> Unit = { width ->
-        PinnedButton(text = next, onClick = onNext, modifier = width)
-        PinnedButton(text = skip, onClick = onOpenMap, modifier = width, kind = Outlined)
-    }
     val isLarge = currentLayoutFit().isLargeText
     PinnedActionBar {
-        buttons(if (isLarge) Modifier.fillMaxWidth() else Modifier.weight(1f))
+        val width = if (isLarge) Modifier.fillMaxWidth() else Modifier.weight(1f)
+        PinnedButton(text = next, onClick = onNext, modifier = width)
+        PinnedButton(text = skip, onClick = onOpenMap, modifier = width, kind = Outlined)
     }
 }

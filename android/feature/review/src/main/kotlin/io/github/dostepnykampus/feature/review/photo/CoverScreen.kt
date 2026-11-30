@@ -26,6 +26,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
+import io.github.dostepnykampus.core.designsystem.bar.PinnedActionScope
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
@@ -125,7 +126,7 @@ private fun Ready(state: CoverUiState.Ready, actions: CoverActions) {
 }
 
 @Composable
-private fun SaveButton(state: CoverUiState.Ready, actions: CoverActions) {
+private fun PinnedActionScope.SaveButton(state: CoverUiState.Ready, actions: CoverActions) {
     PinnedButton(
         text = stringResource(if (state.isSaving) R.string.zaslona_zapisujemy else R.string.zaslona_zapisz),
         onClick = actions.onSave,

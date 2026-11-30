@@ -7,15 +7,19 @@ package io.github.dostepnykampus.feature.map.building
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.spokenEntranceTitle
 
@@ -49,17 +53,24 @@ internal fun CardActions(
 private fun ShowEntranceButton(listed: OrderedEntrance, onShowEntrance: (String) -> Unit) {
     val title = spokenEntranceTitle(listed.entrance.name, isFromData = listed.entrance.hasName)
     val spoken = stringResource(R.string.wizyta_pokaz_czytaj, title)
-    PinnedButton(
-        text = stringResource(R.string.wizyta_pokaz),
+    PrimaryAction(
         onClick = { onShowEntrance(listed.entrance.id) },
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
-    )
+    ) { Text(text = stringResource(R.string.wizyta_pokaz), textAlign = TextAlign.Center) }
 }
 
 @Composable
 private fun CardButton(text: String, onClick: () -> Unit, outlined: Boolean = false) {
-    val kind = if (outlined) PinnedButtonKind.Outlined else PinnedButtonKind.Filled
-    PinnedButton(text = text, onClick = onClick, modifier = Modifier.fillMaxWidth(), kind = kind)
+    val label: @Composable RowScope.() -> Unit = { Text(text = text, textAlign = TextAlign.Center) }
+    if (outlined) {
+        OutlinedAction(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk),
+            content = label,
+        )
+    } else {
+        PrimaryAction(onClick = onClick, modifier = Modifier.fillMaxWidth(), content = label)
+    }
 }
 
 /** „Pokaż wejście” i „Pokaż na mapie” karty [card] w trybie [mode], gdy karta je pokazuje: gotowa albo czekająca. */
