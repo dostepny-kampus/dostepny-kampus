@@ -10,7 +10,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-private val ReadingText = 16.sp
+internal val ReadingText = 16.sp
 
 private const val READING_EMS = 35
 

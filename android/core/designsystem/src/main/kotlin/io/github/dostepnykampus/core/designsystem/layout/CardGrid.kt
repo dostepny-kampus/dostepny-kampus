@@ -1,0 +1,60 @@
+/*
+ * Dostępny Kampus
+ * Author: Vladyslav Yevkov
+ * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
+ */
+package io.github.dostepnykampus.core.designsystem.layout
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import io.github.dostepnykampus.core.designsystem.Odstepy
+
+private const val CARD_EMS = 20.5f
+
+/**
+ * Lista kart w kolumnach o szerokości co najmniej 20,5 em tekstu podstawowego (328 dp przy zwykłej czcionce): w wąskim
+ * oknie i przy dużej czcionce jedna kolumna, w szerokim tyle, ile się mieści. Każda kolejna karta staje w krótszej
+ * kolumnie, przy równej wysokości w lewej; kolejność czytania to kolejność [content]. Pozycja przewijania przetrwa
+ * obrót i powrót na ekran, a zmiana [scrollKey] wraca na początek listy.
+ *
+ * Wymagania: NFR-51, NFR-22, NFR-19
+ *
+ * @param modifier wymiary listy
+ * @param scrollKey wartość, której zmiana przewija listę na początek; `null`, gdy lista zawsze zachowuje pozycję
+ * @param content karty i nagłówki sekcji z [cardSection]
+ */
+@Composable
+public fun CardGrid(modifier: Modifier = Modifier, scrollKey: Any? = null, content: LazyStaggeredGridScope.() -> Unit) {
+    val column = with(LocalDensity.current) { ReadingText.toDp() * CARD_EMS }
+    val state = rememberSaveable(scrollKey, saver = LazyStaggeredGridState.Saver) { LazyStaggeredGridState() }
+    LazyVerticalStaggeredGrid(
+        columns = StaggeredGridCells.Adaptive(column),
+        modifier = modifier,
+        state = state,
+        contentPadding = PaddingValues(Odstepy.m),
+        verticalItemSpacing = Odstepy.s,
+        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+        content = content,
+    )
+}
+
+/**
+ * Nagłówek sekcji [CardGrid] na całą szerokość listy; karty po nim zaczynają się pod nim.
+ *
+ * Wymagania: NFR-51, US1.8
+ *
+ * @param key klucz nagłówka, inny niż klucze kart
+ * @param content treść nagłówka
+ */
+public fun LazyStaggeredGridScope.cardSection(key: Any, content: @Composable () -> Unit) {
+    item(key = key, span = StaggeredGridItemSpan.FullLine) { content() }
+}
