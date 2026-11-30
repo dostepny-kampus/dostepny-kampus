@@ -1,185 +1,112 @@
-# Raport „Sprint 3”: Dostępny Kampus
+# Raport „Sprint 3”: serwer i komunikacja przez API
 
-| Pole | Wartość |
+| | |
 | --- | --- |
-| Projekt | Dostępny Kampus — aplikacja mobilna i serwer do inwentaryzacji barier architektonicznych na kampusie Politechniki Wrocławskiej (PWr) |
-| Kurs | Mobilne systemy informatyczne – Projekt (W04IST-SM0302G) [1] |
-| Prowadzący | dr inż. Zbigniew Telec |
-| Autor | Myroslav Hryniuka |
-| Członek zespołu | Vladyslav Yevkov |
-| Członek zespołu | Yevhenii Lukianenko |
-| Data | 05.11.2026 |
-| Zakres raportu | Sprint 3 według harmonogramu kursu: serwer i komunikacja przez API; praca od 01.11 do 05.11.2026 |
+| Projekt | **Dostępny Kampus** — aplikacja na Androida i serwer, które pokazują, jak wejść do budynków PWr bez barier, i pozwalają zgłaszać nowe bariery |
+| Kurs | Mobilne systemy informatyczne — Projekt (W04IST-SM0302G), dr inż. Zbigniew Telec |
+| Zespół | Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko |
+| Etap kursu | Tydzień 7–8, Sprint 3: backend, komunikacja API |
+| Okres prac | 01–08.11.2026 |
+| Stan opisany w raporcie | [tag `sprint-3`, 08.11.2026](https://github.com/dostepny-kampus/dostepny-kampus/tree/sprint-3) |
 
-Raport podaje skrót i odsyła do stron dokumentacji projektu. Liczby pochodzą z historii PR i ze stanu gałęzi `sprint/3` w dniu raportu. Numery w nawiasach, takie jak (#137), to numery PR w repozytorium `github.com/dostepny-kampus/dostepny-kampus`.
+Serwer trzyma budynki i wejścia w bazie przestrzennej, przyjmuje zgłoszenia z kontrolą wersji i przechowuje zdjęcia. Aplikacja pobiera budynki z serwera, a bez internetu korzysta z kopii w telefonie. Wysyłka zgłoszeń z kolejką i ponawianiem jest gotowa w kodzie, ale na koniec sprintu żaden ekran nie pozwalał jeszcze wysłać zgłoszenia. Ekrany podłączyliśmy w Sprincie 4.
 
-## 1. Cel sprintu i wynik
+## 1. Co sprint miał dać i co dał
 
-Cel pochodzi z planu sprintów w raporcie [Tydzień 2](tydzien-2.md), sekcja „Plan sprintów” (wiersz S3), i z planu na końcu [Sprintu 2](sprint-2.md), sekcja 9.
+„Dostępne” znaczy: osoba może tego użyć w aplikacji. „W kodzie” znaczy: działa i ma testy, ale żaden ekran jeszcze tego nie uruchamia.
 
-| Obszar | Cel Sprintu 3 | Wynik | Stan |
-| --- | --- | --- | --- |
-| Budynki na serwerze | `GET /buildings`, `GET /buildings/locate` i `GET /buildings/{symbol}` | trzy punkty końcowe czytają budynki i wejścia z bazy, nie z pliku (#137–#139, #168, #172–#173) | zrobione |
-| Import budynków | kontury i wejścia z `pwr-buildings.geojson` w bazie; decyzja ADR | migracje `V1`–`V2`, import przy starcie i [ADR-0008](../architektura/decyzje/0008-import-budynkow.md) (#168, #172) | zrobione |
-| Zgłoszenia z wersją | zapis zgłoszeń; konflikt wersji nigdy nie nadpisuje danych po cichu | `POST`, `GET` i `PUT /submissions`, wersja i konflikt 409 jako problem+json (#177–#290) | zrobione |
-| Zdjęcia | przechowywanie zdjęć zgłoszeń w MinIO | magazyn RustFS zgodny z S3 zamiast MinIO, [ADR-0009](../architektura/decyzje/0009-magazyn-zdjec.md) (#185, #189–#190) | zrobione ze zmianą |
-| Klient API | klient HTTP w aplikacji; kontury z serwera, a bez sieci z pliku | modele odpowiedzi i klient budynków (#143–#145, #147), klient zgłoszeń (#192–#199), zapas z pliku (#202, #293) | zrobione |
-| Baza lokalna | pamięć podręczna Room z datą synchronizacji | tabela `building_cache` z migracją 1→2 (#260), kopia listy z datą i offline (#313); kolejka zgłoszeń w Room (#214, #225, #229) | zrobione |
-| Karta budynku | treść V2 i ekran V3 „Którędy wejść” | V2 z wejściami i oznaczeniem (#141, #233, #254), V3 z odpowiedzią serwera (#142), zgłoszenie przy wejściu (#247) | zrobione |
-| Automatyczna wysyłka | synchronizacja po powrocie sieci (NFR-6) | worker WorkManagera i planowanie po zapisie w `core:data` (#314), planowanie przy starcie aplikacji w `app` (#316) | zrobione |
-| Testy na emulatorze | przepływ na emulatorze | zadanie `emulator` w CI: ścieżka V1 → V2 → V3 i lista budynków na API 26 i API 36; dopisane po dniu raportu (#364) | zrobione |
-
-Najważniejszy wynik: aplikacja bierze kontury i wejścia z serwera, a bez sieci wraca do pliku i do kopii w bazie z datą pobrania. Zgłoszenie z telefonu przechodzi przez kolejkę lokalną do serwera, który pilnuje wersji i przy konflikcie zwraca 409, a zdjęcia leżą w magazynie RustFS. Po powrocie sieci kolejkę wysyła zadanie WorkManagera.
-
-### Dopisek z 09.11.2026: stan na koniec sprintu
-
-Stan ustalono z kodu, nawigacji i testów w [migawce końcowej Sprintu 3][s3-snapshot]. Dostępność oznacza, że funkcja była podpięta do aplikacji w tej migawce. Historycznej aplikacji nie uruchamiano ponownie na telefonie.
-
-| Wiersz tabeli wyników | Stan w aplikacji | Dowód i zakres |
+| Zadanie | Wynik | Stan |
 | --- | --- | --- |
-| Budynki na serwerze | dostępne w aplikacji: katalog i karta. W kodzie, niedostępne: podpowiedź po pomiarze, bo C1 nie miał wejścia z aplikacji | [Kontroler][s3-buildings] korzystał z [zapytań do bazy][s3-query]. Lista zwracała kontury, karta także wejścia, a osobna operacja API wskazywała najbliższy budynek w granicach 50 m. |
-| Import budynków | dostępne w aplikacji przez katalog i kartę | [Migracja Flyway][s3-import] ładowała kontury i wejścia z pliku do bazy serwera. Aplikacja widziała wynik importu przez API. |
-| Zgłoszenia z wersją | w kodzie, niedostępne: V4 był zaślepką, C2 bez trasy | [Serwer przyjmował i odczytywał zgłoszenia][s3-submissions]. [Zapis edycji][s3-version] sprawdzał wersję, a [konflikt][s3-conflict] dawał 409. [Nawigacja aplikacji][s3-routes] nie udostępniała zapisu ani edycji z telefonu. |
-| Zdjęcia | w kodzie, niedostępne: brak dostępnego formularza ze zdjęciem | [API zdjęć][s3-photos] obsługiwało zapis i odczyt. [Konfiguracja][s3-storage] uruchamiała RustFS. Zaślepka V4 przechodziła między krokami bez fotografowania, a C2 nie był podpięty. |
-| Klient API | dostępne w aplikacji: katalog budynków. W kodzie, niedostępne: klient zgłoszeń, bo V4 i C2 nie wysyłały danych z formularza | [Repozytorium katalogu][s3-catalog] pobierało kontury z API. Gdy serwer nie dawał listy, wybierało kopię w Room, jeśli była dostępna, albo dołączony plik. |
-| Baza lokalna | dostępne w aplikacji: kopia katalogu z datą. W kodzie, niedostępne: kolejka zgłoszeń, bo V4 i C2 nie były podpięte do zapisu | [Migracja Room][s3-room] dodawała kopię katalogu. [DAO kolejki][s3-queue] odczytywało zgłoszenia według czasu zapisu i identyfikatora. |
-| Karta budynku | dostępne w aplikacji: V2 i V3. W kodzie, niedostępne: wysłanie zgłoszenia przy wejściu | [V2 i V3][s3-routes] miały trasy, pobierały [dane wejść][s3-card] i pozwalały wrócić do mapy z wybranym wejściem. [Akcja zgłoszenia przy wejściu][s3-navigation] prowadziła do zaślepki V4 albo do ekranu logowania gościa. |
-| Automatyczna wysyłka | w kodzie, niedostępne: V4 i C2 nie były podpięte do zapisu | [Inicjalizator][s3-start] zarejestrowany w [manifeście][s3-manifest] planował pracę przy uruchomieniu. [Harmonogram][s3-schedule] wymagał sieci, a [worker][s3-worker] mógł ponowić wysyłkę. Z dostępnego formularza nie można było dodać wpisu do kolejki. |
-| Testy na emulatorze | sprawdzane w CI: ścieżki V1, V2 i V3 | [Testy][s3-device] obejmowały wyszukanie budynku, kartę, ekran wejść i przejście z listy do karty. [CI][s3-ci] uruchamiało je na API 26 i 36. Testy nie obejmowały wysłania zgłoszenia. |
+| Budynki na serwerze | lista, karta budynku z wejściami i podpowiedź najbliższego budynku, z danych w bazie | dostępne: lista i karta; podpowiedź w kodzie |
+| Import budynków do bazy | 95 budynków i 72 wejścia z pliku OpenStreetMap trafiają do bazy przy starcie serwera | zrobione |
+| Zgłoszenia z wersją | zapis, odczyt i edycja; przy konflikcie wersji serwer odrzuca zapis i oddaje aktualną wersję | w kodzie |
+| Zdjęcia | zapis i odczyt zdjęć zgłoszeń w magazynie zgodnym z S3 | w kodzie |
+| Klient API w aplikacji | pobieranie budynków z serwera | dostępne |
+| Kopia danych w telefonie | baza Room z kopią listy budynków i datą pobrania | dostępne |
+| Kolejka i automatyczna wysyłka | zgłoszenie czeka w telefonie i wychodzi samo, gdy wróci sieć | w kodzie |
+| Testy na emulatorze | ścieżka mapa → karta budynku → „Którędy wejść” na Androidzie 8 i 16 w CI | zrobione |
 
-Cała ścieżka przesłania zgłoszenia z telefonu była **w kodzie, niedostępna z aplikacji**. Przycisk „Wyślij” w [zaślepce V4][s3-stub] wywoływał [przejście do potwierdzenia][s3-navigation]. Nawigacja potrafiła wyświetlić C1, ale nie miała akcji otwierającej C1 ani przejścia z C1 do C2. Dotyczy to także wierszy o kolejce i automatycznej wysyłce w sekcji 4 oraz zdania o przyjmowaniu zgłoszeń z telefonu w sekcji 3.
+## 2. Serwer
 
-## 2. Repozytorium i CI
+![Diagram modułów serwera i zależności między nimi](../_generated/moduly-serwera-zaleznosci.svg)
 
-Kontrole nadal uruchamiane są według zmienionych katalogów. W Sprincie 3 doszły strażnicy zgodności i architektury.
+*Rysunek 1. Moduły serwera, stan aktualny. Każdy moduł ma jeden temat, a Spring Modulith i testy ArchUnit pilnują, żeby moduły nie sięgały do swojego wnętrza.*
 
-| Przepływ | Co sprawdza | Zmiany w Sprincie 3 |
-| --- | --- | --- |
-| `pr-guard` | rozmiar PR do 300 linii, commitlint, zakazane słowa, sekrety, nagłówek autorski | autor z zespołu we wzorze nagłówka (#174, #176, #186, #206) |
-| `straznik-jakosci` | brak wyciszeń analizy i plików baseline | pilnuje też zmian NullAway i reguł architektury (#222) |
-| `api` | kontrakt regułami Redocly; oasdiff blokuje zmianę łamiącą zgodność | warianty synchronizacji jako `oneOf` (#216) |
-| `backend` | `./mvnw verify`: testy, qulice, Spring Modulith, ArchUnit, próg pokrycia | qulice w osobnym zadaniu bez testów (#226), NullMarked i NullAway (#215, #255, #302) |
-| `android` | `./gradlew check assembleDebug`: testy, detekt, ktlint, Lint, Konsist, zrzuty, Kover; testy na emulatorze API 26 i API 36 | Konsist pilnuje `null` tylko na granicy modułu (#227), pamięć podręczna zależności (#151), zadanie `emulator` (#364) |
-| `docs` | `verify.py`, odwołania wierszy wymagań i znaczniki scenariuszy | bez zmian |
+### Operacje API
 
-Próg pokrycia w serwerze i w aplikacji to nadal 80% linii i 70% gałęzi. Doszły strażnicy: parytet tras i odpowiedzi HTTP z `openapi.yaml` (#235, #242, #305, #312) oraz jeden kontekst Springa dla testów integracyjnych (#265, #276, #304). Modułu zgłoszeń pilnuje ArchUnit (#217, #301).
+Kontrakt API (OpenAPI) opisuje 21 ścieżek. Na koniec sprintu serwer obsługiwał 9 operacji:
 
-W dniu raportu gałąź `sprint/3` czeka na scalenie do `main`. Scalaliśmy ją przez PR z przeglądem, tak jak `sprint/2` (#111).
-
-## 3. Kontrakt API i serwer
-
-| Element | Stan na koniec sprintu | Odwołanie |
-| --- | --- | --- |
-| Kontrakt | `api/openapi.yaml`: 21 ścieżek; dopisane warianty synchronizacji i opcjonalny rodzaj wejścia | #170, #216 |
-| Budynki | lista, podpowiedź najbliższego budynku i karta budynku z wejściami; dane z bazy | #137–#139, #173 |
-| Zgłoszenia | wysłanie bez dubli, lista i odczyt, edycja z wersją i konfliktem 409; reguły treści, statusu i szczegółów bariery | #177–#290 |
-| Zdjęcia | zapis i odczyt przez S3 w RustFS, bez metadanych JPEG, limit 5 MB, kubełek tworzony przy starcie | #185, #188–#190, #264, #295 |
-| Baza | PostgreSQL z PostGIS; migracje Flyway `V1` budynki, `V2` wejścia, `V3` zgłoszenia, `V4` opcjonalna nazwa budynku | #168, #172, #177 |
-| Moduły | `barrier`, `building`, `export`, `identity`, `review`, `sync`; granice pilnuje Spring Modulith i ArchUnit | [ADR-0001](../architektura/decyzje/0001-stos-technologiczny.md), #217 |
-
-Serwer w tym sprincie przestał być szkieletem: przyjmuje zgłoszenia z telefonu i oddaje gotowy katalog budynków. Weryfikacja, eksport, profil i zaproszenia mają kontrakt, ale jeszcze nie mają punktów końcowych.
-
-## 4. Aplikacja
-
-Aplikacja ma 14 modułów: `app`, siedem modułów `core` i sześć modułów `feature`. W kodzie głównym jest 82 pliki Kotlin, a w testach 80.
-
-| Ekran albo część | Co działa | Odwołanie |
-| --- | --- | --- |
-| Budynki z serwera | klient HTTP budynków, modele odpowiedzi i katalog z serwera z zapasem z pliku i z kopii w bazie | #143–#145, #147, #202, #293, #313 |
-| V2 Karta budynku | wejścia z serwera, dzień i źródło oznaczenia, linia „Bez internetu”, zgłoszenie bariery przy wejściu | #141, #159, #233, #247, #254, #274 |
-| V3 Którędy wejść | odpowiedź serwera z wejściami, przejście „Pokaż wejście na mapie” | #142, #306 |
-| Karta w nowym modelu | mała karta nad mapą i pełny ekran bez przypiętego pasa, gest wstecz, duża czcionka, TalkBack | #157, #162, #175, #183, #223, #236 |
-| Kolejka zgłoszeń | DAO z postępem wysyłki, mapowanie na kontrakt, klient zgłoszeń i zdjęć, wysyłka od najstarszego | #193, #199, #225, #229, #248 |
-| Baza lokalna | Room z migracją 1→2, kopia listy budynków z datą pobrania i praca bez sieci | #214, #260, #313 |
-| Automatyczna wysyłka | worker WorkManagera z warunkiem sieci i ponowieniem; planowanie po zapisie zgłoszenia i przy starcie aplikacji | #314, #316 |
-| Architektura | Hilt i MVVM; Konsist pilnuje `null` tylko na granicy modułu | #227, [ADR-0007](../architektura/decyzje/0007-hilt-i-mvvm.md) |
-
-Zrzuty Roborazzi nadal powstają w testach na JVM, w motywie jasnym, ciemnym i przy czcionce 200%. Po dniu raportu doszły testy na emulatorze z planu „Tydzień 2” (#364). Na API 26 wykryły błąd: mapa na Vulkanie przerywała aplikację, więc MapLibre działa teraz na OpenGL ES.
-
-## 5. Dane budynków
-
-| Element | Wynik | Odwołanie |
-| --- | --- | --- |
-| Import do bazy | ten sam plik `pwr-buildings.geojson` trafia do tabel budynków i wejść; decyzja o sposobie importu w ADR | #168, #172, [ADR-0008](../architektura/decyzje/0008-import-budynkow.md) |
-| Odczyt przez API | karta budynku i podpowiedź biorą wejścia z bazy, z dniem i źródłem oznaczenia | #139, #173 |
-| Podpowiedź budynku | próg 50 m od konturu jako reguła biznesowa BR-G4 | #148 |
-
-Plik w aplikacji zostaje jako zapas przy pierwszym uruchomieniu bez internetu i przy braku odpowiedzi serwera.
-
-## 6. UX w Sprincie 3
-
-Makiety zmieniły się razem z kodem karty budynku i listy.
-
-| Zmiana | Odwołanie |
+| Operacja | Co robi |
 | --- | --- |
-| mała karta budynku nad mapą i pełny ekran bez mapy | #157, #236 |
-| lista budynków bez przycisku przy pozycji i V3 z „Pokaż wejście na mapie” | #234 |
-| mapa V1 w granicach kampusu z zapasem 500 m | #146 |
+| `GET /buildings` | lista budynków z konturami |
+| `GET /buildings/{symbol}` | karta budynku z wejściami; przy każdym wejściu oznaczenie, data i źródło |
+| `GET /buildings/locate?lat=…&lon=…` | najbliższy budynek w promieniu 50 m od punktu |
+| `POST /submissions` | nowe zgłoszenie; identyfikator nadaje telefon, więc ponowne wysłanie nie tworzy duplikatu |
+| `GET /submissions`, `GET /submissions/{id}` | lista i odczyt zgłoszeń |
+| `PUT /submissions/{id}` | edycja; gdy ktoś zmienił zgłoszenie wcześniej, serwer odpowiada `409 Conflict` z aktualną wersją |
+| `PUT`, `GET /submissions/{id}/photos/{photoId}` | zapis i odczyt zdjęcia |
 
-## 7. Praca z Git
+Błędy serwer zwraca w jednym formacie (`application/problem+json`, RFC 9457), więc aplikacja rozpoznaje je bez zgadywania. Test sprawdza, że trasy i odpowiedzi serwera zgadzają się z kontraktem API.
 
-| Miara | Wartość |
+### Dane
+
+![Diagram bazy danych serwera według modułów: budynki, wejścia, piętra i sale; zgłoszenia i zdjęcia; znaczniki obejrzanych pięter; wyniki synchronizacji](../_generated/baza.svg)
+
+*Rysunek 2. Dane serwera, stan aktualny. W tym sprincie powstały tabele budynków, wejść i zgłoszeń oraz magazyn zdjęć; piętra, sale, ścieżki, znaczniki obchodu i dane weryfikacji doszły później.*
+
+- **PostGIS** przechowuje kontury i punkty w układzie WGS84 i liczy odległości. Pytanie „który budynek jest najbliżej” to jedno zapytanie do bazy.
+- **Zgłoszenie** ma numer wersji, który rośnie przy każdej edycji. To podstawa wykrywania konfliktów, gdy dwie osoby zmienią to samo zgłoszenie bez internetu.
+- **Zdjęcia** leżą poza bazą, w magazynie zgodnym z S3. Serwer usuwa z nich metadane, np. pozycję GPS i model telefonu, i przyjmuje pliki do 5 MB.
+- **Migracje Flyway** (V1–V4) tworzą schemat bazy i ładują budynki. Każda baza, także w testach i na laptopie do pokazu, ma ten sam schemat.
+
+### Decyzje
+
+| Decyzja | Dlaczego |
 | --- | --- |
-| PR scalone do `sprint/3` | 166, wszystkie scalone metodą squash |
-| Okres | 01.11–05.11.2026: 19, 38, 87 i 22 PR w kolejnych dniach |
-| PR według typu commitu | `feat` 66, `test` 54, `fix` 17, `refactor` 9, `docs` 8, `ci` 4, `build` 4, `chore` 3, `revert` 1 |
-| Autorzy PR | 3 konta: Vladyslav Yevkov 122, Myroslav Hryniuka 43, Yevhenii Lukianenko 1 |
-| Scal do `main` | w dniu raportu czeka na PR |
-| Otwarte po sprincie | brak; PR #309 z refaktorem systemu projektowego scalony po dniu raportu |
+| Import budynków migracją bazy, a nie osobnym narzędziem | ten sam plik danych trafia do każdej bazy automatycznie, bez ręcznego kroku przy wdrożeniu |
+| RustFS zamiast MinIO jako magazyn zdjęć | obrazów MinIO nie dało się już pobrać z Docker Hub ani z quay.io (sprawdzone 3.11.2026). RustFS działa z tym samym protokołem S3 i uruchamia się tak samo, więc kod serwera się nie zmienił |
+| Testy integracyjne z prawdziwą bazą w kontenerze (Testcontainers) | zapytania przestrzenne sprawdzamy na PostGIS, a nie na bazie zastępczej |
 
-Każdy PR w sprincie miał jedno zadanie i najwyżej 300 zmienionych linii według `rozmiar-pr.sh`. Większe zadania dzieliliśmy na części, np. kolejkę zgłoszeń na DAO, mapowanie i wysyłkę (#225, #229, #248).
+## 3. Aplikacja
 
-## 8. Zmiany względem planu i ryzyka
+![Arkusz wejścia do budynku A-1: dostępne, zalecane, dane z planów PWr ze stanem z 18.12.2023, szerokość drzwi 120 cm, winda ok. 30 m od wejścia](obrazy/app-wejscie.png)
 
-| Zmiana albo problem | Skutek | Odwołanie |
-| --- | --- | --- |
-| MinIO zastąpione magazynem RustFS | magazyn zdjęć działa lokalnie i w CI; różnica względem planu jest w ADR | R-12, [ADR-0009](../architektura/decyzje/0009-magazyn-zdjec.md) |
-| Testy na emulatorze dopiero po raporcie | przepływ sprawdza emulator w CI (#364); telefonu do testów GNSS nadal brak | R-3, R-10 |
-| Brak wywiadów | persony, ścieżki i napisy zostają hipotezami | R-6, R-7 |
-| Zależność od jednej osoby maleje | największe konto wnosi 122 z 166 PR, czyli 73% — poniżej progu 80% z sygnału R-2 | R-2 |
-| Raport „Sprint 3” na czas | raport oddajemy 05.11.2026, po terminie Sprintu 2 | R-1 |
+*Rysunek 3. Dane wejścia, które aplikacja pobiera z serwera; zrzut z emulatora w aktualnej wersji.*
 
-Pełny rejestr z ocenami i sygnałami jest na stronie [Ryzyka](../biznes/ryzyka.md).
+Skąd aplikacja bierze budynki: najpierw pyta serwer. Gdy serwer nie odpowiada, bierze kopię z bazy w telefonie i pokazuje datę jej pobrania. Gdy kopii jeszcze nie ma, np. przy pierwszym uruchomieniu bez internetu, korzysta z pliku dołączonego do aplikacji, więc mapa nie jest pusta.
 
-## 9. Plan Sprintu 4
+Zgłoszenie zapisuje się najpierw w telefonie (Room), a zadanie w tle (WorkManager) wysyła kolejkę od najstarszego wpisu, gdy jest sieć, i ponawia próbę po błędzie. Ta część działała w testach, ale ekrany zgłoszeń nie były jeszcze do niej podłączone.
 
-Według harmonogramu kursu Sprint 4 obejmuje logikę dziedziny.
+Powstał też ekran pomiaru pozycji. Aplikacja przez 30 s uśrednia odczyty z odbiornika GNSS, pokazuje dokładność, satelity według systemów i mapę nieba, a potem podpowiada budynek. Na koniec sprintu ekran był gotowy, ale nie prowadziło do niego żadne przejście w aplikacji.
 
-| Zadanie | Wynik | Odwołanie |
-| --- | --- | --- |
-| Pozycja | uśrednianie pozycji przez 30 s z widoczną dokładnością | NFR-1, US6.1 |
-| Ekran pomiaru | liczba satelitów dla każdego systemu GNSS i mapa nieba | US6.1, US6.5, NFR-21 |
-| Współrzędne | przeliczenie punktu na PUWG 1992 (EPSG:2180) | US13.2, NFR-43 |
-| Formularz zgłoszenia | treść zgłoszenia i zdjęcie z telefonu w trzech krokach | US4.1 |
-| Podobne zgłoszenia | lista zgłoszeń w promieniu 10 m dla Weryfikatora | US10.1 |
-| Automatyczna wysyłka | wywołanie kolejki z formularza zgłoszenia | NFR-6 |
+## 4. Jak sprawdziliśmy wynik
+
+- Testy serwera działają na prawdziwej bazie PostGIS w kontenerze.
+- Doszły **testy na emulatorze** w CI, na Androidzie 8 (API 26) i 16 (API 36). Sprawdzają wyszukanie budynku, kartę, „Którędy wejść” i przejście z listy do karty. Już pierwszy przebieg znalazł błąd: na Androidzie 8 mapa na grafice Vulkan zamykała aplikację, więc przełączyliśmy ją na OpenGL ES.
+- Testy nie obejmowały wysłania zgłoszenia, bo żaden ekran go jeszcze nie wysyłał.
+
+## 5. Podział pracy
+
+| Osoba | Czym się zajmowała |
+| --- | --- |
+| Vladyslav Yevkov | serwer: budynki, zgłoszenia z wersją, zdjęcia, zgodność z kontraktem; klient API i kopia danych w aplikacji; testy na emulatorze |
+| Myroslav Hryniuka | baza w telefonie z kolejką zgłoszeń, ekran „Którędy wejść”, formularz bariery, decyzje ADR o imporcie budynków i magazynie zdjęć, raporty Sprintu 2 i 3 |
+| Yevhenii Lukianenko | ekran pomiaru pozycji: odczyty GNSS, uśrednianie przez 30 s, satelity według systemów, mapa nieba, podpowiedź budynku; wysyłka kolejki przy starcie aplikacji |
+
+## Słownik
+
+| Pojęcie | Znaczenie |
+| --- | --- |
+| PostGIS | rozszerzenie PostgreSQL do danych geograficznych |
+| Flyway | narzędzie, które wersjonuje schemat bazy danych |
+| S3, RustFS, MinIO | protokół magazynu plików i dwa serwery, które go obsługują |
+| Room, WorkManager | biblioteki Androida: baza w telefonie i zadania w tle |
+| `409 Conflict` | odpowiedź HTTP „ktoś zmienił te dane przed tobą” |
+| GNSS | systemy nawigacji satelitarnej (GPS, Galileo, GLONASS, BeiDou) |
 
 ## Źródła
 
-1. Programy studiów WIT PWr, karta przedmiotu W04IST-SM0302G: <https://wit.pwr.edu.pl/studenci/programy-studiow/2024-2025-studia-ii-stopnia>
-2. Conventional Commits 1.0.0: <https://www.conventionalcommits.org/pl/v1.0.0/>
-
-Dostęp do źródeł: 05.11.2026.
-
-[s3-snapshot]: https://github.com/dostepny-kampus/dostepny-kampus/tree/7e861eba050d2393590aa350f92f31565bca7c9c
-[s3-buildings]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/building/BuildingsController.java#L37-L69
-[s3-import]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/building/OsmBuildings.java#L87-L129
-[s3-submissions]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/barrier/web/SubmissionsController.java#L65-L137
-[s3-version]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/barrier/persistence/JdbcSubmissions.java#L103-L124
-[s3-conflict]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/ProblemResponses.java#L66-L74
-[s3-routes]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/app/src/main/kotlin/io/github/dostepnykampus/app/AppScreens.kt#L103-L124
-[s3-photos]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/barrier/SubmissionPhotosController.java#L48-L80
-[s3-storage]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/infra/docker-compose.yml#L20-L32
-[s3-catalog]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/core/data/src/main/kotlin/io/github/dostepnykampus/core/data/buildings/BuildingCatalogRepository.kt#L145-L185
-[s3-room]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/core/database/src/main/kotlin/io/github/dostepnykampus/core/database/Migrations.kt#L12-L22
-[s3-queue]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/core/database/src/main/kotlin/io/github/dostepnykampus/core/database/PendingSubmissionDao.kt#L34-L41
-[s3-card]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/feature/map/src/main/kotlin/io/github/dostepnykampus/feature/map/BuildingCardViewModel.kt#L70-L95
-[s3-start]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/app/src/main/kotlin/io/github/dostepnykampus/app/SubmissionSyncInitializer.kt#L18-L20
-[s3-schedule]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/core/data/src/main/kotlin/io/github/dostepnykampus/core/data/submissions/SubmissionSyncScheduler.kt#L22-L29
-[s3-worker]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/core/data/src/main/kotlin/io/github/dostepnykampus/core/data/submissions/SubmissionSyncWorker.kt#L26-L43
-[s3-device]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/app/src/androidTest/kotlin/io/github/dostepnykampus/app/CampusPathDeviceTest.kt#L57-L79
-[s3-ci]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/.github/workflows/android.yml#L96-L107
-[s3-stub]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/app/src/main/kotlin/io/github/dostepnykampus/app/AppScreens.kt#L169-L178
-[s3-query]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/backend/src/main/java/io/github/dostepnykampus/building/BuildingQuery.java#L33-L119
-[s3-navigation]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/app/src/main/kotlin/io/github/dostepnykampus/app/navigation/AppNavigator.kt#L196-L221
-[s3-manifest]: https://github.com/dostepny-kampus/dostepny-kampus/blob/7e861eba050d2393590aa350f92f31565bca7c9c/android/app/src/main/AndroidManifest.xml#L25-L35
+1. Kod na koniec sprintu: <https://github.com/dostepny-kampus/dostepny-kampus/tree/sprint-3>
+2. Kontrakt API: <https://github.com/dostepny-kampus/dostepny-kampus/blob/sprint-3/api/openapi.yaml>
+3. Decyzje ADR-0008 (import budynków) i ADR-0009 (magazyn zdjęć): <https://github.com/dostepny-kampus/dostepny-kampus/tree/sprint-3/docs/docs/architektura/decyzje>
+4. RFC 9457, Problem Details for HTTP APIs: <https://www.rfc-editor.org/rfc/rfc9457>
