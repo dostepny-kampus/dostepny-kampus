@@ -16,6 +16,7 @@ import io.github.dostepnykampus.feature.review.check.ReviewCheckActions
 import io.github.dostepnykampus.feature.review.check.ReviewCheckScreen
 import io.github.dostepnykampus.feature.review.navigation.ReviewCheckRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCoverRoute
+import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
 import io.github.dostepnykampus.feature.review.navigation.ReviewQueueRoute
 import io.github.dostepnykampus.feature.review.photo.CoverScreen
 import io.github.dostepnykampus.feature.review.queue.ReviewQueueScreen
@@ -25,17 +26,26 @@ import kotlin.coroutines.CoroutineContext
 
 /** L2 → R1: „Zgłoszenia do sprawdzenia”. Wymagania: US10.4 */
 fun AppNavigator.reviewQueue() {
-    leaving { add(ReviewQueueRoute) }
+    leaving { add(ReviewQueueRoute()) }
 }
 
 /** R1 → R2 zgłoszenia [submissionId]; poza R1 nic nie robi. Wymagania: US10.7 */
 fun AppNavigator.openReviewCheck(submissionId: String) {
-    if (current == ReviewQueueRoute) leaving { add(ReviewCheckRoute(submissionId)) }
+    if (current is ReviewQueueRoute) leaving { add(ReviewCheckRoute(submissionId)) }
 }
 
-/** Powrót z R2 do R1 po zapisanej decyzji; R2 znika z historii, a R1 czyta kolejkę od nowa. Wymagania: US10, NFR-54 */
-fun AppNavigator.reviewDecided() {
-    backToFresh()
+/**
+ * Powrót z R2 do R1 po zapisanej decyzji [decision]; R2 znika z historii, a R1 czyta kolejkę od nowa i pokazuje
+ * komunikat o tej decyzji. Poza R2 nic nie robi.
+ *
+ * Wymagania: US10, NFR-54, UC14, NFR-18
+ */
+fun AppNavigator.reviewDecided(decision: ReviewDecision) {
+    if (current !is ReviewCheckRoute) return
+    leaving {
+        removeAt(lastIndex)
+        if (lastOrNull() is ReviewQueueRoute) set(lastIndex, ReviewQueueRoute(decided = decision))
+    }
 }
 
 /** R2 → zasłanianie zdjęcia [photoId] spod adresu [photoUrl]; poza R2 nic nie robi. Wymagania: BR-15, NFR-25 */
@@ -65,7 +75,7 @@ internal fun AppNavigator.Review(route: NavKey) {
             val actions =
                 ReviewCheckActions(
                     onBack = { back() },
-                    onDecided = { reviewDecided() },
+                    onDecided = { reviewDecided(it) },
                     onCover = { photoId, photoUrl ->
                         openCover(submissionId = route.submissionId, photoId = photoId, photoUrl = photoUrl)
                     },
@@ -92,8 +102,8 @@ internal fun AppNavigator.Review(route: NavKey) {
             )
         }
 
-        else -> {
-            ReviewQueueScreen(onBack = { back() }, onOpen = { openReviewCheck(it) })
+        is ReviewQueueRoute -> {
+            ReviewQueueScreen(onBack = { back() }, onOpen = { openReviewCheck(it) }, decided = route.decided)
         }
     }
 }

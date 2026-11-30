@@ -174,7 +174,7 @@ internal fun AppNavigator.AppScreen(route: NavKey) {
         is BuildingRoute -> HiltBuildingCard(route.symbol)
         is ReportRoute -> QuickReport(route)
         ProgressRoute, ExportRoute, InvitationRoute, is MarkersRoute, is CollectorMarkersRoute -> Inspection(route)
-        ReviewQueueRoute, is ReviewCheckRoute, is ReviewCoverRoute -> Review(route)
+        is ReviewQueueRoute, is ReviewCheckRoute, is ReviewCoverRoute -> Review(route)
         is HelpRoute -> HelpScreen(route.isFirstLaunch, onOpenMap = { backToMap() }, onLeave = { back() })
         is SignInRoute, AccountRoute -> Account(route)
         is MapRoute -> HiltMapScreen(focus = route.focus)

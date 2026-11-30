@@ -8,11 +8,14 @@ package io.github.dostepnykampus.feature.review.queue
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
+import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -78,6 +81,28 @@ class ReviewQueueScreenTest {
         compose.onNodeWithText("Wybierz inne.").assertIsDisplayed()
     }
 
+    /**
+     * Wiersz: R1 po przyjęciu albo odrzuceniu zgłoszenia na R2, nad listą komunikat z fokusem, więc TalkBack czyta go
+     * od razu.
+     *
+     * Wymagania: UC14, NFR-18
+     */
+    @Test
+    fun focusesDecisionMessage() {
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList()), decided = ReviewDecision.ACCEPTED)
+        compose.onNode(hasText("Zgłoszenie przyjęte.") and isFocused()).assertIsDisplayed()
+        val message = compose.onNodeWithText("Zgłoszenie przyjęte.").getUnclippedBoundsInRoot()
+        val heading = compose.onNodeWithText("Do sprawdzenia").getUnclippedBoundsInRoot()
+        assertTrue("komunikat nad listą", message.bottom <= heading.top)
+    }
+
+    /** Wiersz: R1 po odrzuceniu na R2. Wymagania: UC14 */
+    @Test
+    fun showsRejection() {
+        show(ReviewQueueUiState.Ready(waiting = emptyList(), mine = emptyList()), decided = ReviewDecision.REJECTED)
+        compose.onNodeWithText("Zgłoszenie odrzucone.").assertIsDisplayed()
+    }
+
     @Test
     fun showsLoading() {
         show(ReviewQueueUiState.Loading)
@@ -99,7 +124,7 @@ class ReviewQueueScreenTest {
         assertEquals("powrót bez uprawnień", 1, backs)
     }
 
-    private fun show(state: ReviewQueueUiState, onBack: () -> Unit = {}) {
+    private fun show(state: ReviewQueueUiState, onBack: () -> Unit = {}, decided: ReviewDecision? = null) {
         compose.setContent {
             DostepnyKampusTheme {
                 ReviewQueueContent(
@@ -108,6 +133,7 @@ class ReviewQueueScreenTest {
                     onOpen = { opened += it },
                     onClaim = { claimed += it },
                     onRetry = { retries++ },
+                    decided = decided,
                 )
             }
         }

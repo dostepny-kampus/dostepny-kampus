@@ -12,6 +12,7 @@ import io.github.dostepnykampus.core.model.StaffRole
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCheckRoute
 import io.github.dostepnykampus.feature.review.navigation.ReviewCoverRoute
+import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
 import io.github.dostepnykampus.feature.review.navigation.ReviewQueueRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -32,7 +33,7 @@ class ReviewTransitionsTest {
     @Test
     fun queueOpensAndGoesBack() {
         navigator().reviewQueue()
-        assertEquals(listOf(MapRoute(), AccountRoute, ReviewQueueRoute), stack, "stos po wejściu do R1")
+        assertEquals(listOf(MapRoute(), AccountRoute, ReviewQueueRoute()), stack, "stos po wejściu do R1")
         navigator().back()
         assertEquals(listOf(MapRoute(), AccountRoute), stack, "stos po „Wstecz”")
     }
@@ -47,19 +48,36 @@ class ReviewTransitionsTest {
         navigator.openReviewCheck("b")
         assertEquals(ReviewCheckRoute(ID), stack.last(), "R2 nie otwiera drugiego R2")
         navigator.back()
-        assertEquals(ReviewQueueRoute, stack.last(), "powrót do R1")
+        assertEquals(ReviewQueueRoute(), stack.last(), "powrót do R1")
     }
 
-    /** Wiersz: R1 ze świeżą kolejką po zapisanej decyzji; bez R2 w historii. Wymagania: US10, NFR-54 */
+    /**
+     * Wiersz: R1 ze świeżą kolejką i komunikatem o werdykcie po zapisie na R2; bez R2 w historii.
+     *
+     * Wymagania: US10, NFR-54, UC14
+     */
     @Test
     fun decisionRestartsQueue() {
         val navigator = navigator()
         navigator.reviewQueue()
         val queue = navigator.contentKey(stack.lastIndex)
         navigator.openReviewCheck(ID)
-        navigator.reviewDecided()
-        assertEquals(listOf(MapRoute(), AccountRoute, ReviewQueueRoute), stack, "stos po decyzji")
+        navigator.reviewDecided(ReviewDecision.REJECTED)
+        val decided = ReviewQueueRoute(decided = ReviewDecision.REJECTED)
+        assertEquals(listOf(MapRoute(), AccountRoute, decided), stack, "stos po decyzji")
         assertNotEquals(queue, navigator.contentKey(stack.lastIndex), "R1 w świeżym stanie")
+    }
+
+    /** Wiersz: komunikat o werdykcie znika przy następnym otwarciu R1 z L2. Wymagania: UC14 */
+    @Test
+    fun reopenedQueueHasNoDecision() {
+        val navigator = navigator()
+        navigator.reviewQueue()
+        navigator.openReviewCheck(ID)
+        navigator.reviewDecided(ReviewDecision.ACCEPTED)
+        navigator.back()
+        navigator.reviewQueue()
+        assertEquals(ReviewQueueRoute(), stack.last(), "R1 bez komunikatu")
     }
 
     /** Wiersze: R2 „Zasłoń twarz lub tablicę” → zasłanianie, „Wstecz” i „Zapisz zdjęcie” → R2. Wymagania: BR-15 */
