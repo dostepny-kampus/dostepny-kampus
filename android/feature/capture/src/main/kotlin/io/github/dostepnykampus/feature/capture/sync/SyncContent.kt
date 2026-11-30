@@ -19,17 +19,15 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.data.submission.sync.SyncProgress
 import io.github.dostepnykampus.core.data.submission.sync.SyncStatus
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
-import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.time.campusMoment
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoWarning
@@ -123,9 +121,7 @@ private fun PhaseMessage(phase: SyncPhase, status: SyncStatus) {
             SyncPhase.ServerDown -> stringResource(R.string.synchronizacja_serwer)
             SyncPhase.LoginExpired -> stringResource(R.string.synchronizacja_logowanie)
         } ?: return
-    InfoPanel(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
-    }
+    StaffResultMessage(title = text)
 }
 
 @Composable

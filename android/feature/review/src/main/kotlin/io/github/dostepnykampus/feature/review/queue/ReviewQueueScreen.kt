@@ -21,7 +21,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
-import io.github.dostepnykampus.core.designsystem.card.InfoPanel
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
@@ -94,10 +94,11 @@ private fun Queue(state: ReviewQueueUiState.Ready, onOpen: (String) -> Unit, onC
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         if (state.isTaken) {
             item {
-                InfoPanel {
-                    Text(stringResource(R.string.kolejka_zajete), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.kolejka_zajete_wybierz), style = MaterialTheme.typography.bodyLarge)
-                }
+                StaffResultMessage(
+                    title = stringResource(R.string.kolejka_zajete),
+                    message = stringResource(R.string.kolejka_zajete_wybierz),
+                    isAnnounced = false,
+                )
             }
         }
         section(R.string.kolejka_wziete, state.mine) { mine -> QueueCard(mine, isMine = true) { onOpen(mine.id) } }

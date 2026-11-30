@@ -5,13 +5,11 @@
  */
 package io.github.dostepnykampus.feature.review.check
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
@@ -99,7 +97,11 @@ internal fun Decision(
     val outdated = stringResource(R.string.sprawdzenie_nieaktualne)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (notice == CheckNotice.OFFLINE) {
-            Notice(title = R.string.sprawdzenie_bez_sieci, body = R.string.sprawdzenie_bez_sieci_ponownie)
+            StaffResultMessage(
+                title = stringResource(R.string.sprawdzenie_bez_sieci),
+                message = stringResource(R.string.sprawdzenie_bez_sieci_ponownie),
+                isAnnounced = false,
+            )
         }
         if (notice == CheckNotice.TYPE_MISSING) ProblemText(text = stringResource(R.string.sprawdzenie_ustal_typ))
         PrimaryAction(onClick = actions.onAccept, modifier = Modifier.fillMaxWidth()) {
@@ -174,22 +176,3 @@ private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose:
     }
 }
 
-/**
- * Komunikat w ramce: zdanie pogrubione, zdanie pod nim i opcjonalny wiersz szczegółów.
- *
- * @param title pierwsze zdanie
- * @param body drugie zdanie
- * @param detail wiersz pod zdaniami; `null` bez wiersza
- */
-@Composable
-internal fun Notice(
-    @StringRes title: Int,
-    @StringRes body: Int,
-    detail: String? = null,
-) {
-    GroupFrame {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(body), style = MaterialTheme.typography.bodyLarge)
-        if (detail != null) Text(detail, style = MaterialTheme.typography.bodyLarge)
-    }
-}

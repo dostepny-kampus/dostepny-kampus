@@ -16,13 +16,23 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 
 /**
  * Wynik czynności pracownika w panelu informacyjnym ([InfoPanel]): tytuł [title] i opcjonalne objaśnienie
- * [message]. Panel jest regionem na żywo, więc zmiana treści jest ogłaszana.
+ * [message]. Przy [isAnnounced] panel jest regionem na żywo, więc zmiana treści jest ogłaszana.
+ *
+ * @param title pierwsze zdanie wyniku
+ * @param message drugie zdanie; `null` bez objaśnienia
+ * @param isAnnounced czy zmiana treści ma być ogłaszana czytnikiem ekranu
  *
  * Wymagania: US12.1, US13.1, NFR-18
  */
 @Composable
-public fun StaffResultMessage(title: String, modifier: Modifier = Modifier, message: String? = null) {
-    InfoPanel(modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+public fun StaffResultMessage(
+    title: String,
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    isAnnounced: Boolean = true,
+) {
+    val announcement = if (isAnnounced) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
+    InfoPanel(modifier = modifier.then(announcement)) {
         Text(text = title, fontWeight = Typografia.wyroznienieWaga, style = MaterialTheme.typography.titleLarge)
         if (message != null) Text(text = message, style = MaterialTheme.typography.bodyLarge)
     }
