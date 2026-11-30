@@ -6,13 +6,13 @@
 package io.github.dostepnykampus.inspection.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.dostepnykampus.shared.error.InvalidInput;
+import com.fasterxml.jackson.annotation.JsonRawValue;
+import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations.Result;
 import java.net.URI;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
-import tools.jackson.databind.JsonNode;
 
 /**
  * Wynik jednej operacji z paczki, schematy AppliedResult i RejectedResult w OpenAPI.
@@ -25,7 +25,8 @@ import tools.jackson.databind.JsonNode;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 record SyncResultResponse(
-    UUID clientOperationId, String outcome, @Nullable JsonNode submission, @Nullable Reason problem
+    UUID clientOperationId, String outcome, @JsonRawValue @Nullable String submission,
+    @Nullable Reason problem
 ) {
 
     /**
@@ -54,15 +55,21 @@ record SyncResultResponse(
         );
     }
 
-    static SyncResultResponse invalid(final UUID id, final InvalidInput error) {
-        final HttpStatus status = HttpStatus.BAD_REQUEST;
-        return new SyncResultResponse(
-            id, "REJECTED", null,
-            new Reason(
-                status.getReasonPhrase(), status.value(),
-                Objects.requireNonNull(error.getMessage()), error.type().orElse(null)
-            )
-        );
+    static SyncResultResponse submission(final UUID id, final Result result) {
+        final HttpStatus status = HttpStatus.valueOf(result.status());
+        return switch (status) {
+            case OK -> new SyncResultResponse(id, "APPLIED", result.submission(), null);
+            case CONFLICT -> new SyncResultResponse(
+                id, "CONFLICT", result.submission(), null
+            );
+            default -> new SyncResultResponse(
+                id, "REJECTED", null,
+                new Reason(
+                    status.getReasonPhrase(), result.status(),
+                    Objects.requireNonNullElse(result.detail(), ""), result.type()
+                )
+            );
+        };
     }
 
     /**

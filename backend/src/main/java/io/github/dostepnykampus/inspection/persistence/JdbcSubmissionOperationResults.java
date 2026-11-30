@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Rejestr wyników operacji zgłoszeń w PostgreSQL.
@@ -18,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 0.1.0
  */
 @Component
-public class JdbcSubmissionOperationResults implements SubmissionOperationResults {
+public final class JdbcSubmissionOperationResults implements SubmissionOperationResults {
 
     /** Dostęp do rejestru. */
     private final JdbcClient jdbc;
@@ -27,17 +26,7 @@ public class JdbcSubmissionOperationResults implements SubmissionOperationResult
         this.jdbc = jdbc;
     }
 
-    /**
-     * Rezerwuje identyfikator i zapisuje pierwszy wynik razem ze skutkami operacji.
-     * Ponowienie odczytuje zatwierdzony wynik dla tego samego konta.
-     *
-     * @param author Identyfikator konta
-     * @param id Identyfikator operacji
-     * @param write Operacja zapisu zwracająca wynik w JSON
-     * @return Pierwszy wynik w JSON
-     */
     @Override
-    @Transactional
     public String first(final String author, final UUID id, final Supplier<String> write) {
         final int inserted = this.jdbc.sql(
             """
@@ -60,8 +49,7 @@ public class JdbcSubmissionOperationResults implements SubmissionOperationResult
                 UPDATE sync_submission_operations SET result = CAST(:result AS JSONB)
                 WHERE author = :author AND operation_id = :id
                 """
-            ).param("author", author).param("id", id)
-                .param("result", result).update();
+            ).param("author", author).param("id", id).param("result", result).update();
         }
         return result;
     }

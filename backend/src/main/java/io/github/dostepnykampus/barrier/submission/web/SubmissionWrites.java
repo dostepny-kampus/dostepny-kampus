@@ -18,13 +18,14 @@ import io.github.dostepnykampus.shared.error.ForbiddenChange;
 import io.github.dostepnykampus.shared.error.InvalidInput;
 import io.github.dostepnykampus.shared.error.MissingResource;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -60,23 +61,22 @@ final class SubmissionWrites implements SyncedSubmissionWrites {
     }
 
     @Override
-    public JsonNode create(final JsonNode body, final Actor actor) {
-        return this.mapper.valueToTree(
-            new SubmissionResponse(
-                this.create(this.read(body, NewSubmissionRequest.class), actor.name(), actor.role())
-                    .submission()
-            )
-        );
-    }
-
-    @Override
-    public JsonNode update(final UUID id, final JsonNode body, final Actor actor) {
-        if (!actor.role().test("COLLECTOR")) {
-            throw new ForbiddenChange("Edycja zgłoszenia wymaga roli Zbierającego");
+    public String write(final @Nullable UUID id, final String body, final Actor actor) {
+        final SubmissionResponse response;
+        if (id == null) {
+            final NewSubmissionRequest request = this.read(body, NewSubmissionRequest.class);
+            response = new SubmissionResponse(
+                this.create(request, actor.name(), actor.role()).submission()
+            );
+        } else {
+            if (!actor.role().test("COLLECTOR")) {
+                throw new ForbiddenChange("Edycja zgłoszenia wymaga roli Zbierającego");
+            }
+            response = this.update(
+                id, this.read(body, SubmissionUpdateRequest.class), actor.name()
+            );
         }
-        return this.mapper.valueToTree(
-            this.update(id, this.read(body, SubmissionUpdateRequest.class), actor.name())
-        );
+        return this.mapper.writeValueAsString(response);
     }
 
     CreateResult create(
@@ -115,9 +115,10 @@ final class SubmissionWrites implements SyncedSubmissionWrites {
         };
     }
 
-    private <T> T read(final JsonNode body, final Class<T> type) {
+    private <T> T read(final String body, final Class<T> type) {
         try {
-            return this.mapper.treeToValue(body, type);
+            return Optional.ofNullable(this.mapper.readValue(body, type))
+                .orElseThrow(() -> new InvalidInput("Operacja wymaga treści zgłoszenia"));
         } catch (final JacksonException error) {
             throw new InvalidInput("Pole operacji ma niepoprawną wartość", error);
         }

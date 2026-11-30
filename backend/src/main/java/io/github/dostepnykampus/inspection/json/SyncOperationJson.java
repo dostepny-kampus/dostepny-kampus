@@ -41,16 +41,16 @@ public record SyncOperationJson(
     }
 
     /**
-     * Odczytuje identyfikator zgłoszenia do edycji.
+     * Zwraca treść operacji zgłoszenia w JSON lub pusty obiekt przy braku treści.
      *
-     * @return Identyfikator z pola submissionId
+     * @return Treść operacji w JSON
      */
-    public UUID edited() {
-        try {
-            return UUID.fromString(Objects.requireNonNullElse(this.submissionId, ""));
-        } catch (final IllegalArgumentException error) {
-            throw new InvalidInput("Niepoprawny identyfikator w polu submissionId", error);
-        }
+    public String submissionBody() {
+        return switch (this.type) {
+            case "CREATE_SUBMISSION" -> Objects.toString(this.newSubmission, "{}");
+            case "UPDATE_SUBMISSION" -> Objects.toString(this.submissionUpdate, "{}");
+            case null, default -> "{}";
+        };
     }
 
     /**

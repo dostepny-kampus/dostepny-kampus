@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 public interface SubmissionOperationResults {
 
     /**
-     * Zwraca zapisany wynik lub wykonuje operację i zapisuje wynik w tej samej transakcji.
+     * Zwraca zapisany wynik lub wykonuje operację i zapisuje wynik w transakcji wywołującego.
      *
      * @param author Identyfikator konta
      * @param id Identyfikator operacji

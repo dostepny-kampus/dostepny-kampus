@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.inspection.web;
 
 import io.github.dostepnykampus.inspection.application.MarkerService;
+import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations;
+import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations.Operation;
 import io.github.dostepnykampus.inspection.json.ReadOperation;
 import io.github.dostepnykampus.inspection.json.SyncOperationJson;
 import io.github.dostepnykampus.inspection.json.SyncOperationReader;
@@ -95,7 +97,7 @@ public final class SyncPushController {
                         broken.id(), HttpStatus.BAD_REQUEST, broken.detail()
                     );
                     case ReadOperation.Valid valid when valid.operation().writesSubmission() ->
-                        this.submissions.apply(valid.operation(), author, request::isUserInRole);
+                        this.submission(valid.operation(), author, request);
                     case ReadOperation.Valid valid -> SyncPushController.allowed(
                         valid.operation(), collector
                     ).orElseGet(
@@ -104,6 +106,18 @@ public final class SyncPushController {
                     case null -> throw new IllegalStateException("Brak odczytanej operacji");
                 }
             ).toList()
+        );
+    }
+
+    private SyncResultResponse submission(
+        final SyncOperationJson operation, final String author, final HttpServletRequest request
+    ) {
+        final Operation write = new Operation(
+            operation.operation(), "CREATE_SUBMISSION".equals(operation.type()),
+            operation.submissionId(), operation.submissionBody()
+        );
+        return SyncResultResponse.submission(
+            write.id(), this.submissions.apply(write, author, request::isUserInRole)
         );
     }
 

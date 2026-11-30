@@ -7,7 +7,7 @@ package io.github.dostepnykampus.barrier.api;
 
 import java.util.UUID;
 import java.util.function.Predicate;
-import tools.jackson.databind.JsonNode;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Zapis treści zgłoszenia według schematów NewSubmission i SubmissionUpdate.
@@ -17,23 +17,14 @@ import tools.jackson.databind.JsonNode;
 public interface SyncedSubmissionWrites {
 
     /**
-     * Przyjmuje nowe zgłoszenie.
+     * Zapisuje nowe zgłoszenie lub edycję aktualnej wersji.
      *
-     * @param body Treść nowego zgłoszenia
+     * @param id Identyfikator edytowanego zgłoszenia albo null przy utworzeniu
+     * @param body Treść operacji w JSON
      * @param actor Konto i role z uwierzytelnionego żądania
-     * @return Zapisane zgłoszenie według schematu Submission
+     * @return Zapisane zgłoszenie w JSON według schematu Submission
      */
-    JsonNode create(JsonNode body, Actor actor);
-
-    /**
-     * Zapisuje edycję aktualnej wersji.
-     *
-     * @param id Identyfikator zgłoszenia
-     * @param body Treść edycji z wersją bazową
-     * @param actor Konto i role z uwierzytelnionego żądania
-     * @return Zapisane zgłoszenie według schematu Submission
-     */
-    JsonNode update(UUID id, JsonNode body, Actor actor);
+    String write(@Nullable UUID id, String body, Actor actor);
 
     /**
      * Tożsamość i role składającego operację.
