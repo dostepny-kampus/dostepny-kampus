@@ -286,12 +286,19 @@ private fun ViewButton(isList: Boolean, hasIcon: Boolean, onListChange: (Boolean
 }
 
 @Composable
-private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () -> Unit) {
+private fun rememberTapSource(onTap: () -> Unit): MutableInteractionSource {
     val interactions = remember { MutableInteractionSource() }
     val tap by rememberUpdatedState(onTap)
     LaunchedEffect(interactions) {
         interactions.interactions.collect { if (it is PressInteraction.Release) tap() }
     }
+    return interactions
+}
+
+@Composable
+private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () -> Unit) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val interactions = rememberTapSource(onTap)
     val scheme = MaterialTheme.colorScheme
     val colors =
         OutlinedTextFieldDefaults.colors(
@@ -334,6 +341,7 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
         textStyle = textStyle,
         keyboardOptions =
             KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Search),
+        onKeyboardAction = { keyboard?.hide() },
         lineLimits = TextFieldLineLimits.SingleLine,
         interactionSource = interactions,
         cursorBrush = SolidColor(scheme.primary),
