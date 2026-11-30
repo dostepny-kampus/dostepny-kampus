@@ -10,11 +10,7 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
-import android.view.ViewGroup
-import androidx.activity.compose.setContent
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -22,24 +18,19 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import io.github.dostepnykampus.app.navigation.AppScreen
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.core.testing.inCatalog
-import io.github.dostepnykampus.feature.map.CampusMapScreen
 import io.github.dostepnykampus.feature.map.CampusMapUiState
 import io.github.dostepnykampus.feature.map.campus.OUTLINE_NUMBER
 import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.withBarriers
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
-import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -49,7 +40,6 @@ import org.junit.runner.RunWith
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE
-import org.maplibre.android.maps.MapView
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -91,13 +81,13 @@ class CameraFlightDeviceTest {
         val target = data.areas.first { it.name == TARGET_AREA }.bounds
         val outline = requireNotNull(data.outlinesBySymbol[TARGET_BUILDING]) { "Brak konturu $TARGET_BUILDING" }
         dismissHelpIfShown()
-        val map = awaitReadyMap()
+        val map = composeRule.awaitReadyMap()
         val tracker = MoveTracker()
         composeRule.runOnUiThread { tracker.attach(map) }
         try {
             composeRule.onNode(hasSetTextAction()).performTextInput(TARGET_BUILDING)
             val result = inCatalog(TARGET_BUILDING)
-            composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(result) }
+            composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { composeRule.nodeExists(result) }
             composeRule.onNode(result).performClick()
             composeRule.waitUntil(FLIGHT_TIMEOUT_MS) { tracker.starts.get() > 0 && !tracker.isMoving.get() }
             composeRule.waitUntil(FLIGHT_TIMEOUT_MS) { isSettled(map, tracker) }
@@ -125,15 +115,15 @@ class CameraFlightDeviceTest {
         val target = LatLng(latitude = point.latitude, longitude = point.longitude)
         val outline = data.outlines.indexOfFirst { symbol in it }
         val focus = MapFocus.Building(symbol, command = 1L)
-        showMap(CampusMapUiState(catalog = verifiedCatalog, mapData = data), focus)
-        val map = awaitReadyMap()
+        composeRule.showMap(CampusMapUiState(catalog = verifiedCatalog, mapData = data), focus)
+        val map = composeRule.awaitReadyMap()
         val notice = hasText("Nie mamy planu pięter tego budynku.")
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(notice) }
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { composeRule.nodeExists(notice) }
         composeRule.onNode(hasContentDescription("Pomniejsz")).performClick()
-        composeRule.waitUntil(READY_TIMEOUT_MS) { !nodeExists(notice) }
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { !composeRule.nodeExists(notice) }
         composeRule.onNode(hasContentDescription("Powiększ")).performClick()
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(notice) }
-        composeRule.waitUntil(READY_TIMEOUT_MS) {
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { composeRule.nodeExists(notice) }
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) {
             composeRule.runOnUiThread {
                 val pixel = map.projection.toScreenLocation(target)
                 map.cameraPosition.zoom >= FLOOR_PLAN_ZOOM &&
@@ -161,14 +151,14 @@ class CameraFlightDeviceTest {
             )
         val barriers = listOf(barrier)
         val data = campusMapData(entries).withBarriers(barriers)
-        showMap(
+        composeRule.showMap(
             CampusMapUiState(catalog = entries, mapData = data, barriers = barriers),
             MapFocus.Entrance(id = entrance.id, buildingSymbol = entrance.buildingSymbol),
         )
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(hasText("Bariery przy tym wejściu")) }
-        val map = awaitReadyMap()
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { composeRule.nodeExists(hasText("Bariery przy tym wejściu")) }
+        val map = composeRule.awaitReadyMap()
         val location = LatLng(latitude = entrance.location.latitude, longitude = entrance.location.longitude)
-        composeRule.waitUntil(READY_TIMEOUT_MS) {
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) {
             composeRule.runOnUiThread {
                 val density = composeRule.activity.resources.displayMetrics.density
                 val anchor = map.projection.toScreenLocation(location)
@@ -179,16 +169,16 @@ class CameraFlightDeviceTest {
             }
         }
         tapMap(map, location, dx = BARRIER_PIN_GAP_DP)
-        composeRule.waitUntil(READY_TIMEOUT_MS) {
-            nodeExists(hasContentDescription("Zaznaczona bariera:", substring = true))
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) {
+            composeRule.nodeExists(hasContentDescription("Zaznaczona bariera:", substring = true))
         }
-        composeRule.waitUntil(READY_TIMEOUT_MS) { hasRenderedPin(map, barrierId = barrier.id) }
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { hasRenderedPin(map, barrierId = barrier.id) }
         recordMap(map, "v1-barrier-selected")
 
         SystemClock.sleep(ViewConfiguration.getDoubleTapTimeout().toLong() + 1)
         tapMap(map, location)
-        composeRule.waitUntil(READY_TIMEOUT_MS) {
-            nodeExists(hasContentDescription("Zaznaczone wejście:", substring = true)) &&
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) {
+            composeRule.nodeExists(hasContentDescription("Zaznaczone wejście:", substring = true)) &&
                 hasRenderedPin(map, barrierId = null)
         }
         recordMap(map, "v1-entrance-after-barrier")
@@ -196,8 +186,7 @@ class CameraFlightDeviceTest {
 
     private fun tapMap(map: MapLibreMap, location: LatLng, dx: Float = 0f) {
         composeRule.runOnUiThread {
-            val root = composeRule.activity.findViewById<View>(android.R.id.content)
-            val view = requireNotNull(findAttachedMapView(root))
+            val view = requireNotNull(composeRule.attachedMapView())
             val anchor = map.projection.toScreenLocation(location)
             val x = anchor.x + dx * view.resources.displayMetrics.density
             val time = SystemClock.uptimeMillis()
@@ -215,8 +204,7 @@ class CameraFlightDeviceTest {
 
     private fun hasRenderedPin(map: MapLibreMap, barrierId: String?): Boolean =
         composeRule.runOnUiThread {
-            val root = composeRule.activity.findViewById<View>(android.R.id.content)
-            val view = requireNotNull(findAttachedMapView(root))
+            val view = requireNotNull(composeRule.attachedMapView())
             val frame = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
             map.queryRenderedFeatures(frame, "wejscie_pinezka").any { it.getStringProperty("id") == barrierId }
         }
@@ -224,31 +212,8 @@ class CameraFlightDeviceTest {
     private fun recordMap(map: MapLibreMap, label: String) {
         val frame = AtomicReference<Bitmap>()
         composeRule.runOnUiThread { map.snapshot(frame::set) }
-        composeRule.waitUntil(READY_TIMEOUT_MS) { frame.get() != null }
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { frame.get() != null }
         DeviceEvidence.record(label, requireNotNull(frame.get()))
-    }
-
-    private fun showMap(state: CampusMapUiState, focus: MapFocus) {
-        composeRule.activityRule.scenario.onActivity { activity ->
-            val roles = EntryPointAccessors.fromActivity<MainActivityEntryPoint>(activity).roles()
-            activity.setContent {
-                DostepnyKampusTheme {
-                    AppShell(firstLaunch = false, roles = roles, onFirstHelpLeft = {}) { route ->
-                        if (route is MapRoute) {
-                            CampusMapScreen(
-                                state = state,
-                                onListChange = {},
-                                onSearch = {},
-                                onBuildingClick = {},
-                                focus = focus,
-                            )
-                        } else {
-                            AppScreen(route)
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private fun isSettled(map: MapLibreMap, tracker: MoveTracker): Boolean {
@@ -262,35 +227,10 @@ class CameraFlightDeviceTest {
     private fun dismissHelpIfShown() {
         val skip = hasText(SKIP_HELP_TEXT)
         val area = hasContentDescription(MAIN_AREA_BUTTON_DESCRIPTION)
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(skip) || nodeExists(area) }
-        if (nodeExists(skip)) composeRule.onNode(skip).performClick()
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(area) }
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { composeRule.nodeExists(skip) || composeRule.nodeExists(area) }
+        if (composeRule.nodeExists(skip)) composeRule.onNode(skip).performClick()
+        composeRule.waitUntil(MAP_READY_TIMEOUT_MS) { composeRule.nodeExists(area) }
     }
-
-    private fun awaitReadyMap(): MapLibreMap {
-        val mapRef = AtomicReference<MapLibreMap?>(null)
-        composeRule.waitUntil(READY_TIMEOUT_MS) {
-            composeRule.runOnUiThread {
-                val root = composeRule.activity.findViewById<View>(android.R.id.content)
-                findAttachedMapView(root)?.getMapAsync(mapRef::set)
-            }
-            mapRef.get()?.let { map -> composeRule.runOnUiThread { map.style?.isFullyLoaded == true } } == true
-        }
-        composeRule.waitForIdle()
-        return requireNotNull(mapRef.get())
-    }
-
-    private fun findAttachedMapView(root: View): MapView? {
-        val group = root as? ViewGroup
-        return when {
-            root is MapView && root.isAttachedToWindow && root.width > 0 && root.height > 0 -> root
-            group == null -> null
-            else -> (0 until group.childCount).firstNotNullOfOrNull { findAttachedMapView(group.getChildAt(it)) }
-        }
-    }
-
-    private fun nodeExists(matcher: SemanticsMatcher): Boolean =
-        composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
 
     private fun LatLng.isInside(bounds: CampusBounds): Boolean =
         longitude in bounds.west..bounds.east && latitude in bounds.south..bounds.north
@@ -325,7 +265,6 @@ class CameraFlightDeviceTest {
         const val PIN_BODY_DP = 24f
         const val SKIP_HELP_TEXT = "Pomiń instrukcję"
         const val MAIN_AREA_BUTTON_DESCRIPTION = "Teren: Kampus główny. Zmień teren"
-        const val READY_TIMEOUT_MS = 30_000L
         const val FLIGHT_TIMEOUT_MS = 10_000L
         const val SETTLE_PAUSE_MS = 500L
     }

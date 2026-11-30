@@ -9,9 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.view.View
-import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -104,9 +102,11 @@ class CampusAreaEdgeDeviceTest {
     private fun dismissHelpIfShown() {
         val skipMatcher = hasText(SKIP_HELP_TEXT)
         val areaMatcher = hasContentDescription(MAIN_AREA_BUTTON_DESCRIPTION)
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(skipMatcher) || nodeExists(areaMatcher) }
-        if (nodeExists(skipMatcher)) composeRule.onNode(skipMatcher).performClick()
-        composeRule.waitUntil(READY_TIMEOUT_MS) { nodeExists(areaMatcher) }
+        composeRule.waitUntil(READY_TIMEOUT_MS) {
+            composeRule.nodeExists(skipMatcher) || composeRule.nodeExists(areaMatcher)
+        }
+        if (composeRule.nodeExists(skipMatcher)) composeRule.onNode(skipMatcher).performClick()
+        composeRule.waitUntil(READY_TIMEOUT_MS) { composeRule.nodeExists(areaMatcher) }
     }
 
     private fun awaitReadyMap(bounds: CampusBounds): Pair<MapView, MapLibreMap> {
@@ -195,23 +195,9 @@ class CampusAreaEdgeDeviceTest {
         latch.await(delayMillis + LATCH_MARGIN_MS, TimeUnit.MILLISECONDS)
     }
 
-    private fun nodeExists(matcher: SemanticsMatcher): Boolean =
-        composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
-
     private fun isInsideBounds(point: LatLng, bounds: CampusBounds): Boolean =
         point.longitude in bounds.west - EDGE_TOLERANCE_DEGREES..bounds.east + EDGE_TOLERANCE_DEGREES &&
             point.latitude in bounds.south - EDGE_TOLERANCE_DEGREES..bounds.north + EDGE_TOLERANCE_DEGREES
-
-    private fun findAttachedMapView(root: View): MapView? {
-        val group = root as? ViewGroup
-        return when {
-            root is MapView && hasVisibleSize(root) -> root
-            group == null -> null
-            else -> (0 until group.childCount).firstNotNullOfOrNull { findAttachedMapView(group.getChildAt(it)) }
-        }
-    }
-
-    private fun hasVisibleSize(view: View): Boolean = view.isAttachedToWindow && view.width > 0 && view.height > 0
 
     private class MotionTracker {
         val isMoving = AtomicBoolean(false)
