@@ -86,6 +86,10 @@ runs:
           android/.gradle/configuration-cache
           android/build-logic/convention/build
           ~/.gradle/caches/*/cc-keystore
+          ~/.gradle/caches/*/dependencies-accessors
+          ~/.gradle/caches/*/kotlin-dsl
+          ~/.gradle/caches/*/generated-gradle-jars
+          ~/.gradle/caches/*/transforms
         key: android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
         restore-keys: |
           android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-

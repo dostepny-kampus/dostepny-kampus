@@ -554,7 +554,8 @@ jobs:
   pamiec-konfiguracji:
     # Cache konfiguracji Gradle ginął z maszyną, więc każda część `testy` liczyła konfigurację od zera (30–60% czasu
     # Gradle przy aktualnym cache budowania). Po scaleniu zadanie liczy konfigurację obu części (--dry-run, bez
-    # wykonania zadań) i zapisuje ją w cache gałęzi razem z wynikiem build-logic i kluczem szyfrowania; PR ją
+    # wykonania zadań) i zapisuje ją w cache gałęzi z wynikiem build-logic, kluczem szyfrowania i plikami domu Gradle,
+    # które czyta konfiguracja (akcesory katalogu wersji, skompilowane skrypty, transformacje); PR ją
     # odtwarza, a Gradle sam odrzuca wpis, gdy zmieniły się wejścia konfiguracji.
     if: ${{ github.head_ref == '4632-cache-konfiguracji' || github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/sprint/')) }}
     runs-on: ubuntu-latest
@@ -586,6 +587,10 @@ jobs:
             android/.gradle/configuration-cache
             android/build-logic/convention/build
             ~/.gradle/caches/*/cc-keystore
+            ~/.gradle/caches/*/dependencies-accessors
+            ~/.gradle/caches/*/kotlin-dsl
+            ~/.gradle/caches/*/generated-gradle-jars
+            ~/.gradle/caches/*/transforms
           key: ${{ steps.gradle.outputs.klucz-konfiguracji }}
 
   czyszczenie-cache:
