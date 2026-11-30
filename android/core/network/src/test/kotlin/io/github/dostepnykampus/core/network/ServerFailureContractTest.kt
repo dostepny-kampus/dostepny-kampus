@@ -48,7 +48,11 @@ class ServerFailureContractTest {
     @Test
     fun refusesOtherClientErrors() {
         val codes = listOf(BAD_REQUEST, FORBIDDEN, NOT_FOUND, CONFLICT, TOO_LARGE, UNKNOWN_CLIENT_ERROR)
-        assertEquals(codes.map { ServerFailure.REFUSED }, codes.map(ServerFailure::fromCode), "odmowa nie ponawia się sama")
+        assertEquals(
+            codes.map { ServerFailure.REFUSED },
+            codes.map(ServerFailure::fromCode),
+            "odmowa nie ponawia się sama",
+        )
     }
 
     private fun declaredCodes(): List<Int> =
