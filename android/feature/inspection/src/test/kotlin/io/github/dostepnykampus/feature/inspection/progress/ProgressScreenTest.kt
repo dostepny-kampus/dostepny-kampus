@@ -15,6 +15,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -105,6 +106,13 @@ class ProgressScreenTest {
         show(ready(DETAILED), actions = ProgressActions(onBack = {}, onOpen = { opened.add(it) }))
         compose.onNodeWithText("Otwórz").performClick()
         assertEquals("symbol otwartego budynku", listOf("A-1"), opened)
+    }
+
+    /** „Otwórz” TalkBack czyta z symbolem budynku. Wymagania: NFR-18 */
+    @Test
+    fun namesOpenWithSymbol() {
+        show(ready(DETAILED))
+        compose.onNodeWithContentDescription("Otwórz: A-1").assertIsDisplayed()
     }
 
     /**

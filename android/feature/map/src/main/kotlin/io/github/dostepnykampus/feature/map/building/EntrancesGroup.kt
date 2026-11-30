@@ -40,6 +40,8 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.card.itemActionName
+import io.github.dostepnykampus.core.designsystem.card.spokenName
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
@@ -173,11 +175,17 @@ private fun EntranceList(
         if (index > 0) HorizontalDivider(Modifier.padding(vertical = Odstepy.s), color = line)
         EntranceRow(listed = listed, withAssessment = withAssessment, onShowEntrance = onShow)
         onChange?.let { change ->
+            val text = stringResource(R.string.karta_zmien_oznaczenie)
+            val entrance = listed.entrance.name ?: stringResource(R.string.karta_bez_nazwy)
             OutlinedAction(
                 onClick = { change(listed.entrance.id) },
-                modifier = Modifier.padding(top = Odstepy.xs).heightIn(min = CeleDotyku.minimum),
+                modifier =
+                    Modifier
+                        .padding(top = Odstepy.xs)
+                        .heightIn(min = CeleDotyku.minimum)
+                        .spokenName(itemActionName(action = text, item = entrance)),
             ) {
-                Text(stringResource(R.string.karta_zmien_oznaczenie))
+                Text(text)
             }
         }
     }

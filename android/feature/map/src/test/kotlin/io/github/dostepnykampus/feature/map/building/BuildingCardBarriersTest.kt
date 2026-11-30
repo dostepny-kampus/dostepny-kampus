@@ -161,6 +161,15 @@ class BuildingCardBarriersTest {
         assertEquals("identyfikatory poprawianych zgłoszeń", listOf("z1", "z-quick"), replaced)
     }
 
+    /** Wiersz: TalkBack czyta czynności przy barierze z jej typem po dwukropku. Wymagania: NFR-18 */
+    @Test
+    fun namesActionsWithBarrier() {
+        show(barriers = listOf(BARRIER), ownBarrierIds = setOf("z1"), onReplaceBarrier = {}, onReportRemoval = {})
+
+        compose.onNodeWithContentDescription("Popraw zgłoszenie: Schody przy wejściu").assertExists()
+        compose.onNodeWithContentDescription("Zgłoś, że bariery nie ma: Schody przy wejściu").assertExists()
+    }
+
     /** Wiersz: bez roli Zbierającego przycisku „Popraw zgłoszenie” nie ma. Wymagania: BR-3, BR-18 */
     @Test
     fun noRoleHidesReplaceButton() {

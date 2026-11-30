@@ -36,7 +36,7 @@ import java.time.ZoneId
  * potem „Bariery już nie ma” przy usunięciu bariery, rodzaj albo typ, „Nowe oznaczenie:” przy zmianie oznaczenia
  * wejścia, budynek z piętrem, data i powód przy „Nie wysłano”. Odrzucone jako „nieaktualne” ma zdanie o nowszej
  * wersji, a zgłoszenie z pomiaru zamiast „Otwórz” ma „Wyślij ponownie”; usunięcie bariery ma
- * „Zmierz i zgłoś barierę”.
+ * „Zmierz i zgłoś barierę”. TalkBack czyta każdą czynność z rodzajem albo typem po dwukropku, np. „Otwórz: Schody”.
  *
  * Wymagania: US8.1, NFR-18, NFR-21, US9.5, US8.3, US8.4, US17.2, BR-23, US9.3
  *
@@ -56,16 +56,18 @@ internal fun SubmissionCard(
     modifier: Modifier = Modifier,
 ) {
     val status = item.shownStatus()
+    val title = titleText(item)
     ListItemCard(modifier = modifier) {
         SubmissionDetails(item = item, status = status)
         onConflict?.let { choose ->
-            CardAction(text = stringResource(R.string.moje_dwie_wersje), onClick = choose, opensScreen = true)
+            val choice = stringResource(R.string.moje_dwie_wersje)
+            CardAction(text = choice, onClick = choose, opensScreen = true, itemName = title)
         }
         if (item.isOutdated && item.isBarrierRemoved) {
-            CardAction(text = stringResource(R.string.pomiar_naglowek), onClick = onMeasure)
+            CardAction(text = stringResource(R.string.pomiar_naglowek), onClick = onMeasure, itemName = title)
         } else if (onOpen != null && canOpen(status)) {
             val open = if (item.isOutdated) R.string.moje_wyslij_ponownie else R.string.moje_otworz
-            CardAction(text = stringResource(open), onClick = onOpen, opensScreen = true)
+            CardAction(text = stringResource(open), onClick = onOpen, opensScreen = true, itemName = title)
         }
     }
 }

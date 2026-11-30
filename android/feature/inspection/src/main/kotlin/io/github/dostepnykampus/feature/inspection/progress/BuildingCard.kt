@@ -25,9 +25,10 @@ private const val PERCENT = 100
 
 /**
  * Karta budynku K1: symbol, pod nim nazwa z katalogu, postęp słowem, liczby zgłoszeń, wejścia sprawdzone na miejscu
- * i „Otwórz”. Budynek szczegółowy pokazuje piętra z procentem, podstawowy „Obejrzany” albo „Nieobejrzany”.
+ * i „Otwórz” czytane przez TalkBack z symbolem, np. „Otwórz: A-1”. Budynek szczegółowy pokazuje piętra
+ * z procentem, podstawowy „Obejrzany” albo „Nieobejrzany”.
  *
- * Wymagania: US11.1, US11.3, US11.4, BR-21, NFR-21
+ * Wymagania: US11.1, US11.3, US11.4, BR-21, NFR-21, NFR-18
  *
  * @param building postęp budynku
  * @param name nazwa budynku z katalogu; `null` zostawia sam symbol
@@ -55,7 +56,12 @@ internal fun BuildingCard(building: BuildingProgress, name: String?, onOpen: () 
                 Text(stringResource(R.string.postep_wejscia, checked, building.entrancesTotal))
             }
         }
-        CardAction(text = stringResource(R.string.postep_otworz), onClick = onOpen, opensScreen = true)
+        CardAction(
+            text = stringResource(R.string.postep_otworz),
+            onClick = onOpen,
+            opensScreen = true,
+            itemName = building.buildingSymbol,
+        )
     }
 }
 

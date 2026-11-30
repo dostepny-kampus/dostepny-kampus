@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -73,6 +74,14 @@ class CollectorMarkersScreenTest {
     fun omitsOfflineSentenceOnline() {
         show(CollectorMarkersUiState.Ready(ROWS))
         compose.onNodeWithText(SAVED_IN_PHONE).assertDoesNotExist()
+    }
+
+    /** Wiersz: TalkBack czyta czynności karty z nazwą piętra po dwukropku. Wymagania: NFR-18 */
+    @Test
+    fun namesActionsWithFloor() {
+        show(CollectorMarkersUiState.Ready(ROWS))
+        compose.onNodeWithContentDescription("Oznacz jako obejrzane: 1 piętro").assertIsDisplayed()
+        compose.onNodeWithContentDescription("$REVOKE: Parter").assertIsDisplayed()
     }
 
     /** Wiersz: C5, „Oznacz jako obejrzane” przy nieobejrzanym piętrze oznacza to piętro. Wymagania: US15.1 */
