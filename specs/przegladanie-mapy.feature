@@ -359,8 +359,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy widzi arkusz „Uwaga na ścieżce” z treścią „Na ścieżkę wystaje krzak.”
     Oraz pod treścią widzi „Źródło: Politechnika Wrocławska”
 
-  # @do-zrobienia #3497: arkusz wejścia nie mówi jeszcze o ścieżce.
-  @US3.3 @NFR-19 @BR-G6 @aplikacja @do-zrobienia
+  @US3.3 @NFR-19 @BR-G6 @aplikacja
   Scenariusz: Arkusz wejścia mówi tekstem, że prowadzi do niego ścieżka dostosowana
     Zakładając, że odcinek ścieżki z uwagą „Rampa przed wejściem” ma dojście do wejścia głównego A-1
     Jeżeli Gość niezalogowany z TalkBack otworzy arkusz tego wejścia z listy „Wejścia” karty A-1

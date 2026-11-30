@@ -18,6 +18,7 @@ import io.github.dostepnykampus.core.model.building.AssessmentSource
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceAssessment
 import io.github.dostepnykampus.core.model.building.EntranceMarking
+import io.github.dostepnykampus.core.model.building.EntrancePath
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,12 +29,13 @@ import java.time.LocalDate
 
 private const val APPROACH = "Do wejścia prowadzi pochylnia."
 private const val WIDTH = "Szerokość drzwi"
+private const val PATH = "Prowadzi tu ścieżka dostosowana."
 
 /**
  * Arkusz wejścia na V1 z danymi warstwy wejść planów PWr: „Dojście” z opisu, „Drzwi” z szerokością, źródło z datą
- * i szerokość drzwi przy innych wejściach dostępnych.
+ * i szerokość drzwi przy innych wejściach dostępnych, a na końcu „Dojście” zdania o ścieżce dostosowanej.
  *
- * Wymagania: US2.1, US3.3, US17.3, BR-24, BR-27
+ * Wymagania: US2.1, US3.3, US17.3, BR-24, BR-27, NFR-19, BR-G6
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -71,6 +73,38 @@ class PwrEntranceSheetTest {
         compose.onNodeWithText("Dojście").assertDoesNotExist()
         compose.onNodeWithText("Drzwi").assertDoesNotExist()
         compose.onAllNodes(hasText(WIDTH, substring = true)).assertCountEquals(0)
+        compose.onAllNodes(hasText(PATH, substring = true)).assertCountEquals(0)
+    }
+
+    /**
+     * Wiersz: wejście z opisem dojścia na ścieżce z uwagą „na ścieżkę wystaje krzak” → „Dojście” kończy się zdaniem
+     *   o ścieżce i uwagą od wielkiej litery z kropką.
+     *
+     * Wymagania: US3.3, NFR-19, BR-G6
+     */
+    @Test
+    fun endsApproachWithPathRemark() {
+        val entrance = recommended(approach = APPROACH, doorWidthCm = 0)
+        val onPath = entrance.copy(entrance = entrance.entrance.copy(path = EntrancePath("na ścieżkę wystaje krzak")))
+        compose.setContent { EntranceSheetOnMap(onPath) }
+
+        compose.onNodeWithText("$APPROACH
+$PATH Uwaga na ścieżce: Na ścieżkę wystaje krzak.").assertExists()
+    }
+
+    /**
+     * Wiersz: wejście bez opisu dojścia na ścieżce bez uwagi → część „Dojście” stoi z samym zdaniem o ścieżce.
+     *
+     * Wymagania: US3.3, NFR-19, BR-G6
+     */
+    @Test
+    fun showsApproachWithPathAlone() {
+        val entrance = recommended(approach = "", doorWidthCm = 0)
+        val onPath = entrance.copy(entrance = entrance.entrance.copy(path = EntrancePath()))
+        compose.setContent { EntranceSheetOnMap(onPath) }
+
+        compose.onNode(hasText("Dojście") and isHeading()).assertExists()
+        compose.onNodeWithText(PATH).assertExists()
     }
 
     /**

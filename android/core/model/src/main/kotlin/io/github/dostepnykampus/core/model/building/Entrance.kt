@@ -10,7 +10,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 /**
  * Wejście do budynku z oznaczeniem wejścia (`Entrance` z kontraktu API).
  *
- * Wymagania: US17.3, US2.1, US3.3, BR-27
+ * Wymagania: US17.3, US2.1, US3.3, BR-27, BR-G6
  *
  * @property id identyfikator wejścia
  * @property buildingSymbol symbol budynku, do którego prowadzi wejście
@@ -28,6 +28,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
  * @property isNameGenerated czy [name] nadał import, np. „Wejście”, a nie dane (pole `generatedName`)
  * @property placeDescription opis położenia wejścia bez nazwy w danych, np. „Od strony C-20, od północy.”; pusty
  *   przy wejściu z nazwą w danych (pole `placeDescription`)
+ * @property path ścieżka dostosowana, która prowadzi do wejścia; `null`, gdy żadna nie prowadzi (pole `accessiblePath`)
  */
 public data class Entrance(
     val id: String,
@@ -43,6 +44,7 @@ public data class Entrance(
     val doorWidthCm: Int = 0,
     val isNameGenerated: Boolean = false,
     val placeDescription: String = "",
+    val path: EntrancePath? = null,
 ) {
     /**
      * Czy wejście ma nazwę w danych: niepustą i nienadaną przez import ([isNameGenerated]).
