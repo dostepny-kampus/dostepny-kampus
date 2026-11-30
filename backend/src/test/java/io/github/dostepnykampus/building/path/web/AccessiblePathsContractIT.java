@@ -19,7 +19,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Operacja listAccessiblePaths zgodna ze schematem AccessiblePathList kontraktu API, bez
+ * Operacja listAccessiblePaths z odcinkami i pochylniami zgodna ze schematem AccessiblePathList
+ * kontraktu API, bez
  * logowania.
  *
  * <p>Wymagania: US1.4, NFR-40</p>
@@ -31,12 +32,15 @@ import tools.jackson.databind.ObjectMapper;
 final class AccessiblePathsContractIT {
 
     @Test
-    void listsPathsWithLineAndPwrSource(final WebApplicationContext context) throws Exception {
+    void listsPathsAndRampsWithGeometryAndPwrSource(final WebApplicationContext context)
+        throws Exception {
         context.getBean(JdbcClient.class).sql(
             """
             DELETE FROM accessible_paths;
+            DELETE FROM accessible_ramps;
             INSERT INTO accessible_paths (id, line)
-                VALUES ('p-1', 'SRID=4326;LINESTRING(17.05 51.1,17.051 51.101)')
+                VALUES ('p-1', 'SRID=4326;LINESTRING(17.05 51.1,17.051 51.101)');
+            INSERT INTO accessible_ramps (id, point) VALUES ('7', 'SRID=4326;POINT(17.05 51.1)')
             """
         ).update();
         MatcherAssert.assertThat(
@@ -46,7 +50,8 @@ final class AccessiblePathsContractIT {
                 context.getBean(ObjectMapper.class).readTree(
                     """
                     {"source":"Politechnika Wrocławska","paths":[{"id":"p-1",
-                    "line":{"type":"LineString","coordinates":[[17.05,51.1],[17.051,51.101]]}}]}
+                    "line":{"type":"LineString","coordinates":[[17.05,51.1],[17.051,51.101]]}}],
+                    "ramps":[{"id":"7","point":{"type":"Point","coordinates":[17.05,51.1]}}]}
                     """
                 )
             )
@@ -55,13 +60,14 @@ final class AccessiblePathsContractIT {
 
     @Test
     void listsNoPathsBeforeImport(final WebApplicationContext context) throws Exception {
-        context.getBean(JdbcClient.class).sql("DELETE FROM accessible_paths").update();
+        context.getBean(JdbcClient.class)
+            .sql("DELETE FROM accessible_paths; DELETE FROM accessible_ramps").update();
         MatcherAssert.assertThat(
             "Serwer bez danych ścieżek nie podaje pustej listy ze źródłem",
             AccessiblePathsContractIT.reply(context),
             Matchers.equalTo(
                 context.getBean(ObjectMapper.class)
-                    .readTree("{\"source\":\"Politechnika Wrocławska\",\"paths\":[]}")
+                    .readTree("{\"source\":\"Politechnika Wrocławska\",\"paths\":[],\"ramps\":[]}")
             )
         );
     }

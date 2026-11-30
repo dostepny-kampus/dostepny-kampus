@@ -39,7 +39,7 @@ final class PathImportTest {
                 asked.add(String.format("%s/%d", service, layer));
                 return paths;
             },
-            saved::add
+            (stored, ramps) -> saved.add(stored)
         ).run(new DefaultApplicationArguments());
         MatcherAssert.assertThat(
             "Import nie przeczytał warstwy ścieżek z ustawień albo nie zastąpił nią odcinków",

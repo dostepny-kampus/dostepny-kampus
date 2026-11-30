@@ -8,7 +8,7 @@ package io.github.dostepnykampus.building.path;
 import java.util.List;
 
 /**
- * Zapis odcinków ścieżek dostosowanych z importu.
+ * Zapis odcinków ścieżek dostosowanych i pochylni z importu.
  *
  * <p>Wymagania: US1.4, NFR-40</p>
  *
@@ -18,10 +18,11 @@ import java.util.List;
 public interface PathStore {
 
     /**
-     * Zastępuje wszystkie zapisane odcinki podanymi, w jednej transakcji: odczyt widzi albo
-     * stare odcinki, albo nowe.
+     * Zastępuje wszystkie zapisane odcinki i pochylnie podanymi, w jednej transakcji: odczyt
+     * widzi albo stare odcinki i pochylnie, albo nowe.
      *
      * @param paths Odcinki z linią GeoJSON w WGS 84 i niepowtarzalnym identyfikatorem
+     * @param ramps Pochylnie z punktem GeoJSON w WGS 84 i niepowtarzalnym identyfikatorem
      */
-    void replace(List<AccessiblePath> paths);
+    void replace(List<AccessiblePath> paths, List<Ramp> ramps);
 }

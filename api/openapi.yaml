@@ -192,11 +192,12 @@ paths:
   /accessible-paths:
     get:
       operationId: listAccessiblePaths
-      summary: Ścieżki dostosowane kampusu
+      summary: Ścieżki dostosowane i pochylnie kampusu
       description: >-
-        Odcinki ścieżek z mapy kampusu PWr oraz obliczone łączniki (US1.4, BR-G6, NFR-40). Serwer łączy
-        jednoznaczne wolne końce do 0,25 m i dodaje dojścia do dostępnych wejść do 2 m. Łącznik nie
-        przecina wnętrza budynku. Pusta lista, gdy serwer nie ma jeszcze danych ścieżek.
+        Odcinki ścieżek i pochylnie z mapy kampusu PWr oraz obliczone łączniki (US1.4, BR-G6, NFR-40). Serwer
+        łączy jednoznaczne wolne końce do 0,25 m i dodaje dojścia do dostępnych wejść do 2 m. Łącznik nie
+        przecina wnętrza budynku. Odcinki i pochylnie pochodzą z tego samego importu. Puste listy, gdy serwer
+        nie ma jeszcze danych ścieżek.
       tags: [building]
       security: []
       responses:
@@ -1028,16 +1029,27 @@ components:
       properties:
         id: {type: string, description: "Identyfikator odcinka PWr albo łącznika wyznaczonego przez serwer."}
         line: {$ref: '#/components/schemas/GeoLineString', description: "Przebieg odcinka."}
+    Ramp:
+      type: object
+      description: Pochylnia z mapy kampusu PWr, miejsce zmiany poziomu na ścieżce dostosowanej (US1.4).
+      required: [id, point]
+      properties:
+        id: {type: string, description: "Identyfikator pochylni w warstwie PWr."}
+        point: {$ref: '#/components/schemas/GeoPoint', description: "Położenie pochylni."}
     AccessiblePathList:
       type: object
-      description: Odcinki ścieżek dostosowanych ze źródłem danych.
-      required: [source, paths]
+      description: Odcinki ścieżek dostosowanych i pochylnie ze źródłem danych.
+      required: [source, paths, ramps]
       properties:
         source: {$ref: '#/components/schemas/PwrSource'}
         paths:
           type: array
           description: Odcinki według identyfikatora.
           items: {$ref: '#/components/schemas/AccessiblePath'}
+        ramps:
+          type: array
+          description: Pochylnie według identyfikatora.
+          items: {$ref: '#/components/schemas/Ramp'}
 
     VersionConflictProblem:
       description: Błąd konfliktu wersji z wersją zgłoszenia z serwera do ekranu wyboru wersji (US9.3, BR-10).

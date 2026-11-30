@@ -5,7 +5,7 @@
  */
 
 /**
- * Odczyt ścieżek dostosowanych dla warstwy web.
+ * Import i odczyt ścieżek dostosowanych i pochylni dla warstwy web.
  *
  * @since 0.1.0
  */

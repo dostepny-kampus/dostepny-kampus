@@ -5,7 +5,7 @@
  */
 
 /**
- * Odcinki ścieżek dostosowanych w PostGIS.
+ * Odcinki ścieżek dostosowanych i pochylnie w PostGIS.
  *
  * @since 0.1.0
  */
