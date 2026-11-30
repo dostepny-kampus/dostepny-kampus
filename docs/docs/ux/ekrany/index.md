@@ -432,7 +432,6 @@ Wymagania: [R1 Kolejka weryfikacji](../wymagania-ekranow.md#r1-kolejka-weryfikac
 | --- | --- | --- |
 | [![Zgłoszenie zajęte: na górze panel bez ramki Ktoś inny wziął już to zgłoszenie. Wybierz inne, niżej Wzięte przeze mnie i karty z ramką bez zgłoszenia Próg z C-13](obrazy/m-r1-kolejka-weryfikacji-zajete-jasny.webp){: width="240" loading="lazy" }](obrazy/m-r1-kolejka-weryfikacji-zajete-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-r1-kolejka-weryfikacji-zajete-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-r1-kolejka-weryfikacji-zajete-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach nad listą](obrazy/m-r1-kolejka-weryfikacji-zajete-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-r1-kolejka-weryfikacji-zajete-jasny-200.webp) |
 
-
 ### R1: po decyzji na R2
 
 `m-r1-kolejka-weryfikacji-po-decyzji` · [makieta low-fi](../makiety/weryfikacja-koordynacja.md#r1-kolejka-weryfikacji) · odwołania: UC14, NFR-18
@@ -440,6 +439,7 @@ Wymagania: [R1 Kolejka weryfikacji](../wymagania-ekranow.md#r1-kolejka-weryfikac
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
 | [![Po decyzji: na górze panel Zgłoszenie przyjęte. z fokusem, niżej Do sprawdzenia bez sekcji Wzięte przeze mnie](obrazy/m-r1-kolejka-weryfikacji-po-decyzji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-r1-kolejka-weryfikacji-po-decyzji-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-r1-kolejka-weryfikacji-po-decyzji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-r1-kolejka-weryfikacji-po-decyzji-ciemny.webp) | [![Ten sam stan przy czcionce 200%](obrazy/m-r1-kolejka-weryfikacji-po-decyzji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-r1-kolejka-weryfikacji-po-decyzji-jasny-200.webp) |
+
 ### R1: bez internetu
 
 `m-r1-kolejka-weryfikacji-brak-sieci` · [makieta low-fi](../makiety/weryfikacja-koordynacja.md#stany-wspolne) · odwołania: NFR-50, PW-10

@@ -41,6 +41,7 @@ e36e62eaf3930c341e8d1d55483634fc343bc2193be825f7bfeab8d5627ca78f  ux/makiety/m-k
 b688beac68e07216439497392f5b218b0123372bb148796d637f0f9838b5f87d  ux/makiety/m-l2-konto.puml
 60be99ca05c3ed140653764499580dc9700dea4aa41bdd5c53a33a7e7e41bb0a  ux/makiety/m-r1-kolejka-weryfikacji-brak-sieci.puml
 1ec69ef38ae5cc46f4846f013c6a224661b64fb291f0741d552a3a5f406cf2b8  ux/makiety/m-r1-kolejka-weryfikacji-mapa.puml
+173069c05c3871f11b27f528e03ee3e4c270c53ca6a06e9dec5fb7db8f07bf88  ux/makiety/m-r1-kolejka-weryfikacji-po-decyzji.puml
 2487fa42cc5def836082885dab2699da114ca9907e7c135bb3b77deb0aa7a14e  ux/makiety/m-r1-kolejka-weryfikacji-pusty.puml
 45e07ffed844b93e0357240998b112bb62dd6de12b9e995ff237db72885d8601  ux/makiety/m-r1-kolejka-weryfikacji-zajete.puml
 9aa490dd2be98e95a055ff8bef16b2a409972f648e3ed22ddf4be90305c29fb7  ux/makiety/m-r1-kolejka-weryfikacji.puml
