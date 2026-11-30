@@ -47,8 +47,23 @@ public class AccountSession
         private val state = MutableStateFlow<Account>(Account.Guest)
         private val scope = CoroutineScope(SupervisorJob() + work)
         private val renewal = AtomicReference<Job?>(null)
+        private val expired = MutableStateFlow(false)
 
         override val account: StateFlow<Account> = state.asStateFlow()
+
+        /**
+         * `true` po odmowie 401 serwera przy dowolnej operacji zalogowanego konta, aż do nowego tokenu
+         * (zalogowania albo odnowienia) lub wylogowania: aplikacja prosi o ponowne zalogowanie.
+         *
+         * Wymagania: BR-26, US14.4
+         */
+        public val loginExpired: StateFlow<Boolean> = expired.asStateFlow()
+
+        init {
+            scope.launch {
+                tokens.rejections.collect { if (state.value != Account.Guest) expired.value = true }
+            }
+        }
 
         private val restored = scope.launch { vault.read()?.takeIf { state.value == Account.Guest }?.let { keep(it) } }
 
@@ -81,6 +96,7 @@ public class AccountSession
             }
             tokens.signIn(token)
             state.value = signedIn
+            expired.value = false
             queue.onLoggedIn()
             return true
         }
@@ -90,6 +106,7 @@ public class AccountSession
             renewal.getAndSet(null)?.cancel()
             tokens.signOut()
             state.value = Account.Guest
+            expired.value = false
             scope.launch { vault.clear() }
         }
 
