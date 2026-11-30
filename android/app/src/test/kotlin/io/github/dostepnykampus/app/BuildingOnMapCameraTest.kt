@@ -15,11 +15,13 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.IntSize
 import androidx.navigation3.runtime.NavKey
 import io.github.dostepnykampus.app.navigation.AppNavigator
@@ -178,7 +180,9 @@ class BuildingOnMapCameraTest {
         assertFalse("$symbol widać już przed poleceniem", before.shows(data.labelPointOf(symbol)))
         val count = shown.size
         click(hasText("Pokaż listę"))
-        click(listedBuilding(symbol) and hasClickAction())
+        val building = listedBuilding(symbol) and hasClickAction()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(building)
+        click(building)
         click(hasText(BUILDING_ON_MAP))
         compose.waitUntil { shown.size > count }
     }

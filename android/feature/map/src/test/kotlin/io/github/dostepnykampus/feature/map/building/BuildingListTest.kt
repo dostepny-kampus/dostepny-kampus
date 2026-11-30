@@ -15,10 +15,10 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -183,7 +183,7 @@ class BuildingListTest {
     }
 
     @Test
-    fun includesEntranceStatusInCardButton() {
+    fun showsEntranceStatusOnCard() {
         compose.setContent { List(query = "") }
         val statuses =
             listOf(
@@ -210,7 +210,7 @@ class BuildingListTest {
 
     @Test
     @Config(qualifiers = "w800dp-h360dp-xhdpi")
-    fun matchesLandscapeLightThemeMockup() {
+    fun matchesLandscapeMockup() {
         compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         compose.onRoot().captureRoboImage()
     }
