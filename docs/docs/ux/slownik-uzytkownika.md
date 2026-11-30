@@ -356,6 +356,7 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 | R1, pusty | „Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.” | — | PW-10 |
 | R1, ładowanie | „Wczytujemy zgłoszenia…” | — | PW-9 |
 | R1, zgłoszenie zajęte | „Ktoś inny wziął już to zgłoszenie. Wybierz inne.” | — | — |
+| R1, po decyzji na R2 | „Zgłoszenie przyjęte.” albo „Zgłoszenie odrzucone.” | — | — |
 | R2, brak podobnych | „W promieniu 10 m nie ma podobnych zgłoszeń.” | — | — |
 | R2, ładowanie zdjęcia | „Wczytujemy zdjęcie…” | — | PW-9 |
 | R2, błąd przy przyjęciu | „Ustal typ bariery i uciążliwość, aby przyjąć zgłoszenie.” | — | — |
