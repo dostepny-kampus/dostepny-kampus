@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
@@ -163,10 +162,6 @@ private fun FormatOption(
     onClick: () -> Unit,
 ) {
     ChoiceOption(isChosen = isChosen, onChoose = onClick) {
-        Text(
-            text = stringResource(label),
-            fontWeight = Typografia.wyroznienieWaga,
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Text(stringResource(label))
     }
 }

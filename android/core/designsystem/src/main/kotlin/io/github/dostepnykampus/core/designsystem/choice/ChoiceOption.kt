@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,9 +29,10 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
  * Karta wyboru jednej opcji z grupy: kółko wyboru i [title] w wierszu co [Odstepy.s], pod nimi [details], wcięcie
  * [Odstepy.m]. TalkBack czyta całą kartę jako przycisk opcji ze stanem [isChosen]. Wybraną opcję znaczy kółko
  * i ramka [Obramowania.wybrane], nie sam kolor. Przy [isError] ramka ma kolor `error`, gdy wyboru brakuje przy
- * czynności. Grupę opcji z `selectableGroup()` buduje wołający.
+ * czynności. Grupę opcji z `selectableGroup()` buduje wołający. Tekst w [title] dostaje styl `titleMedium`
+ * (pogrubiony), więc tytuł opcji wygląda tak samo na każdym ekranie, a wołający nie ustawia go sam.
  *
- * Wymagania: NFR-16, NFR-17, NFR-18, NFR-21
+ * Wymagania: NFR-16, NFR-17, NFR-18, NFR-21, NFR-20
  */
 @Composable
 public fun ChoiceOption(
@@ -55,7 +57,7 @@ public fun ChoiceOption(
                 horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
             ) {
                 RadioButton(selected = isChosen, onClick = null)
-                title()
+                ProvideTextStyle(MaterialTheme.typography.titleMedium) { title() }
             }
             details()
         }

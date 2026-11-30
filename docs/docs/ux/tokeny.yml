@@ -280,7 +280,7 @@ typografia:
       sp: 20
       waga: 700
       interlinia_sp: 26
-      uzycie: nazwa wejścia, udogodnienia albo piętra w kontenerze grupy
+      uzycie: nazwa wejścia, udogodnienia albo piętra w kontenerze grupy i tytuł opcji w karcie wyboru
       zrodlo: styl „Karta miejsca”, NFR-16 (duży tekst ≥ 19 sp pogrubiony)
     bodyLarge:
       sp: 18             # 34 znaki w wierszu na ekranie 360 dp (konwencja makiet)
