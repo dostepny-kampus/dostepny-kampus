@@ -88,7 +88,9 @@ private fun SheetHeader(onClose: () -> Unit) {
 }
 
 /**
- * Karta wyboru [building] z opcjonalną informacją o terenie, dostępności wejść i barierach.
+ * Karta budynku [building] w wynikach pola symbolu i na liście: symbol na plakietce, nazwa z danych i „Budynek C-3”,
+ * na liście pod nimi wiersz o wejściach z [EntranceSummaryLine] i bariery z [ListedBarrierLines]. Cała karta to
+ * jeden cel dotyku; TalkBack czyta nazwę, symbol, teren spoza mapy, wejścia i bariery, potem „otwiera opis budynku”.
  *
  * @param building budynek z katalogu: symbol i nazwa z danych, gdy jest
  * @param otherArea nazwa terenu budynku, gdy to inny teren niż pokazany na mapie
@@ -96,7 +98,7 @@ private fun SheetHeader(onClose: () -> Unit) {
  * @param entrances stan dostępności wejść; `null`, gdy karta nie podaje tego stanu
  * @param onClick otwiera V2 tego budynku
  *
- * Wymagania: US1.8, US3.1, NFR-19, NFR-21
+ * Wymagania: US2, US1.1, US1.8, US3.1, NFR-18, NFR-19, NFR-21
  */
 @Composable
 internal fun BuildingChoice(
