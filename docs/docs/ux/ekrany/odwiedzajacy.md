@@ -204,6 +204,50 @@ Nad kartą zostają przyciski mapy, a zaznaczony budynek mieści się w części
 | --- | --- | --- |
 | [![Karta budynku A-1 u Zbierającego: przy każdym wejściu własna data i źródło (wejście zalecane Sprawdzone na miejscu 23.10.2026) i przycisk Zmień oznaczenie, przy każdej barierze przycisk Zgłoś, że bariery nie ma, pod piętrami Oznacz obejrzane piętra, w pasku dolnym Konto i praca](obrazy/m-v2-karta-budynku-zbierajacy-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-jasny.webp) | [![Ten sam widok Zbierającego w motywie ciemnym](obrazy/m-v2-karta-budynku-zbierajacy-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-ciemny.webp) | [![Ten sam widok Zbierającego przy czcionce 200%: przy wejściu zalecanym źródło Sprawdzone na miejscu 23.10.2026 i Zmień oznaczenie](obrazy/m-v2-karta-budynku-zbierajacy-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-zbierajacy-jasny-200.webp) |
 
+## V1 i V2 w niskim i szerokim oknie {#niskie-okno}
+
+Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiety mają okno 800 × 360 dp telefonu obróconego poziomo i zwykłą czcionkę. Arkusze nad mapą i karta V2 stoją z boku, bo obok zostaje co najmniej 320 dp mapy.
+
+### V1 w poziomie: mapa
+
+`p-v1-mapa` · [wymagania](../wymagania-ekranow.md#niskie-okno): NFR-22, NFR-51, NFR-52
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Telefon w poziomie, okno 800 na 360 dp: po lewej pasek nawigacji z boku z pozycjami Mapa, Zgłoś barierę, Pomoc i Konto, u góry w jednym wierszu pole Szukaj budynku i Pokaż listę, pod nimi mapa kampusu z przyciskiem Kampus główny, przyciskami mapy w siatce przy prawym dolnym rogu, przyciskiem informacji i podpisem OpenStreetMap](obrazy/p-v1-mapa-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-jasny.webp) | [![Ta sama mapa w poziomie w motywie ciemnym](obrazy/p-v1-mapa-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-ciemny.webp) |
+
+### V1 w poziomie: wyszukiwanie `c13`
+
+`p-v1-mapa-wyszukiwanie` · [wymagania](../wymagania-ekranow.md#niskie-okno): US1.1, NFR-22
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Ta sama mapa w poziomie z wpisanym c13 w polu i przyciskiem czyszczenia: zaraz pod polem wynik C-13 Zintegrowane Centrum Studenckie, Budynek C-13, a pod wynikiem dalej widać mapę](obrazy/p-v1-mapa-wyszukiwanie-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-wyszukiwanie-jasny.webp) | [![To samo wyszukiwanie w poziomie w motywie ciemnym](obrazy/p-v1-mapa-wyszukiwanie-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-wyszukiwanie-ciemny.webp) |
+
+### V1 w poziomie: arkusz bariery z boku
+
+`p-v1-mapa-bariera` · [wymagania](../wymagania-ekranow.md#niskie-okno): US2.1, NFR-22, NFR-51
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Arkusz bariery z boku mapy, przy prawej krawędzi pod nagłówkiem: znak Blokada z przyciskiem Zamknij, wiersz Budynek A-1, tytuł Schody przy wejściu, miejsce i data sprawdzenia, a obok arkusza mapa z zaznaczoną barierą i przyciskami mapy](obrazy/p-v1-mapa-bariera-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-bariera-jasny.webp) | [![Ten sam arkusz bariery z boku w motywie ciemnym](obrazy/p-v1-mapa-bariera-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-bariera-ciemny.webp) |
+
+### V1 w poziomie: arkusz wejścia z boku
+
+`p-v1-mapa-wejscie` · [wymagania](../wymagania-ekranow.md#niskie-okno): US3.3, NFR-22, NFR-51
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Arkusz wejścia z boku mapy pod nagłówkiem: znak i tytuł Wejście z przyciskiem Zamknij, wiersz Budynek A-1, Dostępne, Zalecane, drzwi, a obok arkusza mapa z zaznaczonym wejściem i przyciskami mapy na wolnej części](obrazy/p-v1-mapa-wejscie-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-wejscie-jasny.webp) | [![Ten sam arkusz wejścia z boku w motywie ciemnym](obrazy/p-v1-mapa-wejscie-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-wejscie-ciemny.webp) |
+
+### V2 w poziomie: karta z boku mapy
+
+`p-v2-karta-z-boku` · [wymagania](../wymagania-ekranow.md#niskie-okno): US2.8, NFR-22, NFR-51
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Karta budynku A-1 z boku mapy pod nagłówkiem V1, jednej wysokości: symbol A-1 z przyciskiem Zamknij, nazwa Gmach Główny, wiersz Wejście dostępne ze zdaniem o zalecanym wejściu, przycisk Pokaż wejście na mapie i nagłówek Wejścia; obok karty mapa z obrysowanym budynkiem A-1 i przyciskami mapy](obrazy/p-v2-karta-z-boku-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-z-boku-jasny.webp) | [![Ta sama karta z boku w motywie ciemnym](obrazy/p-v2-karta-z-boku-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-z-boku-ciemny.webp) |
+
 ## V4 Zgłoszenie szybkie
 
 Wymagania: [V4 Zgłoszenie szybkie](../wymagania-ekranow.md#v4-zgoszenie-szybkie).
