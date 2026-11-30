@@ -20,6 +20,7 @@ import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
 
 private const val FORBIDDEN = 403
+private const val BAD_REQUEST = 400
 
 /**
  * Poprzednie zgłoszenie, które zmiana „bariera usunięta” zastąpi.
@@ -95,6 +96,21 @@ internal fun ServerReply<*>.checkFailure(): CheckUiState =
         ServerReply.Offline -> CheckUiState.Offline
         is ServerReply.Fault -> if (code == FORBIDDEN) CheckUiState.Forbidden else CheckUiState.ServerError
         is ServerReply.Ok, ServerReply.Missing -> CheckUiState.ServerError
+    }
+
+/**
+ * Komunikat nad formularzem po odmowie decyzji z kodem [code]: 403 to zgłoszenie u innego Weryfikatora, 400 decyzja
+ * łamiąca regułę. Formularz zostaje; inne kody dają stany wspólne.
+ *
+ * Wymagania: BR-11, BR-14, PW-10
+ *
+ * @return komunikat; `null` dla kodu bez komunikatu przy decyzji
+ */
+internal fun decisionNoticeOf(code: Int): CheckNotice? =
+    when (code) {
+        FORBIDDEN -> CheckNotice.TAKEN_BY_OTHER
+        BAD_REQUEST -> CheckNotice.DECISION_REFUSED
+        else -> null
     }
 
 /**

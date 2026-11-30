@@ -225,6 +225,37 @@ class ReviewCheckViewModelTest {
             assertEquals(CheckNotice.OFFLINE, (model.state.value as CheckUiState.Ready).notice, "decyzja bez sieci")
         }
 
+    /**
+     * Odmowa decyzji 403 i 400 zostawia formularz ze zgłoszeniem i daje komunikat; 500 to nadal błąd serwera.
+     *
+     * Wymagania: BR-11, BR-14, PW-10
+     */
+    @Test
+    fun refusedDecisionKeepsForm() {
+        val cases =
+            mapOf(
+                FORBIDDEN to CheckNotice.TAKEN_BY_OTHER,
+                BAD_REQUEST to CheckNotice.DECISION_REFUSED,
+            )
+        cases.forEach { (code, notice) ->
+            checkTest(Fake(outcome = ServerReply.Fault(code))) { model ->
+                runCurrent()
+                model.accept { done++ }
+                runCurrent()
+                val shown = model.state.value as CheckUiState.Ready
+                assertEquals(notice, shown.notice, "komunikat po odmowie $code")
+                assertEquals(CHECKED, shown.submission, "zgłoszenie zostaje po odmowie $code")
+                assertEquals(0, done, "decyzja nie kończy sprawdzania po odmowie $code")
+            }
+        }
+        checkTest(Fake(outcome = ServerReply.Fault(SERVER_ERROR))) { model ->
+            runCurrent()
+            model.accept { done++ }
+            runCurrent()
+            assertEquals(CheckUiState.ServerError, model.state.value, "500 przy decyzji to błąd serwera")
+        }
+    }
+
     private fun checkTest(
         fake: Fake = Fake(),
         campus: String = NO_ENTRANCES,
@@ -284,6 +315,7 @@ class ReviewCheckViewModelTest {
     private companion object {
         const val FORBIDDEN = 403
         const val SERVER_ERROR = 500
+        const val BAD_REQUEST = 400
         val CHECKED = queued(id = "a", day = 27)
         val NEAR = SimilarSubmission(submission = queued(id = "b", day = 20), distanceMeters = 4.0)
         val ENTRANCE =
