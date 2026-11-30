@@ -5,9 +5,7 @@
  */
 package io.github.dostepnykampus.building.path.json;
 
-import io.github.dostepnykampus.building.json.FakeFeatureServer;
-import io.github.dostepnykampus.building.json.JsonReply;
-import io.github.dostepnykampus.building.json.RunningFeatureServer;
+import io.github.dostepnykampus.building.json.FeatureLayer;
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import java.io.IOException;
 import java.util.List;
@@ -25,6 +23,11 @@ import tools.jackson.databind.json.JsonMapper;
  * @since 0.1.0
  */
 final class ArcgisPathsTest {
+
+    /**
+     * Warstwa ścieżek z identyfikatorem w polu GlobalID.
+     */
+    private static final FeatureLayer LAYER = new FeatureLayer(2, "GlobalID");
 
     /**
      * Linia z dwoma punktami.
@@ -100,22 +103,12 @@ final class ArcgisPathsTest {
     }
 
     private static String feature(final String id, final String type, final String coordinates) {
-        return String.format(
-            "{\"geometry\":{\"type\":\"%s\",\"coordinates\":%s},\"properties\":{\"GlobalID\":%s}}",
-            type, coordinates, id
-        );
+        return ArcgisPathsTest.LAYER.feature(id, type, coordinates);
     }
 
     private static List<AccessiblePath> read(final String... features) throws IOException {
-        try (
-            RunningFeatureServer server = new FakeFeatureServer(
-                2,
-                new JsonReply(
-                    String.format("{\"features\":[%s]}", String.join(",", features))
-                )
-            ).start()
-        ) {
-            return new ArcgisPaths(JsonMapper.builder().build()).paths(server.service(), 2);
-        }
+        return ArcgisPathsTest.LAYER.read(
+            new ArcgisPaths(JsonMapper.builder().build())::paths, features
+        );
     }
 }

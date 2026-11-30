@@ -9,4 +9,5 @@ dk:
       entrances: 29
       # „Ścieżki dostosowane”: polilinie z GlobalID (sprawdzone 20.11.2026).
       paths: 2
-      # TODO(#4608): warstwa 4 „Pochylnia” w kroku importu; do tego czasu import zapisuje pustą listę pochylni.
+      # „Pochylnia”: punkty z polami FID i Id, bez GlobalID (sprawdzone 30.11.2026).
+      ramps: 4

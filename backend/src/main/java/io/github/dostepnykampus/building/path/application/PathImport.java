@@ -10,6 +10,8 @@ import io.github.dostepnykampus.building.application.PwrImportStep;
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import io.github.dostepnykampus.building.path.PathSource;
 import io.github.dostepnykampus.building.path.PathStore;
+import io.github.dostepnykampus.building.path.Ramp;
+import io.github.dostepnykampus.building.path.RampSource;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,9 +21,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Drugi krok importu PWr (ADR-0012): ścieżki dostosowane z warstwy mapy kampusu zastępują
- * zapisane odcinki. Błąd usługi przerywa import przed zapisem, więc zostają odcinki
- * z poprzedniego importu.
+ * Drugi krok importu PWr (ADR-0012): ścieżki dostosowane i pochylnie z warstw mapy kampusu
+ * zastępują zapisane odcinki i pochylnie. Błąd usługi przy którejkolwiek warstwie przerywa
+ * import przed zapisem, więc zostają odcinki i pochylnie z poprzedniego importu.
  *
  * <p>Wymagania: US1.4, NFR-40, NFR-47</p>
  *
@@ -38,7 +40,7 @@ final class PathImport implements PwrImportStep {
     private static final Logger LOG = LoggerFactory.getLogger(PathImport.class);
 
     /**
-     * Usługa mapy kampusu z warstwą ścieżek.
+     * Usługa mapy kampusu z warstwami ścieżek i pochylni.
      */
     private final CampusMapSettings campus;
 
@@ -48,22 +50,36 @@ final class PathImport implements PwrImportStep {
     private final PathSource source;
 
     /**
-     * Zapis odcinków.
+     * Usługa z pochylniami.
+     */
+    private final RampSource ramps;
+
+    /**
+     * Zapis odcinków i pochylni.
      */
     private final PathStore store;
 
-    PathImport(final CampusMapSettings campus, final PathSource source, final PathStore store) {
+    PathImport(
+        final CampusMapSettings campus, final PathSource source, final RampSource ramps,
+        final PathStore store
+    ) {
         this.campus = campus;
         this.source = source;
+        this.ramps = ramps;
         this.store = store;
     }
 
     @Override
     public void run(final ApplicationArguments args) {
+        final String service = this.campus.service().toString();
         final List<AccessiblePath> paths = this.source.paths(
-            this.campus.service().toString(), this.campus.layers().paths()
+            service, this.campus.layers().paths()
         );
-        this.store.replace(paths, List.of());
-        PathImport.LOG.info("Ścieżki dostosowane: {} odcinków z usługi", paths.size());
+        final List<Ramp> found = this.ramps.ramps(service, this.campus.layers().ramps());
+        this.store.replace(paths, found);
+        PathImport.LOG.info(
+            "Ścieżki dostosowane: {} odcinków i {} pochylni z usługi",
+            paths.size(), found.size()
+        );
     }
 }
