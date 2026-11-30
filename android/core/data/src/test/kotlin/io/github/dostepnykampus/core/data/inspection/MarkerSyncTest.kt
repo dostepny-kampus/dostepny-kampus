@@ -65,9 +65,9 @@ class MarkerSyncTest {
             assertEquals(emptyList<PendingMarkerChange>(), phone.markers.pending().first(), "kolejka w telefonie")
         }
 
-    /** Awaria serwera działa jak brak sieci: zmiana zostaje w kolejce, zadanie prosi o ponowienie. */
+    /** Awaria serwera i limit żądań działają jak brak sieci: zmiana zostaje w kolejce, zadanie prosi o ponowienie. */
     @ParameterizedTest
-    @ValueSource(ints = [500, 503])
+    @ValueSource(ints = [429, 500, 503])
     fun retriesOnServerFailure(code: Int) {
         runBlocking {
             val phone = MarkerPhone()

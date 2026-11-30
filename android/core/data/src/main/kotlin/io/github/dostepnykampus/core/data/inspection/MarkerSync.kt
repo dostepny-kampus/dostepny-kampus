@@ -10,10 +10,11 @@ import io.github.dostepnykampus.core.database.inspection.PendingMarkerChangeDao
 import io.github.dostepnykampus.core.database.inspection.PendingMarkerChangeEntity
 import io.github.dostepnykampus.core.database.inspection.PendingMarkerChangeType
 import io.github.dostepnykampus.core.network.ApiResult
+import io.github.dostepnykampus.core.network.ServerFailure
+import io.github.dostepnykampus.core.network.failure
 import io.github.dostepnykampus.core.network.inspection.MarkerChange
 import io.github.dostepnykampus.core.network.inspection.MarkerChangeResult
 import kotlinx.coroutines.flow.first
-import java.net.HttpURLConnection.HTTP_INTERNAL_ERROR
 
 /**
  * Wysyłka kolejki zmian znaczników piętra obejrzanego z telefonu.
@@ -31,7 +32,7 @@ internal class MarkerSync(
 ) {
     /**
      * Wysyła zmiany od najstarszej, po [PUSH_LIMIT] w paczce. Zmianę przyjętą przez serwer usuwa z kolejki,
-     * odrzuconą zostawia. Bez sieci i przy 5xx kończy do kolejnej próby; inna odmowa, np. 401, kończy wysyłkę
+     * odrzuconą zostawia. Bez sieci, przy 5xx i 429 kończy do kolejnej próby; inna odmowa, np. 401, kończy wysyłkę
      * bez ponawiania, a zmiany czekają w kolejce.
      *
      * @return `false`, gdy trzeba spróbować później
@@ -52,7 +53,7 @@ internal class MarkerSync(
         return when (result) {
             is ApiResult.Success -> true
             is ApiResult.NetworkError -> false
-            is ApiResult.ServerError -> result.code < HTTP_INTERNAL_ERROR
+            is ApiResult.ServerError -> result.failure != ServerFailure.TRY_LATER
             ApiResult.NotFound -> true
         }
     }

@@ -19,6 +19,7 @@ import io.github.dostepnykampus.core.database.submission.PendingSubmissionEntity
 import io.github.dostepnykampus.core.database.submission.PendingSubmissionWithPhotos
 import io.github.dostepnykampus.core.model.submission.Submission
 import io.github.dostepnykampus.core.model.submission.SubmissionContent
+import io.github.dostepnykampus.core.network.ServerFailure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,16 +64,13 @@ internal fun PendingPhotoDraft.toPendingPhotoEntity(submissionId: String): Pendi
     )
 
 /**
- * SENT: wysłane; LATER: brak sieci albo awaria serwera (5xx), spróbować później;
+ * SENT: wysłane; LATER: brak sieci, awaria serwera (5xx) albo limit żądań (429), spróbować później;
  * LOGIN_EXPIRED: 401, czekać na ponowne zalogowanie; REFUSED: inna odmowa serwera;
  * REPLACED: w trakcie wysyłki zapisano poprawkę, więc wynik dotyczy starej treści i wiersz idzie od nowa.
  *
  * Wymagania: BR-9, BR-26
  */
 internal enum class Outcome { SENT, LATER, LOGIN_EXPIRED, REFUSED, REPLACED }
-
-private const val HTTP_UNAUTHORIZED = 401
-private const val FIRST_SERVER_FAULT_CODE = 500
 
 /**
  * Wywołania serwera zgłoszeń, z których korzysta kolejka (`SubmissionsApi`).
@@ -259,7 +257,7 @@ public class SubmissionQueue internal constructor(
     }
 
     /**
-     * Wysyła zgłoszenia od najstarszych: treść raz, potem tylko nie wysłane zdjęcia. Bez sieci, przy 5xx albo po 401
+     * Wysyła zgłoszenia od najstarszych: treść raz, potem tylko nie wysłane zdjęcia. Bez sieci, przy 5xx, 429 albo 401
      * kończy do kolejnej próby albo zalogowania. Inna odmowa (4xx) i wiersz, którego telefon nie odczyta, zostawiają
      * zgłoszenie jako odrzucone do ponownego zapisu ([saveEdit]), a wysyłka idzie dalej. Kolejka jest czytana po każdym
      * zgłoszeniu, więc zapisane w trakcie idzie w tym samym przebiegu; każde jest próbowane raz na przebieg, a poprawka
@@ -447,10 +445,10 @@ internal fun editOutcome(result: ServerReply<ServerEdit>): Outcome =
     }
 
 internal fun serverOutcome(code: Int): Outcome =
-    when {
-        code >= FIRST_SERVER_FAULT_CODE -> Outcome.LATER
-        code == HTTP_UNAUTHORIZED -> Outcome.LOGIN_EXPIRED
-        else -> Outcome.REFUSED
+    when (ServerFailure.fromCode(code)) {
+        ServerFailure.TRY_LATER -> Outcome.LATER
+        ServerFailure.SIGN_IN -> Outcome.LOGIN_EXPIRED
+        ServerFailure.REFUSED -> Outcome.REFUSED
     }
 
 internal fun AtomicLong.nextAfter(now: Long): Long = updateAndGet { last -> maxOf(a = now, b = last + 1) }
