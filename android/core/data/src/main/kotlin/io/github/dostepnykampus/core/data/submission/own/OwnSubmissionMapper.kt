@@ -82,6 +82,8 @@ internal fun refusalCodeOf(result: ServerReply<*>): Int? =
  *
  * Wymagania: US9.5, BR-10, BR-23, BR-26
  *
+ * @param state stan zgłoszenia w historii
+ * @param code kod HTTP odmowy; `null`, gdy telefon nie odczytał zgłoszenia
  * @param isOnServer czy serwer miał już to zgłoszenie (zna jego wersję)
  */
 internal fun refusalReasonOf(state: OwnSubmissionState, code: Int?, isOnServer: Boolean = true): RefusalReason? =
