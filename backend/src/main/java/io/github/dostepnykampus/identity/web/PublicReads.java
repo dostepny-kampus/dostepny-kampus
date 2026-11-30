@@ -28,6 +28,7 @@ final class PublicReads implements RequestMatcher {
     private static final List<String> PATHS = List.of(
         "/buildings", "/buildings/locate", "/buildings/{symbol}",
         "/buildings/{symbol}/floors", "/buildings/{symbol}/floors/{floor}/rooms",
+        "/buildings/{symbol}/plan",
         "/rooms", "/accessible-paths", "/submissions", "/submissions/{id}",
         "/submissions/{id}/photos/{photo}"
     );
