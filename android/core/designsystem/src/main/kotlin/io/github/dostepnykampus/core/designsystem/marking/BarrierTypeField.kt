@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,16 +43,17 @@ import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.SectionTitle
+import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.core.model.submission.BarrierType
 
 /**
  * „Typ bariery”: nagłówek i pole z wybranym typem, które otwiera panel z listą typów w grupach. Panel ma u góry
- * nagłówek i „Zamknij”, które nie przewijają się z listą. Po otwarciu fokus jest na nagłówku panelu,
- * po zamknięciu wraca na pole.
+ * nagłówek i „Zamknij”, które układa [AdaptiveScreen]: stoją nad listą, gdy mieszczą się w 25% wysokości okna,
+ * a inaczej przewijają się z nią. Po otwarciu fokus jest na nagłówku panelu, po zamknięciu wraca na pole.
  *
- * Wymagania: US7.1, US10.3, NFR-18, NFR-53
+ * Wymagania: US7.1, US10.3, NFR-18, NFR-52, NFR-53
  *
  * @param type wybrany typ albo `null`
  * @param onPick wybór typu
@@ -119,9 +118,11 @@ private fun TypePanel(firstGroup: BarrierGroup?, onPick: (BarrierType) -> Unit, 
     val title = remember { FocusRequester() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-                TypePanelHeader(title = title, onClose = onClose)
-                TypeList(firstGroup = firstGroup, onPick = onPick, modifier = Modifier.weight(1f))
+            AdaptiveScreen(
+                header = { TypePanelHeader(title = title, onClose = onClose) },
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+            ) {
+                TypeList(firstGroup = firstGroup, onPick = onPick)
             }
         }
         LaunchedEffect(title) {
@@ -148,9 +149,9 @@ private fun TypePanelHeader(title: FocusRequester, onClose: () -> Unit) {
 }
 
 @Composable
-private fun TypeList(firstGroup: BarrierGroup?, onPick: (BarrierType) -> Unit, modifier: Modifier = Modifier) {
+private fun TypeList(firstGroup: BarrierGroup?, onPick: (BarrierType) -> Unit) {
     val groups = listOfNotNull(firstGroup) + BarrierGroup.entries.filter { it != firstGroup }
-    Column(modifier = modifier.verticalScroll(rememberScrollState()).padding(bottom = Odstepy.m)) {
+    Column(modifier = Modifier.padding(bottom = Odstepy.m)) {
         groups.forEach { group ->
             Text(
                 text = stringResource(group.nameRes()),
