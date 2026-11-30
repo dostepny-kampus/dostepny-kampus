@@ -8,6 +8,7 @@ package io.github.dostepnykampus.core.map.style
 import io.github.dostepnykampus.core.designsystem.MapaPochylnia
 import io.github.dostepnykampus.core.designsystem.MapaSciezka
 import io.github.dostepnykampus.core.designsystem.ZoomStop
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
@@ -36,8 +37,19 @@ public const val RAMP_SIGN_IMAGE: String = "pochylnia_znak"
 /** Nazwa obrazu słowa „Pochylnia” w stylu. Wymagania: US1.4 */
 public const val RAMP_WORD_IMAGE: String = "pochylnia_slowo"
 
+/** Źródło stylu z punktami w połowie odcinków ścieżek, które mają uwagę w danych PWr. Wymagania: US1.4 */
+public const val REMARKS_SOURCE: String = "uwagi_sciezek"
+
+/** Warstwa znaków „Uwaga na ścieżce”. Wymagania: US1.4, NFR-21 */
+public const val REMARK_SIGNS_LAYER: String = "uwagi_sciezek_znaki"
+
+/** Nazwa obrazu znaku „Uwaga na ścieżce” w stylu. Wymagania: US1.4 */
+public const val REMARK_SIGN_IMAGE: String = "uwaga_sciezki_znak"
+
 /** Bok obrazu znaku pochylni w dp: największy rozmiar znaku z tokenu `mapa.pochylnia.znak_dp`. Wymagania: NFR-16 */
 public val RAMP_SIGN_DP: Double = MapaPochylnia.znakDp.maxOf { it.dp }
+
+private const val MIN_ZOOM = "minzoom"
 
 private val ROUND = JsonObject(mapOf("line-join" to JsonPrimitive("round"), "line-cap" to JsonPrimitive("round")))
 
@@ -63,7 +75,7 @@ public fun pathLayers(colors: PathColors): List<JsonObject> =
 
 private fun pathLayer(id: String, color: String, widths: List<ZoomStop>): JsonObject =
     styleLayer(id = id, type = "line", source = PATHS_SOURCE) {
-        put(key = "minzoom", value = MapaSciezka.odPowiekszenia)
+        put(key = MIN_ZOOM, value = MapaSciezka.odPowiekszenia)
         put(key = "layout", element = ROUND)
         paint("line-color" to JsonPrimitive(color), "line-width" to growingWidth(zoomStops(widths)))
     }
@@ -93,8 +105,29 @@ public fun rampLayers(): List<JsonObject> {
             source = RAMPS_SOURCE,
             image = JsonPrimitive(RAMP_SIGN_IMAGE),
             OVERLAP,
-            "icon-size" to byZoom(MapaPochylnia.znakDp.map { it.copy(dp = it.dp / RAMP_SIGN_DP) }),
+            "icon-size" to scaleToRampSignSize(),
         )
     return listOf(words to MapaPochylnia.slowoOdPowiekszenia, signs to MapaPochylnia.odPowiekszenia)
-        .map { (layer, zoom) -> JsonObject(layer + ("minzoom" to JsonPrimitive(zoom))) }
+        .map { (layer, zoom) -> JsonObject(layer + (MIN_ZOOM to JsonPrimitive(zoom))) }
 }
+
+/**
+ * Warstwa znaków „Uwaga na ścieżce” nad pochylniami: znak bez słowa, rysowany zawsze, od powiększenia i w rozmiarach
+ * znaku pochylni (`mapa.pochylnia.od_powiekszenia`, `mapa.pochylnia.znak_dp`), bo obraz ma ten sam bok
+ * [RAMP_SIGN_DP].
+ *
+ * Wymagania: US1.4, NFR-16, NFR-21
+ */
+public fun remarkLayer(): JsonObject {
+    val signs =
+        symbolLayer(
+            id = REMARK_SIGNS_LAYER,
+            source = REMARKS_SOURCE,
+            image = JsonPrimitive(REMARK_SIGN_IMAGE),
+            OVERLAP,
+            "icon-size" to scaleToRampSignSize(),
+        )
+    return JsonObject(signs + (MIN_ZOOM to JsonPrimitive(MapaPochylnia.odPowiekszenia)))
+}
+
+private fun scaleToRampSignSize(): JsonElement = byZoom(MapaPochylnia.znakDp.map { it.copy(dp = it.dp / RAMP_SIGN_DP) })

@@ -15,6 +15,7 @@ import io.github.dostepnykampus.core.map.style.OVERLAP
 import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
 import io.github.dostepnykampus.core.map.style.PathColors
 import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
+import io.github.dostepnykampus.core.map.style.REMARKS_SOURCE
 import io.github.dostepnykampus.core.map.style.basemapNameLayers
 import io.github.dostepnykampus.core.map.style.basemapShapeLayers
 import io.github.dostepnykampus.core.map.style.basemapSource
@@ -24,6 +25,7 @@ import io.github.dostepnykampus.core.map.style.paint
 import io.github.dostepnykampus.core.map.style.pathLayers
 import io.github.dostepnykampus.core.map.style.property
 import io.github.dostepnykampus.core.map.style.rampLayers
+import io.github.dostepnykampus.core.map.style.remarkLayer
 import io.github.dostepnykampus.core.map.style.styleLayer
 import io.github.dostepnykampus.core.map.style.symbolLayer
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -178,6 +180,7 @@ private fun sources(data: CampusMapData, look: SelectionLook, plan: JsonElement)
         put(key = BARRIERS_SOURCE, element = geoJsonSource(data.barriers))
         put(key = PATHS_SOURCE, element = geoJsonSource(data.paths))
         put(key = RAMPS_SOURCE, element = geoJsonSource(data.ramps))
+        put(key = REMARKS_SOURCE, element = geoJsonSource(data.remarks))
         put(key = CHOSEN_SOURCE, element = geoJsonSource(look.chosenPoint.data))
         put(key = PLAN_SOURCE, element = geoJsonSource(plan))
         put(key = ROOM_STEPS_SOURCE, element = geoJsonSource(look.roomSteps))
@@ -209,6 +212,7 @@ private fun layers(look: SelectionLook, colors: MapStyleColors, basemap: Basemap
         add(selectedLayer(look.selectedFilter, colors))
         add(selectedPlanLayer(look.selectedPlanFilter, colors))
         rampLayers().forEach(::add)
+        add(remarkLayer())
         add(marksLayer(look.entrancesFilter, look.entrancesMinZoom))
         barrierLayers(
             filter = look.barriersFilter,

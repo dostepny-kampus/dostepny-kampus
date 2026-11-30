@@ -15,6 +15,8 @@ import org.maplibre.spatialk.geojson.Polygon
 import org.maplibre.spatialk.geojson.PolygonGeometry
 import org.maplibre.spatialk.geojson.Position
 import org.maplibre.spatialk.turf.measurement.distance
+import org.maplibre.spatialk.turf.measurement.length
+import org.maplibre.spatialk.turf.measurement.locateAlong
 import org.maplibre.spatialk.units.International
 import kotlin.math.roundToInt
 
@@ -34,6 +36,18 @@ public fun GeoPoint.metersTo(other: GeoPoint): Double =
  */
 public fun GeoPoint.roundedMetersTo(other: GeoPoint): Int =
     (metersTo(other) / ROUNDING_METERS).roundToInt().coerceAtLeast(1) * ROUNDING_METERS
+
+/**
+ * Punkt w połowie długości linii [line] liczonej po linii na ziemi (Turf `length` i `along`), więc leży na linii, a nie
+ * w środku jej obwiedni. Linia ma co najmniej dwa punkty.
+ *
+ * Wymagania: US1.4
+ */
+public fun halfwayAlong(line: List<GeoPoint>): GeoPoint {
+    val positions = LineString(line.map(GeoPoint::toPosition))
+    val point = positions.locateAlong(positions.length() / 2.0).coordinates
+    return GeoPoint(longitude = point.longitude, latitude = point.latitude)
+}
 
 /** Kontur modelu jako geometria spatialk: `Polygon` albo `MultiPolygon`. */
 public fun GeoArea.toGeometry(): PolygonGeometry =
