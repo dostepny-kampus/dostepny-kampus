@@ -62,7 +62,6 @@ public class AccountSession
         internal suspend fun signIn(login: AuthState): Boolean {
             if (!keep(login)) return false
             withContext(work) { vault.write(login) }
-            queue.onLoggedIn()
             return true
         }
 
@@ -72,7 +71,7 @@ public class AccountSession
          * @param token token JWT z Usługi logowania
          * @return `true`, gdy konto jest zalogowane tym tokenem
          */
-        public suspend fun signIn(token: String): Boolean = activate(token).also { if (it) queue.onLoggedIn() }
+        public suspend fun signIn(token: String): Boolean = activate(token)
 
         private suspend fun activate(token: String): Boolean {
             val signedIn = accountOf(token) ?: return false
@@ -82,6 +81,7 @@ public class AccountSession
             }
             tokens.signIn(token)
             state.value = signedIn
+            queue.onLoggedIn()
             return true
         }
 
@@ -124,7 +124,7 @@ internal interface QueueHandover {
     /** Przypisuje kontu [subject] wpisy kolejki bez właściciela. */
     suspend fun adopt(subject: String)
 
-    /** Budzi wysyłkę kolejki po zalogowaniu konta. */
+    /** Budzi wysyłkę kolejki po każdym nowym tokenie konta: zalogowaniu, powrocie z zapisu i odnowieniu. */
     fun onLoggedIn()
 }
 

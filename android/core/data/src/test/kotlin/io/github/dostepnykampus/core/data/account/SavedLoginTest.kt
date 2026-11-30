@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.data.account
@@ -91,6 +91,22 @@ class SavedLoginTest {
             advanceTimeBy(RETRY_MS)
             runCurrent()
             assertEquals("konto po ponowieniu", Account.Guest, session.account.value)
+        }
+
+    /** Odnowiony token budzi kolejkę jak zalogowanie, więc wysyłka czekająca po 401 rusza sama (BR-26). */
+    @Test
+    fun wakesQueueAfterRenewal() =
+        runTest {
+            val work = UnconfinedTestDispatcher(testScheduler)
+            val answers = ArrayDeque(listOf(Renewal.Unreachable, Renewal.Fresh(loginWith(jwt("COLLECTOR")))))
+            var wakes = 0
+            LoginVault(file, ReversingCipher).write(loginWith(jwt("COLLECTOR"), expiresAt = 0L))
+            sessionOf(file = file, refresher = { answers.removeFirst() }, work = work, onLogin = { wakes++ })
+            runCurrent()
+            val beforeRenewal = wakes
+            advanceTimeBy(RETRY_MS)
+            runCurrent()
+            assertEquals("pobudki kolejki po odnowieniu tokenu", beforeRenewal + 1, wakes)
         }
 
     @Test
