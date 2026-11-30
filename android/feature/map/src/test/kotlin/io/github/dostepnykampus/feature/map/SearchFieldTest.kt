@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -33,6 +35,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Pole symbolu V1 po wyborze wyniku wyszukiwania, na budynku testowym „Budynek testowy” (nie dane PWr). */
 @RunWith(RobolectricTestRunner::class)
@@ -59,6 +62,24 @@ class SearchFieldTest {
         compose.onNodeWithContentDescription(RESULT).assertDoesNotExist()
         field.performClick()
         compose.onNodeWithContentDescription(RESULT).assertExists()
+    }
+
+    /**
+     * Wiersz: okno 800 × 360 dp, „c13” i klawisz „Szukaj” na klawiaturze → wynik zostaje pod polem, a pole zostaje
+     * aktywne, więc chowa się tylko klawiatura.
+     *
+     * Wymagania: US1.1, NFR-22
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi")
+    fun keepsResultsOnSearchKey() {
+        compose.setContent { Search(onBuildingClick = {}) }
+        val field = compose.onNode(hasSetTextAction())
+        field.performTextInput("c13")
+        field.performImeAction()
+
+        compose.onNodeWithContentDescription(RESULT).assertExists()
+        field.assertIsFocused()
     }
 
     /**
