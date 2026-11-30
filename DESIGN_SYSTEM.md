@@ -52,6 +52,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | Pinned action bar and its buttons | `bar/PinnedActionBar`, `PinnedButton` |
 | Compact outlined button in content | `card/OutlinedAction` |
 | Action in a list item card | `card/CardAction` |
+| Navigation row with icon and RTL-mirrored chevron | `card/NavigationRow`, `icon/ChevronIcons` |
 | Text button | `card/TextAction` |
 | List item card | `card/ListItemCard` |
 | Information panel | `card/InfoPanel` |
