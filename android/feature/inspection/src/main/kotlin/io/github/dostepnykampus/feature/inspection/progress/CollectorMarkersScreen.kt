@@ -7,10 +7,8 @@ package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,11 +21,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.text.ItemTitle
@@ -92,7 +92,7 @@ fun CollectorMarkersContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
+    CardListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
             CollectorMarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
             is CollectorMarkersUiState.Ready -> FloorRows(symbol, state, actions)
@@ -100,10 +100,12 @@ fun CollectorMarkersContent(
     }
 }
 
+private const val TOP_KEY = "gora"
+
 @Composable
 private fun FloorRows(symbol: String, state: CollectorMarkersUiState.Ready, actions: CollectorMarkerActions) {
-    LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        item {
+    CardGrid(spacing = Odstepy.m) {
+        cardSection(key = TOP_KEY) {
             ItemTitle(stringResource(R.string.zbierajacy_budynek, symbol))
         }
         items(state.rows, key = { it.place.toString() }) { row ->

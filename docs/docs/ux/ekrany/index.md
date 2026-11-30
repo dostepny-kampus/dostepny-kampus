@@ -292,6 +292,14 @@ Wymagania: [C5 Piętra obejrzane](../wymagania-ekranow.md#c5-pietra-obejrzane). 
 | --- | --- | --- |
 | [![Budynek A-1: piętra od Piwnica do 3 piętro w kartach z ramką, przy obejrzanych Obejrzane z ikoną i Twój znacznik albo Znacznik innej osoby, przy własnych przycisk obrysowany Cofnij znacznik, przy 1 piętrze Czeka na wysłanie, 3 piętro Nieobejrzane z przyciskiem obrysowanym Oznacz jako obejrzane](obrazy/m-c5-obejrzane-pietra-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-jasny.webp) | [![Ta sama lista pięter w motywie ciemnym](obrazy/m-c5-obejrzane-pietra-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, karty pięter na całą szerokość](obrazy/m-c5-obejrzane-pietra-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-jasny-200.webp) |
 
+### C5 w poziomie: Zbierający, budynek A-1
+
+`p-c5-obejrzane-pietra` · [wymagania](../wymagania-ekranow.md#niskie-okno): US15.1, NFR-19, NFR-51
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Obejrzane piętra w poziomie: nagłówek Budynek A-1 na całą szerokość, karty pięter w dwóch kolumnach: po lewej Piwnica i 2 piętro, po prawej Parter, 1 piętro i 3 piętro](obrazy/p-c5-obejrzane-pietra-jasny.webp){: width="400" loading="lazy" }](obrazy/p-c5-obejrzane-pietra-jasny.webp) | [![Ten sam ekran w poziomie w motywie ciemnym](obrazy/p-c5-obejrzane-pietra-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-c5-obejrzane-pietra-ciemny.webp) | [![Ten sam ekran w poziomie przy czcionce 200%: karty w jednej kolumnie na całą szerokość](obrazy/p-c5-obejrzane-pietra-jasny-200.webp){: width="400" loading="lazy" }](obrazy/p-c5-obejrzane-pietra-jasny-200.webp) |
+
 ### C5: Zbierający, potwierdzenie cofnięcia
 
 `m-c5-obejrzane-pietra-potwierdzenie` · [makieta low-fi](../makiety/zespol-w-terenie.md#zbierajacy-potwierdzenie-cofniecia) · odwołania: US15.2, BR-20, PW-12
