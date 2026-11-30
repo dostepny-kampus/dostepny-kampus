@@ -88,9 +88,10 @@ Compose czyta zmienne z `infra/.env`, którego nie ma w repozytorium. Serwer czy
 | `DK_AUTH_ADMIN_PASSWORD` | hasło administratora usługi logowania | brak |
 | `DK_AUTH_PORT` | port usługi logowania na `127.0.0.1` | `8180` |
 | `DK_AUTH_ISSUER` | adres realmu, którego tokeny przyjmuje serwer | `http://localhost:8180/realms/dostepny-kampus` |
-| `DK_PUBLIC_RATE_LIMIT` | żądania bez logowania z jednego adresu na minutę (NFR-34) | `60` |
+| `DK_PUBLIC_READ_RATE_LIMIT` | odczyty danych publicznych mapy bez logowania z jednego adresu (IPv6: prefiksu /64) na minutę (NFR-34) | `1200` |
+| `DK_PUBLIC_RATE_LIMIT` | pozostałe żądania bez logowania z jednego adresu (IPv6: prefiksu /64) na minutę, także odrzucone z powodu tokenu (NFR-34) | `60` |
 | `DK_WRITES_RATE_LIMIT` | wszystkie żądania zalogowanego konta na minutę, wspólny limit odczytów i zapisów (NFR-34) | `120` |
-| `DK_RATE_LIMIT_UNLIMITED` | adresy bez limitu, po przecinku | puste |
+| `DK_RATE_LIMIT_UNLIMITED` | adresy bez limitu, po przecinku, np. monitoring | puste |
 | `DK_AUTH_AUDIENCE` | odbiorca w `aud`, bez którego serwer odrzuca token | `dostepny-kampus-api` |
 | `DK_AUTH_JWKS` | adres kluczy tokenów usługi logowania, tylko usługa `serwer` w compose | `http://logowanie:8180/realms/dostepny-kampus/protocol/openid-connect/certs` |
 | `DK_AUTH_ADMIN_URL` | adres Admin REST API realmu dla konta technicznego serwera | `http://localhost:8180/admin/realms/dostepny-kampus`, w compose `http://logowanie:8180/…` |
