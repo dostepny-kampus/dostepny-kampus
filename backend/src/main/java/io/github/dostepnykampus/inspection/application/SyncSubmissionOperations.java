@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.inspection.application;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites;
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites.Actor;
 import io.github.dostepnykampus.inspection.domain.SubmissionOperationResults;
@@ -126,6 +127,7 @@ public class SyncSubmissionOperations {
      * @param type Rodzaj błędu albo null, gdy domyślny
      * @since 0.1.0
      */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Result(
         @Nullable String submission, int status, @Nullable String detail, @Nullable URI type
     ) {

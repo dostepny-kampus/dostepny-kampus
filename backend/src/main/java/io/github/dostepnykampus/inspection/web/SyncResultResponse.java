@@ -59,9 +59,7 @@ record SyncResultResponse(
         final HttpStatus status = HttpStatus.valueOf(result.status());
         return switch (status) {
             case OK -> new SyncResultResponse(id, "APPLIED", result.submission(), null);
-            case CONFLICT -> new SyncResultResponse(
-                id, "CONFLICT", result.submission(), null
-            );
+            case CONFLICT -> new SyncResultResponse(id, "CONFLICT", result.submission(), null);
             default -> new SyncResultResponse(
                 id, "REJECTED", null,
                 new Reason(
