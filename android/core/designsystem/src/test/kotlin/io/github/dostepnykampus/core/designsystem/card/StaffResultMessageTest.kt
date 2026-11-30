@@ -9,12 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithText
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +46,7 @@ class StaffResultMessageTest {
     @Test
     fun announcedResultIsLiveRegion() {
         show { StaffResultMessage(title = TITLE, message = MESSAGE) }
-        compose.onAllNodes(politeLiveRegion()).assertCountEquals(1, "wynik z ogłoszeniem ma region na żywo")
+        assertEquals("wynik z ogłoszeniem ma region na żywo", 1, liveRegionCount())
     }
 
     /** Wynik bez ogłoszenia nie jest regionem na żywo, ale tytuł nadal jest widoczny. */
@@ -55,11 +54,14 @@ class StaffResultMessageTest {
     fun silentResultNotLiveRegion() {
         show { StaffResultMessage(title = TITLE, isAnnounced = false) }
         compose.onNodeWithText(TITLE).assertExists("tytuł wyniku bez ogłoszenia jest widoczny")
-        compose.onAllNodes(politeLiveRegion()).assertCountEquals(0, "wynik bez ogłoszenia nie ma regionu na żywo")
+        assertEquals("wynik bez ogłoszenia nie ma regionu na żywo", 0, liveRegionCount())
     }
 
-    private fun politeLiveRegion() =
-        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+    private fun liveRegionCount() =
+        compose
+            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .fetchSemanticsNodes()
+            .size
 
     private fun show(content: @Composable () -> Unit) {
         compose.setContent { DostepnyKampusTheme(content = content) }
