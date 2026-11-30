@@ -56,6 +56,7 @@ Dotyczą każdego ekranu. Przy ekranach podajemy tylko to, co do nich dochodzi.
 | Informacja ekranu, która nie jest pozycją listy, stoi w panelu informacyjnym, np. karta osoby na L2, komunikat na L1, krok instrukcji na V5 i wynik czynności pracownika. Panel ma tło `surfaceContainerLowest`, zaokrąglenie `zaokraglenia.duze`, wcięcie treści `odstepy.m` i odstęp między elementami `odstepy.s`, bez ramki. Ramka oddziela sąsiednie pozycje listy, a panel stoi pojedynczo. Napisy na mapie, np. o zmianie terenu, to pływające kontrolki mapy, nie panele. | US5.1, US14.1, US14.2, NFR-16, NFR-20 |
 | Przyciski w przypiętym pasie czynności na dole ekranu mają razem całą szerokość pasa. Jeden przycisk zajmuje całą szerokość, także wtedy, gdy jego napis jest krótki, np. „Zapisz” na C2 i „Wyślij do sprawdzenia” na C7. Dwa przyciski stoją jeden pod drugim, każdy na całą szerokość, czynność główna wyżej. W szerokim oknie szerokością pasa jest szerokość kolumny tekstu (reguła 10). | NFR-17, NFR-52, NFR-51 |
 | Cel dotyku co najmniej 48 × 48 dp. | NFR-17 |
+| Wynik czynności osoby dostaje fokus, więc TalkBack czyta go od razu, także gdy powstał razem z nowym ekranem. Fokus dostaje ekran wyniku, np. po „Wyślij” na V4, i nowy stan pozycji, np. „Obejrzane” po „Oznacz jako obejrzane” na C5. Dostaje go też komunikat po powrocie, np. na R1 po decyzji na R2, i pierwszy błąd formularza, np. na C2 i K2. Region na żywo ogłasza tylko tekst, który zmienia się bez czynności osoby, np. wskaźnik braku sieci. | NFR-18; WCAG 2.4.3, 4.1.3 [7]; [audyt dostępności](../raporty/ux/audyt-dostepnosci.md) |
 | „ⓘ” na każdym ekranie z mapą (V1, C1, R1) to ten sam element. TalkBack czyta go jako „Legenda i źródła mapy”. Otwiera arkusz „Legenda” z „Zamknij”: znaki widoczne na tej mapie, każdy z napisem, a na końcu „Źródła danych” z treścią licencyjną jak na V1. Osobnego przycisku „Legenda” na mapie nie ma. | US1.4, NFR-21, NFR-37, NFR-40, NFR-18 |
 | Wybór na mapie oznacza [pinezka z podpisem przy punkcie albo grubszy obrys obiektu powierzchniowego](#zaznaczenie-na-mapie). | US1.5, US3.3, US16.1, NFR-18, NFR-21 |
 | Wybór piętra na V4 i C2 to jeden wspólny element. TalkBack czyta go jako wybór jednej opcji i mówi, które piętro jest wybrane. Wybrane piętro widać po obwódce i znaku, nie po samym kolorze. Każda opcja ma cel co najmniej 48 dp. Element ma dwa układy. Na V4 pytanie o piętro jest jedyną treścią kroku, więc opcje stoją w liście przycisków na całą szerokość. Na C2 piętro jest jednym z pól formularza, więc opcje to chipy w zawijanym wierszu. | NFR-17, NFR-18, US4.5, US7.2 |
@@ -920,6 +921,7 @@ Własnych zgłoszeń, także zmian „bariera usunięta” i zmian oznaczenia we
 | Pusty | „Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.” Bez przełącznika „Mapa” i „Lista” (UC14 1b, PW-10) |
 | Ładowanie | „Wczytujemy zgłoszenia…” |
 | Zgłoszenie zajęte | „Ktoś inny wziął już to zgłoszenie. Wybierz inne.” Zgłoszenie znika z listy (UC14 2a, BR-11) |
+| Po decyzji na R2 | Nad listą panel informacyjny „Zgłoszenie przyjęte.” albo „Zgłoszenie odrzucone.” z fokusem. Zgłoszenia nie ma już na liście. Panel znika przy następnym otwarciu R1 (UC14, NFR-18) |
 | Brak sieci, błąd serwera, brak uprawnień | stany wspólne (UC14 1a, NFR-50) |
 
 ### R2 Sprawdzenie zgłoszenia
@@ -1185,7 +1187,7 @@ Wszystkie 75 kryteriów mają ekran. Kryteria w całości serwerowe nie występu
 4. Android: prośba o uprawnienie w kontekście, wyjaśnienie z możliwością rezygnacji, odmowa bez ponawiania: <https://developer.android.com/training/permissions/requesting>
 5. Nielsen J., 10 Usability Heuristics for User Interface Design (Nielsen Norman Group): <https://www.nngroup.com/articles/ten-usability-heuristics/>
 6. Plany pięter PWr w ArcGIS (usługi „Planbudynku_*”, windy w A-1), sprawdzone 28.10.2026: <https://services3.arcgis.com/rrLByHvJ7zuJQDVw/arcgis/rest/services/>
-7. WCAG 2.2 (W3C), m.in. 2.4.11 „Focus Not Obscured (Minimum)”, 2.5.7 „Dragging Movements”: <https://www.w3.org/TR/WCAG22/>
+7. WCAG 2.2 (W3C), m.in. 2.4.3 „Focus Order”, 2.4.11 „Focus Not Obscured (Minimum)”, 4.1.3 „Status Messages”, 2.5.7 „Dragging Movements”: <https://www.w3.org/TR/WCAG22/>
 8. Android 14: nieliniowe skalowanie czcionki: <https://developer.android.com/about/versions/14/features#non-linear-font-scaling>
 9. Android: klasy rozmiaru okna, wysokość „compact” poniżej 480 dp, górny pasek ukryty w niskim oknie: <https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes>
 10. WCAG 2.2 (W3C), Understanding 1.4.10 „Reflow” i 1.4.4 „Resize Text”, przypięte paski przy małym oknie: <https://www.w3.org/WAI/WCAG22/Understanding/reflow.html>
