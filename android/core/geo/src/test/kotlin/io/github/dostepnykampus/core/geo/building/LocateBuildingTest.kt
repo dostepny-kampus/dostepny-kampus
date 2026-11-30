@@ -181,6 +181,23 @@ class LocateBuildingTest {
         assertEquals(LocateResult.InsideOutline(courtyardBuilding()), locateBuilding(almostOnEdge, buildings()))
     }
 
+    /**
+     * Wiersz: G3 — punkt ściśle w trójkącie tuż przy ukośnej krawędzi jest w budynku, choć porównanie zaokrąglonych
+     * iloczynów współrzędnych uznałoby go za punkt na krawędzi.
+     *
+     * Wymagania: US6.2
+     */
+    @Test
+    fun findsPointBesideRoundedEdge() {
+        val ring = listOf(EDGE_FROM, EDGE_TO, GeoPoint(longitude = 17.0525, latitude = 51.11), EDGE_FROM)
+        val building = Building(symbol = "E-1", name = "Budynek z ukośną krawędzią", outline = GeoPolygon(listOf(ring)))
+        assertEquals(
+            LocateResult.InsideOutline(building),
+            locateBuilding(BESIDE_EDGE, listOf(building)),
+            "punkt tuż w konturze przy ukośnej krawędzi",
+        )
+    }
+
     @Test
     fun leavesCourtyardOutside() {
         assertEquals(
@@ -211,5 +228,8 @@ class LocateBuildingTest {
         const val BASE_LONGITUDE = 17.0625
         const val BASE_LATITUDE = 51.109375
         const val STEP = 1.0 / 4096
+        val EDGE_FROM = GeoPoint(longitude = 17.052486319885848, latitude = 51.10935583413162)
+        val EDGE_TO = GeoPoint(longitude = 17.053449391441756, latitude = 51.109801276632524)
+        val BESIDE_EDGE = GeoPoint(longitude = 17.052767885123295, latitude = 51.1094860644585)
     }
 }
