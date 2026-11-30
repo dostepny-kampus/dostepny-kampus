@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.inspection.web;
 
 import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites;
+import io.github.dostepnykampus.barrier.api.SyncedSubmissionWrites.Actor;
 import io.github.dostepnykampus.inspection.domain.SubmissionOperationResults;
 import io.github.dostepnykampus.inspection.json.SyncOperationJson;
 import io.github.dostepnykampus.shared.error.ConflictingState;
@@ -52,48 +53,48 @@ final class SyncSubmissionOperations {
     SyncResultResponse apply(
         final SyncOperationJson operation, final String author, final Predicate<String> role
     ) {
-        final UUID id = operation.operation();
+        final Actor actor = new Actor(author, role);
         return this.mapper.readValue(
             this.results.first(
-                author, id,
-                () -> this.mapper.writeValueAsString(this.execute(operation, author, role))
+                author, operation.operation(),
+                () -> this.mapper.writeValueAsString(this.execute(operation, actor))
             ),
             SyncResultResponse.class
         );
     }
 
-    private SyncResultResponse execute(
-        final SyncOperationJson operation, final String author, final Predicate<String> role
-    ) {
+    private SyncResultResponse execute(final SyncOperationJson operation, final Actor actor) {
         final UUID id = operation.operation();
+        SyncResultResponse result;
         try {
             final JsonNode submission;
             if ("CREATE_SUBMISSION".equals(operation.type())) {
                 submission = this.writes.create(
-                    SyncSubmissionOperations.required(operation.newSubmission()), author, role
+                    SyncSubmissionOperations.required(operation.newSubmission()), actor
                 );
             } else {
                 submission = this.writes.update(
                     operation.edited(),
-                    SyncSubmissionOperations.required(operation.submissionUpdate()), author, role
+                    SyncSubmissionOperations.required(operation.submissionUpdate()), actor
                 );
             }
-            return new SyncResultResponse(id, "APPLIED", submission, null);
+            result = new SyncResultResponse(id, "APPLIED", submission, null);
         } catch (final ConflictingState error) {
-            return new SyncResultResponse(
+            result = new SyncResultResponse(
                 id, "CONFLICT", this.mapper.valueToTree(error.value()), null
             );
         } catch (final ForbiddenChange error) {
-            return SyncResultResponse.rejected(
+            result = SyncResultResponse.rejected(
                 id, HttpStatus.FORBIDDEN, Objects.requireNonNull(error.getMessage())
             );
         } catch (final MissingResource error) {
-            return SyncResultResponse.rejected(
+            result = SyncResultResponse.rejected(
                 id, HttpStatus.NOT_FOUND, Objects.requireNonNull(error.getMessage())
             );
         } catch (final InvalidInput error) {
-            return SyncResultResponse.invalid(id, error);
+            result = SyncResultResponse.invalid(id, error);
         }
+        return result;
     }
 
     private static JsonNode required(final @Nullable JsonNode node) {

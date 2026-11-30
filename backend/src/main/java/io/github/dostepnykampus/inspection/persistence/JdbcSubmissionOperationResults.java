@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 0.1.0
  */
 @Component
-class JdbcSubmissionOperationResults implements SubmissionOperationResults {
+public class JdbcSubmissionOperationResults implements SubmissionOperationResults {
 
     /** Dostęp do rejestru. */
     private final JdbcClient jdbc;

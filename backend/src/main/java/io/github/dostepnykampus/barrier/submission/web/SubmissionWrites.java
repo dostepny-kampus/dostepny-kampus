@@ -60,24 +60,22 @@ final class SubmissionWrites implements SyncedSubmissionWrites {
     }
 
     @Override
-    public JsonNode create(
-        final JsonNode body, final String author, final Predicate<String> role
-    ) {
-        return this.mapper.valueToTree(new SubmissionResponse(
-            this.create(this.read(body, NewSubmissionRequest.class), author, role)
-                .submission()
-        ));
+    public JsonNode create(final JsonNode body, final Actor actor) {
+        return this.mapper.valueToTree(
+            new SubmissionResponse(
+                this.create(this.read(body, NewSubmissionRequest.class), actor.name(), actor.role())
+                    .submission()
+            )
+        );
     }
 
     @Override
-    public JsonNode update(
-        final UUID id, final JsonNode body, final String author, final Predicate<String> role
-    ) {
-        if (!role.test("COLLECTOR")) {
+    public JsonNode update(final UUID id, final JsonNode body, final Actor actor) {
+        if (!actor.role().test("COLLECTOR")) {
             throw new ForbiddenChange("Edycja zgłoszenia wymaga roli Zbierającego");
         }
         return this.mapper.valueToTree(
-            this.update(id, this.read(body, SubmissionUpdateRequest.class), author)
+            this.update(id, this.read(body, SubmissionUpdateRequest.class), actor.name())
         );
     }
 

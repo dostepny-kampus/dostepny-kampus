@@ -13,6 +13,7 @@ import java.util.function.Supplier;
  *
  * @since 0.1.0
  */
+@FunctionalInterface
 public interface SubmissionOperationResults {
 
     /**

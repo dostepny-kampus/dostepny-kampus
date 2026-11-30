@@ -8,6 +8,7 @@ package io.github.dostepnykampus.inspection.json;
 import io.github.dostepnykampus.inspection.domain.MarkerPlace;
 import io.github.dostepnykampus.inspection.domain.NewMarker;
 import io.github.dostepnykampus.shared.error.InvalidInput;
+import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -46,7 +47,7 @@ public record SyncOperationJson(
      */
     public UUID edited() {
         try {
-            return UUID.fromString(this.submissionId == null ? "" : this.submissionId);
+            return UUID.fromString(Objects.requireNonNullElse(this.submissionId, ""));
         } catch (final IllegalArgumentException error) {
             throw new InvalidInput("Niepoprawny identyfikator w polu submissionId", error);
         }
