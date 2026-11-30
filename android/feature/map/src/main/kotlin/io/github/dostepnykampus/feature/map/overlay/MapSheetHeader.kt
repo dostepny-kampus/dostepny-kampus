@@ -22,13 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.Hyphens
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 
 /**
  * Nagłówek arkusza na mapie: treść [content], np. znak, przed tytułem [title] i obrysowany „Zamknij”, który wywołuje
@@ -50,7 +49,7 @@ internal fun MapSheetHeader(
     content: @Composable RowScope.() -> Unit = {},
 ) {
     val header = remember { FocusRequester() }
-    val isLarge = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isLarge = currentLayoutFit().isLargeText
     LaunchedEffect(header) { withFrameMillis { header.requestFocus() } }
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (isLarge) {

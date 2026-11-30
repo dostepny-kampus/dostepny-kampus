@@ -12,13 +12,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
@@ -66,7 +65,7 @@ internal fun PlanSignSheet(
 ) {
     BackHandler(onBack = exits.onBack)
     val isLift = sign.liftFloors.isNotEmpty()
-    val isFull = isLift && LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isFull = isLift && currentLayoutFit().isLargeText
     MapSheet(modifier = if (isFull) modifier.fillMaxHeight() else modifier, isFull = isFullScreen) {
         MapSheetHeader(title = stringResource(sign.title), onClose = exits.onClose, back = exits.back)
         BuildingLink(sign.building, onClick = { exits.onBuilding(sign.building) })

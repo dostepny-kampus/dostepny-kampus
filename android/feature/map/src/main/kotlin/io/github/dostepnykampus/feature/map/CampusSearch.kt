@@ -54,7 +54,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -65,7 +64,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflineLine
@@ -73,6 +71,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.pathIcon
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -232,7 +231,7 @@ private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
             style = MaterialTheme.typography.titleLarge,
         )
     }
-    if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+    if (currentLayoutFit().isLargeText) {
         Column {
             title()
             ViewButton(isList = isList, hasIcon = false, onListChange = onListChange)
@@ -321,7 +320,7 @@ private fun SymbolField(state: TextFieldState, onTap: () -> Unit, onLeave: () ->
 
 @Composable
 private fun FieldWithHint(isEmpty: Boolean, style: TextStyle, content: @Composable () -> Unit) {
-    val isWrapped = isEmpty && LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isWrapped = isEmpty && currentLayoutFit().isLargeText
     Box(contentAlignment = Alignment.CenterStart, propagateMinConstraints = true) {
         Text(
             text = stringResource(R.string.mapa_szukaj_podpowiedz),

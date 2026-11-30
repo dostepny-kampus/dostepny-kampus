@@ -23,18 +23,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 
@@ -67,7 +66,7 @@ internal fun RoomStepByStep(room: OpenRoom, onDetails: ((RoomStepDetail) -> Unit
         StepProgress(done = index + 1, count = card.stepCount)
         RoomWayStep(card = card, onDetails = onDetails)
         val spacing = Arrangement.spacedBy(CeleDotyku.odstep)
-        val maxActions = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 1 else 2
+        val maxActions = if (currentLayoutFit().isLargeText) 1 else 2
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = spacing,

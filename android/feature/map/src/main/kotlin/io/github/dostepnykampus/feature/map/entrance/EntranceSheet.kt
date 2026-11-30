@@ -28,12 +28,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Ikony
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.layout.WideWindowWidth
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -101,7 +101,7 @@ internal fun isFullEntranceSheet(id: String, focus: MapFocus?): Boolean {
     val window = LocalWindowInfo.current.containerSize
     val width = with(density) { window.width.toDp() }
     val isFromFullCard = (focus as? MapFocus.Entrance)?.let { it.isFullSheet && it.id == id } == true
-    return density.fontScale >= LARGE_FONT_SCALE || width >= WideWindowWidth || isFromFullCard
+    return currentLayoutFit().isLargeText || width >= WideWindowWidth || isFromFullCard
 }
 
 /**

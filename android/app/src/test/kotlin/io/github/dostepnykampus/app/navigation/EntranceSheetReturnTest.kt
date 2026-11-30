@@ -40,7 +40,7 @@ class EntranceSheetReturnTest : EntranceSheetFixture() {
      *   „Wstecz” w arkuszu wejścia wraca tam, skąd arkusz otwarto, a „Zamknij” zostawia mapę.
      */
     @Test
-    @Config(qualifiers = "w360dp-h420dp")
+    @Config(qualifiers = "w360dp-h480dp")
     fun returnsToScrolledCard() {
         start(withLowCard = true)
         expandCard()

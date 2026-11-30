@@ -20,8 +20,9 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
+import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.WideWindowWidth
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
@@ -48,23 +49,22 @@ import io.github.dostepnykampus.feature.review.navigation.ReviewQueueRoute
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
-/** Tryb karty z trasy: `Large` od skali czcionki 1,5, inaczej `Expanded`. Wymagania: US2.9, NFR-20 */
-internal fun cardModeFor(fontScale: Float): CardMode =
-    if (fontScale >= LARGE_FONT_SCALE) CardMode.Large else CardMode.Expanded
+/** Tryb karty z trasy: `Large` przy dużej czcionce trybu [fit], inaczej `Expanded`. Wymagania: US2.9, NFR-20 */
+internal fun cardModeFor(fit: LayoutFit): CardMode = if (fit.isLargeText) CardMode.Large else CardMode.Expanded
 
-/** Bieżące okno aplikacji dla trybu karty V2: skala czcionki [fontScale], szerokość [widthDp] i [isLandscape]. */
-internal data class CardWindow(val fontScale: Float, val widthDp: Int, val isLandscape: Boolean)
+/** Bieżące okno aplikacji dla trybu karty V2: tryb układu [fit] i szerokość [widthDp]. */
+internal data class CardWindow(val fit: LayoutFit, val widthDp: Int)
 
 /**
- * Tryb karty V2 w oknie: `Direct` w oknie od 600 dp albo poziomo, inaczej jak [cardModeFor].
+ * Tryb karty V2 w oknie: `Direct` w oknie od 600 dp albo niskim, inaczej jak [cardModeFor].
  *
  * Wymagania: NFR-51, NFR-22
  */
-internal fun CardWindow.cardMode(): CardMode = if (isWideOrLandscape) CardMode.Direct else cardModeFor(fontScale)
+internal fun CardWindow.cardMode(): CardMode = if (isWideOrLandscape) CardMode.Direct else cardModeFor(fit)
 
-/** Czy okno ma od 600 dp szerokości albo leży poziomo. Wymagania: NFR-51, NFR-22 */
+/** Czy okno ma od 600 dp szerokości albo jest niskie, np. telefon w poziomie. Wymagania: NFR-51, NFR-22 */
 internal val CardWindow.isWideOrLandscape: Boolean
-    get() = widthDp >= WideWindowWidth.value || isLandscape
+    get() = widthDp >= WideWindowWidth.value || fit.isShortWindow
 
 /** Bieżące okno z kompozycji, więc tryb karty idzie za obrotem i zmianą czcionki w trakcie (UI-05). */
 @Composable
@@ -72,7 +72,7 @@ internal fun currentCardWindow(): CardWindow {
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val widthDp = with(density) { window.width.toDp() }.value.roundToInt()
-    return CardWindow(density.fontScale, widthDp, isLandscape = window.width > window.height)
+    return CardWindow(currentLayoutFit(), widthDp)
 }
 
 /**
@@ -107,7 +107,7 @@ internal fun AppNavigator.sheetCard(): SheetCard {
     val sheet = SheetState(isExpanded = layout.isExpanded || layout.isRising)
     val route = current as? BuildingRoute
     val isDirect = window.cardMode() == CardMode.Direct || route?.isDirect == true
-    val mode = if (isDirect) CardMode.Direct else sheet.cardMode(window.fontScale)
+    val mode = if (isDirect) CardMode.Direct else sheet.cardMode(window.fit)
     val back = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
     val start = route?.scroll ?: 0
     val scroll = rememberScrollState(initial = start)

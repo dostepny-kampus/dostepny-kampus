@@ -14,10 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.marking.BarrierPhoto
 import io.github.dostepnykampus.core.designsystem.submission.StatusLine
 import io.github.dostepnykampus.core.designsystem.submission.icon
@@ -43,7 +42,7 @@ internal fun RemovedComparison(
     type: BarrierType?,
     content: @Composable () -> Unit = {},
 ) {
-    val isStacked = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isStacked = currentLayoutFit().isLargeText
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (isStacked) {
             SignedPhoto(url = previous.photoUrl, caption = R.string.sprawdzenie_zdjecie_poprzednie, type = type)

@@ -24,7 +24,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import kotlin.math.roundToInt
 
@@ -79,7 +79,7 @@ internal fun Animatable<Float, AnimationVector1D>.isBarShown(
 @Composable
 @ReadOnlyComposable
 internal fun isMapCovered(sheet: PaddingValues, isRoomOpen: Boolean): Boolean =
-    sheet.calculateBottomPadding() > 0.dp || (isRoomOpen && LocalDensity.current.fontScale < LARGE_FONT_SCALE)
+    sheet.calculateBottomPadding() > 0.dp || (isRoomOpen && !currentLayoutFit().isLargeText)
 
 /** Góra mapy zasłonięta paskiem wysokim na [bar] px; `null`, gdy mapa zasłonięta ([isCovered]) i pasek odjechał. */
 @Composable

@@ -11,10 +11,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
 import io.github.dostepnykampus.feature.map.CampusMapScreen
@@ -60,7 +59,7 @@ internal fun AppNavigator.HiltMapScreen(
     val entrances by entrancesViewModel.shown.collectAsStateWithLifecycle()
     val lift by liftViewModel.shown.collectAsStateWithLifecycle()
     val card by roomViewModel.shown.collectAsStateWithLifecycle()
-    val isLarge = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isLarge = currentLayoutFit().isLargeText
     val room = card?.takeIf { current is MapRoute }?.let { if (isLarge) it.copy(step = null) else it }
     val found = room?.found
     val target = room?.mapTarget()
@@ -126,7 +125,7 @@ internal fun AppNavigator.MapScreen(
     onOpenRoom: ((FoundRoom) -> Unit)? = null,
 ) {
     val accessibility = checkNotNull(LocalContext.current.getSystemService(AccessibilityManager::class.java))
-    val isFullOnly = isFullOnlySheet(LocalDensity.current.fontScale)
+    val isFullOnly = isFullOnlySheet(currentLayoutFit())
     val isSheetAbove = SheetSceneStrategy.isSheet(current) && !isFullOnly
     CampusMapScreen(
         state = state,
