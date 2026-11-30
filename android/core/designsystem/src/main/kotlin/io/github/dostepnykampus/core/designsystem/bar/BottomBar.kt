@@ -42,20 +42,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.layout.SideBarItemWidth
 
 private const val LABEL_MIN_GROWTH_AT_LARGE_FONT = 1.3f
-private val SideBarItemWidth = 80.dp
-
-/** Szerokość [SideBar] bez wcięcia na wycięcie ekranu: pozycja, odstępy od krawędzi i krawędź po stronie treści. */
-public val SideBarWidth: Dp = SideBarItemWidth + Odstepy.s * 2 + Obramowania.ramka
 private val ShortWordBeforeSpace = Regex("""(?<=(^|\s)[aiouwzAIOUWZ]) """)
 
 /** Pozycja paska dolnego: napis [label] pod ikoną [icon]. */

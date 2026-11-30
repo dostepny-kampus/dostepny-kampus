@@ -22,14 +22,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.layout.SheetKind
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
-import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
-import io.github.dostepnykampus.core.designsystem.layout.sheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
+import io.github.dostepnykampus.core.designsystem.layout.placement
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.barrier.ChosenBarrierSheet
@@ -428,13 +427,8 @@ internal data class SignPlacement(val sheet: SheetPlacement, val entrance: Sheet
 @Composable
 @ReadOnlyComposable
 internal fun signPlacement(mapWidth: Dp): SignPlacement {
-    val density = LocalDensity.current
-    val windowWidth = LocalWindowInfo.current.containerSize.width
-    val window = with(density) { windowWidth.toDp() }
-    val fit = currentLayoutFit()
-    val sheet = sheetPlacement(fit = fit, windowWidth = window, mapWidth = mapWidth, isFullWithLargeText = false)
-    val entrance = sheetPlacement(fit = fit, windowWidth = window, mapWidth = mapWidth, isFullWithLargeText = true)
-    return SignPlacement(sheet = sheet, entrance = entrance)
+    val window = currentWindowLayout().copy(mapWidth = mapWidth)
+    return SignPlacement(sheet = window.placement(SheetKind.Sign), entrance = window.placement(SheetKind.Entrance))
 }
 
 /** Arkusz znaku z [sheet] z barierami [barriers], katalogiem [catalog] i planem [plan] na mapie. */
