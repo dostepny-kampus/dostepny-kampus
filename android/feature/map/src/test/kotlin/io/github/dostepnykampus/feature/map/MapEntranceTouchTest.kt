@@ -228,6 +228,24 @@ class MapEntranceTouchTest {
         compose.runOnIdle { assertEquals("bez karty", emptyList<String>(), opened) }
     }
 
+    /** Wiersz: „Zamknij” w pełnym arkuszu odsłania mapę. Wymagania: NFR-20, NFR-53 */
+    @Test
+    @Config(fontScale = 2f)
+    fun closeFullEntranceToMap() {
+        start(focus = MapFocus.Entrance(id = "node/1", buildingSymbol = "C-13", isFullSheet = true))
+        val zoom = compose.onNodeWithContentDescription("Powiększ")
+        zoom.assertDoesNotExist()
+
+        compose.onNodeWithText("Zamknij").performClick()
+
+        zoom.assertExists()
+        compose.onNodeWithText("Wejście").assertDoesNotExist()
+        compose.runOnIdle {
+            assertTrue("„Zamknij” nie wraca do karty V2", returned.isEmpty())
+            assertTrue("„Zamknij” nie otwiera nowej karty", opened.isEmpty())
+        }
+    }
+
     /** Wiersz: arkusz otwarty przy karcie budynku, „Wstecz” wraca do karty. Wymagania: NFR-15 */
     @Test
     fun backReturnsToCard() {
