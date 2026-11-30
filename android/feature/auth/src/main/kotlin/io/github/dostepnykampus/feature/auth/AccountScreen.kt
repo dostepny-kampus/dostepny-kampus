@@ -7,7 +7,6 @@ package io.github.dostepnykampus.feature.auth
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,11 +30,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
@@ -52,8 +48,8 @@ import io.github.dostepnykampus.core.designsystem.account.nameRes
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
+import io.github.dostepnykampus.core.designsystem.card.NavigationRow
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.model.Account
@@ -127,22 +123,32 @@ private fun AccountMenu(account: Account.SignedIn, actions: AccountActions, onOp
         GroupContainer(title = stringResource(R.string.konto_twoja_praca)) {
             work.forEachIndexed { index, action ->
                 if (index > 0) HorizontalDivider()
-                ActionRow(AccountIcons.iconOf(action), action.label) { actions.onWork(action) }
+                NavigationRow(
+                    label = stringResource(action.label),
+                    onClick = { actions.onWork(action) },
+                    leadingIcon = AccountIcons.iconOf(action),
+                )
             }
         }
     }
     GroupContainer(title = stringResource(R.string.logowanie_naglowek)) {
-        ActionRow(AccountIcons.PrivacyNotice, R.string.konto_klauzula) { onOpen(AccountView.PRIVACY_NOTICE) }
+        NavigationRow(
+            label = stringResource(R.string.konto_klauzula),
+            onClick = { onOpen(AccountView.PRIVACY_NOTICE) },
+            leadingIcon = AccountIcons.PrivacyNotice,
+        )
         HorizontalDivider()
-        ActionRow(AccountIcons.WithdrawConsent, R.string.konto_wycofaj_zgode) {
-            onOpen(AccountView.WITHDRAW_CONSENT)
-        }
+        NavigationRow(
+            label = stringResource(R.string.konto_wycofaj_zgode),
+            onClick = { onOpen(AccountView.WITHDRAW_CONSENT) },
+            leadingIcon = AccountIcons.WithdrawConsent,
+        )
         HorizontalDivider()
-        ActionRow(
-            icon = AccountIcons.SignOut,
-            label = R.string.konto_wyloguj,
-            hasForward = false,
+        NavigationRow(
+            label = stringResource(R.string.konto_wyloguj),
             onClick = actions.onSignOut,
+            leadingIcon = AccountIcons.SignOut,
+            opensScreen = false,
         )
     }
 }
@@ -261,31 +267,3 @@ private fun roleNames(account: Account.SignedIn): List<String> =
     StaffRole.entries
         .filter { it in account.staffRoles }
         .map { role -> stringResource(role.nameRes()) }
-
-@Composable
-private fun ActionRow(
-    icon: ImageVector,
-    @StringRes label: Int,
-    hasForward: Boolean = true,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = CeleDotyku.minimum)
-                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
-                .clickable(role = Role.Button, onClick = onClick),
-        horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(imageVector = icon, contentDescription = null)
-        Text(
-            text = stringResource(label),
-            modifier = Modifier.weight(1f).padding(vertical = Odstepy.s),
-            fontWeight = Typografia.wyroznienieWaga,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        if (hasForward) Icon(imageVector = AccountIcons.Forward, contentDescription = null)
-    }
-}
