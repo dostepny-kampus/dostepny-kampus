@@ -362,6 +362,18 @@ Kroki prowadzą od wejścia zalecanego (BR-25) windą, która staje na piętrze 
 
 Dostępność i osoby starsze: lista budynków daje tę samą informację co mapa i jest drogą dla TalkBack (NFR-19). Wyszukiwanie przyjmuje symbol w każdym zapisie, bez wymogu myślnika (US1.1). Kroki do sali są tekstem, więc TalkBack nie potrzebuje planu (NFR-19).
 
+#### Obiekty mapy bez mapy {#obiekty-bez-mapy}
+
+Osoba, która nie używa mapy, wykonuje każde zadanie V1 i V2 listą, kartą i arkuszami (NFR-19). Tabela mówi, którą drogą dostaje każdy obiekt mapy, a który zostaje tylko na mapie i dlaczego.
+
+| Obiekt | Droga bez mapy | Dlaczego tak |
+| --- | --- | --- |
+| Budynek, wejście, bariera | lista budynków V1, karta V2, arkusz wejścia | NFR-19 wymaga tej samej informacji co mapa |
+| Sala | numer sali w polu wyszukiwania i lista „Sale piętra” w opisie piętra na V2; obie otwierają kartę sali z „Jak dojść” | osoba szuka sali po numerze z planu zajęć albo przegląda piętro (US18.1) |
+| Winda i toaleta dostosowana | piętra w grupie „Winda i toaleta” na V2; krok windy w „Jak dojść” | dane PWr dają tylko kształt pomieszczenia, więc położenie na piętrze opisuje droga do sali |
+| Schody na planie piętra | tylko na mapie | schody nie są celem drogi; drogę bez schodów, przez windę, opisuje „Jak dojść” |
+| Ścieżka dostosowana i pochylnia | tylko na mapie; dojście do drzwi opisuje arkusz wejścia (BR-27) | dane to linie bez nazw, a zadanie „dojdę do wejścia” rozwiązuje opis dojścia |
+
 ### V2 Karta budynku
 
 | Pole | Treść |
@@ -401,6 +413,7 @@ Dostępność i osoby starsze: lista budynków daje tę samą informację co map
 | Tekst wiersza „Winda” i „Toaleta dostosowana”: piętra z pomieszczeniem tej grupy od najniższego, etykietami z danych. Gdy na piętrze jest kilka, liczba stoi w nawiasie, np. „Na piętrach: Piwnica, 1 piętro (2) i 2 piętro.”. Gdy są na każdym piętrze: „Na każdym piętrze: Piwnica – 3 piętro.”. Inaczej po liście „Nie ma na piętrach: Parter i 3 piętro.”; etykiety bez odmiany, bo przychodzą z danych. Toaleta ma przed listą „Dla osób z niepełnosprawnością.”. Wiersza bez takiego pomieszczenia nie ma, a bez obu wierszy nie ma grupy | dane | US16.3, US2.3, NFR-40 | — |
 | Grupa „Piętra”: każde piętro z danych PWr od najniższego. Etykieta piętra to przycisk na całą szerokość, który rozwija krótki opis z funkcji pomieszczeń; na początku opisy są zwinięte. TalkBack czyta etykietę i stan „zwinięte” albo „rozwinięte”. Pod etykietą „Pokaż na planie” | dane, czynność | US16.3, US16.1, NFR-17, NFR-18 | opis na tym ekranie; „Pokaż na planie”: V1, plan tego piętra bez zaznaczonego budynku |
 | Opis piętra: funkcje pomieszczeń z danych PWr poza korytarzem, klatką schodową, windą i toaletami. Najwyżej cztery, od najczęstszej, z liczbą w nawiasie przy kilku, np. „Sala dydaktyczna (12), laboratorium (3), portiernia.”. Piętro bez takich pomieszczeń ma samą etykietę i „Pokaż na planie”, bez rozwijania | dane | US16.3, NFR-19 | — |
+| „Sale piętra” w rozwiniętym opisie piętra, pod funkcjami: numery sal z danych PWr w kolejności numerów. Każdy numer to przycisk, który otwiera kartę sali, tę samą co wynik wyszukiwania sali. Piętro bez sal z numerem nie ma tej listy. Lista jest drogą do sali bez mapy ([obiekty mapy bez mapy](#obiekty-bez-mapy)) | dane, czynność | US18.1, NFR-19, NFR-17, NFR-18 | karta sali |
 | Podpis „Źródło: Politechnika Wrocławska” na dole karty | dane | NFR-40, decyzja 44 | — |
 | Budynek podstawowy: napis „Nie mamy planu pięter tego budynku.” w grupie „Piętra” zamiast opisów pięter; grupy „Winda i toaleta” nie ma. Lista barier stoi nad napisem, więc napis nie odsyła do niej | dane | US16.2, BR-G1, PW-6 | — |
 | Plan jeszcze nieznany: telefon nie dostał z serwera listy budynków ani planu tego budynku, np. przy pierwszym uruchomieniu bez internetu. W grupie „Piętra” napis „Plan pięter sprawdzimy, gdy telefon połączy się z internetem.”; grupy „Winda i toaleta” nie ma. Napis o braku planu stoi tylko przy budynku, który serwer podał jako podstawowy, bo bez danych z serwera nie wiadomo, czy plan jest | dane | US16.2, BR-G1, NFR-10, PW-6 | — |
