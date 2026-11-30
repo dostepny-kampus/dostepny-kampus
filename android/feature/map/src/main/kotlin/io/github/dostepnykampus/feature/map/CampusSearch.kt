@@ -72,7 +72,6 @@ import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.room.FoundRoom
@@ -104,8 +103,7 @@ private val ClearIcon =
  * @param onBuildingClick symbol wybranego wyniku albo budynku z listy; ekran otwiera V2 i zaznacza budynek. Wybór
  *   zdejmuje fokus z pola, chowa klawiaturę ekranową i wyniki, a tekst w polu zostaje; utrata fokusu z innego powodu
  *   też chowa wyniki. Wyniki wracają po dotknięciu pola albo zmianie tekstu. Pierwsze „Wstecz” zamyka V2
- * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym, a lista
- *   budynków w kolumnie czytania
+ * @param modifier położenie nad mapą, na całą jej szerokość; przy liście cała wysokość nad paskiem dolnym
  * @param onRoomClick wybrany wynik sali; wybór chowa wyniki i klawiaturę jak wybór budynku
  * @param onBarHeight wysokość w pikselach wiersza tytułu, pola i wiersza bez internetu, bez wyników: tę część mapy
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
@@ -171,7 +169,7 @@ internal fun CampusSearch(
                 areas = areas,
                 search = ui.search,
                 onBuildingClick = choose,
-                modifier = Modifier.weight(1f).readableWidth().releasesSearchOnBlankTap(searchFocus),
+                modifier = Modifier.weight(1f).releasesSearchOnBlankTap(searchFocus),
                 barriers = ui.knownBarriers,
             )
         }

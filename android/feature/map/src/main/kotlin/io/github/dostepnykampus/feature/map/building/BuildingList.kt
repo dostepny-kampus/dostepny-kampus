@@ -5,8 +5,6 @@
  */
 package io.github.dostepnykampus.feature.map.building
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,21 +12,19 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -75,13 +71,7 @@ internal fun BuildingList(
     val entrances = catalog?.entrances.orEmpty()
     val listed = remember(barriers, entrances) { barriers?.byBuilding(entrances) }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-    val scroll = rememberSaveable(areas.areas.isEmpty(), saver = LazyListState.Saver) { LazyListState() }
-    LazyColumn(
-        modifier = modifier.readableWidth().fillMaxWidth().windowInsetsPadding(insets),
-        state = scroll,
-        contentPadding = PaddingValues(Odstepy.m),
-        verticalArrangement = Arrangement.spacedBy(Odstepy.s),
-    ) {
+    CardGrid(modifier = modifier.fillMaxWidth().windowInsetsPadding(insets), scrollKey = areas.areas.isEmpty()) {
         items(buildings - groups.values.flatten().toSet(), key = Building::symbol) { building ->
             val shown = listed?.forBuilding(building.symbol)
             BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
@@ -89,7 +79,7 @@ internal fun BuildingList(
         groups
             .filterValues { it.isNotEmpty() }
             .forEach { (area, inArea) ->
-                item(key = AREA_KEY + area.name) { AreaHeading(area) }
+                cardSection(key = AREA_KEY + area.name) { AreaHeading(area) }
                 items(inArea, key = Building::symbol) { building ->
                     val shown = listed?.forBuilding(building.symbol)
                     BuildingChoice(building, barriers = shown) { onBuildingClick(building.symbol) }
