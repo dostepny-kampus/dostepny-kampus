@@ -231,36 +231,65 @@ private fun FloorCircles(
         (if (floorHeight > 0) floorHeight else with(density) { CeleDotyku.minimum.roundToPx() }) +
             with(density) { Odstepy.xs.roundToPx() }
     val order = remember(options.items) { options.items.withIndex().associate { (i, opt) -> opt.key to i.toFloat() } }
+    val arrowWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
     Layout(
         content = {
-            Column(
-                modifier =
-                    Modifier
-                        .verticalScroll(scroll)
-                        .selectableGroup()
-                        .semantics { isTraversalGroup = true }
-                        .padding(vertical = Odstepy.xs),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
-            ) {
-                val onHeight: (Int) -> Unit = { height -> if (height > floorHeight) floorHeight = height }
-                if (isTwoColumns) {
-                    elevatorRows(options.items).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.xs)) {
-                            pair.forEach { option ->
-                                FloorCircle(
-                                    option = option,
-                                    isSelected = option.key == selectedKey,
-                                    order = order.getValue(option.key),
-                                    onSelect = onSelect,
-                                    onHeight = onHeight,
-                                )
-                            }
-                            if (pair.size < TWO_COLUMNS) Spacer(Modifier.size(CeleDotyku.minimum))
-                        }
-                    }
-                } else {
-                    options.items.forEach { option ->
+            FloorGrid(
+                options = options,
+                selectedKey = selectedKey,
+                isTwoColumns = isTwoColumns,
+                order = order,
+                onSelect = onSelect,
+                onHeight = { height -> if (height > floorHeight) floorHeight = height },
+                modifier = Modifier.verticalScroll(scroll),
+            )
+            if (scroll.canScrollBackward) {
+                ScrollArrow(
+                    isUp = true,
+                    width = arrowWidth,
+                    onClick = { scope.launch { scroll.animateScrollTo((scroll.value - rowStep).coerceAtLeast(0)) } },
+                    modifier = Modifier.layoutId(ARROW_UP),
+                )
+            }
+            if (scroll.canScrollForward) {
+                ScrollArrow(
+                    isUp = false,
+                    width = arrowWidth,
+                    onClick = {
+                        scope.launch { scroll.animateScrollTo((scroll.value + rowStep).coerceAtMost(scroll.maxValue)) }
+                    },
+                    modifier = Modifier.layoutId(ARROW_DOWN),
+                )
+            }
+        },
+        modifier = modifier.onSizeChanged { onViewportHeight(it.height) },
+        measurePolicy = remember { CirclesPolicy { floorHeight } },
+    )
+}
+
+@Composable
+private fun FloorGrid(
+    options: FloorOptions,
+    selectedKey: String?,
+    isTwoColumns: Boolean,
+    order: Map<String, Float>,
+    onSelect: (FloorOption) -> Unit,
+    onHeight: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .selectableGroup()
+                .semantics { isTraversalGroup = true }
+                .padding(vertical = Odstepy.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Odstepy.xs),
+    ) {
+        if (isTwoColumns) {
+            elevatorRows(options.items).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.xs)) {
+                    pair.forEach { option ->
                         FloorCircle(
                             option = option,
                             isSelected = option.key == selectedKey,
@@ -269,23 +298,21 @@ private fun FloorCircles(
                             onHeight = onHeight,
                         )
                     }
+                    if (pair.size < TWO_COLUMNS) Spacer(Modifier.size(CeleDotyku.minimum))
                 }
             }
-            val arrowWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
-            if (scroll.canScrollBackward) {
-                ScrollArrow(isUp = true, width = arrowWidth, modifier = Modifier.layoutId(ARROW_UP)) {
-                    scope.launch { scroll.animateScrollTo((scroll.value - rowStep).coerceAtLeast(0)) }
-                }
+        } else {
+            options.items.forEach { option ->
+                FloorCircle(
+                    option = option,
+                    isSelected = option.key == selectedKey,
+                    order = order.getValue(option.key),
+                    onSelect = onSelect,
+                    onHeight = onHeight,
+                )
             }
-            if (scroll.canScrollForward) {
-                ScrollArrow(isUp = false, width = arrowWidth, modifier = Modifier.layoutId(ARROW_DOWN)) {
-                    scope.launch { scroll.animateScrollTo((scroll.value + rowStep).coerceAtMost(scroll.maxValue)) }
-                }
-            }
-        },
-        modifier = modifier.onSizeChanged { onViewportHeight(it.height) },
-        measurePolicy = remember { CirclesPolicy { floorHeight } },
-    )
+        }
+    }
 }
 
 private fun elevatorRows(items: List<FloorOption>): List<List<FloorOption>> =
@@ -293,31 +320,53 @@ private fun elevatorRows(items: List<FloorOption>): List<List<FloorOption>> =
 
 private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val placeables = measurables.map { it.measure(loose) to it.layoutId }
-        val floors = placeables.first { (_, id) -> id == null }.first
-        val widest = placeables.maxOf { (placeable, _) -> placeable.width }
+        val arrowMeasurables = measurables.filter { it.layoutId == ARROW_UP || it.layoutId == ARROW_DOWN }
+        val floorMeasurable = measurables.first { it.layoutId == null }
+        val arrowH = computeArrowHeight(constraints, arrowMeasurables.size)
+        val arrowConstraints = constraints.copy(minWidth = 0, minHeight = arrowH, maxHeight = arrowH)
+        val arrows = arrowMeasurables.map { it.measure(arrowConstraints) to it.layoutId }
+        val upHeight = arrows.firstOrNull { (_, id) -> id == ARROW_UP }?.first?.height ?: 0
+        val downHeight = arrows.firstOrNull { (_, id) -> id == ARROW_DOWN }?.first?.height ?: 0
+        val floorMaxH =
+            if (constraints.hasBoundedHeight) {
+                (constraints.maxHeight - upHeight - downHeight).coerceAtLeast(0)
+            } else {
+                Constraints.Infinity
+            }
+        val floors = floorMeasurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = floorMaxH))
+        val widest = maxOf(floors.width, arrows.maxOfOrNull { (placeable, _) -> placeable.width } ?: 0)
         val width = constraints.constrainWidth(widest)
-        val height = constraints.constrainHeight(floors.height)
+        val height = constraints.constrainHeight(upHeight + floors.height + downHeight)
         return layout(width = width, height = height) {
-            placeables.forEach { (placeable, id) ->
+            floors.placeRelative(x = (width - floors.width) / 2, y = upHeight)
+            arrows.forEach { (placeable, id) ->
                 val y = if (id == ARROW_DOWN) height - placeable.height else 0
                 placeable.placeRelative(x = (width - placeable.width) / 2, y = y)
             }
         }
     }
 
+    private fun MeasureScope.computeArrowHeight(constraints: Constraints, count: Int): Int {
+        if (count == 0) return 0
+        val full = CeleDotyku.minimum.roundToPx()
+        if (!constraints.hasBoundedHeight) return full
+        val compact = CompactArrowHeight.roundToPx()
+        val floor = floorHeight().takeIf { it > 0 } ?: full
+        val available = (constraints.maxHeight - floor).coerceAtLeast(0)
+        return (available / count).coerceIn(compact, full)
+    }
+
     override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
-        floorHeight() + ArrowHeight.roundToPx() * 2
+        floorHeight() + CompactArrowHeight.roundToPx() * 2
 }
 
 @Composable
-private fun ScrollArrow(isUp: Boolean, width: Dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ScrollArrow(isUp: Boolean, width: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val label = stringResource(if (isUp) R.string.pietra_wyzej else R.string.pietra_nizej)
     Box(
         modifier =
             modifier
-                .size(width = width, height = ArrowHeight)
+                .width(width)
                 .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .testTag(if (isUp) FLOORS_ABOVE_TAG else FLOORS_BELOW_TAG)
                 .clickable(role = Role.Button, onClick = onClick)
@@ -344,15 +393,13 @@ private fun FloorCircle(
     val colors = MaterialTheme.colorScheme
     val shown = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val margin = with(LocalDensity.current) { ArrowHeight.toPx() }
     val measured: (IntSize) -> Unit = { measuredSize ->
         size = measuredSize
         onHeight(measuredSize.height)
     }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {
-            val around = Rect(left = 0f, top = -margin, right = size.width.toFloat(), bottom = size.height + margin)
-            shown.bringIntoView(around)
+            shown.bringIntoView(Rect(left = 0f, top = 0f, right = size.width.toFloat(), bottom = size.height.toFloat()))
         }
     }
     val mark =
@@ -424,7 +471,7 @@ private const val CHECK = "✓"
 
 private const val TWO_COLUMNS = 2
 
-private val ArrowHeight = CeleDotyku.minimum
+private val CompactArrowHeight = 20.dp
 
 private val ChevronIconSize = 20.dp
 
