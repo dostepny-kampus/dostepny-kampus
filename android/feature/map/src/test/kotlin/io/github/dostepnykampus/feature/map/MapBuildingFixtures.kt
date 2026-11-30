@@ -38,13 +38,15 @@ internal fun entranceFeature(symbol: String, id: String, tags: String): String =
         """"geometry":{"type":"Point","coordinates":[0,0]}}"""
 
 /**
- * Widok zastępczy mapy [view]: budynek [selected], wejście z pinezką [pinned], ruch [camera] i dotknięcia
- * [touchBuildings], [touchSign].
+ * Widok zastępczy mapy [view]: budynek [selected], wejście z pinezką [pinned], znak planu z pinezką [planSign],
+ * ruch [camera] i dotknięcia [touchBuildings], [touchSign].
  */
 internal class TouchableMap {
     var selected: String? = null
         private set
     var pinned: String? = null
+        private set
+    var planSign: String? = null
         private set
     var camera: Pair<CameraTransition, MapInset>? = null
         private set
@@ -56,6 +58,7 @@ internal class TouchableMap {
         CampusMapView { _: CampusMapData, selection, move, inset, _, _, _, onBuildingsTouch, onSignTouch, _: Modifier ->
             selected = selection.building
             pinned = selection.entrance?.id
+            planSign = selection.planSign?.id
             camera = move to inset
             touchBuildings = onBuildingsTouch
             touchSign = onSignTouch
