@@ -30,6 +30,9 @@ outputs:
   trafienie-budowania:
     description: Czy odtworzenie budowania trafiło w główny klucz.
     value: ${{ steps.cache-budowania.outputs.cache-hit }}
+  sciezki-konfiguracji:
+    description: Ścieżki cache konfiguracji (po jednej w wierszu), do zapisu po scaleniu.
+    value: ${{ steps.sciezki.outputs.lista }}
   klucz-konfiguracji:
     description: Klucz cache konfiguracji tego commita, do zapisu po scaleniu.
     value: android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
@@ -77,19 +80,24 @@ runs:
       if: github.event_name == 'merge_group' && inputs.tylko-klucze != 'true'
       shell: bash
       run: bash .github/scripts/przytnij-cache-budowania.sh postarz "$HOME/.gradle/caches/build-cache-1"
+    - name: Ścieżki cache konfiguracji Gradle
+      # Wpis cache konfiguracji, wynik build-logic i pliki domu Gradle, które czyta konfiguracja (klucz szyfrowania,
+      # akcesory katalogu wersji, skompilowane skrypty, classpath skryptów); bez któregoś Gradle odrzuca wpis.
+      id: sciezki
+      shell: bash
+      run: |
+        {
+          echo 'lista<<KONIEC'
+          printf '%s\n' android/.gradle/configuration-cache android/build-logic/convention/build \
+            '~/.gradle/caches/*.*.*' '~/.gradle/caches/jars-9'
+          echo KONIEC
+        } >> "$GITHUB_OUTPUT"
     - name: Odtwórz cache konfiguracji Gradle
       # Wpis z zadania pamiec-konfiguracji gałęzi docelowej; Gradle odrzuca go sam, gdy zmieniły się wejścia konfiguracji.
       if: inputs.konfiguracja == 'true' && inputs.tylko-klucze != 'true'
       uses: actions/cache/restore@v6.1.0
       with:
-        path: |
-          android/.gradle/configuration-cache
-          android/build-logic/convention/build
-          ~/.gradle/caches/*/cc-keystore
-          ~/.gradle/caches/*/dependencies-accessors
-          ~/.gradle/caches/*/kotlin-dsl
-          ~/.gradle/caches/*/generated-gradle-jars
-          ~/.gradle/caches/*/transforms
+        path: ${{ steps.sciezki.outputs.lista }}
         key: android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
         restore-keys: |
           android-konfiguracja-v1-${{ runner.os }}-${{ runner.arch }}-
