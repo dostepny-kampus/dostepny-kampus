@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -53,6 +55,7 @@ class QuickGroupStepTest {
     fun showsSixGroups() {
         val chosen = mutableListOf<BarrierGroup>()
         compose.setContent { DostepnyKampusTheme { QuickGroupQuestion(onGroup = { chosen.add(it) }) } }
+        compose.onNodeWithText("Czego dotyczy bariera?").assert(isHeading())
         compose.onNodeWithText("Czego dotyczy bariera?").assertIsDisplayed()
         val groups =
             listOf(
@@ -92,7 +95,7 @@ class QuickGroupStepTest {
     fun offersFloorOrUnknown() {
         val answers = mutableListOf<QuickFloor>()
         show(floors = emptyList(), answers = answers)
-        compose.onNodeWithText("Na którym piętrze?").assertIsDisplayed()
+        compose.onNodeWithText("Na którym piętrze?").assertIsDisplayed().assert(isHeading())
         compose.onNodeWithText("Nie wiem").performClick()
         compose.onNodeWithText("Piwnica").performClick()
         compose.onNodeWithText("Parter").performClick()

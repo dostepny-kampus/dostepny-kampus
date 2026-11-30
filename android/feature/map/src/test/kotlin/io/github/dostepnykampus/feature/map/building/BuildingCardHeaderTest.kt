@@ -7,12 +7,14 @@ package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -52,7 +54,7 @@ class BuildingCardHeaderTest {
         show(symbol = "A-1", name = "Gmach Główny")
         compose.onNodeWithText("A-1", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Gmach Główny", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNode(hasContentDescription("Budynek A-1, Gmach Główny")).assertIsFocused()
+        compose.onNode(hasContentDescription("Budynek A-1, Gmach Główny")).assertIsFocused().assert(isHeading())
     }
 
     /** Wiersz wymagań V2 „Nagłówek”: bez nazwy sam symbol, a TalkBack czyta „Budynek A-4”. */

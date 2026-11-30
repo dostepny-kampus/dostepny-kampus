@@ -6,7 +6,9 @@
 package io.github.dostepnykampus.feature.capture.sync
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -44,7 +46,7 @@ class SyncContentTest {
     fun showsQueue() {
         show(SyncPhase.Waiting)
 
-        compose.onNodeWithText("Czeka na wysłanie: 3").assertIsDisplayed()
+        compose.onNodeWithText("Czeka na wysłanie: 3").assertIsDisplayed().assert(isHeading())
         compose.onNodeWithText("2 zgłoszenia i 1 znacznik piętra").assertIsDisplayed()
         compose.onNodeWithText("Ostatnia synchronizacja: 12.11.2026, 10:42").assertIsDisplayed()
         compose.onNodeWithText("Ważne").assertDoesNotExist()

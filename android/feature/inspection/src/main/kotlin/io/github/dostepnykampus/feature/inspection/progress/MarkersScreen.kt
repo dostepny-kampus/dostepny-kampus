@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.ItemTitle
 import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
@@ -118,7 +119,7 @@ fun MarkersContent(state: MarkersUiState, actions: MarkerActions, onBack: () -> 
 private fun MarkerList(state: MarkersUiState.Ready, actions: MarkerActions) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         item {
-            Text(state.building.buildingSymbol, style = MaterialTheme.typography.titleMedium)
+            ItemTitle(state.building.buildingSymbol)
             Text(coverageLine(state.building.coverage))
             state.failure?.let { Text(stringResource(it.message)) }
         }
@@ -136,7 +137,7 @@ private fun MarkerList(state: MarkersUiState.Ready, actions: MarkerActions) {
 @Composable
 private fun MarkerCard(marker: ProgressMarker, floorLabel: String?, isAsking: Boolean, actions: MarkerActions) {
     ListItemCard {
-        Text(placeText(marker.marker.place, floorLabel), style = MaterialTheme.typography.titleMedium)
+        ItemTitle(placeText(marker.marker.place, floorLabel))
         InspectedLabel(stringResource(R.string.zbierajacy_obejrzane))
         Text(stringResource(R.string.znaczniki_autor, marker.authorPseudonym))
         if (isAsking) {

@@ -51,6 +51,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | List item card | `card/ListItemCard` |
 | Information panel | `card/InfoPanel` |
 | Section title (a heading for TalkBack) | `SectionTitle` |
+| Item title: list card, building above its list (titleMedium, a heading for TalkBack) | `ItemTitle` |
 | Link in text: underlined `primary`; bold only when it stands alone on its line after a label | `linkStyles` |
 | Group with a title and a frame | `card/GroupContainer`, `card/GroupFrame` |
 | Validation error with the "!" sign | `ProblemText`, sign `ImportantSign` |

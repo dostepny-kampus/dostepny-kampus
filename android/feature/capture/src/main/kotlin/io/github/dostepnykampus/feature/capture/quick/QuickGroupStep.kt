@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
@@ -79,7 +80,7 @@ internal fun BarrierGroup.quickLabel(): Int =
 @Composable
 internal fun QuickGroupQuestion(selected: BarrierGroup? = null, onGroup: (BarrierGroup) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Text(stringResource(R.string.szybkie_pytanie_grupa))
+        Text(stringResource(R.string.szybkie_pytanie_grupa), Modifier.semantics { heading() })
         BarrierGroup.entries.forEach { group ->
             BigChoice(
                 text = stringResource(group.quickLabel()),
@@ -106,7 +107,7 @@ internal fun QuickFloorQuestion(group: BarrierGroup, floors: QuickFloors, onFloo
     val answers = quickFloorAnswers(floors = floors)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         Text(stringResource(group.quickLabel()))
-        Text(stringResource(R.string.szybkie_pytanie_pietro))
+        Text(stringResource(R.string.szybkie_pytanie_pietro), Modifier.semantics { heading() })
         FloorPicker(
             options = FloorOptions(answers.map { it.first }),
             selectedKey = null,

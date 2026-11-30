@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
@@ -175,8 +176,10 @@ private fun SymbolOverName(ready: BuildingCardUiState.Ready) {
     Column(
         modifier =
             Modifier
-                .semantics(mergeDescendants = true) { contentDescription = spoken }
-                .focusRequester(focus)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = spoken
+                    heading()
+                }.focusRequester(focus)
                 .focusable(),
     ) {
         Text(text = shown, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)

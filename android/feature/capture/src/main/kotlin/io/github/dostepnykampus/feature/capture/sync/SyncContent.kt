@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.data.submission.sync.SyncProgress
@@ -74,6 +75,7 @@ private fun Queue(status: SyncStatus) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         Text(
             text = stringResource(R.string.moje_czeka, status.waiting),
+            modifier = Modifier.semantics { heading() },
             fontWeight = Typografia.wyroznienieWaga,
             style = MaterialTheme.typography.titleLarge,
         )
