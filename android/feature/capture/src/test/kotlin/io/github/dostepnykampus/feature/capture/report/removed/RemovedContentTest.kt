@@ -102,7 +102,7 @@ class RemovedContentTest {
 
         compose.onNodeWithText("Wstecz").performClick()
         compose.onNodeWithText("Wyjść bez zapisu?").assertDoesNotExist()
-        assertEquals(1, backs)
+        assertEquals("„Wstecz” bez zdjęcia wychodzi od razu", 1, backs)
     }
 
     /** Wiersz: miejsce słowami od najbliższego wejścia, jak na C2, bez współrzędnych. Wymagania: US8.4, NFR-19 */
