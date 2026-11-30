@@ -61,7 +61,7 @@ class BuildingPlanApiTest {
                     ),
                 tag = TAG,
             )
-        val response = json(HTTP_OK, PLAN).setHeader("ETag", TAG)
+        val response = json(HTTP_OK, PLAN).setHeader(name = "ETag", value = TAG)
         val (result, request) = served(response) { plan(symbol = "C-13", tag = null) }
         assertEquals(ApiResult.Success(expected), result, "plan z piętrami, pomieszczeniami i ETag")
         assertEquals("/buildings/C-13/plan", request.path, "adres planu budynku")
@@ -95,7 +95,7 @@ class BuildingPlanApiTest {
 
     @Test
     fun reportsThrottlingAsServerError() {
-        val throttled = json(HTTP_TOO_MANY_REQUESTS, """{"status":429}""").setHeader("Retry-After", "30")
+        val throttled = json(HTTP_TOO_MANY_REQUESTS, """{"status":429}""").setHeader(name = "Retry-After", value = "30")
         val result = served(throttled) { plan(symbol = "C-13", tag = TAG) }.first
         val expected = ApiResult.ServerError(code = HTTP_TOO_MANY_REQUESTS, retryAfterSeconds = 30)
         assertEquals(expected, result, "429 jako błąd serwera do ponowienia po Retry-After")
