@@ -36,6 +36,11 @@ private const val WHEELCHAIR_BODY = "M15 12.5v6h6l2.5 5.5M15 15h5"
 private const val WHEELCHAIR_WHEEL = "M11.2 17.5a5 5 0 1 0 8.3 4.6"
 private const val STAIRS = "M8 25h5v-4.5h5V16h5v-4.5h4"
 private const val RAMP_WEDGE = "M7 26H27V11Z"
+private const val EXCLAMATION_BAR = "M17 8.5V19.5"
+private const val EXCLAMATION_STROKE = 3.6f
+private const val EXCLAMATION_X = 17f
+private const val EXCLAMATION_DOT_Y = 25f
+private const val EXCLAMATION_DOT_RADIUS = 2.1f
 
 private val PICTOGRAMS: Map<RoomCategory, DrawScope.(Color) -> Unit> =
     mapOf(
@@ -73,6 +78,20 @@ public fun mapPlanSignImage(category: RoomCategory, sizePx: Int, colors: MapColo
 public fun mapRampSignImage(sizePx: Int, colors: MapColors): Bitmap =
     squareSign(sizePx = sizePx, fill = colors.tusz, colors = colors) {
         drawPath(path = parse(RAMP_WEDGE), color = colors.papier)
+    }
+
+/**
+ * Znak „Uwaga na ścieżce” na mapie jako obraz [sizePx] × [sizePx]: wykrzyknik `tusz` na zaokrąglonym kwadracie
+ * `papier`, w tym samym kwadracie, konturze `tusz` i obwódce `papier` z [colors] co znaki planu.
+ *
+ * Wymagania: US1.4, NFR-16, NFR-21
+ */
+public fun mapRemarkSignImage(sizePx: Int, colors: MapColors): Bitmap =
+    squareSign(sizePx = sizePx, fill = colors.papier, colors = colors) {
+        val bar = Stroke(width = EXCLAMATION_STROKE, cap = StrokeCap.Round)
+        drawPath(path = parse(EXCLAMATION_BAR), color = colors.tusz, style = bar)
+        val dot = Offset(x = EXCLAMATION_X, y = EXCLAMATION_DOT_Y)
+        drawCircle(color = colors.tusz, radius = EXCLAMATION_DOT_RADIUS, center = dot)
     }
 
 private fun squareSign(sizePx: Int, fill: Color, colors: MapColors, pictogram: DrawScope.() -> Unit): Bitmap {

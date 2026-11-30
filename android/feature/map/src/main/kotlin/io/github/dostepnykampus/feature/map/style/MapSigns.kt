@@ -10,6 +10,7 @@ import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.designsystem.marking.mapRampSignImage
+import io.github.dostepnykampus.core.designsystem.marking.mapRemarkSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapSeverityImage
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_DP
 import io.github.dostepnykampus.core.map.style.expression
@@ -53,6 +54,15 @@ internal fun barrierSign(severity: Severity, colors: MapColors, density: Float):
  */
 internal fun rampSign(colors: MapColors, density: Float): Bitmap =
     mapRampSignImage(sizePx = ceil(RAMP_SIGN_DP * density).toInt(), colors = colors)
+
+/**
+ * Znak „Uwaga na ścieżce” na mapie i w legendzie: obraz z [mapRemarkSignImage] w barwach znaków mapy z [colors],
+ * o boku znaku pochylni [RAMP_SIGN_DP] przy gęstości [density].
+ *
+ * Wymagania: US1.4, NFR-21
+ */
+internal fun remarkSign(colors: MapColors, density: Float): Bitmap =
+    mapRemarkSignImage(sizePx = ceil(RAMP_SIGN_DP * density).toInt(), colors = colors)
 
 /** Nazwa obrazu znaku bariery o uciążliwości [severity]. Wymagania: NFR-21 */
 internal fun barrierSignImage(severity: Severity): String = "bariera_${severity.name}"

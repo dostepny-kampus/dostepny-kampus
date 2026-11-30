@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.toArgb
 import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapRampSignImage
+import io.github.dostepnykampus.core.designsystem.marking.mapRemarkSignImage
 import io.github.dostepnykampus.core.designsystem.marking.mapSeverityImage
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.room.RoomCategory
@@ -79,6 +80,21 @@ class MapSignColorsTest {
         }
     }
 
+    /**
+     * Znak „Uwaga na ścieżce”: kwadrat `papier`, wykrzyknik `tusz`, kontur `tusz` i obwódka `papier` znaków planu.
+     *
+     * Wymagania: US1.4
+     */
+    @Test
+    fun colorsRemarkSignFromTokens() {
+        themes.forEach { (theme, colors) ->
+            val image = mapRemarkSignImage(sizePx = SIZE, colors = colors)
+            val seen = REMARK_POINTS.map { (x, y) -> image.pixelOnSignGrid(x, y) }
+            val expected = listOf(colors.papier, colors.tusz, colors.tusz, colors.tusz, colors.papier)
+            assertEquals("$theme uwaga: wnętrze, kreska, kropka, kontur, obwódka", expected.map { it.toArgb() }, seen)
+        }
+    }
+
     private fun planTones(category: RoomCategory, colors: MapColors): List<Color> =
         if (category == RoomCategory.STAIRCASE) {
             listOf(colors.papier, colors.tusz)
@@ -140,5 +156,6 @@ class MapSignColorsTest {
 
         /** Punkty wnętrza, klina, konturu i obwódki znaku pochylni. */
         val RAMP_POINTS = listOf(4f to 12f, 15.7f to 15.7f, 12f to 1f, 12f to -0.4f)
+        val REMARK_POINTS = listOf(4f to 12f, 12f to 10f, 12f to 18.2f, 12f to 1f, 12f to -0.4f)
     }
 }

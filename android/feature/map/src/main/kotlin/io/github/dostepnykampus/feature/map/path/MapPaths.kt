@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map.path
 
+import io.github.dostepnykampus.core.geo.halfwayAlong
 import io.github.dostepnykampus.core.geo.toPosition
 import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
@@ -19,15 +20,24 @@ import org.maplibre.spatialk.geojson.Point
 const val PATH_ID = "id"
 
 /**
- * Dane mapy z siecią [network] zamiast poprzedniej: odcinki ścieżek dostosowanych jako linie GeoJSON i pochylnie
- * jako punkty GeoJSON, każde z właściwością [PATH_ID].
+ * Dane mapy z siecią [network] zamiast poprzedniej: odcinki ścieżek dostosowanych jako linie GeoJSON, pochylnie
+ * jako punkty GeoJSON i uwagi odcinków jako punkty w połowie długości odcinka, każde z właściwością [PATH_ID].
+ * Uwaga z samych spacji to brak uwagi.
  *
  * Wymagania: US1.4
  */
 fun CampusMapData.withPaths(network: PathNetwork): CampusMapData {
     val paths = network.paths.map { Feature(LineString(it.line.map { point -> point.toPosition() }), idOf(it.id)) }
     val ramps = network.ramps.map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
-    return copy(paths = featureCollection(paths), ramps = featureCollection(ramps))
+    val remarks =
+        network.paths
+            .filterNot { it.remarks.isNullOrBlank() }
+            .map { Feature(Point(halfwayAlong(it.line).toPosition()), idOf(it.id)) }
+    return copy(
+        paths = featureCollection(paths),
+        ramps = featureCollection(ramps),
+        remarks = featureCollection(remarks),
+    )
 }
 
 private fun idOf(id: String) = buildJsonObject { put(key = PATH_ID, value = id) }

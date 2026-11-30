@@ -64,7 +64,7 @@ import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.campus.touchedSymbols
 import io.github.dostepnykampus.feature.map.entrance.entranceImages
 import io.github.dostepnykampus.feature.map.entrance.pointCaption
-import io.github.dostepnykampus.feature.map.path.rampImages
+import io.github.dostepnykampus.feature.map.path.pathSignImages
 import io.github.dostepnykampus.feature.map.plan.planSignImages
 import io.github.dostepnykampus.feature.map.style.BUILDINGS_LAYER
 import io.github.dostepnykampus.feature.map.style.Basemap
@@ -670,8 +670,8 @@ internal fun rememberMapStyle(
 
 /**
  * Dodaje do stylu obrazy niezależne od zaznaczenia i danych: znaki wejść, pinezkę oraz znaki i słowa uciążliwości
- * barier, znaki planu oraz znak i słowo pochylni, bo napisy ze stylu wymagają sieci. Podpisy konturów dodaje
- * `showData`.
+ * barier, znaki planu, znak i słowo pochylni oraz znak uwagi na ścieżce, bo napisy ze stylu wymagają sieci. Podpisy
+ * konturów dodaje `showData`.
  */
 internal fun Style.addMapImages(images: MapImages) {
     entranceImages(colors = images.colors, density = images.density).forEach { (name, image) -> addImage(name, image) }
@@ -679,7 +679,7 @@ internal fun Style.addMapImages(images: MapImages) {
     val signs = planSignImages(colors = images.colors, density = images.density)
     signs.forEach { (name, image) -> addImage(name, image) }
     roomStepImages(images).forEach { (name, image) -> addImage(name, image) }
-    rampImages(images).forEach { (name, image) -> addImage(name, image) }
+    pathSignImages(images).forEach { (name, image) -> addImage(name, image) }
 }
 
 /**
