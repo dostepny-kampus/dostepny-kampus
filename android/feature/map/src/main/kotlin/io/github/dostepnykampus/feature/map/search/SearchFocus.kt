@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.search
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 
 /**
@@ -48,6 +50,23 @@ internal class SearchFocus(private val manager: FocusManager) {
 internal fun rememberSearchFocus(): SearchFocus {
     val manager = LocalFocusManager.current
     return remember(manager) { SearchFocus(manager) }
+}
+
+/**
+ * Czynność, która chowa wyniki ([onHide]), zdejmuje fokus z pola „Szukaj” i chowa klawiaturę ekranową.
+ *
+ * Wymagania: US3.1, NFR-17
+ */
+@Composable
+@ReadOnlyComposable
+internal fun searchRelease(onHide: () -> Unit): () -> Unit {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    return {
+        onHide()
+        focus.clearFocus(force = true)
+        keyboard?.hide()
+    }
 }
 
 /**

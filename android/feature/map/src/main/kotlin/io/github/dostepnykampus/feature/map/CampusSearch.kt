@@ -38,7 +38,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +52,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -71,6 +69,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
+import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
@@ -80,6 +79,7 @@ import io.github.dostepnykampus.feature.map.building.BuildingList
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.SearchResults
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
+import io.github.dostepnykampus.feature.map.search.searchRelease
 import kotlinx.coroutines.flow.drop
 
 private val ListIcon =
@@ -97,7 +97,8 @@ private val ClearIcon =
  * @param ui katalog budynków, wynik wyszukiwania z modelu widoku (pokazany tylko dla zapytania z pola), stan
  *   internetu i chwila pobrania danych do [OfflineLine] oraz bariery do kart listy budynków
  * @param onSearch nowe zapytanie z pola, do policzenia w modelu widoku
- * @param isList czy widok to lista; wtedy pod górą jest lista budynków
+ * @param isList czy widok to lista; wtedy pod górą jest lista budynków, a w niskim oknie góra chowa się przy
+ *   przewijaniu listy
  * @param areas tereny w kolejności nagłówków listy budynków
  * @param onListChange wybór widoku w wierszu tytułu albo przejście do listy z karty „brak wyniku”
  * @param onBuildingClick symbol wybranego wyniku albo budynku z listy; ekran otwiera V2 i zaznacza budynek. Wybór
@@ -136,55 +137,100 @@ internal fun CampusSearch(
         release()
         onBuildingClick(symbol)
     }
-    Column(modifier.fillMaxWidth()) {
-        Column(
-            Modifier
-                .onSizeChanged { onBarHeight(it.height) }
-                .onFocusChanged { field -> searchFocus?.onField(isFocused = field.hasFocus) },
-        ) {
-            SearchHeader(
+    val top =
+        @Composable {
+            SearchTop(
                 field = field,
-                onFieldTap = { isHidden = false },
-                onFieldLeave = { isHidden = true },
                 isList = isList,
+                ui = ui,
                 onListChange = onListChange,
+                onShowResults = { isHidden = !it },
+                onBarHeight = onBarHeight,
+                searchFocus = searchFocus,
             )
-            if (!ui.isOnline) OfflineLine(ui.syncedAt)
         }
-        SearchResults(
-            search = ui.search,
+    val results =
+        @Composable {
+            SearchResults(
+                search = ui.search,
+                query = query,
+                isList = isList,
+                isHidden = isHidden,
+                areas = areas,
+                onBuildingClick = choose,
+                onRoomClick = onRoomClick,
+                onRelease = release,
+                onShowList = showList,
+            )
+        }
+    if (isList) {
+        CampusListPane(
+            top = top,
+            results = results,
+            ui = ui,
             query = query,
-            isList = isList,
-            isHidden = isHidden,
             areas = areas,
             onBuildingClick = choose,
-            onRoomClick = onRoomClick,
-            onRelease = release,
-            onShowList = showList,
+            searchFocus = searchFocus,
+            modifier = modifier.fillMaxWidth(),
         )
-        if (isList) {
-            BuildingList(
-                catalog = ui.catalog,
-                query = query,
-                areas = areas,
-                search = ui.search,
-                onBuildingClick = choose,
-                modifier = Modifier.weight(1f).releasesSearchOnBlankTap(searchFocus),
-                barriers = ui.knownBarriers,
-            )
+    } else {
+        Column(modifier.fillMaxWidth()) {
+            top()
+            results()
         }
     }
 }
 
 @Composable
-@ReadOnlyComposable
-private fun searchRelease(onHide: () -> Unit): () -> Unit {
-    val focus = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    return {
-        onHide()
-        focus.clearFocus(force = true)
-        keyboard?.hide()
+private fun CampusListPane(
+    top: @Composable () -> Unit,
+    results: @Composable () -> Unit,
+    ui: CampusMapUiState,
+    query: String,
+    areas: AreaOrder,
+    onBuildingClick: (String) -> Unit,
+    searchFocus: SearchFocus?,
+    modifier: Modifier = Modifier,
+) {
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+    HeaderedPane(header = top, modifier = modifier.windowInsetsPadding(insets)) {
+        results()
+        BuildingList(
+            catalog = ui.catalog,
+            query = query,
+            areas = areas,
+            search = ui.search,
+            onBuildingClick = onBuildingClick,
+            modifier = Modifier.weight(1f).releasesSearchOnBlankTap(searchFocus),
+            barriers = ui.knownBarriers,
+        )
+    }
+}
+
+@Composable
+private fun SearchTop(
+    field: TextFieldState,
+    isList: Boolean,
+    ui: CampusMapUiState,
+    onListChange: (Boolean) -> Unit,
+    onShowResults: (Boolean) -> Unit,
+    onBarHeight: (Int) -> Unit,
+    searchFocus: SearchFocus?,
+) {
+    Column(
+        Modifier
+            .onSizeChanged { onBarHeight(it.height) }
+            .onFocusChanged { focus -> searchFocus?.onField(isFocused = focus.hasFocus) },
+    ) {
+        SearchHeader(
+            field = field,
+            onFieldTap = { onShowResults(true) },
+            onFieldLeave = { onShowResults(false) },
+            isList = isList,
+            onListChange = onListChange,
+        )
+        if (!ui.isOnline) OfflineLine(ui.syncedAt)
     }
 }
 
