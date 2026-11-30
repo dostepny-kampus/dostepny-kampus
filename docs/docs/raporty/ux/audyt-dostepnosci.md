@@ -1,6 +1,10 @@
 # Audyt dostępności aplikacji
 
-Audyt sprawdza aplikację z gałęzi `sprint/5` z 29–30 listopada 2026 roku według [NFR-15](../../wymagania/niefunkcjonalne.md#nfr-15): WCAG 2.1 na poziomach A i AA [1] oraz kryteria 2.4.11 i 2.5.7 z WCAG 2.2 [2], doprecyzowane przez NFR-16…NFR-23, NFR-51…NFR-54 i NFR-56. Obejmuje wszystkie ekrany z [listy ekranów](../../ux/wymagania-ekranow.md#lista-ekranow) we wszystkich rolach: Gość, Odwiedzający, Zbierający, Weryfikator i Koordynator. Wynik to lista ustaleń pogrupowanych tak, by jedna grupa była jednym zadaniem w epiku #4251.
+Audyt sprawdza aplikację z gałęzi `sprint/5` z 29–30 listopada 2026 roku.
+
+- Kryteria: [NFR-15](../../wymagania/niefunkcjonalne.md#nfr-15), czyli WCAG 2.1 na poziomach A i AA [1] i dwa kryteria z WCAG 2.2 [2], oraz NFR-16…NFR-23, NFR-51…NFR-54 i NFR-56.
+- Zakres: wszystkie ekrany z [listy ekranów](../../ux/wymagania-ekranow.md#lista-ekranow) w rolach Gość, Odwiedzający, Zbierający, Weryfikator i Koordynator.
+- Wynik: ustalenia w grupach; jedna grupa to jedno zadanie w epiku #4251.
 
 ## Metoda
 
@@ -9,10 +13,15 @@ Audyt sprawdza aplikację z gałęzi `sprint/5` z 29–30 listopada 2026 roku we
 | Przegląd kodu | Każdy ekran i komponent z `core:designsystem` i modułów funkcji: semantyka, nagłówki, regiony na żywo, cele dotyku, powtórzone implementacje. | miejsca w kodzie i kopie tego samego elementu |
 | Kontrast tokenów | Skrypt `docs/scripts/kontrast.py` liczy 80 par barw z [tokenów](../../ux/tokeny.md) w motywie jasnym i ciemnym. | 0 par poniżej progu; luki mogą być tylko w barwach spoza tokenów |
 | Skaner na zrzutach | Accessibility Test Framework na testach zrzutów Roborazzi (jasny, ciemny, czcionka 200%). | powtórzone nazwy, kontrast par z kodu, małe cele |
-| Emulator | Telefon 1080 × 2400, 420 dpi, Android 17. Każdy ekran w pionie i poziomie przy 100% i 200%, w ciemnym motywie, z zrzutem drzewa dostępności. TalkBack włączony przed otwarciem ekranu albo czynnością, mowa z dziennika TalkBack. Zrzut drzewa dostępności uruchamia TalkBack od nowa i przenosi fokus na pierwszy element, więc fokus po otwarciu sprawdzamy bez zrzutu, przy włączonym TalkBack. | zachowanie przy dużej czcionce, w poziomie i z czytnikiem |
+| Emulator | Telefon 1080 × 2400, 420 dpi, Android 17. Każdy ekran w pionie i poziomie przy 100% i 200%, w ciemnym motywie, ze zrzutem drzewa dostępności. TalkBack włączony przed otwarciem ekranu albo czynnością, mowa z dziennika TalkBack. Zrzut drzewa dostępności uruchamia TalkBack od nowa i przenosi fokus na pierwszy element, więc fokus po otwarciu sprawdzamy bez zrzutu, przy włączonym TalkBack. | zachowanie przy dużej czcionce, w poziomie i z czytnikiem |
 | Przegląd niezależny | Druga osoba sprawdziła każde ustalenie wobec dowodów, kodu i wymagań ekranów; ustalenia sprzeczne z wymaganiami usunęliśmy, kryteria i wagi poprawiliśmy. | mniej fałszywych ustaleń |
 
-Kontrast mierzymy tylko tam, gdzie standard go wymaga: tekst według kryterium 1.4.3, a według 1.4.11 elementy potrzebne do rozpoznania kontrolki i jej stanu. Kontrast nie dotyczy kontrolek nieaktywnych, dekoracji i logo [1].
+Kontrast mierzymy tylko tam, gdzie wymaga go standard [1]:
+
+- tekst (kryterium 1.4.3);
+- elementy potrzebne do rozpoznania kontrolki i jej stanu (kryterium 1.4.11).
+
+Kontrast nie dotyczy kontrolek nieaktywnych, dekoracji i logo.
 
 ### Ograniczenia
 
@@ -23,7 +32,11 @@ Kontrast mierzymy tylko tam, gdzie standard go wymaga: tekst według kryterium 1
 
 ## Ustalenia
 
-Waga: **wysoka**, gdy osoba z czytnikiem ekranu, przy dużej czcionce, z klawiaturą albo przełącznikiem nie wykona zadania z historyjki; **średnia**, gdy wykona je z trudem albo nie dostanie informacji o wyniku; **niska**, gdy chodzi o spójność albo wygodę.
+Waga mówi, co traci osoba z czytnikiem ekranu, dużą czcionką, klawiaturą albo przełącznikiem:
+
+- **wysoka**: nie wykona zadania z historyjki;
+- **średnia**: wykona je z trudem albo nie dowie się o wyniku;
+- **niska**: chodzi o spójność albo wygodę.
 
 ### A1. Pola tekstowe bez nazwy (#4392)
 
@@ -35,11 +48,19 @@ Waga: **wysoka**, gdy osoba z czytnikiem ekranu, przy dużej czcionce, z klawiat
 
 ### A2. Tytuły bez semantyki nagłówka (#4393)
 
-„Mapa nieba” (C1), pytania kroków 2 i 3 (V4), „Czeka na wysłanie” (C4), nazwa budynku i piętra (K1, C5) oraz tytuł karty budynku V2, na którym według wymagań V2 staje fokus TalkBack. Kryterium: 1.3.1. Waga: niska.
+| Ustalenie | Ekrany | Kryterium | Waga |
+| --- | --- | --- | --- |
+| Tytuły bez nagłówka: „Mapa nieba”, pytania kroków 2 i 3, „Czeka na wysłanie”, nazwa budynku i piętra. | C1, V4, C4, K1, C5 | 1.3.1 | niska |
+| Tytuł karty budynku nie jest nagłówkiem, choć według wymagań V2 staje na nim fokus TalkBack. | V2 | 1.3.1 | niska |
 
 ### A3. Fokus po otwarciu arkuszy nad mapą (#4416)
 
-Wymagania V1 każą, by po otwarciu fokus TalkBack stał na nagłówku arkusza. Panel terenu, arkusz wejścia i arkusz windy tak robią. Po otwarciu legendy „ⓘ” fokus skacze na podpis „© OpenStreetMap” pod panelem, a tytuł legendy nie jest czytany. Po otwarciu arkusza bariery TalkBack nic nie mówi, a fokus zostaje na mapie. Oba arkusze mają własną kopię nagłówka bez fokusu początkowego; wspólny nagłówek arkusza je naprawia. Kryterium: 2.4.3. Waga: średnia.
+Wymagania V1 każą, by po otwarciu fokus TalkBack stał na nagłówku arkusza. Panel terenu, arkusz wejścia i arkusz windy tak robią. Legenda i arkusz bariery mają własną kopię nagłówka bez fokusu początkowego; wspólny nagłówek arkusza je naprawia.
+
+| Ustalenie | Ekrany | Kryterium | Waga |
+| --- | --- | --- | --- |
+| Po otwarciu legendy „ⓘ” fokus skacze na podpis „© OpenStreetMap” pod panelem, a tytuł legendy nie jest czytany. | V1 | 2.4.3 | średnia |
+| Po otwarciu arkusza bariery TalkBack nic nie mówi, a fokus zostaje na mapie. | V1 | 2.4.3 | średnia |
 
 ### A4. Ogłaszanie wyniku czynności (#4394)
 
@@ -52,15 +73,24 @@ Wymagania V1 każą, by po otwarciu fokus TalkBack stał na nagłówku arkusza. 
 
 ### A5. Ekrany z nagłówkiem stale przypiętym (#4395)
 
-L2, C3, C5 i K1 mają własną ramkę zamiast wspólnej ramki z budżetem 25% (reguła 10). W poziomie przy 200% przypięty nagłówek z tytułem zajmuje większość wysokości i widać około jednego wiersza listy. Kryterium: NFR-52, reguła 10, 1.4.4. Waga: średnia.
+| Ustalenie | Ekrany | Kryterium | Waga |
+| --- | --- | --- | --- |
+| Ekran ma własną ramkę zamiast wspólnej z budżetem 25% (reguła 10). W poziomie przy powiększeniu 200% przypięty nagłówek zajmuje większość wysokości i widać około jednego wiersza listy. | L2, C3, C5, K1 | 1.4.4, NFR-52 | średnia |
 
 ### A6. Panel terenu i kolumna pięter przy dużej czcionce (#4396)
 
-W poziomie przy 200% panel terenu zwęża się do paska: lista terenów jest niewidoczna, a „Zamknij” nie ma nazwy. Kolumna pięter zwija się do pustej pigułki, więc piętra nie da się wybrać. Przy 200% w pionie przycisk terenu zachodzi na przyciski mapy. Kryterium: 1.4.4, 4.1.2, NFR-20, NFR-22. Waga: wysoka.
+| Ustalenie | Ekrany | Kryterium | Waga |
+| --- | --- | --- | --- |
+| W poziomie przy powiększeniu 200% panel terenu zwęża się do paska: listy terenów nie widać, a „Zamknij” nie ma nazwy. | V1 | 1.4.4, 4.1.2 | wysoka |
+| W poziomie przy powiększeniu 200% kolumna pięter zwija się do pustej pigułki, więc piętra nie da się wybrać. | V1 | 1.4.4, NFR-20 | wysoka |
+| W pionie przy powiększeniu 200% przycisk terenu zachodzi na przyciski mapy. | V1 | 1.4.4, NFR-22 | średnia |
 
 ### A7. Okno „Wyjść bez zapisu?” i pasek stanu przy 200% (#4397)
 
-W poziomie przy 200% tekst okna jest ucięty i się nie przewija (1.4.4, średnia). Na C1 i C2 przewinięta treść przechodzi pod pasek stanu bez tła (niska).
+| Ustalenie | Ekrany | Kryterium | Waga |
+| --- | --- | --- | --- |
+| W poziomie przy powiększeniu 200% tekst okna jest ucięty i się nie przewija. | C2 | 1.4.4 | średnia |
+| Przewinięta treść przechodzi pod pasek stanu bez tła. | C1, C2 | NFR-20 | niska |
 
 ### A8. Mapa dla czytnika ekranu
 
@@ -84,7 +114,7 @@ Te ustalenia wymagają decyzji w wymaganiach ekranów, zanim zmieni się kod.
 
 | Ustalenie | Ekrany | Kryterium | Waga |
 | --- | --- | --- | --- |
-| Ta sama nazwa czynności w każdej karcie bez nazwy pozycji: „Otwórz”, „Weź do sprawdzenia”, „Oznacz jako obejrzane”, „Zmień oznaczenie”, „Popraw zgłoszenie”, „Zgłoś, że bariery nie ma”. Tekst karty jest czytany tuż przed przyciskiem, ale lista przycisków czytnika pokazuje jednakowe nazwy (#4401). | C3, K1, R1, C5, V2 | NFR-18 | niska |
+| Czynność ma w każdej karcie tę samą nazwę bez nazwy pozycji. Tak jest z „Otwórz”, „Weź do sprawdzenia”, „Oznacz jako obejrzane”, „Zmień oznaczenie”, „Popraw zgłoszenie” i „Zgłoś, że bariery nie ma”. Tekst karty jest czytany tuż przed przyciskiem, ale lista przycisków czytnika pokazuje jednakowe nazwy (#4401). | C3, K1, R1, C5, V2 | NFR-18 | niska |
 | Zasłonę na zdjęciu stawia się tylko dotknięciem punktu na zdjęciu; bez wskaźnika (klawiatura, przełącznik) nie da się jej postawić. Wymagania R2 opisują tylko dotknięcie (#4402). | R2 | 2.1.1, NFR-53 | średnia |
 | Pasek „Logowanie wygasło” nie ma czynności, a C4 powtarza to samo zdanie z przyciskiem „Zaloguj się”. W poziomie przy 200% pasek z nagłówkiem zajmują większość wysokości. Pasek nie występuje w wymaganiach (#4403). | C3, C4, C6, V4 | NFR-52 | średnia |
 | Bez mapy nie ma znaków schodów, ścieżek dostosowanych, miejsca windy na piętrze i listy sal piętra. NFR-19 wymaga tylko budynków i barier (#4404). | V1, V2 | — | średnia |
@@ -105,7 +135,7 @@ Wszystkie mają wagę niską.
 
 ## Ponowne sprawdzenie
 
-Pierwsze przejście sprawdzało fokus po otwarciu ze zrzutem drzewa, który uruchamia TalkBack od nowa, a część ogłoszeń z TalkBack włączonym tuż przed czynnością. Przegląd niezależny uznał te wyniki za niepewne, więc dziesięć punktów sprawdziliśmy ponownie: TalkBack włączony kilka sekund wcześniej, bez zrzutu drzewa, jedna czynność i mowa z dziennika.
+Pierwsze przejście sprawdzało fokus po otwarciu ze zrzutem drzewa, a ten uruchamia TalkBack od nowa. Część ogłoszeń sprawdzaliśmy z TalkBack włączonym tuż przed czynnością. Przegląd niezależny uznał te wyniki za niepewne. Dlatego dziesięć punktów sprawdziliśmy ponownie: TalkBack włączony kilka sekund wcześniej, bez zrzutu drzewa, jedna czynność i mowa z dziennika.
 
 | Punkt | Wynik | Gdzie w raporcie |
 | --- | --- | --- |
@@ -122,7 +152,8 @@ Pierwsze przejście sprawdzało fokus po otwarciu ze zrzutem drzewa, który uruc
 
 - Kontrast wszystkich par z tokenów w obu motywach. Ciemny motyw: przyciski i karty obrysowane pozostają widoczne.
 - Cele dotyku wszystkich kontrolek mają co najmniej 48 dp. Mniejsze są tylko kontrolki przycięte przez arkusz albo nagłówek.
-- Ogłaszane poprawnie: podsumowanie błędów C2 z przeniesieniem fokusu, postęp i wynik synchronizacji C4, błąd „poza terenem” V4, koniec pomiaru i pytanie o budynek C1, brak zdjęcia C7.
+- Ogłaszane poprawnie: podsumowanie błędów C2 z przeniesieniem fokusu, postęp i wynik synchronizacji C4, błąd „poza terenem” V4.
+- Też ogłaszane: koniec pomiaru i pytanie o budynek C1, brak zdjęcia C7.
 - Fokus po otwarciu na tytule: panel terenu, arkusz wejścia i windy V1, panel typu C2, okno „Wyjść bez zapisu?”.
 - Ostatni przycisk C5 i R2 po przewinięciu do końca stoi cały nad paskiem gestów.
 - Ścieżka US1 bez mapy: wyszukiwanie albo lista → karta budynku → wiersze „Wejścia” → arkusz wejścia z barierami.
@@ -132,7 +163,7 @@ Pierwsze przejście sprawdzało fokus po otwarciu ze zrzutem drzewa, który uruc
 ## Błędy poza dostępnością
 
 - „Popraw zgłoszenie” z karty pokazuje dokładność 0,0 m zamiast zapisanej (#4409).
-- Bariera z 2 piętra widoczna przy planie piętra 0 (#4410).
+- Bariera z 2 piętra jest widoczna przy planie piętra 0 (#4410).
 - „Oznacz jako obejrzane” na C5 nie zmienia stanu i nie pokazuje błędu; w tym czasie logowanie Zbierającego wygasło, przyczyna niepotwierdzona (#4427).
 
 ## Fałszywe alarmy
@@ -144,7 +175,7 @@ Pierwsze przejście sprawdzało fokus po otwarciu ze zrzutem drzewa, który uruc
 
 | Ustalenie | Zmiana |
 | --- | --- |
-| Komunikaty błędu bez znaku „!” i bez ogłoszenia (C1, C2, C6, C7, V4) | #4366 |
+| Komunikaty o błędzie bez znaku „!” i bez ogłoszenia (C1, C2, C6, C7, V4) | #4366 |
 | Wskaźnik kroków V5 bez postępu dla TalkBack | #4378 |
 | Wspólne stany pracy (brak sieci, błąd serwera, brak uprawnień) bez nagłówka i ogłoszenia | #4364 |
 
