@@ -88,8 +88,7 @@ class PwrEntranceSheetTest {
         val onPath = entrance.copy(entrance = entrance.entrance.copy(path = EntrancePath("na ścieżkę wystaje krzak")))
         compose.setContent { EntranceSheetOnMap(onPath) }
 
-        compose.onNodeWithText("$APPROACH
-$PATH Uwaga na ścieżce: Na ścieżkę wystaje krzak.").assertExists()
+        compose.onNodeWithText("$APPROACH\n$PATH Uwaga na ścieżce: Na ścieżkę wystaje krzak.").assertExists()
     }
 
     /**
