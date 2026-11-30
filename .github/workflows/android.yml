@@ -334,6 +334,8 @@ jobs:
             cache: gradle-build-cache
           - czesc: analiza-statyczna
             cache: gradle-build-cache-analiza
+    env:
+      AB_CZESC: ${{ matrix.czesc }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -434,6 +436,12 @@ jobs:
             android/**/build/reports/
             android/**/build/outputs/roborazzi/
           if-no-files-found: ignore
+      - name: Pomiar A/B - zapisz cache budowania wariantu
+        if: always()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: ab-a-${{ matrix.czesc }}-${{ github.sha }}-${{ github.run_attempt }}
       - name: Przytnij cache budowania do wpisów tego buildu
         # Bez tego artefakt rósł o wyniki starych commitów (5,85 GB, 11 min pobierania i wysyłania na grupę).
         if: ${{ success() && github.event_name == 'merge_group' }}

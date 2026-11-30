@@ -53,9 +53,9 @@ runs:
       with:
         lookup-only: ${{ inputs.tylko-klucze == 'true' }}
         path: ~/.gradle/caches/build-cache-1
-        key: android-budowanie-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        key: ab-a-${{ env.AB_CZESC }}-${{ github.sha }}
         restore-keys: |
-          android-budowanie-v2-${{ runner.os }}-${{ runner.arch }}-
+          ab-a-${{ env.AB_CZESC }}-
     - name: Pobierz cache budowania z ostatniej udanej grupy kolejki
       # Grupa kolejki nie widzi cache zapisanego na gałęzi sprintu; artefakt pochodzi tylko z wcześniejszej grupy kolejki tej gałęzi.
       if: github.event_name == 'merge_group'
