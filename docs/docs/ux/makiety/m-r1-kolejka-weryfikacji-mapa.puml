@@ -14,8 +14,7 @@ Wysłane <i>[data]</i>
 $czynnosc_karty("Otwórz", "arrow-right")
 }
 ..
-<b>Do sprawdzenia</b>
-$przelacznik("Mapa", "Lista", 1)
+{ <b>Do sprawdzenia</b>$dk_spacje(4) | [Pokaż listę] }
 $mapa("mapa kampusu z punktami zgłoszeń do sprawdzenia; wybrany punkt przy C-13", "", "info", "© OpenStreetMap contributors")
 $ramka()
 <b>próg</b>

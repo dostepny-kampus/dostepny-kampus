@@ -29,8 +29,8 @@ Czynność główna: „Weź do sprawdzenia” przy wybranym zgłoszeniu. Przyci
 | --- | --- |
 | „Wstecz” i nagłówek „Zgłoszenia do sprawdzenia”, równy napisowi przycisku w L2 | NFR-15, PW-14 |
 | Sekcja „Wzięte przeze mnie” na górze; „Otwórz” ze strzałką otwiera R2 | BR-11, UC14 2b, NFR-21 |
-| Nagłówek „Do sprawdzenia” nad przełącznikiem: nazywa listę i mapę | US10.4 |
-| Przełącznik „Mapa” i „Lista” w tej samej kolejności co na V1; domyślnie wybrana lista, wybrany widok widać po kształcie pola | UC14, NFR-19, NFR-21 |
+| Nagłówek „Do sprawdzenia”: nazywa listę i mapę | US10.4 |
+| „Pokaż mapę” w wierszu nagłówka „Do sprawdzenia”, ten sam przycisk tekstowy co „Pokaż listę” na V1; domyślnie lista | UC14, NFR-19, NFR-21 |
 | Pozycja zgłoszenia „wysłane”: typ albo grupa barier, budynek, rodzaj, data wysłania; przy zmianie oznaczenia wejścia nazwa wejścia, bo zmiana nie ma typu | US10.4, BR-14, BR-24 |
 | Grupa „Schody i windy” zamiast typu przy zgłoszeniu szybkim, bo typ ustala dopiero Weryfikator | BR-14, PW-7 |
 | Rodzaj: „Zgłoszenie z pomiaru”, „Zgłoszenie szybkie”, „Bariery już nie ma”, „Zmiana oznaczenia wejścia” | US10.5, US17.2, BR-19, BR-24 |
