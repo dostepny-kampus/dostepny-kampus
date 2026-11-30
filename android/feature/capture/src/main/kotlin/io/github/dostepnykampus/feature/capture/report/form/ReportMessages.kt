@@ -8,13 +8,23 @@ package io.github.dostepnykampus.feature.capture.report.form
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -164,16 +174,45 @@ private fun RetrySaveAction(onRetry: () -> Unit) {
     OutlinedAction(onClick = onRetry) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
 }
 
-/** „Wyjść bez zapisu?” po „Wstecz” z niezapisanymi zmianami. Wymagania: US7.4, NFR-23 */
+/**
+ * „Wyjść bez zapisu?” po „Wstecz” z niezapisanymi zmianami. Pytanie, opis i oba przyciski przewijają się razem, gdy
+ * nie mieszczą się w oknie, np. w poziomie przy dużej czcionce.
+ *
+ * Wymagania: US7.4, NFR-23, NFR-22
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ExitDialog(onConfirmExit: () -> Unit, onStay: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onStay,
-        title = { Text(stringResource(R.string.formularz_wyjsc_pytanie)) },
-        text = { Text(stringResource(R.string.formularz_wyjsc_opis)) },
-        confirmButton = { TextAction(onClick = onConfirmExit) { Text(stringResource(R.string.formularz_wyjdz)) } },
-        dismissButton = { TextAction(onClick = onStay) { Text(stringResource(R.string.formularz_wroc)) } },
-    )
+    BasicAlertDialog(onDismissRequest = onStay) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(Odstepy.l),
+                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
+            ) {
+                Text(
+                    text = stringResource(R.string.formularz_wyjsc_pytanie),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = AlertDialogDefaults.titleContentColor,
+                )
+                Text(
+                    text = stringResource(R.string.formularz_wyjsc_opis),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AlertDialogDefaults.textContentColor,
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Odstepy.s, Alignment.End),
+                ) {
+                    TextAction(onClick = onStay) { Text(stringResource(R.string.formularz_wroc)) }
+                    TextAction(onClick = onConfirmExit) { Text(stringResource(R.string.formularz_wyjdz)) }
+                }
+            }
+        }
+    }
 }
 
 /** Najdłuższy opis, który przyjmie serwer (`maxLength` w api/openapi.yaml); dłuższy byłby odrzucony. */
