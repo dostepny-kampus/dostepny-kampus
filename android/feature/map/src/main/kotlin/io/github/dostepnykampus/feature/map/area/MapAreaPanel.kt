@@ -42,6 +42,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.layout.HidingHeader
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
@@ -110,9 +111,15 @@ internal fun AreaPanelContent(
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
-        AreaPanelHeader(onClose)
-        HorizontalDivider()
+    HidingHeader(
+        header = {
+            Column {
+                AreaPanelHeader(onClose)
+                HorizontalDivider()
+            }
+        },
+        modifier = modifier,
+    ) {
         val list = Modifier.weight(weight = 1f, fill = false).verticalScroll(rememberScrollState())
         Column(list.padding(Odstepy.s)) {
             areas.choices.forEach { choice -> AreaRow(choice) { onChoose(choice.name) } }

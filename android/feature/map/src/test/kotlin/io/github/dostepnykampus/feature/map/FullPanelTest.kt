@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -15,6 +16,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Rule
@@ -79,6 +83,25 @@ class FullPanelTest {
         compose.onNode(hasText("C-13", substring = true) and hasClickAction()).assertIsDisplayed()
         compose.onNode(hasText("Zamknij") and hasClickAction()).assertIsDisplayed()
         compose.onRoot().captureRoboImage()
+    }
+
+    /**
+     * Wiersz: okno 640 × 360 dp przy czcionce 200%: nagłówek „Legenda” chowa się przy przewijaniu treści w dół
+     *   i wraca przy przewijaniu w górę. Przeciągnięcie zaczyna się w treści, nie na „Przewiń w dół” pod nią.
+     */
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-xhdpi", fontScale = 2f)
+    fun hidesLegendHeaderOnScroll() {
+        start()
+        compose.onNode(hasContentDescription("Legenda i źródła mapy")).performClick()
+        compose.onNodeWithText("Legenda").assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Legenda").assertIsNotDisplayed()
+        compose.onRoot().performTouchInput { swipeDown(startY = top + height / 4, endY = bottom) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Legenda").assertIsDisplayed()
     }
 
     private fun assertFullScreen(header: String) {
