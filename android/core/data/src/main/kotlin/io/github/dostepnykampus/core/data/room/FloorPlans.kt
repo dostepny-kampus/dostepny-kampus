@@ -9,9 +9,11 @@ import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
+import io.github.dostepnykampus.core.model.room.FloorPlan
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.core.network.building.PlanReply
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -59,12 +61,13 @@ public data class FloorPlanImportReport(val failed: List<String>)
  */
 public interface FloorPlans {
     /**
-     * Pobiera piętra i pomieszczenia wszystkich pięter budynku [symbol] i zastępuje nimi jego kopię. Gdy pobranie
-     * któregokolwiek piętra się nie uda, kopia zostaje w całości bez zmian; gdy serwer odpowie nieczytelnymi danymi
+     * Pobiera plan budynku [symbol] (piętra z pomieszczeniami) i zastępuje nim jego kopię. Gdy serwer potwierdzi, że
+     * plan się nie zmienił od kopii, kopia zostaje bez zapisu. Gdy pobranie się nie uda, także przy wyczerpanym limicie
+     * żądań, kopia zostaje bez zmian i nie jest oznaczana jako uszkodzona; gdy serwer odpowie nieczytelnymi danymi
      * planu, kopia budynku jest usuwana, a budynek zgłasza [isDamaged].
      *
      * @param symbol symbol budynku
-     * @return `true`, gdy kopia jest właśnie pobrana z serwera
+     * @return `true`, gdy kopia jest zgodna z planem na serwerze
      */
     public suspend fun download(symbol: String): Boolean
 
@@ -108,21 +111,20 @@ public interface FloorPlans {
 }
 
 /**
- * [FloorPlans] z serwera (`listFloors`, `listFloorRooms`) z kopią w tabelach `floor_plans` i `floor_rooms`.
- * Pomieszczenia piętra odczytane raz zostają w pamięci do następnego pobrania planu budynku.
+ * [FloorPlans] z serwera (`getBuildingPlan`) z kopią w tabelach `floor_plans`, `floor_rooms` i `floor_plan_tags`.
+ * Pobranie wysyła `ETag` kopii; plan bez zmian zostawia kopię bez zapisu. Pomieszczenia piętra odczytane raz
+ * zostają w pamięci do następnego pobrania planu budynku.
  *
  * @param dao tabele kopii planów
  * @param damage trwałe oznaczenia nieczytelnych planów
- * @param fetchFloors piętra budynku z serwera
- * @param fetchRooms pomieszczenia piętra budynku z serwera
+ * @param fetchPlan plan budynku z serwera, warunkowo względem znacznika kopii albo w całości, gdy go nie ma
  * @param ioContext kontekst zapisu i odczytu bazy
  * @param now chwila pobrania w milisekundach epoki
  */
 internal class FloorPlanCopy(
     private val dao: FloorPlanDao,
     private val damage: FloorPlanDamage,
-    private val fetchFloors: suspend (String) -> ServerReply<FloorList>,
-    private val fetchRooms: suspend (String, String) -> ServerReply<RoomList>,
+    private val fetchPlan: suspend (String, String?) -> ServerReply<PlanReply>,
     private val ioContext: CoroutineContext = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
 ) : FloorPlans {
@@ -130,15 +132,12 @@ internal class FloorPlanCopy(
     private val locks = ConcurrentHashMap<String, Mutex>()
 
     override suspend fun download(symbol: String): Boolean {
-        val fetched = fetchPlans(symbol)
-        if (fetched is PlanFetch.Failed) return false
-        val isDamaged = fetched is PlanFetch.Damaged
-        val plans = (fetched as? PlanFetch.Plans)?.floors.orEmpty()
-        return lockFor(symbol).withLock {
-            if (isDamaged) damage.set(symbol, isDamaged = true)
-            store(symbol = symbol, plans = plans)
-            if (!isDamaged) damage.set(symbol, isDamaged = false)
-            !isDamaged
+        val reply = fetchPlan(symbol, withContext(ioContext) { dao.tag(symbol) })
+        val answer = (reply as? ServerReply.Ok)?.value
+        return when {
+            reply.isUnreadable() -> lockFor(symbol).withLock { drop(symbol) }
+            answer is PlanReply.Changed -> lockFor(symbol).withLock { keep(symbol, answer) }
+            else -> answer == PlanReply.Unchanged
         }
     }
 
@@ -146,51 +145,37 @@ internal class FloorPlanCopy(
 
     private fun lockFor(symbol: String): Mutex = locks.getOrPut(symbol) { Mutex() }
 
+    private suspend fun drop(symbol: String): Boolean {
+        damage.set(symbol, isDamaged = true)
+        store(symbol = symbol, floors = emptyList(), tag = null)
+        return false
+    }
+
+    private suspend fun keep(symbol: String, fresh: PlanReply.Changed): Boolean {
+        store(symbol = symbol, floors = fresh.plan.floors, tag = fresh.tag)
+        damage.set(symbol, isDamaged = false)
+        return true
+    }
+
     private suspend fun <T> withReadablePlan(symbol: String, fallback: T, readPlan: suspend () -> T): T =
         lockFor(symbol).withLock {
             if (isDamaged(symbol)) fallback else readPlan()
         }
 
-    private suspend fun store(symbol: String, plans: List<Pair<Floor, RoomList>>) {
+    private suspend fun store(symbol: String, floors: List<FloorPlan>, tag: String?) {
         val syncedAt = now()
         withContext(ioContext) {
             dao.replace(
                 building = symbol,
-                plans = plans.map { (floor, list) -> list.toPlanEntity(symbol, floor, syncedAt) },
+                plans = floors.map { it.rooms.toPlanEntity(symbol, it.floor, syncedAt) },
                 rooms =
-                    plans.flatMap { (floor, list) ->
-                        list.rooms.map { it.toEntity(building = symbol, floor = floor.id) }
+                    floors.flatMap { plan ->
+                        plan.rooms.rooms.map { it.toEntity(building = symbol, floor = plan.floor.id) }
                     },
+                tag = tag,
             )
         }
         read.keys.removeAll { it.first == symbol }
-    }
-
-    private suspend fun fetchPlans(symbol: String): PlanFetch {
-        val listed = fetchFloors(symbol)
-        val floors = (listed as? ServerReply.Ok)?.run { value.floors }
-        return when {
-            listed.isUnreadable() -> PlanFetch.Damaged
-            floors == null -> PlanFetch.Failed
-            else -> fetchRoomsOf(symbol, floors)
-        }
-    }
-
-    private suspend fun fetchRoomsOf(symbol: String, floors: List<Floor>): PlanFetch {
-        val plans = mutableListOf<Pair<Floor, RoomList>>()
-        var stop: PlanFetch? = null
-        for (floor in floors) {
-            val reply = fetchRooms(symbol, floor.id)
-            val rooms = (reply as? ServerReply.Ok)?.value
-            stop =
-                when {
-                    reply.isUnreadable() -> PlanFetch.Damaged
-                    rooms == null -> PlanFetch.Failed
-                    else -> null.also { plans += floor to rooms }
-                }
-            if (stop != null) break
-        }
-        return stop ?: PlanFetch.Plans(plans)
     }
 
     override suspend fun floors(symbol: String): FloorList? =
@@ -223,11 +208,3 @@ internal class FloorPlanCopy(
 private const val HTTP_OK = 200
 
 internal fun ServerReply<*>.isUnreadable(): Boolean = this is ServerReply.Fault && code == HTTP_OK
-
-private sealed interface PlanFetch {
-    data class Plans(val floors: List<Pair<Floor, RoomList>>) : PlanFetch
-
-    data object Damaged : PlanFetch
-
-    data object Failed : PlanFetch
-}

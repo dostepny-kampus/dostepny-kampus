@@ -34,7 +34,7 @@ public data class FloorRoomFact(
 
 /** Odczyt i zapis kopii planów pięter i ich pomieszczeń. Wymagania: US16.1, NFR-10 */
 @Dao
-public interface FloorPlanDao {
+public interface FloorPlanDao : FloorPlanRows {
     /** Piętra budynku [building] od najniższego; pusta lista, gdy telefon nie ma jego planu. */
     @Query("SELECT * FROM floor_plans WHERE building_symbol = :building ORDER BY sort_order")
     public suspend fun floors(building: String): List<FloorPlanEntity>
@@ -54,18 +54,33 @@ public interface FloorPlanDao {
     )
     public suspend fun roomFacts(building: String): List<FloorRoomFact>
 
+    /** Znacznik `ETag` planu budynku [building] z kopii; `null`, gdy kopia go nie ma. */
+    @Query("SELECT tag FROM floor_plan_tags WHERE building_symbol = :building")
+    public suspend fun tag(building: String): String?
+
     /**
      * Zastępuje cały plan budynku [building] planami [plans] i pomieszczeniami [rooms] wszystkich pięter w jednej
-     * transakcji: piętro, którego serwer już nie podaje, znika z kopii.
+     * transakcji: piętro, którego serwer już nie podaje, znika z kopii. Znacznik [tag] (`ETag` planu) zastępuje
+     * poprzedni; `null` usuwa go, więc następny import pobierze plan w całości.
      */
     @Transaction
-    public suspend fun replace(building: String, plans: List<FloorPlanEntity>, rooms: List<FloorRoomEntity>) {
+    public suspend fun replace(
+        building: String,
+        plans: List<FloorPlanEntity>,
+        rooms: List<FloorRoomEntity>,
+        tag: String? = null,
+    ) {
         deleteRooms(building)
         deletePlans(building)
+        deleteTag(building)
         insertPlans(plans)
         insertRooms(rooms)
+        tag?.let { insertTag(FloorPlanTagEntity(building = building, tag = it)) }
     }
+}
 
+/** Pojedyncze kroki zapisu w [FloorPlanDao.replace]; poza nim nie są używane. */
+public interface FloorPlanRows {
     /** Usuwa pomieszczenia budynku [building]. */
     @Query("DELETE FROM floor_rooms WHERE building_symbol = :building")
     public suspend fun deleteRooms(building: String)
@@ -73,6 +88,14 @@ public interface FloorPlanDao {
     /** Usuwa plany pięter budynku [building]. */
     @Query("DELETE FROM floor_plans WHERE building_symbol = :building")
     public suspend fun deletePlans(building: String)
+
+    /** Usuwa znacznik planu budynku [building]. */
+    @Query("DELETE FROM floor_plan_tags WHERE building_symbol = :building")
+    public suspend fun deleteTag(building: String)
+
+    /** Dopisuje znacznik planu budynku. */
+    @Insert
+    public suspend fun insertTag(tag: FloorPlanTagEntity)
 
     /** Dopisuje plany pięter. */
     @Insert
