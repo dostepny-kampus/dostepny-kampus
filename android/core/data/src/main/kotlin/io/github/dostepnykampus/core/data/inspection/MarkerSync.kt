@@ -33,8 +33,9 @@ internal class MarkerSync(
 ) {
     /**
      * Wysyła zmiany od najstarszej, po [PUSH_LIMIT] w paczce. Zmianę, na którą serwer odpowiedział, usuwa
-     * z kolejki: przyjętą i odrzuconą, więc odrzucona nie wraca w każdej synchronizacji. Bez sieci, przy 5xx i 429 kończy do kolejnej próby; inna odmowa, np. 401, kończy wysyłkę
-     * bez ponawiania, a zmiany czekają w kolejce.
+     * z kolejki: przyjętą i odrzuconą, więc odrzucona nie wraca w każdej synchronizacji. Bez sieci, przy 5xx
+     * i 429 kończy do kolejnej próby; inna odmowa, np. 401, kończy wysyłkę bez ponawiania, a zmiany czekają
+     * w kolejce.
      *
      * @return `false`, gdy trzeba spróbować później
      */
