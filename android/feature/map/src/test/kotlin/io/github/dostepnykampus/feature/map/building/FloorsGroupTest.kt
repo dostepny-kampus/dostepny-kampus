@@ -15,10 +15,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.building.Floor
+import io.github.dostepnykampus.feature.map.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -82,6 +89,62 @@ class FloorsGroupTest {
         assertEquals("„Pokaż na planie” nie dał piętra wiersza", listOf("P-1"), shown)
     }
 
+    /** Rozwinięte piętro ma pod opisem część „Na tym piętrze” z wierszami znaków planu po kolei. Wymagania: US16.1 */
+    @Test
+    fun listsPlanSignsOnExpandedFloor() {
+        compose.setContent { Group(FACTS) }
+        compose.onNodeWithText(HERE).assertDoesNotExist()
+        compose.onNodeWithText("Parter").performClick()
+        compose.onNodeWithText(HERE).assertExists()
+        val names =
+            compose
+                .onAllNodes(hasClickAction())
+                .fetchSemanticsNodes()
+                .mapNotNull { it.firstText() }
+                .filter { it in SIGN_NAMES }
+        assertEquals("Wiersze znaków nie idą po kolei", SIGN_NAMES, names)
+    }
+
+    /** Wiersz znaku planu daje piętro i pomieszczenie znaku, jak dotknięcie znaku na planie. Wymagania: US16.1 */
+    @Test
+    fun showsSignOfFloor() {
+        val shown = mutableListOf<Pair<String, String>>()
+        compose.setContent { Group(FACTS, onShowSign = { floor, sign -> shown += floor to sign }) }
+        compose.onNodeWithText("Parter").performClick()
+        compose.onNodeWithText("Schody 2").performClick()
+        assertEquals("Wiersz schodów nie dał piętra i pomieszczenia znaku", listOf("P0" to "s2"), shown)
+    }
+
+    /** TalkBack czyta wiersz windy jako jeden przycisk z nazwą i piętrami windy. Wymagania: NFR-18, NFR-17 */
+    @Test
+    fun readsSignRowAsOneButton() {
+        compose.setContent { Group(FACTS) }
+        compose.onNodeWithText("Parter").performClick()
+        compose
+            .onNodeWithText("Winda")
+            .assert(hasClickAction())
+            .assert(hasText("Jedzie na: Piwnica – 1 piętro"))
+            .assert(SemanticsMatcher("czynność Pokaż na planie") { it.config[SemanticsActions.OnClick].label == SHOW })
+            .assertHeightIsAtLeast(48.dp)
+    }
+
+    /** Piętro z samymi znakami planu też się rozwija, a piętro bez znaków nie ma części „Na tym piętrze”. */
+    @Test
+    fun expandsFloorWithOnlySigns() {
+        val second =
+            FloorDescription(
+                floor = Floor(id = "P2", label = "2 piętro", order = 2),
+                functions = emptyList(),
+                signs = listOf(STAIRS),
+            )
+        compose.setContent { Group(FACTS.copy(floors = FACTS.floors + second)) }
+        compose.onNodeWithText("1 piętro").performClick()
+        compose.onNodeWithText(HERE).assertDoesNotExist()
+        compose.onNodeWithText("2 piętro").assert(state("zwinięte")).performClick()
+        compose.onNodeWithText(HERE).assertExists()
+        compose.onNodeWithText("Schody").assertExists()
+    }
+
     @Test
     fun saysBuildingHasNoPlan() {
         compose.setContent { Group(null, isBasic = true) }
@@ -102,7 +165,7 @@ class FloorsGroupTest {
         compose.onNodeWithText("Nie mamy planu pięter tego budynku.").assertDoesNotExist()
     }
 
-    /** Zrzut do porównania z makietą hi-fi „m-v2-karta-budynku”, parter rozwinięty, motyw jasny. */
+    /** Zrzut do porównania z makietą hi-fi „m-v2-karta-budynku-pietro”, parter rozwinięty, motyw jasny. */
     @Test
     fun matchesLightMockup() {
         compose.setContent { Group(FACTS) }
@@ -111,7 +174,7 @@ class FloorsGroupTest {
         compose.onRoot().captureRoboImage()
     }
 
-    /** Zrzut do porównania z makietą hi-fi „m-v2-karta-budynku”, motyw ciemny. */
+    /** Zrzut do porównania z makietą hi-fi „m-v2-karta-budynku-pietro”, motyw ciemny. */
     @Test
     @Config(qualifiers = "+night")
     fun matchesDarkMockup() {
@@ -121,12 +184,19 @@ class FloorsGroupTest {
         compose.onRoot().captureRoboImage()
     }
 
-    /** Zrzut do porównania z makietą hi-fi „m-v2-karta-budynku-jasny-200”. */
+    /** Zrzut do porównania z makietą hi-fi „m-v2-karta-budynku-pietro-jasny-200”, parter rozwinięty. */
     @Test
-    @Config(fontScale = 2f)
+    @Config(qualifiers = "w360dp-h1600dp-xhdpi", fontScale = 2f)
     fun matchesLargeFontMockup() {
         compose.setContent { Group(FACTS) }
+        compose.onNodeWithText("Parter").performTouchInput { click() }
+        compose.mainClock.advanceTimeBy(RIPPLE_END_MS)
         compose.onRoot().captureRoboImage()
+    }
+
+    private fun SemanticsNode.firstText(): String? {
+        val texts = config.getOrNull(SemanticsProperties.Text)
+        return texts?.firstOrNull()?.text
     }
 
     private fun state(text: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)
@@ -135,11 +205,16 @@ class FloorsGroupTest {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    private fun Group(facts: FloorFacts?, isBasic: Boolean = false, onShowPlan: (String) -> Unit = {}) {
+    private fun Group(
+        facts: FloorFacts?,
+        isBasic: Boolean = false,
+        onShowPlan: (String) -> Unit = {},
+        onShowSign: (String, String) -> Unit = { _, _ -> },
+    ) {
         DostepnyKampusTheme {
             CompositionLocalProvider(LocalRippleConfiguration provides null) {
                 Column(Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
-                    FloorsGroup(facts = facts, isBasic = isBasic, onShowPlan = onShowPlan)
+                    FloorsGroup(facts = facts, isBasic = isBasic, onShowPlan = onShowPlan, onShowSign = onShowSign)
                 }
             }
         }
@@ -148,6 +223,17 @@ class FloorsGroupTest {
     private companion object {
         /** Czas, po którym kończą się fala dotknięcia i rozwinięcie opisu; dotyk nie zostawia fokusu. */
         const val RIPPLE_END_MS = 2_000L
+        const val HERE = "Na tym piętrze"
+        const val SHOW = "Pokaż na planie"
+        val SIGN_NAMES = listOf("Winda", "Schody 1", "Schody 2")
+        val LIFT =
+            FloorSign(
+                room = "w1",
+                title = R.string.karta_winda,
+                number = null,
+                liftFloors = listOf("Piwnica", "Parter", "1 piętro"),
+            )
+        val STAIRS = FloorSign(room = "s1", title = R.string.mapa_plan_schody, number = null, liftFloors = emptyList())
 
         val FACTS =
             FloorFacts(
@@ -157,8 +243,9 @@ class FloorsGroupTest {
                     listOf(
                         FloorDescription(Floor(id = "P-1", label = "Piwnica", order = -1), emptyList()),
                         FloorDescription(
-                            Floor(id = "P0", label = "Parter", order = 0),
-                            listOf(Counted("Portiernia", 1), Counted("Aula", 1)),
+                            floor = Floor(id = "P0", label = "Parter", order = 0),
+                            functions = listOf(Counted("Portiernia", 1), Counted("Aula", 1)),
+                            signs = listOf(LIFT, STAIRS.copy(number = 1), STAIRS.copy(room = "s2", number = 2)),
                         ),
                         FloorDescription(
                             Floor(id = "P1", label = "1 piętro", order = 1),

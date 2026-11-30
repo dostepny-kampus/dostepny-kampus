@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.campus.PLAN_SIGN_TITLES
 import io.github.dostepnykampus.feature.map.campus.SelectedPlanSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 

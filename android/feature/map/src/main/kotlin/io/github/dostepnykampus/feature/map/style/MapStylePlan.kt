@@ -19,6 +19,7 @@ import io.github.dostepnykampus.core.map.style.symbolLayer
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.feature.map.campus.PLAN_SIGN_TITLES
 import io.github.dostepnykampus.feature.map.campus.featureCollection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -63,8 +64,7 @@ internal const val PLAN_ROOM_ID = "room_id"
 internal val PLAN_SIGN_DP: Double = MapaPlan.znakDp.maxOf(ZoomStop::dp)
 
 /** Grupy funkcji, które mają na planie znak zamiast samego koloru. Wymagania: US16.1 */
-internal val PLAN_SIGN_CATEGORIES =
-    setOf(RoomCategory.ELEVATOR, RoomCategory.ACCESSIBLE_TOILET, RoomCategory.STAIRCASE)
+internal val PLAN_SIGN_CATEGORIES: Set<RoomCategory> = PLAN_SIGN_TITLES.keys
 
 private const val FLOOR = "floor"
 private const val KIND = "kind"

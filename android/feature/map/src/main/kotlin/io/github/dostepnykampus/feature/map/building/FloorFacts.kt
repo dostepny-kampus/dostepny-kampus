@@ -11,6 +11,7 @@ import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.feature.map.campus.PLAN_SIGN_TITLES
 import java.util.Locale
 
 private const val MAX_FUNCTIONS = 4
@@ -41,12 +42,23 @@ data class Counted(val name: String, val count: Int)
 data class FloorPresence(val floors: List<Counted>, val missing: List<String>)
 
 /**
- * Opis piętra z funkcji pomieszczeń.
+ * Znak planu na piętrze.
+ *
+ * @property room identyfikator pomieszczenia znaku z danych planu
+ * @property title nazwa znaku planu
+ * @property number numer wśród znaków tego rodzaju na piętrze, od 1; `null`, gdy znak jest jedynym tego rodzaju
+ * @property liftFloors etykiety pięter windy od najniższego; pusta lista poza windą
+ */
+data class FloorSign(val room: String, val title: Int, val number: Int?, val liftFloors: List<String>)
+
+/**
+ * Opis piętra z funkcji pomieszczeń i znaków planu.
  *
  * @property floor piętro z danych PWr
  * @property functions funkcje pomieszczeń od najczęstszej; pusta lista znaczy piętro bez opisu
+ * @property signs znaki planu piętra w kolejności rodzajów znaków planu; pusta lista znaczy piętro bez znaków
  */
-data class FloorDescription(val floor: Floor, val functions: List<Counted>)
+data class FloorDescription(val floor: Floor, val functions: List<Counted>, val signs: List<FloorSign> = emptyList())
 
 /**
  * Fakty o piętrach budynku szczegółowego z planów PWr.
@@ -58,9 +70,7 @@ data class FloorDescription(val floor: Floor, val functions: List<Counted>)
 data class FloorFacts(val elevator: FloorPresence?, val toilet: FloorPresence?, val floors: List<FloorDescription>)
 
 /**
- * Fakty o piętrach [floors] z pomieszczeniami [rooms] (identyfikator piętra → jego plan). Opis piętra bierze
- * funkcje poza korytarzem, klatką schodową, windą i toaletami, najwyżej cztery, od najczęstszej; przy równej
- * liczbie w kolejności pierwszego wystąpienia. Piętro bez planu nie ma windy, toalety ani opisu.
+ * Fakty o piętrach [floors] z pomieszczeniami [rooms] (identyfikator piętra → jego plan), jak [floorFactsOf].
  *
  * Wymagania: US16.3, US2.3, NFR-19
  */
@@ -71,11 +81,13 @@ fun floorFacts(floors: List<Floor>, rooms: Map<String, RoomList>): FloorFacts =
     )
 
 /**
- * Fakty o piętrach [floors] z kategoriami i funkcjami pomieszczeń [rooms] (identyfikator piętra → lista). Opis
- * piętra bierze funkcje poza korytarzem, klatką schodową, windą i toaletami, najwyżej cztery, od najczęstszej;
- * przy równej liczbie w kolejności pierwszego wystąpienia. Piętro bez wpisu nie ma windy, toalety ani opisu.
+ * Fakty o piętrach [floors] z pomieszczeniami [rooms] (identyfikator piętra → lista). Opis piętra bierze
+ * funkcje poza korytarzem, klatką schodową, windą i toaletami, najwyżej cztery, od najczęstszej; przy równej
+ * liczbie w kolejności pierwszego wystąpienia. Znaki piętra to pomieszczenia grup z rodzajów znaków planu,
+ * w kolejności tych rodzajów, a w rodzaju w kolejności [rooms]. Piętro bez wpisu nie ma windy, toalety, opisu
+ * ani znaków.
  *
- * Wymagania: US16.3, US2.3, US2.4, NFR-19, NFR-56
+ * Wymagania: US16.3, US2.3, US2.4, US16.1, NFR-19, NFR-56
  */
 internal fun floorFactsOf(floors: List<Floor>, rooms: Map<String, List<RoomSummary>>): FloorFacts {
     val ordered = floors.sortedBy { it.order }
@@ -84,7 +96,11 @@ internal fun floorFactsOf(floors: List<Floor>, rooms: Map<String, List<RoomSumma
             val described = rooms[floor.id].orEmpty().filter { it.category !in UNDESCRIBED }
             val functions = described.groupingBy { it.function }.eachCount()
             val top = functions.entries.sortedByDescending { it.value }.take(MAX_FUNCTIONS)
-            FloorDescription(floor = floor, functions = top.map { Counted(name = it.key, count = it.value) })
+            FloorDescription(
+                floor = floor,
+                functions = top.map { Counted(name = it.key, count = it.value) },
+                signs = signsOf(rooms = rooms[floor.id].orEmpty(), floors = ordered),
+            )
         }
     return FloorFacts(
         elevator = presence(ordered, rooms, RoomCategory.ELEVATOR),
@@ -92,6 +108,19 @@ internal fun floorFactsOf(floors: List<Floor>, rooms: Map<String, List<RoomSumma
         floors = descriptions,
     )
 }
+
+private fun signsOf(rooms: List<RoomSummary>, floors: List<Floor>): List<FloorSign> =
+    PLAN_SIGN_TITLES.flatMap { (category, title) ->
+        val kind = rooms.filter { it.category == category }
+        kind.mapIndexed { index, room ->
+            FloorSign(
+                room = room.id,
+                title = title,
+                number = (index + 1).takeIf { kind.size > 1 },
+                liftFloors = floors.filter { it.id in room.liftFloors }.map { it.label },
+            )
+        }
+    }
 
 private fun presence(
     floors: List<Floor>,

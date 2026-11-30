@@ -159,6 +159,9 @@
     <string name="karta_plan_nieznany">Plan pięter sprawdzimy, gdy telefon połączy się z internetem.</string>
     <string name="karta_pokaz_na_planie">Pokaż na planie</string>
     <string name="karta_pokaz_na_planie_czytaj">Pokaż na planie: %1$s</string>
+    <string name="karta_na_tym_pietrze">Na tym piętrze</string>
+    <string name="karta_znak_numer">%1$s %2$d</string>
+    <string name="karta_pietra_od_do">%1$s – %2$s</string>
     <string name="wizyta_pokaz">Pokaż wejście na mapie</string>
     <string name="wizyta_pokaz_czytaj">Pokaż wejście na mapie: %1$s</string>
     <string name="mapa_sala_droga">Jak dojść</string>
