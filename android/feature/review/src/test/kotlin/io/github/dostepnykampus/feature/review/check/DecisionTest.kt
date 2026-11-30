@@ -88,6 +88,33 @@ class DecisionTest {
         compose.onNodeWithText("Połącz się z internetem i podejmij decyzję ponownie.").assertIsDisplayed()
     }
 
+    /** 403 przy decyzji: komunikat o innym Weryfikatorze, formularz zostaje. Wymagania: BR-11 */
+    @Test
+    fun showsTakenByOtherNotice() {
+        assertRefusedDecision(
+            notice = CheckNotice.TAKEN_BY_OTHER,
+            title = "Zgłoszenie sprawdza już inny Weryfikator.",
+            message = "Twoja decyzja nie została zapisana. Wróć do listy i wybierz inne zgłoszenie.",
+        )
+    }
+
+    /** 400 przy decyzji: komunikat o nieprzyjętej decyzji, formularz zostaje. Wymagania: BR-14 */
+    @Test
+    fun showsRefusedDecisionNotice() {
+        assertRefusedDecision(
+            notice = CheckNotice.DECISION_REFUSED,
+            title = "Serwer nie przyjął decyzji.",
+            message = "Sprawdź typ, uciążliwość i powód, a potem spróbuj ponownie.",
+        )
+    }
+
+    private fun assertRefusedDecision(notice: CheckNotice, title: String, message: String) {
+        show(notice = notice)
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithText(message).assertIsDisplayed()
+        compose.onNodeWithText("Przyjmij").assertExists()
+    }
+
     @Test
     fun entranceHasNoDuplicate() {
         show(allowsDuplicate = false)

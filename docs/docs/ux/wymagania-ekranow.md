@@ -984,6 +984,8 @@ Własnych zgłoszeń, także zmian „bariera usunięta” i zmian oznaczenia we
 | Błąd walidacji — odrzucenie | „Podaj powód odrzucenia, aby autor wiedział, co poprawić.” (US10.2) |
 | Nowa wersja | „Autor zmienił zgłoszenie. Sprawdź nową wersję przed decyzją.” Pod komunikatem „Zmienione:” i nazwy zmienionych pól, np. „Zmienione: uciążliwość” (US10.8, BR-3, BR-15, UC14 5e, PW-10) |
 | Brak sieci | „Decyzja wymaga internetu, a zgłoszenie czeka w »Wziętych przeze mnie«. Połącz się z internetem i podejmij decyzję ponownie.” (BR-11, PW-10) |
+| Decyzja — zgłoszenie u innego Weryfikatora | Serwer odmawia decyzji (403): „Zgłoszenie sprawdza już inny Weryfikator. Twoja decyzja nie została zapisana. Wróć do listy i wybierz inne zgłoszenie.” Formularz decyzji zostaje (BR-11, PW-10) |
+| Decyzja odrzucona przez serwer | Serwer odpowiada 400 przy złamanej regule: „Serwer nie przyjął decyzji. Sprawdź typ, uciążliwość i powód, a potem spróbuj ponownie.” Wybrane typ, uciążliwość i powód zostają (BR-14, PW-10) |
 | Zasłanianie — zapisywanie | „Zapisujemy zdjęcie…” zamiast „Zapisz zdjęcie” |
 | Zasłanianie — brak sieci przy zapisie | „Zapisanie zdjęcia wymaga internetu. Połącz się z internetem i zapisz ponownie.” Zasłony zostają (PW-10) |
 | Błąd serwera, brak uprawnień | stany wspólne |

@@ -103,6 +103,7 @@ internal fun Decision(
                 isAnnounced = false,
             )
         }
+        RefusedDecision(notice)
         if (notice == CheckNotice.TYPE_MISSING) ProblemText(text = stringResource(R.string.sprawdzenie_ustal_typ))
         PrimaryAction(onClick = actions.onAccept, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.sprawdzenie_przyjmij))
@@ -174,4 +175,16 @@ private fun Choice(label: String, isChosen: Boolean, isError: Boolean, onChoose:
     ChoiceOption(isChosen = isChosen, onChoose = onChoose, isError = isError) {
         Text(text = label, fontWeight = Typografia.wyroznienieWaga)
     }
+}
+
+@Composable
+private fun RefusedDecision(notice: CheckNotice?) {
+    val (title, message) =
+        when (notice) {
+            CheckNotice.TAKEN_BY_OTHER -> R.string.sprawdzenie_u_innego to R.string.sprawdzenie_u_innego_wroc
+            CheckNotice.DECISION_REFUSED -> R.string.sprawdzenie_nie_przyjal to R.string.sprawdzenie_nie_przyjal_sprawdz
+            CheckNotice.REASON_MISSING, CheckNotice.TYPE_MISSING, CheckNotice.CHANGED, CheckNotice.OFFLINE -> return
+            null -> return
+        }
+    StaffResultMessage(title = stringResource(title), message = stringResource(message), isAnnounced = false)
 }

@@ -32,6 +32,10 @@
     <string name="sprawdzenie_podaj_powod">Podaj powód odrzucenia, aby autor wiedział, co poprawić.</string>
     <string name="sprawdzenie_bez_sieci">Decyzja wymaga internetu, a zgłoszenie czeka w »Wziętych przeze mnie«.</string>
     <string name="sprawdzenie_bez_sieci_ponownie">Połącz się z internetem i podejmij decyzję ponownie.</string>
+    <string name="sprawdzenie_u_innego">Zgłoszenie sprawdza już inny Weryfikator.</string>
+    <string name="sprawdzenie_u_innego_wroc">Twoja decyzja nie została zapisana. Wróć do listy i wybierz inne zgłoszenie.</string>
+    <string name="sprawdzenie_nie_przyjal">Serwer nie przyjął decyzji.</string>
+    <string name="sprawdzenie_nie_przyjal_sprawdz">Sprawdź typ, uciążliwość i powód, a potem spróbuj ponownie.</string>
     <string name="sprawdzenie_naglowek">Sprawdzenie zgłoszenia</string>
     <string name="sprawdzenie_wczytujemy">Wczytujemy zgłoszenie…</string>
     <string name="sprawdzenie_zmienione">Autor zmienił zgłoszenie.</string>

@@ -364,6 +364,8 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 | R2, błąd przy przyjęciu | „Ustal typ bariery i uciążliwość, aby przyjąć zgłoszenie.” | — | — |
 | R2, błąd przy odrzuceniu | „Podaj powód odrzucenia, aby autor wiedział, co poprawić.” | — | — |
 | R2, nowa wersja | „Autor zmienił zgłoszenie. Sprawdź nową wersję przed decyzją.” | — | PW-10 |
+| R2, zgłoszenie u innego Weryfikatora | „Zgłoszenie sprawdza już inny Weryfikator. Twoja decyzja nie została zapisana. Wróć do listy i wybierz inne zgłoszenie.” | — | BR-11, PW-10 |
+| R2, decyzja nieprzyjęta | „Serwer nie przyjął decyzji. Sprawdź typ, uciążliwość i powód, a potem spróbuj ponownie.” | — | PW-10 |
 | R2, brak sieci | „Decyzja wymaga internetu, a zgłoszenie czeka w »Wziętych przeze mnie«. Połącz się z internetem i podejmij decyzję ponownie.” | — | PW-10 |
 | K1, ładowanie | „Wczytujemy postęp…” | — | PW-9 |
 | K2, sukces | „Zaproszenie wysłane na podany adres.” | — | — |
