@@ -97,7 +97,8 @@ class BuildingPlanApiTest {
     fun reportsThrottlingAsServerError() {
         val throttled = json(HTTP_TOO_MANY_REQUESTS, """{"status":429}""").setHeader("Retry-After", "30")
         val result = served(throttled) { plan(symbol = "C-13", tag = TAG) }.first
-        assertEquals(ApiResult.ServerError(HTTP_TOO_MANY_REQUESTS), result, "429 jako błąd serwera do ponowienia")
+        val expected = ApiResult.ServerError(code = HTTP_TOO_MANY_REQUESTS, retryAfterSeconds = 30)
+        assertEquals(expected, result, "429 jako błąd serwera do ponowienia po Retry-After")
     }
 
     @Test
