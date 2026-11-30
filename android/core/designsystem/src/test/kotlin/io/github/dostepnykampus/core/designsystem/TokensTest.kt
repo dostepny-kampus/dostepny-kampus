@@ -122,6 +122,7 @@ class TokensTest {
             mapOf(
                 "plan" to MapaPlan,
                 "sciezka" to MapaSciezka,
+                "pochylnia" to MapaPochylnia,
                 "przygaszenie" to MapaPrzygaszenie,
                 "kontur" to MapaKontur,
             )

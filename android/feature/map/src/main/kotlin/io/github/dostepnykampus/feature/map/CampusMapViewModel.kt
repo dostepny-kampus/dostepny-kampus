@@ -18,7 +18,7 @@ import io.github.dostepnykampus.core.geo.building.buildingBeforeRoom
 import io.github.dostepnykampus.core.geo.building.searchBuildings
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
-import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
 import io.github.dostepnykampus.feature.map.building.MissingRoom
@@ -122,7 +122,8 @@ class CampusMapViewModel(
                     .onStart { emit(null) }
                     .withGeometry()
                     .combine(networkStatus.isOnline().onNetworkChange(server)) { (catalog, data), fetched ->
-                        Triple(catalog, data?.run { withBarriers(fetched.barriers).withPaths(fetched.paths) }, fetched)
+                        val fresh = data?.run { withBarriers(fetched.barriers).withPaths(fetched.network) }
+                        Triple(catalog, fresh, fetched)
                     },
             flow2 = networkStatus.isOnline(),
             flow3 = mapListChoice.savedChoice,
@@ -160,7 +161,7 @@ class CampusMapViewModel(
     private fun Flow<Boolean>.onNetworkChange(server: MapServer): Flow<Fetched> =
         distinctUntilChanged()
             .mapLatest { server.fetched() }
-            .onStart { emit(Fetched(barriers = emptyList(), syncedAt = null, paths = emptyList())) }
+            .onStart { emit(Fetched(barriers = emptyList(), syncedAt = null, network = PathNetwork.EMPTY)) }
             .distinctUntilChanged()
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -220,15 +221,11 @@ class CampusMapViewModel(
 
     private suspend fun MapServer.fetched(): Fetched {
         val shown = barriers.barriers()
-        return Fetched(barriers = shown, syncedAt = barriers.syncedAt(), paths = paths.network().paths)
+        return Fetched(barriers = shown, syncedAt = barriers.syncedAt(), network = paths.network())
     }
 
-    /** Bariery i ścieżki dostosowane z jednego pytania źródeł razem z chwilą pobrania barier z serwera. */
-    private data class Fetched(
-        val barriers: List<AcceptedBarrier>,
-        val syncedAt: Instant?,
-        val paths: List<AccessiblePath>,
-    )
+    /** Bariery, ścieżki dostosowane i pochylnie z jednego pytania źródeł razem z chwilą pobrania barier. */
+    private data class Fetched(val barriers: List<AcceptedBarrier>, val syncedAt: Instant?, val network: PathNetwork)
 
     /** Zapamiętuje widok: listę przy [isList], inaczej mapę. Wymagania: NFR-19 */
     fun chooseList(isList: Boolean) {

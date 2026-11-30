@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.feature.map.style
 
 import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
+import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.featureCollection
@@ -34,8 +35,8 @@ internal fun campusMapShell(selection: MapSelection, colors: MapStyleColors, bas
     campusMapStyle(data = EMPTY_MAP_DATA, selection = selection, colors = colors, basemap = basemap)
 
 /**
- * Teksty GeoJSON źródeł stylu z danymi katalogu, barier i ścieżek, po nazwie źródła; reszta źródeł nie zależy od
- * danych.
+ * Teksty GeoJSON źródeł stylu z danymi katalogu, barier, ścieżek i pochylni, po nazwie źródła; reszta źródeł
+ * nie zależy od danych.
  */
 internal fun CampusMapData.sourceTexts(): Map<String, String> =
     mapOf(
@@ -44,6 +45,7 @@ internal fun CampusMapData.sourceTexts(): Map<String, String> =
         ENTRANCES_SOURCE to geoJsonText(ENTRANCES_SOURCE) { entrances },
         BARRIERS_SOURCE to geoJsonText(BARRIERS_SOURCE) { barriers },
         PATHS_SOURCE to geoJsonText(PATHS_SOURCE) { paths },
+        RAMPS_SOURCE to geoJsonText(RAMPS_SOURCE) { ramps },
     )
 
 /**
