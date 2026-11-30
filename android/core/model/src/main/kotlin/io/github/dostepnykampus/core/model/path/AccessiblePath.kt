@@ -14,8 +14,9 @@ import io.github.dostepnykampus.core.model.GeoPoint
  *
  * @property id identyfikator odcinka z danych PWr
  * @property line przebieg odcinka, co najmniej dwa punkty
+ * @property remarks uwaga odcinka z danych PWr, np. „Na ścieżkę wystaje krzak”; `null`, gdy odcinek jej nie ma
  */
-public data class AccessiblePath(val id: String, val line: List<GeoPoint>)
+public data class AccessiblePath(val id: String, val line: List<GeoPoint>, val remarks: String? = null)
 
 /**
  * Pochylnia z mapy kampusu PWr: miejsce zmiany poziomu na ścieżce dostosowanej.
