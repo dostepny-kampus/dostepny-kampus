@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import io.github.dostepnykampus.inspection.application.SyncSubmissionOperations.Result;
 import java.net.URI;
-import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
@@ -55,19 +54,38 @@ record SyncResultResponse(
         );
     }
 
+    /**
+     * Wynik operacji zgłoszenia; kod odmowy jak w odpowiedzi HTTP na ten sam błąd.
+     *
+     * @param id Identyfikator operacji z żądania
+     * @param result Wynik zapisu zgłoszenia
+     * @return Wynik APPLIED, CONFLICT albo REJECTED
+     */
     static SyncResultResponse submission(final UUID id, final Result result) {
-        final HttpStatus status = HttpStatus.valueOf(result.status());
-        return switch (status) {
-            case OK -> new SyncResultResponse(id, "APPLIED", result.submission(), null);
-            case CONFLICT -> new SyncResultResponse(id, "CONFLICT", result.submission(), null);
-            default -> new SyncResultResponse(
-                id, "REJECTED", null,
-                new Reason(
-                    status.getReasonPhrase(), result.status(),
-                    Objects.requireNonNullElse(result.detail(), ""), result.type()
-                )
+        return switch (result) {
+            case Result.Applied applied -> new SyncResultResponse(
+                id, "APPLIED", applied.submission(), null
             );
+            case Result.Conflict conflict -> new SyncResultResponse(
+                id, "CONFLICT", conflict.submission(), null
+            );
+            case Result.Rejected rejected -> SyncResultResponse.refused(id, rejected);
+            case null -> throw new IllegalStateException("Brak wyniku operacji zgłoszenia");
         };
+    }
+
+    private static SyncResultResponse refused(final UUID id, final Result.Rejected rejected) {
+        final HttpStatus status = switch (rejected.refusal()) {
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case MISSING -> HttpStatus.NOT_FOUND;
+            case INVALID -> HttpStatus.BAD_REQUEST;
+        };
+        return new SyncResultResponse(
+            id, "REJECTED", null,
+            new Reason(
+                status.getReasonPhrase(), status.value(), rejected.detail(), rejected.type()
+            )
+        );
     }
 
     /**
