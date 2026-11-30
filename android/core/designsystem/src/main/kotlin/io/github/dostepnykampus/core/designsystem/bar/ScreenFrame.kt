@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 
@@ -31,10 +33,45 @@ public fun ListScreenFrame(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    ListFrame(
+        title = title,
+        onBack = onBack,
+        modifier = modifier,
+        columnModifier = Modifier.readableWidth(),
+        content = content,
+    )
+}
+
+/**
+ * Ramka ekranu typu „Lista” z kartami w kolumnach: to samo tło, wcięcia i nagłówek co [ListScreenFrame], ale
+ * [content] dostaje całą szerokość okna, bo szerokość kolumn kart ustala `CardGrid`.
+ * Komunikaty wczytywania i problemu w [content] same trzymają długość wiersza czytania.
+ *
+ * Wymagania: NFR-51, NFR-52, NFR-19
+ */
+@Composable
+@NonRestartableComposable
+public fun CardListScreenFrame(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ListFrame(title = title, onBack = onBack, modifier = modifier, content = content)
+}
+
+@Composable
+private fun ListFrame(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    columnModifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
         HeaderedPane(
             header = { BackHeader(title = title, onBack = onBack) },
-            modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing),
+            modifier = columnModifier.windowInsetsPadding(WindowInsets.safeDrawing),
             content = content,
         )
     }
@@ -61,7 +98,7 @@ public fun ActionScreenFrame(
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
         AdaptiveScreen(
             header = { BackHeader(title = title, onBack = onBack) },
-            modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing),
+            modifier = Modifier.readableWidth().clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing),
             actions = actions,
             contentKey = contentKey,
             scrollingActions = scrollingActions,

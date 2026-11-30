@@ -28,6 +28,8 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.designsystem.layout.CardGrid
+import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -75,6 +77,37 @@ class ScreenFrameTest {
         compose.setContent { DostepnyKampusTheme { ListScreenFrame(title = TITLE, onBack = {}) { Text(CONTENT) } } }
         val title = compose.onNodeWithText(TITLE).getUnclippedBoundsInRoot()
         assertTrue("tytuł w kolumnie czytania, nie przy lewej krawędzi okna", title.left > 100.dp)
+    }
+
+    /** Lista kart w oknie 800 × 360 dp: karty w dwóch kolumnach na szerokość okna, nie w kolumnie czytania. */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun spreadsCardsInWideWindow() {
+        compose.setContent {
+            DostepnyKampusTheme {
+                CardListScreenFrame(title = TITLE, onBack = {}) {
+                    CardGrid {
+                        items(2) { Box(Modifier.fillMaxWidth().height(48.dp).testTag("$CARD$it")) }
+                    }
+                }
+            }
+        }
+        val first = compose.onNodeWithTag("${CARD}0").getUnclippedBoundsInRoot()
+        val second = compose.onNodeWithTag("${CARD}1").getUnclippedBoundsInRoot()
+        assertTrue("druga karta obok pierwszej: $first, $second", second.left >= first.right)
+    }
+
+    /** Komunikat wczytywania w ramce listy kart w oknie 840 dp: wiersz nie dłuższy niż kolumna czytania. */
+    @Test
+    @Config(qualifiers = "w840dp-h800dp")
+    fun keepsMessageLineInCardList() {
+        compose.setContent {
+            DostepnyKampusTheme {
+                CardListScreenFrame(title = TITLE, onBack = {}) { LoadingMessage(LONG_TEXT) }
+            }
+        }
+        val text = compose.onNodeWithText(LONG_TEXT).getUnclippedBoundsInRoot()
+        assertTrue("wiersz w 35 em: $text", text.right - text.left <= READING_LINE)
     }
 
     /**
@@ -193,8 +226,12 @@ class ScreenFrameTest {
         const val LIST = "lista"
         const val ACTIONS = "czynności"
         const val ROWS = 40
+        const val CARD = "karta"
+        const val LONG_TEXT =
+            "Wczytujemy budynki, piętra i znaczniki obejrzenia z serwera; to może chwilę potrwać przy słabym zasięgu."
         const val BUDGET = 0.25f
         val LOW_WINDOW = 360.dp
         val TALL_WINDOW = 800.dp
+        val READING_LINE = 560.dp
     }
 }
