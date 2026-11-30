@@ -11,6 +11,7 @@ import io.github.dostepnykampus.core.designsystem.ZoomStop
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /** Źródło stylu z odcinkami ścieżek dostosowanych. Wymagania: US1.4 */
@@ -21,6 +22,12 @@ public const val PATH_EDGE_LAYER: String = "sciezki_brzeg"
 
 /** Warstwa wnętrza ścieżki, węższa niż wstęga, więc z obu stron zostaje brzeg. Wymagania: US1.4 */
 public const val PATH_INSIDE_LAYER: String = "sciezki_wnetrze"
+
+/** Warstwa poprzecznych kresek na wnętrzu odcinka zablokowanego. Wymagania: US1.3, US1.4, NFR-21 */
+public const val PATH_BLOCKED_LAYER: String = "sciezki_zablokowane"
+
+/** Właściwość odcinka w [PATHS_SOURCE]: prawda dla odcinka z przyjętą „Blokadą”. Wymagania: US1.3, US1.4 */
+public const val PATH_BLOCKED: String = "zablokowany"
 
 /** Źródło stylu z punktami pochylni. Wymagania: US1.4 */
 public const val RAMPS_SOURCE: String = "pochylnie"
@@ -53,25 +60,39 @@ private const val MIN_ZOOM = "minzoom"
 
 private val ROUND = JsonObject(mapOf("line-join" to JsonPrimitive("round"), "line-cap" to JsonPrimitive("round")))
 
+private val FLAT_DASHES = JsonObject(mapOf("line-cap" to JsonPrimitive("butt")))
+
 /**
  * Barwy ścieżki dostosowanej z tokenów `mapa.kolory`.
  *
  * @property edge brzeg, czyli cała wstęga (`sciezka_brzeg`)
  * @property inside wnętrze na wstędze (`sciezka_wnetrze`)
+ * @property blocked kreski na wnętrzu odcinka zablokowanego (`tusz`)
  */
-public data class PathColors(val edge: String, val inside: String)
+public data class PathColors(val edge: String, val inside: String, val blocked: String)
 
 /**
  * Warstwy ścieżek dostosowanych: wstęga w barwie brzegu i węższe wnętrze na niej, od powiększenia
- * `mapa.sciezka.od_powiekszenia`, z szerokością rosnącą wykładniczo jak ulice między progami z tokenów.
+ * `mapa.sciezka.od_powiekszenia`, z szerokością rosnącą wykładniczo jak ulice między progami z tokenów. Na wnętrzu
+ * odcinka z właściwością [PATH_BLOCKED] leżą poprzeczne kreski o długości i przerwie z tokenów
+ * `mapa.sciezka.kreska_szerokosci` i `przerwa_szerokosci`, liczonych w szerokościach wnętrza.
  *
- * Wymagania: US1.4, NFR-16, NFR-21
+ * Wymagania: US1.3, US1.4, NFR-16, NFR-21
  */
 public fun pathLayers(colors: PathColors): List<JsonObject> =
     listOf(
         pathLayer(id = PATH_EDGE_LAYER, color = colors.edge, widths = MapaSciezka.wstegaDp),
         pathLayer(id = PATH_INSIDE_LAYER, color = colors.inside, widths = MapaSciezka.wnetrzeDp),
+        blockedLayer(colors.blocked),
     )
+
+private fun blockedLayer(color: String): JsonObject {
+    val inside = pathLayer(id = PATH_BLOCKED_LAYER, color = color, widths = MapaSciezka.wnetrzeDp)
+    val dashes = numbers(MapaSciezka.kreskaSzerokosci, MapaSciezka.przerwaSzerokosci)
+    val paint = JsonObject(inside.getValue("paint").jsonObject + ("line-dasharray" to dashes))
+    val filter = expression("==", property(PATH_BLOCKED), JsonPrimitive(true))
+    return JsonObject(inside + mapOf("filter" to filter, "layout" to FLAT_DASHES, "paint" to paint))
+}
 
 private fun pathLayer(id: String, color: String, widths: List<ZoomStop>): JsonObject =
     styleLayer(id = id, type = "line", source = PATHS_SOURCE) {

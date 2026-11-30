@@ -138,7 +138,7 @@ internal fun MapColors.styleColors(fontScale: Float = 1f): MapStyleColors =
                 halo = obwodka.hex(),
             ),
         labelSize = (Typografia.napisyMapy.value * fontScale).toDouble(),
-        path = PathColors(edge = sciezkaBrzeg.hex(), inside = sciezkaWnetrze.hex()),
+        path = PathColors(edge = sciezkaBrzeg.hex(), inside = sciezkaWnetrze.hex(), blocked = tusz.hex()),
     )
 
 internal fun Color.hex(): String = "#%06X".format(Locale.ROOT, toArgb() and RGB_MASK)

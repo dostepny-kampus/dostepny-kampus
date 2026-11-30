@@ -64,6 +64,14 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | --- | --- | --- |
 | [![Przy C-15 pinezka wskazuje znak z wykrzyknikiem na ścieżce, pod nią podpis Uwaga na ścieżce. Arkusz na dole: nagłówek Uwaga na ścieżce z przyciskiem Zamknij, zdanie Na ścieżkę wystaje krzak. i niżej Źródło: Politechnika Wrocławska](obrazy/m-v1-mapa-uwaga-arkusz-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-arkusz-jasny.webp) | [![Ten sam arkusz uwagi na ścieżce w motywie ciemnym](obrazy/m-v1-mapa-uwaga-arkusz-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-arkusz-ciemny.webp) | [![Ten sam arkusz przy czcionce 200%: przycisk Zamknij nad nagłówkiem, treść uwagi i źródło w kilku wierszach](obrazy/m-v1-mapa-uwaga-arkusz-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-uwaga-arkusz-jasny-200.webp) |
 
+### V1: bariera na ścieżce dostosowanej {#v1-bariera-na-sciezce}
+
+`m-v1-mapa-bariera-sciezka` · [odcinek z barierą](../wymagania-ekranow.md#v1-mapa-kampusu) · [arkusz bariery](#v1-arkusz-bariery)
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Ścieżka dostosowana nad rzeką: odcinek, na którym stoi czerwony znak Blokada, ma wnętrze w poprzeczne czarne kreski na całej długości. Arkusz pokazuje Blokada, Przeszkoda w przejściu, Poza budynkiem, Na ścieżce dostosowanej i datę sprawdzenia](obrazy/m-v1-mapa-bariera-sciezka-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-sciezka-jasny.webp) | [![Ten sam odcinek w motywie ciemnym: kreski w jasnej barwie na brązowym wnętrzu ścieżki, pod mapą ciemny arkusz bariery ze zdaniem Na ścieżce dostosowanej](obrazy/m-v1-mapa-bariera-sciezka-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-sciezka-ciemny.webp) | [![Przy czcionce 200% odcinek w kreski nad arkuszem; w arkuszu Zamknij nad statusem Blokada, a zdanie o ścieżce pod miejscem](obrazy/m-v1-mapa-bariera-sciezka-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-bariera-sciezka-jasny-200.webp) |
+
 ### V1: arkusz wejścia po dotknięciu znaku {#v1-arkusz-wejscia}
 
 `m-v1-mapa-wejscie` · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US2.1, US3.3, NFR-20
@@ -146,7 +154,7 @@ Zrzuty pokazują przykładowy plan piętra A-1.
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Pełna legenda otwarta przyciskiem informacji z przyciskiem Zamknij: oba poziomy budynków PWr, ścieżka dostosowana, ścieżka zablokowana, pochylnia, uwaga na ścieżce, trzy znaki wejść, trzy znaki barier, pozycje planu piętra od Sali po Zgłoszenie bez piętra oraz pełna sekcja Źródła danych ze źródłem PWr i datą stanu](obrazy/m-v1-mapa-legenda-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny.webp) | [![Ta sama pełna legenda w motywie ciemnym](obrazy/m-v1-mapa-legenda-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-ciemny.webp) | [![Ta sama legenda przy czcionce 200%: wszystkie pozycje mapy, planu piętra i Źródła danych widoczne w całości nad podpisem OpenStreetMap](obrazy/m-v1-mapa-legenda-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny-200.webp) |
+| [![Pełna legenda otwarta przyciskiem informacji z przyciskiem Zamknij: oba poziomy budynków PWr, ścieżka dostosowana, ścieżka zablokowana w poprzeczne kreski, pochylnia, uwaga na ścieżce, trzy znaki wejść, trzy znaki barier, pozycje planu piętra od Sali po Zgłoszenie bez piętra oraz pełna sekcja Źródła danych ze źródłem PWr i datą stanu](obrazy/m-v1-mapa-legenda-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny.webp) | [![Ta sama pełna legenda w motywie ciemnym](obrazy/m-v1-mapa-legenda-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-ciemny.webp) | [![Ta sama legenda przy czcionce 200%: wszystkie pozycje mapy, planu piętra i Źródła danych widoczne w całości nad podpisem OpenStreetMap](obrazy/m-v1-mapa-legenda-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-legenda-jasny-200.webp) |
 
 ### V1: bez internetu
 

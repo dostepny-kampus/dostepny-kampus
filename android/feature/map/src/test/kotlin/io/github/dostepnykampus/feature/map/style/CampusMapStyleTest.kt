@@ -10,6 +10,7 @@ import io.github.dostepnykampus.core.map.style.BASEMAP_GLYPHS
 import io.github.dostepnykampus.core.map.style.BASEMAP_LAYERS
 import io.github.dostepnykampus.core.map.style.BASEMAP_TILES
 import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
+import io.github.dostepnykampus.core.map.style.PATH_BLOCKED_LAYER
 import io.github.dostepnykampus.core.map.style.PATH_EDGE_LAYER
 import io.github.dostepnykampus.core.map.style.PATH_INSIDE_LAYER
 import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
@@ -204,7 +205,7 @@ private val PLAN =
 
 private val SELECTED = listOf(SELECTED_LAYER, SELECTED_PLAN_LAYER)
 
-private val PATHS = listOf(PATH_EDGE_LAYER, PATH_INSIDE_LAYER)
+private val PATHS = listOf(PATH_EDGE_LAYER, PATH_INSIDE_LAYER, PATH_BLOCKED_LAYER)
 
 private val PATH_SIGNS = listOf(RAMP_WORDS_LAYER, RAMP_SIGNS_LAYER, REMARK_SIGNS_LAYER)
 
