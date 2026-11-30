@@ -273,7 +273,7 @@ public final class PathJoinSteps {
     }
 
     private static double meters(final String gap) {
-        final double value = Double.parseDouble(gap.substring(0, gap.indexOf(' ')).replace(',', '.'));
+        final double value = Double.parseDouble(gap.replace(',', '.').replaceAll(" m?m$", ""));
         double result = value;
         if (gap.endsWith(" mm")) {
             result = value / 1000.0;
