@@ -21,14 +21,16 @@ data class MapRoute(val focus: MapFocus? = null) : NavKey
 @Serializable
 sealed interface MapFocus {
     /**
-     * Budynek o symbolu [symbol], np. `C-13`. [command] to tożsamość polecenia „Pokaż budynek na mapie”, po którym
-     * kamera staje na budynku; każde dotknięcie przycisku dostaje inną. Bez niego (`null`) budynek jest tylko
-     * zaznaczony, a widok zostaje, np. po „Wstecz” z V2. [floor] to piętro planu do pokazania po „Pokaż na planie”;
-     * budynek z piętrem nie jest zaznaczony. `null` zostawia piętro wybrane przez plan i zaznaczenie. [room] to
-     * identyfikator sali z danych planu, wyróżnionej na planie po wyborze wyniku sali; `null` bez wyróżnienia.
+     * Budynek do zaznaczenia na V1, z planem piętra, wyróżnioną salą albo arkuszem znaku planu.
      *
      * Wymagania: US2.9, US16.1, US18.1, US4.6, NFR-19
      *
+     * @property symbol symbol budynku, np. `C-13`
+     * @property command tożsamość polecenia „Pokaż budynek na mapie”, po którym kamera staje na budynku; każde
+     *   dotknięcie przycisku dostaje inną. `null`: budynek jest tylko zaznaczony, a widok zostaje
+     * @property floor piętro planu do pokazania; budynek z piętrem nie jest zaznaczony. `null` zostawia piętro
+     *   wybrane przez plan i zaznaczenie
+     * @property room identyfikator sali z danych planu, wyróżnionej na planie; `null` bez wyróżnienia
      * @property sign pomieszczenie znaku planu na piętrze [floor], którego arkusz otwiera się raz na zaznaczenie,
      *   gdy plan pokaże ten znak, i wraca do karty budynku [symbol]; `null` bez arkusza znaku
      */

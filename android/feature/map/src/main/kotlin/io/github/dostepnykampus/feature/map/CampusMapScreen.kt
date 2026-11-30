@@ -49,6 +49,7 @@ import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
@@ -197,15 +198,9 @@ fun CampusMapScreen(
     room: OpenRoom? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
-    val signs =
-        screenSheet(
-            focus = focus,
-            padding = contentPadding,
-            onCardClose = onEmptyMapClick,
-            onCardReturn = onCardReturn,
-            plan = plan,
-        )
-    val sheet = signs.withPanel(focus = focus, catalog = state.catalog, opened = room to plan, onSelect = onPlanSelect)
+    val sheet =
+        screenSheet(focus = focus, padding = contentPadding, onCardClose = onEmptyMapClick, onCardReturn = onCardReturn)
+            .withPanel(focus = focus, catalog = state.catalog, opened = room to plan, onSelect = onPlanSelect)
     val isCovered = isMapCovered(sheet = sheet.layout.padding, isRoomOpen = room != null)
     val states = rememberSaveableStateHolder()
     val areas = rememberMapAreas(state.mapData, sheet.layout.focus)
@@ -286,9 +281,24 @@ private fun ScreenSheet.withPanel(
             roomWayCover = roomWay,
         )
     SideEffect { onSelect(panel.building) }
-    val gone = signs.planSignId?.takeUnless { plan.showsSign(it) }
-    SideEffect { if (gone != null) signs.close() }
+    signs.FollowPlan(focus = focus, plan = plan)
     return copy(panel = panel)
+}
+
+@Composable
+private fun SignSheetState.FollowPlan(focus: MapFocus?, plan: ShownPlan?) {
+    val gone = planSignId?.takeUnless { plan.showsSign(it) }
+    SideEffect { if (gone != null) close() }
+    val marked = (focus as? MapFocus.Building)?.takeIf { it.sign != null }
+    var isOpened by rememberSaveable(marked) { mutableStateOf(false) }
+    val isOnPlan = plan?.building == marked?.symbol && plan?.floor == marked?.floor
+    val sign = marked?.sign?.takeIf { isOnPlan && plan.showsSign(it) }
+    SideEffect {
+        if (marked != null && sign != null && !isOpened) {
+            open(sign = TouchSign.PLAN, id = sign, from = marked.symbol)
+            isOpened = true
+        }
+    }
 }
 
 private fun CampusMapUiState.roomSheets(onBuilding: (String) -> Unit, actions: EntranceActions): RoomSheetSources =
