@@ -147,29 +147,20 @@ private fun SendButton(onSend: () -> Unit) {
 @Composable
 private fun Message(state: InvitationUiState) {
     val role = state.addedRole?.let { stringResource(genitiveOf(it)) }
-    when (state.stage) {
-        InvitationStage.SENT -> {
-            StaffResultMessage(title = stringResource(R.string.zaproszenie_wyslane))
+    val title =
+        when (state.stage) {
+            InvitationStage.SENT -> stringResource(R.string.zaproszenie_wyslane)
+            InvitationStage.ROLE_ADDED -> stringResource(R.string.zaproszenie_konto_istnieje)
+            InvitationStage.ROLE_ALREADY_GRANTED -> role?.let { stringResource(R.string.zaproszenie_rola_juz_jest, it) }
+            else -> return
         }
-
-        InvitationStage.ROLE_ADDED -> {
-            StaffResultMessage(
-                title = stringResource(R.string.zaproszenie_konto_istnieje),
-                message = role?.let { stringResource(R.string.zaproszenie_rola_dodana, it) },
-            )
+    val message =
+        when (state.stage) {
+            InvitationStage.ROLE_ADDED -> role?.let { stringResource(R.string.zaproszenie_rola_dodana, it) }
+            InvitationStage.ROLE_ALREADY_GRANTED -> stringResource(R.string.zaproszenie_nic_nie_zmienione)
+            else -> null
         }
-
-        InvitationStage.ROLE_ALREADY_GRANTED -> {
-            StaffResultMessage(
-                title = role?.let { stringResource(R.string.zaproszenie_rola_juz_jest, it) }.orEmpty(),
-                message = stringResource(R.string.zaproszenie_nic_nie_zmienione),
-            )
-        }
-
-        else -> {
-            Unit
-        }
-    }
+    StaffResultMessage(title = title.orEmpty(), message = message)
 }
 
 @Composable
