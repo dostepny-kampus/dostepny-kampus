@@ -22,7 +22,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Lista budynków: w wierszu tytułu przycisk „Pokaż mapę”, pod nim pole symbolu, niżej nagłówki terenów: „Kampus główny · 78”, „Wittigowo · 9”, „Długa · 4”, „T-9 Atol · 1”, „Bartoszowice · 3”; pod każdym nagłówkiem karty budynków](obrazy/m-v1-mapa-lista-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny.webp) | [![Ta sama lista z nagłówkami terenów w motywie ciemnym](obrazy/m-v1-mapa-lista-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-ciemny.webp) | [![Ta sama lista z nagłówkami terenów przy czcionce 200%](obrazy/m-v1-mapa-lista-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny-200.webp) |
+| [![Lista budynków: w wierszu tytułu przycisk „Pokaż mapę”, pod nim pole symbolu, niżej nagłówki terenów: „Kampus główny · 78”, „Wittigowo · 9”, „Długa · 4”, „T-9 Atol · 1”, „Bartoszowice · 3”; pod każdym nagłówkiem karty budynków. Na karcie pod nazwą wiersz o wejściach: znak i „Wejście dostępne” przy A-1, cichy „Brak danych o wejściach” przy A-2](obrazy/m-v1-mapa-lista-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny.webp) | [![Ta sama lista z nagłówkami terenów w motywie ciemnym](obrazy/m-v1-mapa-lista-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-ciemny.webp) | [![Ta sama lista z nagłówkami terenów przy czcionce 200%](obrazy/m-v1-mapa-lista-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny-200.webp) |
 
 ### V1: wyszukiwanie `c13`
 
@@ -256,7 +256,7 @@ Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiet
 
 | Jasny | Ciemny |
 | --- | --- |
-| [![Lista budynków w poziomie: u góry w jednym wierszu pole Szukaj budynku i Pokaż mapę, pod nim nagłówek Kampus główny · 78 i karty w dwóch kolumnach. Po lewej wysoka karta A-1 Gmach Główny z trzema barierami, obok niej po prawej po kolei krótkie karty A-2, A-3 i dalsze z napisem Brak zgłoszonych barier](obrazy/p-v1-mapa-lista-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-lista-jasny.webp) | [![Ta sama lista w dwóch kolumnach w motywie ciemnym](obrazy/p-v1-mapa-lista-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-lista-ciemny.webp) |
+| [![Lista budynków w poziomie: u góry w jednym wierszu pole Szukaj budynku i Pokaż mapę, pod nim nagłówek Kampus główny · 78 i karty w dwóch kolumnach. Po lewej wysoka karta A-1 Gmach Główny z wierszem Wejście dostępne i trzema barierami, obok niej po prawej po kolei krótkie karty A-2, A-3 i dalsze z napisami Brak danych o wejściach i Brak zgłoszonych barier](obrazy/p-v1-mapa-lista-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-lista-jasny.webp) | [![Ta sama lista w dwóch kolumnach w motywie ciemnym](obrazy/p-v1-mapa-lista-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-lista-ciemny.webp) |
 
 ### V1 w poziomie: arkusz bariery z boku
 
