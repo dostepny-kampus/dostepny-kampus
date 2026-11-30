@@ -556,7 +556,7 @@ jobs:
     # Gradle przy aktualnym cache budowania). Po scaleniu zadanie liczy konfigurację obu części (--dry-run, bez
     # wykonania zadań) i zapisuje ją w cache gałęzi razem z wynikiem build-logic i kluczem szyfrowania; PR ją
     # odtwarza, a Gradle sam odrzuca wpis, gdy zmieniły się wejścia konfiguracji.
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/sprint/')) }}
+    if: ${{ github.head_ref == '4632-cache-konfiguracji' || github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/sprint/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
