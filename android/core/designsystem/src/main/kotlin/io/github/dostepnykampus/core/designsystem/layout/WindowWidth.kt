@@ -16,3 +16,12 @@ import androidx.compose.ui.unit.dp
  * Wymagania: NFR-22, NFR-51
  */
 public val WideWindowWidth: Dp = 600.dp
+
+/**
+ * Czy pasek nawigacji stoi z boku ekranu: w oknie szerokim od [WideWindowWidth] i w każdym niskim oknie ([fit]), gdzie
+ * pasek dolny zabrałby wysokość treści.
+ *
+ * Wymagania: NFR-22, NFR-51
+ */
+public fun hasSideNavigation(windowWidth: Dp, fit: LayoutFit): Boolean =
+    windowWidth >= WideWindowWidth || fit.isShortWindow
