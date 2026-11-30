@@ -57,6 +57,7 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventHandler
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.camera.MOVE_WAIT_MILLIS
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
@@ -220,7 +221,7 @@ private data class SheetScene(
                     onExpandedChange = { state = state.copy(isExpanded = it) },
                     onClose = onBack,
                     onLowHeight = { height = with(density) { it.toDp() } },
-                    isFullOnly = isFullOnlySheet(density.fontScale),
+                    isFullOnly = isFullOnlySheet(currentLayoutFit()),
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)

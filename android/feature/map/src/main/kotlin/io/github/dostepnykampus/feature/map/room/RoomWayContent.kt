@@ -26,19 +26,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.entrance.floorWord
 import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
@@ -144,7 +143,7 @@ private fun RoomWayRow(
     ) {
         Column {
             val isLink = onClick != null
-            if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            if (currentLayoutFit().isLargeText) {
                 LargeStepRow(number = number, step = step, selected = selected, isLink = isLink, modifier = row)
             } else {
                 StepRow(number = number, step = step, selected = selected, isLink = isLink, modifier = row)

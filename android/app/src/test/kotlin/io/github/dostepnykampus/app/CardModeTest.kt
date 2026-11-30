@@ -8,6 +8,7 @@ package io.github.dostepnykampus.app
 import io.github.dostepnykampus.app.navigation.CardWindow
 import io.github.dostepnykampus.app.navigation.cardMode
 import io.github.dostepnykampus.app.navigation.cardModeFor
+import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.feature.map.building.CardMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -21,8 +22,8 @@ class CardModeTest {
      */
     @Test
     fun opensLargeForLargeFont() {
-        val modes = listOf(1f, 1.49f, 1.5f, 2f).map { cardModeFor(fontScale = it) }
-        assertEquals(listOf(CardMode.Expanded, CardMode.Expanded, CardMode.Large, CardMode.Large), modes)
+        val modes = listOf(LayoutFit.Regular, LayoutFit.LargeText).map { cardModeFor(fit = it) }
+        assertEquals(listOf(CardMode.Expanded, CardMode.Large), modes)
     }
 
     /**
@@ -35,10 +36,10 @@ class CardModeTest {
     fun opensDirectWhenWide() {
         val modes =
             listOf(
-                CardWindow(fontScale = 1.49f, widthDp = 599, isLandscape = false),
-                CardWindow(fontScale = 1.5f, widthDp = 360, isLandscape = false),
-                CardWindow(fontScale = 1f, widthDp = 600, isLandscape = false),
-                CardWindow(fontScale = 1f, widthDp = 599, isLandscape = true),
+                CardWindow(fit = LayoutFit.Regular, widthDp = 599),
+                CardWindow(fit = LayoutFit.LargeText, widthDp = 360),
+                CardWindow(fit = LayoutFit.Regular, widthDp = 600),
+                CardWindow(fit = LayoutFit.ShortWindow, widthDp = 599),
             ).map { it to it.cardMode() }
         val expected = listOf(CardMode.Expanded, CardMode.Large, CardMode.Direct, CardMode.Direct)
         assertEquals(modes.map { it.first }.zip(expected), modes)

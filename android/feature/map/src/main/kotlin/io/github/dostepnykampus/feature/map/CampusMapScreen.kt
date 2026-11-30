@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.LARGE_FONT_SCALE
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.MapAreas
@@ -265,7 +265,7 @@ private fun ScreenSheet.withPanel(
     onSelect: (String?) -> Unit,
 ): ScreenSheet {
     val (room, plan) = opened
-    val isBelowMap = LocalDensity.current.fontScale < LARGE_FONT_SCALE
+    val isBelowMap = !currentLayoutFit().isLargeText
     val entrance = signs.entranceId
     val marked = (focus as? MapFocus.Entrance)?.takeIf { it.id == entrance }
     val entered = catalog?.run { entrances.firstOrNull { it.id == entrance } }
@@ -298,7 +298,7 @@ private fun ScreenSheet.RoomLayout(
     modifier: Modifier = Modifier,
     content: @Composable (isLarge: Boolean) -> Unit,
 ) {
-    val isLarge = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val isLarge = currentLayoutFit().isLargeText
     val found = room?.run { card.found }
     var isPlanShown by rememberSaveable(found?.building, found?.run { this.room.id }) { mutableStateOf(false) }
     BackHandler(enabled = room != null) {

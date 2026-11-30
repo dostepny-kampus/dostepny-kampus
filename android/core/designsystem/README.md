@@ -14,7 +14,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.card` — karta pozycji listy, jej czynność, panel informacyjny, grupa z nagłówkiem i jej ramka, wynik czynności pracownika w panelu i przycisk obrysowany w treści ekranu.
 - `core.designsystem.submission` — zgłoszenie: słowa, ikony i wiersz statusów oraz nazwy pól treści.
 - `core.designsystem.marking` — oznaczenie wejścia i bariery: etykieta, obraz, dzień i źródło oznaczenia, znak uciążliwości ze słowem, wybór uciążliwości, nazwy, wybór typu, zdjęcie i miejsce bariery słowami.
-- `core.designsystem.layout` — próg szerokiego okna i kolumna czytania o ograniczonej szerokości.
+- `core.designsystem.layout` — próg szerokiego okna, kolumna czytania o ograniczonej szerokości i tryb układu (niskie okno, duża czcionka).
 - `core.designsystem.status` — wspólne stany ekranów pracownika: brak sieci, błąd serwera i brak uprawnień z przyciskiem.
 - `core.designsystem.expand` — stan rozwinięcia przycisku, który rozwija treść pod sobą, dla TalkBack.
 - `core.designsystem.step` — wskaźnik kroków: napis „Krok N z M” i pasek odcinków z postępem dla TalkBack.
