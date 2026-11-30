@@ -13,6 +13,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.inspection.FloorMarkers
+import io.github.dostepnykampus.core.data.inspection.NotSignedInException
 import io.github.dostepnykampus.core.data.inspection.PendingMarkerChange
 import io.github.dostepnykampus.core.data.inspection.ServerFloorMarkers
 import io.github.dostepnykampus.core.data.network.NetworkStatus
@@ -58,12 +59,14 @@ sealed interface CollectorMarkersUiState {
      * @property asking identyfikator własnego znacznika, o którego cofnięcie pyta aplikacja, albo `null`
      * @property unsaved miejsce, którego zmiany nie udało się zapisać w telefonie, albo `null`
      * @property isOnline czy telefon ma internet
+     * @property isLoginExpired czy zapis wymaga ponownego zalogowania
      */
     data class Ready(
         val rows: List<FloorRow>,
         val asking: String? = null,
         val unsaved: MarkerPlace? = null,
         val isOnline: Boolean = true,
+        val isLoginExpired: Boolean = false,
     ) : CollectorMarkersUiState
 }
 
@@ -86,6 +89,7 @@ class CollectorMarkersViewModel
     ) : ViewModel() {
         private val asking = MutableStateFlow<String?>(null)
         private val unsaved = MutableStateFlow<MarkerPlace?>(null)
+        private val loginExpired = MutableStateFlow(false)
 
         init {
             viewModelScope.launch { serverMarkers.pull() }
@@ -104,14 +108,18 @@ class CollectorMarkersViewModel
                 val activeAsk = asked?.takeIf { id -> list.any { it.markerId == id && it.isMine } }
                 CollectorMarkersUiState.Ready(rows = list, asking = activeAsk, unsaved = failed)
             }.combine(network.isOnline()) { ready, online -> ready.copy(isOnline = online) }
+                .combine(loginExpired) { ready, expired -> ready.copy(isLoginExpired = expired) }
                 .stateIn(viewModelScope, SharingStarted.Eagerly, CollectorMarkersUiState.Loading)
 
         /** „Oznacz jako obejrzane” i „Spróbuj ponownie” po błędzie zapisu: zapisuje znacznik [place] w telefonie. */
         fun mark(place: MarkerPlace) {
             unsaved.value = null
+            loginExpired.value = false
             viewModelScope.launch {
                 try {
                     markers.mark(buildingSymbol = symbol, floorId = (place as? MarkerPlace.Floor)?.floorId)
+                } catch (_: NotSignedInException) {
+                    loginExpired.value = true
                 } catch (_: IOException) {
                     unsaved.value = place
                 } catch (_: SQLiteException) {
@@ -123,6 +131,7 @@ class CollectorMarkersViewModel
         /** „Cofnij znacznik”: pyta o potwierdzenie, nic jeszcze nie zmienia. */
         fun askRevoke(markerId: String) {
             unsaved.value = null
+            loginExpired.value = false
             asking.value = markerId
         }
 
@@ -137,6 +146,7 @@ class CollectorMarkersViewModel
             val markerId = row.markerId ?: return
             asking.value = null
             unsaved.value = null
+            loginExpired.value = false
             viewModelScope.launch {
                 try {
                     markers.revoke(
@@ -144,6 +154,8 @@ class CollectorMarkersViewModel
                         buildingSymbol = symbol,
                         floorId = (row.place as? MarkerPlace.Floor)?.floorId,
                     )
+                } catch (_: NotSignedInException) {
+                    loginExpired.value = true
                 } catch (_: IOException) {
                     unsaved.value = row.place
                 } catch (_: SQLiteException) {

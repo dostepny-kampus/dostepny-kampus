@@ -69,6 +69,14 @@ class CollectorMarkersScreenTest {
         compose.onNodeWithText(SAVED_IN_PHONE).assertIsDisplayed()
     }
 
+    /** Wiersz: C5, gdy logowanie wygasło, ekran pokazuje prośbę o ponowne zalogowanie. Wymagania: US15.1 */
+    @Test
+    fun showsExpiredLoginMessage() {
+        show(CollectorMarkersUiState.Ready(ROWS, isLoginExpired = true))
+        compose.onNodeWithText("Logowanie wygasło.").assertIsDisplayed()
+        compose.onNodeWithText("Zaloguj się ponownie, aby oznaczać piętra.").assertIsDisplayed()
+    }
+
     /** Wiersz: C5 z internetem, przy znaczniku w telefonie nie ma zdania o braku internetu. Wymagania: US15.3 */
     @Test
     fun omitsOfflineSentenceOnline() {

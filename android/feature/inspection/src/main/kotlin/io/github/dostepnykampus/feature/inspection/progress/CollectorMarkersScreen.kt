@@ -26,6 +26,7 @@ import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.layout.CardGrid
 import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
@@ -101,12 +102,21 @@ fun CollectorMarkersContent(
 }
 
 private const val TOP_KEY = "gora"
+private const val LOGIN_KEY = "logowanie"
 
 @Composable
 private fun FloorRows(symbol: String, state: CollectorMarkersUiState.Ready, actions: CollectorMarkerActions) {
     CardGrid(spacing = Odstepy.m) {
         cardSection(key = TOP_KEY) {
             ItemTitle(stringResource(R.string.zbierajacy_budynek, symbol))
+        }
+        if (state.isLoginExpired) {
+            cardSection(key = LOGIN_KEY) {
+                StaffResultMessage(
+                    title = stringResource(R.string.zbierajacy_logowanie_wygaslo_tytul),
+                    message = stringResource(R.string.zbierajacy_logowanie_wygaslo_opis),
+                )
+            }
         }
         items(state.rows, key = { it.place.toString() }) { row ->
             FloorCard(
