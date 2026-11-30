@@ -13,6 +13,9 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 
+/** Pierwsze człony ścieżek operacji bez logowania (`security: []` w kontrakcie); token do nich nie idzie. */
+internal val PUBLIC_SEGMENTS: Set<String> = setOf("accessible-paths", "buildings", "rooms")
+
 /**
  * Nagłówek `Authorization: Bearer` z [tokens] w żądaniach do serwera aplikacji pod [serverUrl]. Operacje publiczne
  * kontraktu (`/buildings…`, `/rooms`) i inne adresy, np. kafelki mapy, idą bez tokenu. Odpowiedź 401 serwera
@@ -43,12 +46,10 @@ internal class AccessTokenInterceptor(serverUrl: String, private val tokens: Acc
 
     private fun HttpUrl.isOnServer(): Boolean = toString().startsWith(server.toString())
 
-    private fun HttpUrl.isPublic(): Boolean = pathSegments.getOrNull(server.pathSegments.size - 1) in PUBLIC
+    private fun HttpUrl.isPublic(): Boolean = pathSegments.getOrNull(server.pathSegments.size - 1) in PUBLIC_SEGMENTS
 
     private companion object {
         const val AUTHORIZATION = "Authorization"
         const val BEARER = "Bearer"
-
-        val PUBLIC = setOf("buildings", "rooms")
     }
 }
