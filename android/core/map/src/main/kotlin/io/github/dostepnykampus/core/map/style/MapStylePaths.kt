@@ -35,14 +35,8 @@ public const val RAMPS_SOURCE: String = "pochylnie"
 /** Warstwa znaków pochylni. Wymagania: US1.4, NFR-21 */
 public const val RAMP_SIGNS_LAYER: String = "pochylnie_znaki"
 
-/** Warstwa słowa „Pochylnia” obok znaku pochylni. Wymagania: US1.4, NFR-21 */
-public const val RAMP_WORDS_LAYER: String = "pochylnie_slowa"
-
 /** Nazwa obrazu znaku pochylni w stylu. Wymagania: US1.4 */
 public const val RAMP_SIGN_IMAGE: String = "pochylnia_znak"
-
-/** Nazwa obrazu słowa „Pochylnia” w stylu. Wymagania: US1.4 */
-public const val RAMP_WORD_IMAGE: String = "pochylnia_slowo"
 
 /** Źródło stylu z punktami w połowie odcinków ścieżek, które mają uwagę w danych PWr. Wymagania: US1.4 */
 public const val REMARKS_SOURCE: String = "uwagi_sciezek"
@@ -102,24 +96,13 @@ private fun pathLayer(id: String, color: String, widths: List<ZoomStop>): JsonOb
     }
 
 /**
- * Warstwy pochylni nad ścieżkami: słowo „Pochylnia” i znak. Znak rysuje się zawsze od powiększenia
- * `mapa.pochylnia.od_powiekszenia`, a jego bok rośnie liniowo według `mapa.pochylnia.znak_dp`. Słowo stoi po prawej
- * od znaku od powiększenia `mapa.pochylnia.slowo_od_powiekszenia` i tylko wtedy, gdy mieści się bez nakładania;
- * warstwy symboli wyżej w stylu mają przed nim pierwszeństwo. Warstwa słowa leży pod warstwą znaku.
+ * Warstwa znaków pochylni nad ścieżkami, bez słowa: znak rysuje się zawsze od powiększenia
+ * `mapa.pochylnia.od_powiekszenia`, a jego bok rośnie liniowo według `mapa.pochylnia.znak_dp`. Znaczenie znaku podaje
+ * legenda.
  *
  * Wymagania: US1.4, NFR-16, NFR-21
  */
-public fun rampLayers(): List<JsonObject> {
-    val wordOffset = numbers(RAMP_SIGN_DP / 2 + SIGN_WORD_GAP_DP, 0.0)
-    val words =
-        symbolLayer(
-            id = RAMP_WORDS_LAYER,
-            source = RAMPS_SOURCE,
-            image = JsonPrimitive(RAMP_WORD_IMAGE),
-            "icon-anchor" to JsonPrimitive("left"),
-            "icon-offset" to wordOffset,
-            BESIDE_SIGN,
-        )
+public fun rampLayer(): JsonObject {
     val signs =
         symbolLayer(
             id = RAMP_SIGNS_LAYER,
@@ -128,8 +111,7 @@ public fun rampLayers(): List<JsonObject> {
             OVERLAP,
             "icon-size" to scaleToRampSignSize(),
         )
-    return listOf(words to MapaPochylnia.slowoOdPowiekszenia, signs to MapaPochylnia.odPowiekszenia)
-        .map { (layer, zoom) -> JsonObject(layer + (MIN_ZOOM to JsonPrimitive(zoom))) }
+    return JsonObject(signs + (MIN_ZOOM to JsonPrimitive(MapaPochylnia.odPowiekszenia)))
 }
 
 /**

@@ -24,7 +24,7 @@ import io.github.dostepnykampus.core.map.style.geoJsonSource
 import io.github.dostepnykampus.core.map.style.paint
 import io.github.dostepnykampus.core.map.style.pathLayers
 import io.github.dostepnykampus.core.map.style.property
-import io.github.dostepnykampus.core.map.style.rampLayers
+import io.github.dostepnykampus.core.map.style.rampLayer
 import io.github.dostepnykampus.core.map.style.remarkLayer
 import io.github.dostepnykampus.core.map.style.styleLayer
 import io.github.dostepnykampus.core.map.style.symbolLayer
@@ -211,7 +211,7 @@ private fun layers(look: SelectionLook, colors: MapStyleColors, basemap: Basemap
         planLayers(colors = colors.plan, floor = look.planFloor, room = look.planRoom).forEach { add(it) }
         add(selectedLayer(look.selectedFilter, colors))
         add(selectedPlanLayer(look.selectedPlanFilter, colors))
-        rampLayers().forEach(::add)
+        add(rampLayer())
         add(remarkLayer())
         add(marksLayer(look.entrancesFilter, look.entrancesMinZoom))
         barrierLayers(
