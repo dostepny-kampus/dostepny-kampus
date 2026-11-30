@@ -75,7 +75,7 @@ class BuildingPlanApiTest {
     }
 
     @Test
-    fun reportsUnchangedPlanOnNotModified() {
+    fun reportsUnchangedOnNotModified() {
         val result = served(notModified()) { plan(symbol = "C-13", tag = TAG) }.first
         assertEquals(ApiResult.Success(PlanReply.Unchanged), result, "304 jako plan bez zmian")
     }

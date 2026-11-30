@@ -84,12 +84,19 @@ public class BuildingsApi(private val http: OkHttpClient, private val json: Json
         tag?.let { builder.header(name = IF_NONE_MATCH, value = it) }
         return http.exchangeResponse(builder.build()) { response ->
             when (response.code) {
-                HTTP_NOT_MODIFIED -> ApiResult.Success(PlanReply.Unchanged)
-                HTTP_OK ->
+                HTTP_NOT_MODIFIED -> {
+                    ApiResult.Success(PlanReply.Unchanged)
+                }
+
+                HTTP_OK -> {
                     decodeBody(response.code, response.body.string()) {
                         PlanReply.Changed(plan = json.decodeBuildingPlan(it), tag = response.header(ETAG))
                     }
-                else -> unexpectedResult(response.code)
+                }
+
+                else -> {
+                    unexpectedResult(response.code)
+                }
             }
         }
     }
