@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -148,6 +149,13 @@ class QuickReportScreenTest {
         show(atGroup)
         compose.onNodeWithText("Coś innego").performClick()
         assertEquals(listOf(atGroup.copy(group = BarrierGroup.OTHER)), next)
+    }
+
+    /** Wiersz: V4, po „Wyślij” potwierdzenie dostaje fokus, więc TalkBack czyta je od razu. Wymagania: NFR-18 */
+    @Test
+    fun focusesConfirmation() {
+        show(ReportRoute(step = ReportStep.SENT))
+        compose.onNodeWithText("Dziękujemy", substring = true).assertIsFocused()
     }
 
     @Test

@@ -28,6 +28,7 @@ import io.github.dostepnykampus.core.designsystem.card.CardAction
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.feature.inspection.R
@@ -128,14 +129,24 @@ private fun FloorCard(
     ListItemCard {
         val name = row.label ?: stringResource(R.string.znaczniki_caly_budynek)
         ItemTitle(name)
+        FocusedResult(result = row.markerId != null, isNew = false) { FloorState(isInspected = row.markerId != null) }
         if (row.markerId != null) {
             Inspected(row = row, isAsking = isAsking, isUnsaved = isUnsaved, isOffline = isOffline, actions = actions)
         } else {
-            Text(stringResource(R.string.zbierajacy_nieobejrzane), style = MaterialTheme.typography.titleMedium)
             if (isUnsaved) Text(stringResource(R.string.zbierajacy_blad_zapisu))
             val action = if (isUnsaved) DesignR.string.sprobuj_ponownie else R.string.zbierajacy_oznacz
             CardAction(text = stringResource(action), onClick = { actions.onMark(row.place) })
         }
+    }
+}
+
+@Composable
+private fun FloorState(isInspected: Boolean) {
+    val style = MaterialTheme.typography.titleMedium
+    if (isInspected) {
+        InspectedLabel(stringResource(R.string.zbierajacy_obejrzane), style = style)
+    } else {
+        Text(stringResource(R.string.zbierajacy_nieobejrzane), style = style)
     }
 }
 
@@ -148,7 +159,6 @@ private fun Inspected(
     actions: CollectorMarkerActions,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        InspectedLabel(stringResource(R.string.zbierajacy_obejrzane), style = MaterialTheme.typography.titleMedium)
         val authorText =
             if (row.isMine) R.string.zbierajacy_twoj_znacznik else R.string.zbierajacy_znacznik_innej_osoby
         Text(stringResource(authorText))

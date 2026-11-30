@@ -31,6 +31,7 @@ import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
@@ -90,7 +91,9 @@ fun QuickReportScreen(
         ) {
             when {
                 route.step == ReportStep.SENT -> {
-                    QuickSentMessage(isSavedOffline = route.isSavedOffline)
+                    FocusedResult(result = route.isSavedOffline, isNew = true) {
+                        QuickSentMessage(isSavedOffline = route.isSavedOffline)
+                    }
                     MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
                 }
 
