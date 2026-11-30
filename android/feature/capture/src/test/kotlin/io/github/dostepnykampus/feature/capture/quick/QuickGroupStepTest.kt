@@ -86,8 +86,12 @@ class QuickGroupStepTest {
     @Test
     fun keepsGroupSelected() {
         compose.setContent { DostepnyKampusTheme { QuickGroupQuestion(selected = BarrierGroup.TOILETS, onGroup = {}) } }
-        compose.onNodeWithText("✓ Toalety").assertIsSelected()
+        val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        compose.onNodeWithText("Toalety").assertTextEquals("Toalety").assertIsSelected().assert(radio)
+        compose.onNodeWithText("✓", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Coś innego").assertIsNotSelected()
+        compose.onAllNodes(radio).assertCountEquals(BarrierGroup.entries.size)
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)).assertExists()
     }
 
     /** Wiersz: V4 krok 2, pytanie o piętro → „Nie wiem” zostawia piętro puste. Wymagania: US4.5 */
