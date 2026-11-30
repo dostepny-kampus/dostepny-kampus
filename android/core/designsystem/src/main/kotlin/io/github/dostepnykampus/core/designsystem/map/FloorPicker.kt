@@ -230,7 +230,6 @@ private fun FloorCircles(
     val rowStep =
         (if (floorHeight > 0) floorHeight else with(density) { CeleDotyku.minimum.roundToPx() }) +
             with(density) { Odstepy.xs.roundToPx() }
-    val order = remember(options.items) { options.items.withIndex().associate { (i, opt) -> opt.key to i.toFloat() } }
     val arrowWidth = if (isTwoColumns) CeleDotyku.minimum * TWO_COLUMNS + Odstepy.xs else CeleDotyku.minimum
     Layout(
         content = {
@@ -238,7 +237,6 @@ private fun FloorCircles(
                 options = options,
                 selectedKey = selectedKey,
                 isTwoColumns = isTwoColumns,
-                order = order,
                 onSelect = onSelect,
                 onHeight = { height -> if (height > floorHeight) floorHeight = height },
                 modifier = Modifier.verticalScroll(scroll),
@@ -272,11 +270,11 @@ private fun FloorGrid(
     options: FloorOptions,
     selectedKey: String?,
     isTwoColumns: Boolean,
-    order: Map<String, Float>,
     onSelect: (FloorOption) -> Unit,
     onHeight: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val order = remember(options.items) { options.items.withIndex().associate { (i, opt) -> opt.key to i.toFloat() } }
     Column(
         modifier =
             modifier
@@ -325,8 +323,9 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
         val arrowH = computeArrowHeight(constraints, arrowMeasurables.size)
         val arrowConstraints = constraints.copy(minWidth = 0, minHeight = arrowH, maxHeight = arrowH)
         val arrows = arrowMeasurables.map { it.measure(arrowConstraints) to it.layoutId }
-        val upHeight = arrows.firstOrNull { (_, id) -> id == ARROW_UP }?.first?.height ?: 0
-        val downHeight = arrows.firstOrNull { (_, id) -> id == ARROW_DOWN }?.first?.height ?: 0
+        val upHeight = arrows.firstOrNull { (_, id) -> id == ARROW_UP }?.let { (placeable, _) -> placeable.height } ?: 0
+        val downHeight =
+            arrows.firstOrNull { (_, id) -> id == ARROW_DOWN }?.let { (placeable, _) -> placeable.height } ?: 0
         val floorMaxH =
             if (constraints.hasBoundedHeight) {
                 (constraints.maxHeight - upHeight - downHeight).coerceAtLeast(0)
@@ -334,7 +333,7 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
                 Constraints.Infinity
             }
         val floors = floorMeasurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = floorMaxH))
-        val widest = maxOf(floors.width, arrows.maxOfOrNull { (placeable, _) -> placeable.width } ?: 0)
+        val widest = maxOf(a = floors.width, b = arrows.maxOfOrNull { (placeable, _) -> placeable.width } ?: 0)
         val width = constraints.constrainWidth(widest)
         val height = constraints.constrainHeight(upHeight + floors.height + downHeight)
         return layout(width = width, height = height) {
@@ -346,15 +345,24 @@ private class CirclesPolicy(private val floorHeight: () -> Int) : MeasurePolicy 
         }
     }
 
-    private fun MeasureScope.computeArrowHeight(constraints: Constraints, count: Int): Int {
-        if (count == 0) return 0
-        val full = CeleDotyku.minimum.roundToPx()
-        if (!constraints.hasBoundedHeight) return full
-        val compact = CompactArrowHeight.roundToPx()
-        val floor = floorHeight().takeIf { it > 0 } ?: full
-        val available = (constraints.maxHeight - floor).coerceAtLeast(0)
-        return (available / count).coerceIn(compact, full)
-    }
+    private fun MeasureScope.computeArrowHeight(constraints: Constraints, count: Int): Int =
+        when {
+            count == 0 -> {
+                0
+            }
+
+            !constraints.hasBoundedHeight -> {
+                CeleDotyku.minimum.roundToPx()
+            }
+
+            else -> {
+                val full = CeleDotyku.minimum.roundToPx()
+                val compact = CompactArrowHeight.roundToPx()
+                val floor = floorHeight().takeIf { it > 0 } ?: full
+                val available = (constraints.maxHeight - floor).coerceAtLeast(0)
+                (available / count).coerceIn(minimumValue = compact, maximumValue = full)
+            }
+        }
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
         floorHeight() + CompactArrowHeight.roundToPx() * 2
@@ -393,13 +401,14 @@ private fun FloorCircle(
     val colors = MaterialTheme.colorScheme
     val shown = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
+    val pad = with(LocalDensity.current) { Odstepy.xs.toPx() }
     val measured: (IntSize) -> Unit = { measuredSize ->
         size = measuredSize
         onHeight(measuredSize.height)
     }
     LaunchedEffect(isSelected, size) {
         if (isSelected && size != IntSize.Zero) {
-            shown.bringIntoView(Rect(left = 0f, top = 0f, right = size.width.toFloat(), bottom = size.height.toFloat()))
+            shown.bringIntoView(Rect(left = 0f, top = -pad, right = size.width.toFloat(), bottom = size.height + pad))
         }
     }
     val mark =
