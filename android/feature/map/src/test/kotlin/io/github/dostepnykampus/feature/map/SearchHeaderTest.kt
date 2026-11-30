@@ -31,6 +31,8 @@ private const val TITLE = "Mapa kampusu"
 
 private const val SHOW_LIST = "Pokaż listę"
 
+private val EDGE = 40.dp
+
 private val ScreenName = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, TITLE)
 
 /**
@@ -64,6 +66,22 @@ class SearchHeaderTest {
         val header = compose.onNode(ScreenName).getBoundsInRoot()
         assertTrue("nagłówek w 25% z 360 dp: $header", header.bottom - header.top <= 90.dp)
         compose.onRoot().captureRoboImage()
+    }
+
+    /**
+     * Wiersz: okno 800 × 360 dp i czcionka 200% → pole i „Pokaż listę” na całą szerokość nad mapą, jak makieta
+     * `p-v1-mapa`, a nie w węższej kolumnie pośrodku. Wymagania: US1.1, NFR-20, NFR-51
+     */
+    @Test
+    @Config(fontScale = 2f)
+    fun spansMapWidthInWideWindow() {
+        show()
+
+        val root = compose.onRoot().getBoundsInRoot()
+        val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
+        val toggle = compose.onNodeWithText(SHOW_LIST).getBoundsInRoot()
+        assertTrue("pole od lewej krawędzi: $field", field.left - root.left <= EDGE)
+        assertTrue("przełącznik przy prawej krawędzi: $toggle", root.right - toggle.right <= EDGE)
     }
 
     /** Wiersz: okno 360 × 800 dp → tytuł „Mapa kampusu” widoczny nad polem. */
