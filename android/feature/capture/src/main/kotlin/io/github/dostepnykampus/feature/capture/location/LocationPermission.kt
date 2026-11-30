@@ -16,14 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,8 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.feature.capture.R
@@ -194,14 +187,13 @@ internal fun MeasureFrame(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        AdaptiveScreen(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.pomiar_naglowek), onBack = onBack) },
-            actions = { actions() },
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(Odstepy.m), content = content)
-        }
+    ActionScreenFrame(
+        title = stringResource(R.string.pomiar_naglowek),
+        onBack = onBack,
+        modifier = modifier,
+        actions = { actions() },
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Odstepy.m), content = content)
     }
 }
 

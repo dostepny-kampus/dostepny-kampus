@@ -7,18 +7,13 @@ package io.github.dostepnykampus.feature.review.check
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +26,7 @@ import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflinePill
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.marking.BarrierTypeField
 import io.github.dostepnykampus.core.designsystem.marking.SeverityChoice
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
@@ -99,16 +94,17 @@ internal fun ReviewCheckContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            BackHeader(title = stringResource(R.string.sprawdzenie_naglowek), onBack = actions.onBack)
-            when (state) {
-                CheckUiState.Loading -> LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
-                is CheckUiState.Ready -> Check(state = state, decision = decision, onCover = actions.onCover)
-                CheckUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
-                CheckUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
-                CheckUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
-            }
+    ListScreenFrame(
+        title = stringResource(R.string.sprawdzenie_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+    ) {
+        when (state) {
+            CheckUiState.Loading -> LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
+            is CheckUiState.Ready -> Check(state = state, decision = decision, onCover = actions.onCover)
+            CheckUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
+            CheckUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
+            CheckUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
         }
     }
 }

@@ -8,14 +8,9 @@ package io.github.dostepnykampus.feature.auth
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,14 +25,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.data.account.SignInEntry
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflinePill
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 
 /**
  * L1 „Prośba o logowanie” ze stanem z modelu widoku.
@@ -89,19 +82,18 @@ fun SignInContent(
     modifier: Modifier = Modifier,
 ) {
     val choices = @Composable { Choices(state = state, onLeave = actions.onLeave, onOpen = onOpen, onRetry = onRetry) }
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        AdaptiveScreen(
-            modifier = Modifier.readableWidth().windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.logowanie_naglowek), onBack = actions.onBack) },
-            actions = choices,
-            scrollingActions = ScrollingActions.AFTER_CONTENT,
+    ActionScreenFrame(
+        title = stringResource(R.string.logowanie_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+        actions = choices,
+        scrollingActions = ScrollingActions.AFTER_CONTENT,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
+            verticalArrangement = Arrangement.spacedBy(Odstepy.m),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
-                verticalArrangement = Arrangement.spacedBy(Odstepy.m),
-            ) {
-                Message(state = state, isForReport = isForReport, onLeave = actions.onLeave)
-            }
+            Message(state = state, isForReport = isForReport, onLeave = actions.onLeave)
         }
     }
 }

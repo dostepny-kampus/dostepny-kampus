@@ -10,15 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,8 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.SectionTitle
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
@@ -87,18 +81,17 @@ fun ExportContent(
     modifier: Modifier = Modifier,
 ) {
     val problem = problemOf(state.stage)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        AdaptiveScreen(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.eksport_naglowek), onBack = actions.onBack) },
-            actions = { if (problem == null) PinnedActionBar { DownloadButton(onDownload) } },
-        ) {
-            if (problem != null) {
-                val onAction = if (problem == StaffProblem.FORBIDDEN) actions.onLeave else onDownload
-                StaffProblemMessage(problem = problem, onAction = onAction)
-            } else {
-                ExportBody(state = state, onChoose = onChoose)
-            }
+    ActionScreenFrame(
+        title = stringResource(R.string.eksport_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+        actions = { if (problem == null) PinnedActionBar { DownloadButton(onDownload) } },
+    ) {
+        if (problem != null) {
+            val onAction = if (problem == StaffProblem.FORBIDDEN) actions.onLeave else onDownload
+            StaffProblemMessage(problem = problem, onAction = onAction)
+        } else {
+            ExportBody(state = state, onChoose = onChoose)
         }
     }
 }

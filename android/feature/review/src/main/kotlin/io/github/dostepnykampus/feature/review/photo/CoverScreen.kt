@@ -8,15 +8,10 @@ package io.github.dostepnykampus.feature.review.photo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,8 +26,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.OfflinePill
-import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
-import io.github.dostepnykampus.core.designsystem.bar.BackHeader
+import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
@@ -93,19 +87,18 @@ fun CoverScreen(
  */
 @Composable
 internal fun CoverContent(state: CoverUiState, actions: CoverActions, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
-        AdaptiveScreen(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            header = { BackHeader(title = stringResource(R.string.zaslona_naglowek), onBack = actions.onBack) },
-            actions = { if (state is CoverUiState.Ready) PinnedActionBar { SaveButton(state, actions) } },
-        ) {
-            when (state) {
-                CoverUiState.Loading -> LoadingMessage(stringResource(DesignR.string.zdjecie_wczytujemy))
-                is CoverUiState.Ready -> Ready(state = state, actions = actions)
-                CoverUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
-                CoverUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
-                CoverUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
-            }
+    ActionScreenFrame(
+        title = stringResource(R.string.zaslona_naglowek),
+        onBack = actions.onBack,
+        modifier = modifier,
+        actions = { if (state is CoverUiState.Ready) PinnedActionBar { SaveButton(state, actions) } },
+    ) {
+        when (state) {
+            CoverUiState.Loading -> LoadingMessage(stringResource(DesignR.string.zdjecie_wczytujemy))
+            is CoverUiState.Ready -> Ready(state = state, actions = actions)
+            CoverUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
+            CoverUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
+            CoverUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
         }
     }
 }
