@@ -19,10 +19,11 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Operacje publiczne mają limit 60 żądań na minutę z jednego adresu: 61. żądanie dostaje 429
+ * Limit żądań bez logowania to 60 na minutę z jednego adresu: 61. żądanie dostaje 429
  * {@code application/problem+json} z nagłówkiem Retry-After, także z obcym nagłówkiem
  * Authorization, a inny adres, ważne logowanie i adres z listy wyjątków liczą się osobno
- * albo wcale.
+ * albo wcale. Odczyty danych publicznych mają osobną, większą pulę (w testach 100), a adresy
+ * IPv6 z jednego prefiksu /64 dzielą pulę.
  *
  * <p>Wymagania: NFR-34</p>
  *
@@ -58,21 +59,21 @@ final class PublicRateLimitHttpIT {
         throws Exception {
         final List<Integer> statuses = new ArrayList<>(60);
         for (int idx = 0; idx < 60; idx += 1) {
-            statuses.add(PublicRateLimitHttpIT.get(context, "198.51.100.7", "").getStatus());
+            statuses.add(PublicRateLimitHttpIT.get(context, "198.51.100.7", "", "/me").getStatus());
         }
         final MockHttpServletResponse refused = PublicRateLimitHttpIT.get(
-            context, "198.51.100.7", ""
+            context, "198.51.100.7", "", "/me"
         );
         MatcherAssert.assertThat(
-            "60 żądań nie przeszło albo 61. nie dało 429 z Retry-After problem+json",
+            "60 żądań nie dało 401 albo 61. nie dało 429 z Retry-After problem+json",
             "%b %d %b %s %d".formatted(
-                statuses.stream().allMatch(status -> status == 200),
+                statuses.stream().allMatch(status -> status == 401),
                 refused.getStatus(),
                 refused.getHeader(HttpHeaders.RETRY_AFTER) != null,
                 refused.getContentType(),
-                PublicRateLimitHttpIT.get(context, "198.51.100.8", "").getStatus()
+                PublicRateLimitHttpIT.get(context, "198.51.100.8", "", "/me").getStatus()
             ),
-            Matchers.equalTo("true 429 true application/problem+json 200")
+            Matchers.equalTo("true 429 true application/problem+json 401")
         );
     }
 
@@ -110,10 +111,53 @@ final class PublicRateLimitHttpIT {
         );
     }
 
+    @Test
+    void countsPublicReadsInOwnPool(final WebApplicationContext context) throws Exception {
+        final List<Integer> reads = new ArrayList<>(100);
+        for (int idx = 0; idx < 100; idx += 1) {
+            reads.add(PublicRateLimitHttpIT.get(context, "198.51.100.20", "").getStatus());
+        }
+        MatcherAssert.assertThat(
+            "Odczyty danych publicznych nie mają osobnej puli albo pula zabrała inne żądania",
+            "%b %d %d".formatted(
+                reads.stream().allMatch(status -> status == 200),
+                PublicRateLimitHttpIT.get(context, "198.51.100.20", "").getStatus(),
+                PublicRateLimitHttpIT.get(context, "198.51.100.20", "", "/me").getStatus()
+            ),
+            Matchers.equalTo("true 429 401")
+        );
+    }
+
+    @Test
+    void sharesPoolWithinNetworkPrefix(final WebApplicationContext context) throws Exception {
+        final List<Integer> statuses = new ArrayList<>(60);
+        for (int idx = 0; idx < 60; idx += 1) {
+            statuses.add(
+                PublicRateLimitHttpIT.get(context, "2001:db8:0:a::1", "", "/me").getStatus()
+            );
+        }
+        MatcherAssert.assertThat(
+            "Adres z tego samego /64 ominął limit albo inny /64 dostał 429",
+            "%b %d %d".formatted(
+                statuses.stream().allMatch(status -> status == 401),
+                PublicRateLimitHttpIT.get(context, "2001:db8:0:a::2", "", "/me").getStatus(),
+                PublicRateLimitHttpIT.get(context, "2001:db8:0:b::1", "", "/me").getStatus()
+            ),
+            Matchers.equalTo("true 429 401")
+        );
+    }
+
     private static MockHttpServletResponse get(
         final WebApplicationContext context, final String address, final String authorization
     ) throws Exception {
-        final MockHttpServletRequestBuilder request = MockMvcRequestBuilders.get("/buildings");
+        return PublicRateLimitHttpIT.get(context, address, authorization, "/buildings");
+    }
+
+    private static MockHttpServletResponse get(
+        final WebApplicationContext context, final String address, final String authorization,
+        final String path
+    ) throws Exception {
+        final MockHttpServletRequestBuilder request = MockMvcRequestBuilders.get(path);
         if (!authorization.isEmpty()) {
             request.header(HttpHeaders.AUTHORIZATION, authorization);
         }
