@@ -52,6 +52,7 @@ public class SyncSubmissionOperations {
 
     /**
      * Zwraca pierwszy wynik zapisu operacji dla konta.
+     *
      * @param operation Operacja z paczki
      * @param author Identyfikator konta
      * @param role Sprawdza role konta

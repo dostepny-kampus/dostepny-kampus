@@ -57,8 +57,8 @@ public final class SyncPushController {
     }
 
     /**
-     * Zapisuje zgłoszenia i znaczniki z paczki. Operacje zgłoszeń są wykonywane w kolejności
-     * żądania, raz na identyfikator i konto. Błąd danych daje wynik REJECTED 400. Cofnięcia idą po
+     * Zapisuje zgłoszenia i znaczniki z paczki. Wynik każdej
+     * operacji jest osobny, a błąd danych jednej daje jej REJECTED 400. Cofnięcia idą po
      * zapisach: własny znacznik, także powtórnie, jest cofnięty, cudzy albo nieistniejący
      * odrzucony. Znacznik i jego cofnięcie od konta bez roli Zbierającego dostają 403. 400 dla
      * całej paczki daje tylko zła liczba operacji albo brak clientOperationId.
