@@ -106,6 +106,7 @@
     <string name="szybkie_lokalizacja_wylaczona">Lokalizacja w telefonie jest wyłączona.</string>
     <string name="szybkie_lokalizacja_wlacz">Włącz ją, aby wysłać zdjęcie bariery.</string>
     <string name="szybkie_wroc_do_mapy">Wróć do mapy</string>
+    <string name="szybkie_rezygnacja_pytanie">Zrezygnować ze zdjęcia?</string>
     <string name="szybkie_rezygnacja">Jeśli zrezygnujesz, usuniemy zrobione zdjęcie i niczego nie wyślemy. Aby je zachować, wybierz „Wróć do zdjęcia”.</string>
     <string name="szybkie_tak_zrezygnuj">Tak, zrezygnuj</string>
     <string name="szybkie_wroc_do_zdjecia">Wróć do zdjęcia</string>

@@ -5,22 +5,15 @@
  */
 package io.github.dostepnykampus.feature.capture.quick
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.dialog.DataLossDialog
+import io.github.dostepnykampus.core.designsystem.dialog.DataLossTexts
 import io.github.dostepnykampus.feature.capture.R
 
 /**
- * V4, potwierdzenie rezygnacji przed usunięciem zrobionego zdjęcia: komunikat i dwa przyciski tej samej wielkości,
- * bez limitu czasu.
+ * V4, pytanie przed usunięciem zrobionego zdjęcia w oknie [DataLossDialog], jak „Wyjść bez zapisu?” na C2. Zdjęcie
+ * widać pod oknem; oba przyciski tej samej wielkości, bez limitu czasu.
  *
  * Wymagania: US4.8, UC7, NFR-23
  *
@@ -29,16 +22,12 @@ import io.github.dostepnykampus.feature.capture.R
  */
 @Composable
 internal fun QuickLeaveQuestion(onLeave: () -> Unit, onStay: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Text(stringResource(R.string.szybkie_rezygnacja))
-        LeaveChoice(text = stringResource(R.string.szybkie_tak_zrezygnuj), onClick = onLeave)
-        LeaveChoice(text = stringResource(R.string.szybkie_wroc_do_zdjecia), onClick = onStay)
-    }
-}
-
-@Composable
-private fun LeaveChoice(text: String, onClick: () -> Unit) {
-    OutlinedAction(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)) {
-        Text(text)
-    }
+    val texts =
+        DataLossTexts(
+            question = stringResource(R.string.szybkie_rezygnacja_pytanie),
+            text = stringResource(R.string.szybkie_rezygnacja),
+            leave = stringResource(R.string.szybkie_tak_zrezygnuj),
+            stay = stringResource(R.string.szybkie_wroc_do_zdjecia),
+        )
+    DataLossDialog(texts = texts, onLeave = onLeave, onStay = onStay)
 }

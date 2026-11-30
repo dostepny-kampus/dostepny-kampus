@@ -91,7 +91,7 @@ Każdy ekran należy do jednego typu. Ekrany jednego typu mają ten sam układ i
 | Lista | osoba przegląda pozycje i działa na jednej z nich | bez pasa czynności i bez czynności głównej; czynność stoi w karcie pozycji listy jako kompaktowy przycisk obrysowany | L2, C3, C4 (kolejka synchronizacji), C5, R1, K1 | NFR-21, US8.1 |
 | Mapa z arkuszami | osoba ogląda teren i szczegół miejsca bez utraty mapy | szczegół w arkuszu nad mapą z „Zamknij” w nagłówku, ułożonym według [okna](#niskie-okno); ta sama informacja na liście (NFR-19) | V1 | NFR-19, NFR-53 |
 | Karta budynku | opis jednego budynku na wysokościach arkusza | własne zasady V2, bez pasa czynności przy każdej czcionce (reguła 10) | V2 | US2, NFR-52 |
-| Okno dialogowe | pytanie przed czynnością, po której wpisane dane przepadają | przerywa pracę tylko wtedy, gdy osoba straciłaby dane | wyjście z C2 bez zapisu | US7.4 |
+| Okno dialogowe | pytanie przed czynnością, po której wpisane dane przepadają | przerywa pracę tylko wtedy, gdy osoba straciłaby dane; na każdym ekranie to samo okno: pytanie, opis i dwa przyciski tej samej wielkości jeden pod drugim, wyjście wyżej | wyjście z C2, C6 i C7 bez zapisu, rezygnacja ze zdjęcia w V4 | US7.4, NFR-23 |
 
 ### Zaznaczenie na mapie {#zaznaczenie-na-mapie}
 
@@ -544,7 +544,7 @@ O piętro aplikacja pyta tylko w konturze budynku i przy każdej grupie poza „
 | Ładowanie — pozycja jeszcze nieznana w kroku 3 | „Ustalamy, gdzie jesteś…”; „Wyślij” czeka, aż telefon poda pozycję albo zgłosi, że jej nie ustali. Aplikacja nie przerywa zgłoszenia upływem czasu (NFR-23) |
 | Brak pozycji | telefon zgłosił, że nie ustali pozycji: „Telefon nie ustalił, gdzie jesteś. Podejdź do okna albo wyjdź na zewnątrz i spróbuj ponownie.” Przyciski „Spróbuj ponownie” i „Zrezygnuj” (PW-5). Zdjęcie i grupa zostają do ponownej próby (UC7 4c). „Zrezygnuj” otwiera potwierdzenie rezygnacji |
 | Poza terenem PWr | bieżąca pozycja leży poza granicami wszystkich terenów PWr: „Jesteś poza terenem PWr. Zdjęcie bariery wyślesz tylko na terenie Politechniki.” Przyciski „Spróbuj ponownie” i „Zrezygnuj” (PW-5). Zdjęcie i grupa zostają do ponownej próby (US4.9, BR-G5, NFR-23) |
-| Potwierdzenie rezygnacji | pojawia się przed usunięciem zrobionego zdjęcia. Wywołuje je „Zrezygnuj” w stanie „brak pozycji” albo „Wstecz” w kroku 1 po zrobieniu zdjęcia. Komunikat: „Jeśli zrezygnujesz, usuniemy zrobione zdjęcie i niczego nie wyślemy. Aby je zachować, wybierz »Wróć do zdjęcia«.” Przyciski „Tak, zrezygnuj” i „Wróć do zdjęcia”, tej samej wielkości. „Tak, zrezygnuj” usuwa zdjęcie, a zgłoszenie nie powstaje, jak przy rezygnacji z logowania (UC7 1b). Po „Zrezygnuj” aplikacja otwiera mapę (V1), a po „Wstecz” ekran sprzed V4. „Wróć do zdjęcia” wraca tam, skąd osoba przyszła, a zdjęcie i grupa zostają (US4.8; heurystyki Nielsena 3 i 5 [5]) |
+| Potwierdzenie rezygnacji | okno dialogowe jak „Wyjście bez zapisu” na C2 (reguła N6), nad krokiem, z którego osoba przyszła, więc zdjęcie widać pod oknem. Pojawia się przed usunięciem zrobionego zdjęcia. Wywołuje je „Zrezygnuj” w stanie „brak pozycji” albo „Wstecz” w kroku 1 po zrobieniu zdjęcia. Pytanie „Zrezygnować ze zdjęcia?”, komunikat: „Jeśli zrezygnujesz, usuniemy zrobione zdjęcie i niczego nie wyślemy. Aby je zachować, wybierz »Wróć do zdjęcia«.” Przyciski „Tak, zrezygnuj” i „Wróć do zdjęcia”, tej samej wielkości. „Tak, zrezygnuj” usuwa zdjęcie, a zgłoszenie nie powstaje, jak przy rezygnacji z logowania (UC7 1b). Po „Zrezygnuj” aplikacja otwiera mapę (V1), a po „Wstecz” ekran sprzed V4. „Wróć do zdjęcia” wraca tam, skąd osoba przyszła, a zdjęcie i grupa zostają (US4.8; heurystyki Nielsena 3 i 5 [5]) |
 | Brak sieci | potwierdzenie: „Zapisaliśmy zdjęcie w telefonie. Wyślemy je sami, gdy wróci internet. Potem sprawdzimy zdjęcie, a jeśli bariera się potwierdzi, pokażemy ją na mapie.” Przycisk „Wróć do mapy” (US4.2, US4.4, UC7 7a) |
 | Błąd zapisu | „W telefonie brakuje miejsca, więc nie zapisaliśmy zdjęcia bariery. Usuń niepotrzebne zdjęcia albo filmy i spróbuj ponownie.” Przycisk „Spróbuj ponownie”. Zdjęcie i grupa zostają (NFR-5, NFR-7) |
 
@@ -744,7 +744,7 @@ Poza budynkiem pola piętra nie ma (BR-G4). C2 otwiera się z C1, z C3 przy edyc
 | --- | --- |
 | Zwykły — nowe zgłoszenie | puste pola, miejsce z C1 |
 | Edycja | pola z zapisanymi wartościami (US8.3) |
-| Wyjście bez zapisu | po „Wstecz” z niezapisanymi zmianami: „Wyjść bez zapisu? Wpisane pola nie zostaną zapisane.” Przyciski „Wyjdź bez zapisu” i „Wróć do formularza” (US7.4, NFR-23) |
+| Wyjście bez zapisu | okno dialogowe po „Wstecz” z niezapisanymi zmianami: „Wyjść bez zapisu? Wpisane pola nie zostaną zapisane.” Przyciski „Wyjdź bez zapisu” i „Wróć do formularza”, tej samej wielkości, jeden pod drugim (US7.4, NFR-23, N6) |
 | Błąd walidacji | po „Zapisz” nad formularzem pierwszy brak, np. „Brakuje typu bariery. Uzupełnij to pole, aby zapisać.”, a przy każdym brakującym polu jego tekst: „Brakuje uciążliwości. Uzupełnij to pole, aby zapisać.”, „Brakuje zdjęcia. Zrób zdjęcie, aby zapisać.”, „Brakuje opisu. Przy typie „inna bariera” opis jest obowiązkowy.” (PW-10); opis z samych spacji to brak opisu. Po pierwszej próbie braki znikają na bieżąco, gdy pole zostanie uzupełnione; zapis się nie wykonuje (US7.1, US7.3) |
 | Brak sieci | zapis działa, zgłoszenie dostaje status „lokalne”, na ekranie „W telefonie” (US9.1, PW-12) |
 | Błąd zapisu | „Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.” (NFR-7). Gdy zdjęcia nie pasują do treści: „Nie zapisaliśmy zgłoszenia. Zrób zdjęcie jeszcze raz i zapisz ponownie.” Gdy telefon nie zna wersji poprawianego zgłoszenia: „Nie zapisaliśmy poprawki, bo telefon nie zna aktualnej wersji zgłoszenia. Otwórz „Moje zgłoszenia”, poczekaj na statusy i popraw je jeszcze raz.” (BR-10). Wpisane pola zostają (NFR-50) |
@@ -881,6 +881,7 @@ Ekran nie ma stanu pustego: budynek szczegółowy ma piętra z danych PWr, a bud
 | Błąd walidacji | „Dodaj zdjęcie wejścia, aby wysłać zmianę.” albo „Wybierz: dostępne czy niedostępne.” (BR-24) |
 | Brak sieci | wysłanie działa i otwiera C3 z komunikatem „Zmiana zapisana w telefonie. Wyślemy ją, gdy wróci internet.” i statusem „W telefonie”, jak po zapisie C2 (US9.1, NFR-54) |
 | Błąd zapisu | „Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.” (NFR-7) |
+| Wyjście bez zapisu | „Wstecz” po wyborze oznaczenia albo zrobieniu zdjęcia otwiera to samo okno co na C2: „Wyjść bez zapisu?”, „Wyjdź bez zapisu” i „Wróć do formularza”. Bez wyboru i zdjęcia „Wstecz” wychodzi od razu (US7.4, NFR-23) |
 
 ### C7 Usunięcie bariery
 
@@ -907,6 +908,7 @@ Uciążliwości ani typu się nie wybiera: przechodzą z poprzedniego zgłoszeni
 | Błąd walidacji | „Dodaj zdjęcie miejsca, aby wysłać zgłoszenie.” (BR-19) |
 | Brak sieci | wysłanie działa i otwiera C3 z komunikatem „Zgłoszenie zapisane w telefonie. Wyślemy je, gdy wróci internet.” i statusem „W telefonie”, jak po zapisie C2 (US8.4, US9.1, NFR-54) |
 | Błąd zapisu | „Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie.” (NFR-7) |
+| Wyjście bez zapisu | „Wstecz” po zrobieniu nowego zdjęcia otwiera to samo okno co na C2: „Wyjść bez zapisu?”, „Wyjdź bez zapisu” i „Wróć do formularza”. Bez zdjęcia „Wstecz” wychodzi od razu (US7.4, NFR-23) |
 
 ## Weryfikator
 

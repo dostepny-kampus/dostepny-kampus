@@ -68,7 +68,7 @@ fun QuickReportScreen(
 ) {
     val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
     var isLeaving by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = isPhotoTaken || isLeaving) { isLeaving = !isLeaving }
+    BackHandler(enabled = isPhotoTaken) { isLeaving = true }
     val back: () -> Unit = {
         if (isPhotoTaken) {
             isLeaving = true
@@ -97,10 +97,6 @@ fun QuickReportScreen(
                     MainButton(text = stringResource(R.string.szybkie_wroc_do_mapy), onClick = actions.onBackToMap)
                 }
 
-                isLeaving -> {
-                    QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
-                }
-
                 else -> {
                     QuickSteps(
                         route = route,
@@ -111,6 +107,9 @@ fun QuickReportScreen(
                     )
                 }
             }
+        }
+        if (isLeaving) {
+            QuickLeaveQuestion(onLeave = { leave(route, actions) }, onStay = { isLeaving = false })
         }
     }
 }
