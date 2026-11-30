@@ -19,7 +19,8 @@ import org.springframework.web.context.WebApplicationContext;
  * <p>Każda odpowiedź przechodzi przez {@link OpenApiContract}, więc test nie
  * dopisuje tej kontroli sam i nie może jej pominąć. Żądania idą przez filtry
  * zabezpieczeń serwera, więc operacja z rolą w kontrakcie wymaga w teście
- * tożsamości, np. {@link AsCollector}.</p>
+ * tożsamości, np. {@link AsCollector}, a potem przez filtr znaczników ETag planu
+ * budynku, jak na serwerze.</p>
  *
  * @since 0.1.0
  */
@@ -37,15 +38,17 @@ public final class MockMvcTestConfiguration {
      *
      * @param context Kontekst aplikacji z kontrolerami
      * @param security Filtry zabezpieczeń serwera
+     * @param tags Filtr znaczników ETag planu budynku
      * @return Klient żądań do kontrolerów aplikacji
      */
     @Bean
     static MockMvc mvc(
         final WebApplicationContext context,
-        @Qualifier("springSecurityFilterChain") final Filter security
+        @Qualifier("springSecurityFilterChain") final Filter security,
+        @Qualifier("planTags") final Filter tags
     ) {
         return MockMvcBuilders.webAppContextSetup(context)
-            .addFilters(security)
+            .addFilters(security, tags)
             .alwaysExpect(new OpenApiContract())
             .build();
     }
