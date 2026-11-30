@@ -70,6 +70,7 @@ record SyncResultResponse(
                 id, "CONFLICT", conflict.submission(), null
             );
             case Result.Rejected rejected -> SyncResultResponse.refused(id, rejected);
+            case null -> throw new IllegalStateException("Brak wyniku operacji zgłoszenia");
         };
     }
 

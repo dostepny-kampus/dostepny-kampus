@@ -139,7 +139,7 @@ public class SyncSubmissionOperations {
         @JsonSubTypes.Type(value = Result.Conflict.class, name = "CONFLICT"),
         @JsonSubTypes.Type(value = Result.Rejected.class, name = "REJECTED")
     })
-    public sealed interface Result {
+    public sealed interface Result permits Result.Applied, Result.Conflict, Result.Rejected {
 
         /**
          * Zgłoszenie zapisane.
@@ -151,7 +151,7 @@ public class SyncSubmissionOperations {
         }
 
         /**
-         * Konflikt ze stanem na serwerze; nic nie zapisano (BR-10).
+         * Konflikt ze stanem na serwerze; nic nie zapisano.
          *
          * @param submission Zgłoszenie z serwera w JSON według schematu Submission
          * @since 0.1.0
@@ -178,6 +178,7 @@ public class SyncSubmissionOperations {
      * @since 0.1.0
      */
     public enum Refusal {
+
         /** Konto nie może tej zmiany. */
         FORBIDDEN,
         /** Nie ma zgłoszenia. */
