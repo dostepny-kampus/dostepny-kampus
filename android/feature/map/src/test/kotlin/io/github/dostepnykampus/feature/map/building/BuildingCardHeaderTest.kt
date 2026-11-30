@@ -184,7 +184,8 @@ class BuildingCardHeaderTest {
     @Config(qualifiers = "w800dp-h360dp")
     fun hidesFixedHeaderInLowWindow() {
         val doors = (1..LONG_LIST).map { door("Wejście $it", EntranceMarking.INACCESSIBLE) }
-        show(entrances = doors, mode = CardMode.Expanded)
+        val card = BuildingCardUiState.Ready(symbol = "A-1", name = "Gmach Główny", entrances = orderedEntrances(doors))
+        showCard(card = card, mode = CardMode.Expanded)
         compose.onNodeWithText("A-1", useUnmergedTree = true).assertIsDisplayed()
         compose.onRoot().performTouchInput { swipeUp() }
         compose.waitForIdle()
@@ -220,21 +221,24 @@ class BuildingCardHeaderTest {
         entrances: List<Entrance> = emptyList(),
         symbols: List<String> = listOf(symbol),
         onShowEntrance: (String) -> Unit = {},
-        mode: CardMode = CardMode.Compact,
     ) {
-        val ordered = orderedEntrances(entrances)
+        val card =
+            BuildingCardUiState.Ready(
+                symbol = symbol,
+                name = name,
+                entrances = orderedEntrances(entrances),
+                symbols = symbols,
+            )
+        showCard(card = card, mode = CardMode.Compact, onShowEntrance = onShowEntrance)
+    }
+
+    private fun showCard(card: BuildingCardUiState.Ready, mode: CardMode, onShowEntrance: (String) -> Unit = {}) {
         compose.setContent {
             DostepnyKampusTheme {
                 BuildingCardContent(
-                    symbol = symbol,
+                    symbol = card.symbol,
                     mode = mode,
-                    card =
-                        BuildingCardUiState.Ready(
-                            symbol = symbol,
-                            name = name,
-                            entrances = ordered,
-                            symbols = symbols,
-                        ),
+                    card = card,
                     isOnline = true,
                     onShowOnMap = {},
                     onBack = {},
