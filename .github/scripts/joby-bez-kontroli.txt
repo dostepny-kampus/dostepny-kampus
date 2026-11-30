@@ -2,6 +2,7 @@
 # Format: <plik workflow>/<job> <powód>. Plik reguł jakości: lista może tylko maleć, nowy wpis wymaga issue.
 android.yml/cache tylko po scaleniu: zapis cache budowania gałęzi
 android.yml/czyszczenie-cache tylko po scaleniu: usuwa stare wpisy cache
+android.yml/odswiez-cache tylko po scaleniu: buduje scalony kod, gdy grupa kolejki nie zostawiła cache
 backend.yml/jakosc szybszy sygnał qulice; tę samą kontrolę wykonuje wymagane zadanie serwer (mvnw verify)
 backend.yml/pamiec-jpeek tylko po scaleniu: zapis pamięci podręcznej jpeek i ASM (#3098)
 docs.yml/pamiec tylko po scaleniu: zapis pamięci podręcznej dokumentacji
