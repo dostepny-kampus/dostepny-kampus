@@ -7,10 +7,7 @@ package io.github.dostepnykampus.building.json;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -39,16 +36,10 @@ final class ArcgisLayersTest {
     }
 
     private static List<JsonNode> features(final HttpHandler handler) throws IOException {
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/FeatureServer/3/query", handler);
-        server.start();
-        try {
+        try (RunningFeatureServer server = new FakeFeatureServer(3, handler).start()) {
             return new ArcgisLayers(JsonMapper.builder().build()).attributes(
-                String.format("http://localhost:%d/FeatureServer", server.getAddress().getPort()),
-                3, "id"
+                server.service(), 3, "id"
             );
-        } finally {
-            server.stop(0);
         }
     }
 
@@ -60,19 +51,10 @@ final class ArcgisLayersTest {
         } else if (query.contains("resultOffset=2")) {
             features = "{\"id\":3}";
         }
-        ArcgisLayersTest.send(
-            exchange,
+        new JsonReply(
             String.format(
                 "{\"features\":[%s],\"properties\":{\"exceededTransferLimit\":true}}", features
             )
-        );
-    }
-
-    private static void send(final HttpExchange exchange, final String body) throws IOException {
-        final byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        try (exchange) {
-            exchange.sendResponseHeaders(200, bytes.length);
-            exchange.getResponseBody().write(bytes);
-        }
+        ).handle(exchange);
     }
 }
