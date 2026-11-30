@@ -99,7 +99,8 @@ public class OrphanPhotos {
             this.photos.submissions().forEach(this::tidy);
         } catch (final PhotoStorageException ex) {
             OrphanPhotos.LOG.warn(
-                "Uzgadnianie magazynu zdjęć z bazą przerwane: {}", ex.getMessage(), ex
+                String.format("Uzgadnianie magazynu zdjęć z bazą przerwane: %s", ex.getMessage()),
+                ex
             );
         }
     }
