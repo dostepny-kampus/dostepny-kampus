@@ -30,6 +30,7 @@ import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
+import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
@@ -120,6 +121,7 @@ private fun InvitationBody(state: InvitationUiState, onEdit: (String) -> Unit, o
         Roles(
             chosen = state.role,
             isMissing = InvitationProblem.ROLE in state.problems,
+            isFirstProblem = InvitationProblem.EMAIL !in state.problems,
             onChoose = onChoose,
         )
     }
@@ -165,7 +167,11 @@ private fun EmailField(email: String, isWrong: Boolean, onEdit: (String) -> Unit
     val title = stringResource(R.string.zaproszenie_adres)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         SectionTitle(title)
-        if (isWrong) ProblemText(stringResource(R.string.zaproszenie_adres_niepelny))
+        if (isWrong) {
+            FocusedResult(result = Unit, isNew = true) {
+                ProblemText(stringResource(R.string.zaproszenie_adres_niepelny))
+            }
+        }
         OutlinedTextField(
             value = email,
             onValueChange = onEdit,
@@ -178,10 +184,14 @@ private fun EmailField(email: String, isWrong: Boolean, onEdit: (String) -> Unit
 }
 
 @Composable
-private fun Roles(chosen: StaffRole?, isMissing: Boolean, onChoose: (StaffRole) -> Unit) {
+private fun Roles(chosen: StaffRole?, isMissing: Boolean, isFirstProblem: Boolean, onChoose: (StaffRole) -> Unit) {
     Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         SectionTitle(stringResource(R.string.zaproszenie_rola))
-        if (isMissing) ProblemText(stringResource(R.string.zaproszenie_wybierz_role))
+        if (isMissing) {
+            FocusedResult(result = Unit, isNew = isFirstProblem) {
+                ProblemText(stringResource(R.string.zaproszenie_wybierz_role))
+            }
+        }
         StaffRole.entries.forEach { role ->
             RoleOption(role = role, isChosen = role == chosen, isMissing = isMissing) { onChoose(role) }
         }

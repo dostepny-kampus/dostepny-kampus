@@ -7,17 +7,19 @@ package io.github.dostepnykampus.building.room.json;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import com.sun.net.httpserver.HttpServer;
+import io.github.dostepnykampus.building.json.FakeFeatureServer;
+import io.github.dostepnykampus.building.json.JsonReply;
+import io.github.dostepnykampus.building.json.RunningFeatureServer;
+import io.github.dostepnykampus.building.json.StatusReply;
 import io.github.dostepnykampus.building.room.PlanEntrance;
 import io.github.dostepnykampus.building.room.PlanFloor;
 import io.github.dostepnykampus.building.room.PlanRoom;
 import io.github.dostepnykampus.building.room.PlanSource;
 import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -98,42 +100,34 @@ final class ArcgisPlansTest {
 
     @Test
     void readsFloorsWithIdLabelAndOrder() throws IOException {
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext(
-            "/FeatureServer/1/query",
-            exchange -> ArcgisPlansTest.send(
-                exchange,
-                String.join(
-                    "",
-                    "{\"features\":[",
-                    "{\"geometry\":null,\"properties\":",
-                    "{\"LEVEL_ID\":\"T.X.P0\",\"NAME\":\"Bud. X parter\",",
-                    "\"LEVEL_NUMBER\":0}},",
-                    "{\"geometry\":null,\"properties\":",
-                    "{\"LEVEL_ID\":\"T.X.P00\",\"NAME\":\" Bud. X piwnica \",",
-                    "\"LEVEL_NUMBER\":-1}},",
-                    "{\"geometry\":null,\"properties\":{\"LEVEL_ID\":\" \",\"LEVEL_NUMBER\":2}}",
-                    "]}"
+        try (
+            RunningFeatureServer server = new FakeFeatureServer(
+                1,
+                new JsonReply(
+                    String.join(
+                        "",
+                        "{\"features\":[",
+                        "{\"geometry\":null,\"properties\":",
+                        "{\"LEVEL_ID\":\"T.X.P0\",\"NAME\":\"Bud. X parter\",",
+                        "\"LEVEL_NUMBER\":0}},",
+                        "{\"geometry\":null,\"properties\":",
+                        "{\"LEVEL_ID\":\"T.X.P00\",\"NAME\":\" Bud. X piwnica \",",
+                        "\"LEVEL_NUMBER\":-1}},",
+                        "{\"geometry\":null,\"properties\":",
+                        "{\"LEVEL_ID\":\" \",\"LEVEL_NUMBER\":2}}",
+                        "]}"
+                    )
                 )
-            )
-        );
-        server.start();
-        try {
+            ).start()
+        ) {
             MatcherAssert.assertThat(
                 "Piętra nie mają identyfikatora, etykiety i numeru albo zostało piętro bez id",
-                new ArcgisPlans(JsonMapper.builder().build()).floors(
-                    String.format(
-                        "http://localhost:%d/FeatureServer", server.getAddress().getPort()
-                    ),
-                    1
-                ),
+                new ArcgisPlans(JsonMapper.builder().build()).floors(server.service(), 1),
                 Matchers.contains(
                     new PlanFloor("T.X.P0", "Parter", 0),
                     new PlanFloor("T.X.P00", "Piwnica", -1)
                 )
             );
-        } finally {
-            server.stop(0);
         }
     }
 
@@ -143,8 +137,7 @@ final class ArcgisPlansTest {
         MatcherAssert.assertThat(
             "Wejście nie ma piętra i punktu albo zostało wejście bez piętra lub punktu",
             ArcgisPlansTest.served(
-                exchange -> ArcgisPlansTest.send(
-                    exchange,
+                new JsonReply(
                     String.join(
                         "",
                         "{\"features\":[{\"geometry\":", point,
@@ -169,8 +162,7 @@ final class ArcgisPlansTest {
         MatcherAssert.assertThat(
             "Wpisy warstwy wejść nie dały oznaczenia, nazwy, opisu, szerokości i wyjścia",
             ArcgisPlansTest.served(
-                exchange -> ArcgisPlansTest.send(
-                    exchange,
+                new JsonReply(
                     String.format(
                         "{\"features\":[%s]}",
                         String.join(
@@ -205,41 +197,40 @@ final class ArcgisPlansTest {
 
     @Test
     void takesNoteAndDoorWidthFromCampusLayerAtSamePoint() throws IOException {
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext(
-            ArcgisPlansTest.QUERY,
-            exchange -> ArcgisPlansTest.send(
-                exchange,
-                String.format(
-                    "{\"features\":[%s]}",
-                    String.join(
-                        ",",
-                        ArcgisPlansTest.bare("17.1", "\"Tak\""),
-                        ArcgisPlansTest.bare("17.2", "\"Nie\""),
-                        ArcgisPlansTest.bare("17.3", "\"Tak\"")
+        try (
+            RunningFeatureServer server = new FakeFeatureServer(
+                Map.of(
+                    ArcgisPlansTest.QUERY,
+                    new JsonReply(
+                        String.format(
+                            "{\"features\":[%s]}",
+                            String.join(
+                                ",",
+                                ArcgisPlansTest.bare("17.1", "\"Tak\""),
+                                ArcgisPlansTest.bare("17.2", "\"Nie\""),
+                                ArcgisPlansTest.bare("17.3", "\"Tak\"")
+                            )
+                        )
+                    ),
+                    "/Kampus/FeatureServer/29/query",
+                    new JsonReply(
+                        String.format(
+                            "{\"features\":[%s]}",
+                            String.join(
+                                ",",
+                                ArcgisPlansTest.entrance(
+                                    "\"Nie\"", "100", "\"Wejście \\\"C\\\"\""
+                                ),
+                                ArcgisPlansTest.entrance(
+                                    "\"Tak\"", "90", "\"Wyjście ewakuacyjne z pomieszczenia 41\""
+                                ).replace("17.1", "17.2")
+                            )
+                        )
                     )
                 )
-            )
-        );
-        server.createContext(
-            "/Kampus/FeatureServer/29/query",
-            exchange -> ArcgisPlansTest.send(
-                exchange,
-                String.format(
-                    "{\"features\":[%s]}",
-                    String.join(
-                        ",",
-                        ArcgisPlansTest.entrance("\"Nie\"", "100", "\"Wejście \\\"C\\\"\""),
-                        ArcgisPlansTest.entrance(
-                            "\"Tak\"", "90", "\"Wyjście ewakuacyjne z pomieszczenia 41\""
-                        ).replace("17.1", "17.2")
-                    )
-                )
-            )
-        );
-        server.start();
-        try {
-            final String root = String.format("http://localhost:%d", server.getAddress().getPort());
+            ).start()
+        ) {
+            final String root = server.root();
             MatcherAssert.assertThat(
                 "Wejście nie wzięło uwag i szerokości z warstwy kampusu w tym samym punkcie",
                 new ArcgisPlans(JsonMapper.builder().build()).entrances(
@@ -255,8 +246,6 @@ final class ArcgisPlansTest {
                     "ACCESSIBLE|null|null|null|false"
                 )
             );
-        } finally {
-            server.stop(0);
         }
     }
 
@@ -322,7 +311,7 @@ final class ArcgisPlansTest {
                 IllegalStateException.class,
                 () -> ArcgisPlansTest.read(
                     new ArcgisPlans(JsonMapper.builder().build()),
-                    exchange -> ArcgisPlansTest.status(exchange, 503)
+                    new StatusReply(503)
                 ),
                 "Odpowiedź HTTP 503 usługi została przyjęta"
             ).getMessage(),
@@ -331,16 +320,12 @@ final class ArcgisPlansTest {
     }
 
     private static Optional<LocalDate> edited(final String body) throws IOException {
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/FeatureServer/2", exchange -> ArcgisPlansTest.send(exchange, body));
-        server.start();
-        try {
-            return new ArcgisPlans(JsonMapper.builder().build()).edited(
-                String.format("http://localhost:%d/FeatureServer", server.getAddress().getPort()),
-                2
-            );
-        } finally {
-            server.stop(0);
+        try (
+            RunningFeatureServer server = new FakeFeatureServer(
+                Map.of("/FeatureServer/2", new JsonReply(body))
+            ).start()
+        ) {
+            return new ArcgisPlans(JsonMapper.builder().build()).edited(server.service(), 2);
         }
     }
 
@@ -425,7 +410,7 @@ final class ArcgisPlansTest {
     private static List<PlanRoom> read(final String body) throws IOException {
         return ArcgisPlansTest.read(
             new ArcgisPlans(JsonMapper.builder().build()),
-            exchange -> ArcgisPlansTest.send(exchange, body)
+            new JsonReply(body)
         );
     }
 
@@ -445,34 +430,17 @@ final class ArcgisPlansTest {
         final HttpHandler handler, final CountDownLatch release,
         final Function<String, List<T>> call
     ) throws IOException {
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext(ArcgisPlansTest.QUERY, handler);
-        server.createContext(
-            "/Pusty/FeatureServer/29/query",
-            exchange -> ArcgisPlansTest.send(exchange, "{\"features\":[]}")
-        );
-        server.start();
+        final RunningFeatureServer server = new FakeFeatureServer(
+            Map.of(
+                ArcgisPlansTest.QUERY, handler,
+                "/Pusty/FeatureServer/29/query", new JsonReply("{\"features\":[]}")
+            )
+        ).start();
         try {
-            return call.apply(
-                String.format("http://localhost:%d/FeatureServer", server.getAddress().getPort())
-            );
+            return call.apply(server.service());
         } finally {
             release.countDown();
-            server.stop(0);
-        }
-    }
-
-    private static void send(final HttpExchange exchange, final String body) throws IOException {
-        final byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        try (exchange) {
-            exchange.sendResponseHeaders(200, bytes.length);
-            exchange.getResponseBody().write(bytes);
-        }
-    }
-
-    private static void status(final HttpExchange exchange, final int code) throws IOException {
-        try (exchange) {
-            exchange.sendResponseHeaders(code, -1);
+            server.close();
         }
     }
 

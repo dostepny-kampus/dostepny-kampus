@@ -5,12 +5,11 @@
  */
 package io.github.dostepnykampus.building.path.json;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
+import io.github.dostepnykampus.building.json.FakeFeatureServer;
+import io.github.dostepnykampus.building.json.JsonReply;
+import io.github.dostepnykampus.building.json.RunningFeatureServer;
 import io.github.dostepnykampus.building.path.AccessiblePath;
 import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -88,26 +87,15 @@ final class ArcgisPathsTest {
     }
 
     private static List<AccessiblePath> read(final String... features) throws IOException {
-        final byte[] body = String.format("{\"features\":[%s]}", String.join(",", features))
-            .getBytes(StandardCharsets.UTF_8);
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext(
-            "/FeatureServer/2/query", exchange -> ArcgisPathsTest.send(exchange, body)
-        );
-        server.start();
-        try {
-            return new ArcgisPaths(JsonMapper.builder().build()).paths(
-                String.format("http://localhost:%d/FeatureServer", server.getAddress().getPort()), 2
-            );
-        } finally {
-            server.stop(0);
-        }
-    }
-
-    private static void send(final HttpExchange exchange, final byte[] body) throws IOException {
-        try (exchange) {
-            exchange.sendResponseHeaders(200, body.length);
-            exchange.getResponseBody().write(body);
+        try (
+            RunningFeatureServer server = new FakeFeatureServer(
+                2,
+                new JsonReply(
+                    String.format("{\"features\":[%s]}", String.join(",", features))
+                )
+            ).start()
+        ) {
+            return new ArcgisPaths(JsonMapper.builder().build()).paths(server.service(), 2);
         }
     }
 }

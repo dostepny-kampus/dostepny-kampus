@@ -5,19 +5,18 @@
  */
 package io.github.dostepnykampus.specs;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import io.github.dostepnykampus.building.json.FakeFeatureServer;
+import io.github.dostepnykampus.building.json.JsonReply;
+import io.github.dostepnykampus.building.json.RunningFeatureServer;
 import io.github.dostepnykampus.building.room.BuildingPlan;
 import io.github.dostepnykampus.building.room.FloorPlans;
 import io.github.dostepnykampus.building.room.PlanFloor;
 import io.github.dostepnykampus.building.room.PlanSource;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -109,7 +108,7 @@ public final class PwrEntranceSteps {
     /**
      * Usługa zastępcza z warstwą wejść; null przed krokiem z wpisem.
      */
-    private @Nullable HttpServer service;
+    private @Nullable RunningFeatureServer service;
 
     /**
      * Transakcja zmian scenariusza; null przed pierwszą zmianą.
@@ -190,13 +189,11 @@ public final class PwrEntranceSteps {
      */
     @When("^zakończy się import budynków$")
     public void imports() {
-        final HttpServer server = this.service;
+        final RunningFeatureServer server = this.service;
         if (server == null) {
             throw new IllegalStateException("Import przed krokiem z wpisem warstwy wejść");
         }
-        final String url = String.format(
-            "http://localhost:%d/FeatureServer", server.getAddress().getPort()
-        );
+        final String url = server.service();
         if (this.transaction == null) {
             this.transaction = this.transactions.getTransaction(
                 new DefaultTransactionDefinition()
@@ -286,20 +283,16 @@ public final class PwrEntranceSteps {
         if (status != null) {
             this.transactions.rollback(status);
         }
-        final HttpServer server = this.service;
+        final RunningFeatureServer server = this.service;
         if (server != null) {
-            server.stop(0);
+            server.close();
         }
     }
 
     private void serve(final String body) throws IOException {
-        final HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext(
-            String.format("/FeatureServer/%d/query", PwrEntranceSteps.LAYER),
-            exchange -> PwrEntranceSteps.send(exchange, body)
-        );
-        server.start();
-        this.service = server;
+        this.service = new FakeFeatureServer(
+            PwrEntranceSteps.LAYER, new JsonReply(body)
+        ).start();
     }
 
     private JsonNode card(final String building) throws Exception {
@@ -376,14 +369,5 @@ public final class PwrEntranceSteps {
             result = String.format("\"%s\"", note);
         }
         return result;
-    }
-
-    private static void send(final HttpExchange exchange, final String body) throws IOException {
-        final byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().add("Content-Type", "application/geo+json");
-        exchange.sendResponseHeaders(200, bytes.length);
-        try (OutputStream out = exchange.getResponseBody()) {
-            out.write(bytes);
-        }
     }
 }
