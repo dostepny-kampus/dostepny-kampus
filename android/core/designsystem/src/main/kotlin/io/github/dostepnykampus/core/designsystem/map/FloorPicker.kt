@@ -68,6 +68,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 
 /**
@@ -307,6 +308,7 @@ private fun FloorCircle(
                 .bringIntoViewRequester(shown)
                 .onSizeChanged(measured)
                 .sizeIn(minWidth = CeleDotyku.minimum, minHeight = CeleDotyku.minimum)
+                .focusRing(colors.primary, CircleShape)
                 .clip(CircleShape)
                 .then(mark)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
@@ -336,10 +338,13 @@ private fun FloorChoice(
         } else {
             BorderStroke(Obramowania.pole, colors.outline)
         }
+    val shape = MaterialTheme.shapes.small
     Surface(
         modifier =
-            modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) }),
-        shape = MaterialTheme.shapes.small,
+            modifier
+                .focusRing(colors.primary, shape)
+                .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) }),
+        shape = shape,
         color = if (isSelected) colors.primaryContainer else colors.surfaceContainerLowest,
         contentColor = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
         border = border,

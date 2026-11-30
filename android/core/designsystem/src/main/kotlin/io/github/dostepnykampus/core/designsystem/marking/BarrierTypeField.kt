@@ -44,6 +44,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.bar.AdaptiveScreen
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.core.model.submission.BarrierType
@@ -81,6 +82,7 @@ public fun BarrierTypeField(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = CeleDotyku.przycisk)
+                    .focusRing(MaterialTheme.colorScheme.primary, ButtonDefaults.outlinedShape)
                     .focusRequester(field)
                     .focusable(),
         ) {
@@ -161,7 +163,11 @@ private fun TypeList(firstGroup: BarrierGroup?, onPick: (BarrierType) -> Unit) {
             BarrierType.entries.filter { it.group == group }.forEach { option ->
                 TextButton(
                     onClick = { onPick(option) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = CeleDotyku.przycisk)
+                            .focusRing(MaterialTheme.colorScheme.primary, ButtonDefaults.textShape),
                 ) {
                     Text(text = stringResource(option.nameRes()), modifier = Modifier.fillMaxWidth())
                 }

@@ -48,6 +48,7 @@ import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.layout.SideBarItemWidth
 
 private const val LABEL_MIN_GROWTH_AT_LARGE_FONT = 1.3f
@@ -92,6 +93,7 @@ public fun BottomBar(
             items.entries.forEachIndexed { index, item ->
                 val isSelected = index == selectedIndex
                 NavigationBarItem(
+                    modifier = Modifier.focusRing(colors.primary, MaterialTheme.shapes.medium),
                     selected = isSelected,
                     onClick = { onSelect(index) },
                     icon = { Icon(imageVector = item.icon, contentDescription = null, modifier = iconSize) },
@@ -138,7 +140,8 @@ public fun SideBar(items: BottomBarItems, selectedIndex: Int, onSelect: (Int) ->
             items.entries.forEachIndexed { index, item ->
                 val isSelected = index == selectedIndex
                 NavigationRailItem(
-                    modifier = Modifier.width(SideBarItemWidth),
+                    modifier =
+                        Modifier.width(SideBarItemWidth).focusRing(colors.primary, MaterialTheme.shapes.medium),
                     selected = isSelected,
                     onClick = { onSelect(index) },
                     icon = { Icon(imageVector = item.icon, contentDescription = null, modifier = iconSize) },
