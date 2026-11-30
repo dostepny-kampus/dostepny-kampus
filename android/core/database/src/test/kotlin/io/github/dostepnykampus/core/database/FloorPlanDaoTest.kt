@@ -57,20 +57,30 @@ class FloorPlanDaoTest {
             val rooms =
                 listOf(
                     room(id = "2", floor = "P0", category = "CORRIDOR", function = "Korytarz"),
-                    room(id = "1", floor = "P0", category = "ELEVATOR", function = "Winda"),
+                    room(id = "1", floor = "P0", category = "ELEVATOR", function = "Winda").copy(liftFloorsJson = LIFT),
                     room(id = "3", floor = "P1", category = "CLASSROOM", function = "Sala"),
                 )
             dao.replace("C-13", listOf(plan("P0"), plan("P1")), rooms)
             assertEquals(
-                "kategorie i funkcje sal budynku po piętrach i identyfikatorach",
+                "sale budynku bez geometrii po piętrach i identyfikatorach, z numerem i piętrami windy",
                 listOf(
-                    FloorRoomFact(floor = "P0", category = "ELEVATOR", function = "Winda"),
-                    FloorRoomFact(floor = "P0", category = "CORRIDOR", function = "Korytarz"),
-                    FloorRoomFact(floor = "P1", category = "CLASSROOM", function = "Sala"),
+                    fact(floor = "P0", id = "1", number = "101", category = "ELEVATOR", lift = LIFT),
+                    fact(floor = "P0", id = "2", number = null, category = "CORRIDOR", lift = null),
+                    fact(floor = "P1", id = "3", number = "103", category = "CLASSROOM", lift = null),
                 ),
                 dao.roomFacts("C-13"),
             )
         }
+
+    private fun fact(floor: String, id: String, number: String?, category: String, lift: String?) =
+        FloorRoomFact(
+            floor = floor,
+            id = id,
+            number = number,
+            category = category,
+            function = FUNCTIONS.getValue(category),
+            liftFloorsJson = lift,
+        )
 
     private fun stored(check: suspend (FloorPlanDao) -> Unit) {
         val database =
@@ -121,5 +131,9 @@ class FloorPlanDaoTest {
             isLabelled = id != "2",
         )
 }
+
+private val FUNCTIONS = mapOf("ELEVATOR" to "Winda", "CORRIDOR" to "Korytarz", "CLASSROOM" to "Sala")
+
+private const val LIFT = """["P0","P1"]"""
 
 private const val SQUARE = """{"type":"MultiPolygon","coordinates":[[[[0,0],[1,0],[1,1],[0,0]]]]}"""

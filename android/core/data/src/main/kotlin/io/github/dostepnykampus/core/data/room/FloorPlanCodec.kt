@@ -73,8 +73,20 @@ internal fun FloorPlanEntity.toRoomList(rooms: List<FloorRoomEntity>): RoomList?
         )
     }.getOrNull()
 
-/** Kategorie i funkcje pomieszczeń piętra z kopii; `null` dla nieznanej grupy funkcji. Wymagania: US2.4, NFR-56 */
+/**
+ * Pomieszczenia piętra z kopii bez geometrii; `null` dla nieznanej grupy funkcji albo zepsutych pięter windy.
+ *
+ * Wymagania: US2.4, US16.3, NFR-56
+ */
 internal fun List<FloorRoomFact>.toRoomSummaries(): List<RoomSummary>? =
     runCatching {
-        map { row -> RoomSummary(category = RoomCategory.valueOf(row.category), function = row.function) }
+        map { row ->
+            RoomSummary(
+                id = row.id,
+                number = row.number,
+                function = row.function,
+                category = RoomCategory.valueOf(row.category),
+                liftFloors = row.liftFloorsJson?.let { decodeCache(LIFT_FLOORS, it) }.orEmpty(),
+            )
+        }
     }.getOrNull()

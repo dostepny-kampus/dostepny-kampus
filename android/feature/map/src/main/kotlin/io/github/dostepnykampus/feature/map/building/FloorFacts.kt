@@ -6,7 +6,9 @@
 package io.github.dostepnykampus.feature.map.building
 
 import io.github.dostepnykampus.core.data.room.RoomSummary
+import io.github.dostepnykampus.core.data.room.toSummary
 import io.github.dostepnykampus.core.model.building.Floor
+import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
 import java.util.Locale
@@ -65,7 +67,7 @@ data class FloorFacts(val elevator: FloorPresence?, val toilet: FloorPresence?, 
 fun floorFacts(floors: List<Floor>, rooms: Map<String, RoomList>): FloorFacts =
     floorFactsOf(
         floors = floors,
-        rooms = rooms.mapValues { (_, list) -> list.rooms.map { RoomSummary(it.category, it.function) } },
+        rooms = rooms.mapValues { (_, list) -> list.rooms.map(Room::toSummary) },
     )
 
 /**

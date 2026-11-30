@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
+import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
 import kotlinx.coroutines.Dispatchers
@@ -20,14 +21,27 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.CoroutineContext
 
 /**
- * Kategoria i funkcja pomieszczenia z kopii planu, bez jego geometrii.
+ * Pomieszczenie z kopii planu bez geometrii.
  *
- * Wymagania: US2.4, NFR-56
+ * Wymagania: US2.4, US16.3, NFR-56
  *
- * @property category grupa funkcji pomieszczenia
+ * @property id identyfikator pomieszczenia
+ * @property number numer z danych PWr; `null`, gdy plan go nie podaje
  * @property function funkcja z danych PWr
+ * @property category grupa funkcji pomieszczenia
+ * @property liftFloors identyfikatory pięter windy; pusta lista poza windą
  */
-public data class RoomSummary(val category: RoomCategory, val function: String)
+public data class RoomSummary(
+    val id: String,
+    val number: String?,
+    val function: String,
+    val category: RoomCategory,
+    val liftFloors: List<String> = emptyList(),
+)
+
+/** Pomieszczenie [Room] bez geometrii. Wymagania: US2.4, US16.3, NFR-56 */
+public fun Room.toSummary(): RoomSummary =
+    RoomSummary(id = id, number = number, function = function, category = category, liftFloors = liftFloors)
 
 /**
  * Raport importu planów pięter.
@@ -79,19 +93,17 @@ public interface FloorPlans {
     public suspend fun rooms(symbol: String, floor: String): RoomList?
 
     /**
-     * Kategorie i funkcje pomieszczeń budynku [symbol] z kopii według identyfikatora piętra, bez geometrii;
-     * piętro z zepsutą kopią jest pomijane.
+     * Pomieszczenia budynku [symbol] z kopii według identyfikatora piętra, bez geometrii; piętro z zepsutą kopią
+     * jest pomijane.
      *
-     * Wymagania: US2.4, NFR-56
+     * Wymagania: US2.4, US16.3, NFR-56
      */
     public suspend fun roomFacts(symbol: String): Map<String, List<RoomSummary>> =
         floors(symbol)
             ?.floors
             .orEmpty()
             .mapNotNull { floor ->
-                rooms(symbol, floor.id)?.let { list ->
-                    floor.id to list.rooms.map { RoomSummary(category = it.category, function = it.function) }
-                }
+                rooms(symbol, floor.id)?.let { list -> floor.id to list.rooms.map(Room::toSummary) }
             }.toMap()
 }
 

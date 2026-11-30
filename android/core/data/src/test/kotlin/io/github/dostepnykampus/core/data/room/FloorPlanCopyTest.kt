@@ -116,7 +116,7 @@ class FloorPlanCopyTest {
             dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) }).download(C13)
             dao.plans.replaceAll { it.copy(outlineJson = "{zepsute") }
             dao.rooms.replaceAll { it.copy(geometryJson = "{zepsute") }
-            val expected = mapOf("P0" to floorSummaries(), "P1" to floorSummaries())
+            val expected = mapOf("P0" to floorSummaries("P0"), "P1" to floorSummaries("P1"))
             assertEquals(expected, dao.copy().roomFacts(C13), "Fakty o piętrach nie powinny dekodować geometrii")
         }
 
@@ -126,7 +126,7 @@ class FloorPlanCopyTest {
             val dao = FakeFloorPlanDao()
             dao.copy(rooms = { _, floor -> ServerReply.Ok(plan(floor)) }).download(C13)
             dao.rooms.replaceAll { if (it.floor == "P0") it.copy(category = "GARAGE") else it }
-            val expected = mapOf("P1" to floorSummaries())
+            val expected = mapOf("P1" to floorSummaries("P1"))
             assertEquals(expected, dao.copy().roomFacts(C13), "Zepsute piętro powinno zostać pominięte")
         }
 
@@ -169,10 +169,19 @@ class FloorPlanCopyTest {
     private fun damagedFloor(floor: String): ServerReply<RoomList> =
         if (floor == "P1") ServerReply.Fault(200) else ServerReply.Ok(plan(floor))
 
-    private fun floorSummaries(): List<RoomSummary> =
+    private fun floorSummaries(floor: String): List<RoomSummary> =
         listOf(
-            RoomSummary(RoomCategory.ELEVATOR, "elevator"),
-            RoomSummary(RoomCategory.CORRIDOR, "corridor"),
+            summary(id = "$floor.1", number = "101", category = RoomCategory.ELEVATOR, liftFloors = listOf("P0", "P1")),
+            summary(id = "$floor.2", number = null, category = RoomCategory.CORRIDOR, liftFloors = emptyList()),
+        )
+
+    private fun summary(id: String, number: String?, category: RoomCategory, liftFloors: List<String>) =
+        RoomSummary(
+            id = id,
+            number = number,
+            function = category.name.lowercase(),
+            category = category,
+            liftFloors = liftFloors,
         )
 
     private fun FakeFloorPlanDao.copy(
@@ -256,8 +265,18 @@ private class FakeFloorPlanDao : FloorPlanDao {
             .asSequence()
             .filter { it.building == building }
             .sortedWith(compareBy({ it.floor }, { it.id }))
-            .map { FloorRoomFact(floor = it.floor, category = it.category, function = it.function) }
+            .map { it.fact() }
             .toList()
+
+    private fun FloorRoomEntity.fact() =
+        FloorRoomFact(
+            floor = floor,
+            id = id,
+            number = number,
+            category = category,
+            function = function,
+            liftFloorsJson = liftFloorsJson,
+        )
 
     override suspend fun deleteRooms(building: String) {
         rooms.removeAll { it.building == building }
