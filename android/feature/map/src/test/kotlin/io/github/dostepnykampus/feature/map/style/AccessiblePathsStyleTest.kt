@@ -90,11 +90,7 @@ class AccessiblePathsStyleTest {
         return values.chunked(2) { (zoom, dp) -> zoom to dp }
     }
 
-    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
-
     private fun JsonObject.array(key: String): JsonArray = getValue(key).jsonArray
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 
     private companion object {
         const val WIDTH_HEAD = 3

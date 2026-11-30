@@ -173,8 +173,6 @@ class CampusMapStyleTest {
     private fun styled(selection: MapSelection = data.selection(), colors: MapStyleColors = this.colors): String =
         campusMapStyle(data = data, selection = selection, colors = colors)
 
-    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
-
     private fun JsonObject.basemapZooms(): Map<String, Double> =
         array("layers")
             .map { it.jsonObject }
@@ -184,8 +182,6 @@ class CampusMapStyleTest {
     private fun JsonObject.array(key: String): JsonArray = getValue(key).jsonArray
 
     private fun JsonObject.number(key: String): Double = getValue(key).jsonPrimitive.double
-
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 }
 
 private val PLAN =

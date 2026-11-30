@@ -251,8 +251,6 @@ class MapStylePlanTest {
                 },
         )
 
-    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
-
     private fun JsonObject.part(key: String): JsonObject = getValue(key).jsonObject
 
     private fun JsonObject.items(key: String): List<JsonElement> = getValue(key).jsonArray
