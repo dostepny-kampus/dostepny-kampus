@@ -23,7 +23,12 @@ class WindowLayoutTest {
     fun showsBottomInNarrowTall() {
         val window = window(LayoutFit.Regular, width = 360.dp, height = 800.dp)
 
-        assertAll(window, card = SheetPlacement.Bottom, sign = SheetPlacement.Bottom, entrance = SheetPlacement.Bottom)
+        assertAll(
+            window = window,
+            card = SheetPlacement.Bottom,
+            sign = SheetPlacement.Bottom,
+            entrance = SheetPlacement.Bottom,
+        )
     }
 
     /** Wiersz tabeli: wąskie i wysokie okno, duża czcionka → arkusz wejścia na cały ekran, pozostałe od dołu. */
@@ -31,31 +36,51 @@ class WindowLayoutTest {
     fun showsEntranceFullWithLargeText() {
         val window = window(LayoutFit.LargeText, width = 360.dp, height = 800.dp)
 
-        assertAll(window, card = SheetPlacement.Bottom, sign = SheetPlacement.Bottom, entrance = SheetPlacement.Full)
+        assertAll(
+            window = window,
+            card = SheetPlacement.Bottom,
+            sign = SheetPlacement.Bottom,
+            entrance = SheetPlacement.Full,
+        )
     }
 
     /** Wiersz tabeli: szerokie okno z co najmniej 320 dp mapy obok, zwykła czcionka → arkusz z boku. */
     @Test
     fun showsBesideMapInWideWindow() {
-        val window = window(LayoutFit.Regular, width = 1000.dp, height = 800.dp, sideBar = RailWidth)
+        val window = window(fit = LayoutFit.Regular, width = 1000.dp, height = 800.dp, sideBar = RailWidth)
 
-        assertAll(window, card = SheetPlacement.Side, sign = SheetPlacement.Side, entrance = SheetPlacement.Side)
+        assertAll(
+            window = window,
+            card = SheetPlacement.Side,
+            sign = SheetPlacement.Side,
+            entrance = SheetPlacement.Side,
+        )
     }
 
     /** Wiersz tabeli: szerokie okno z mapą obok, duża czcionka → na cały ekran. */
     @Test
     fun showsFullInWideLargeText() {
-        val window = window(LayoutFit.LargeText, width = 1000.dp, height = 800.dp, sideBar = RailWidth)
+        val window = window(fit = LayoutFit.LargeText, width = 1000.dp, height = 800.dp, sideBar = RailWidth)
 
-        assertAll(window, card = SheetPlacement.Full, sign = SheetPlacement.Full, entrance = SheetPlacement.Full)
+        assertAll(
+            window = window,
+            card = SheetPlacement.Full,
+            sign = SheetPlacement.Full,
+            entrance = SheetPlacement.Full,
+        )
     }
 
     /** Wiersz tabeli: szerokie okno bez 320 dp mapy obok arkusza, np. telefon 640 × 360 dp → na cały ekran. */
     @Test
     fun showsFullWithoutMapBeside() {
-        val window = window(LayoutFit.ShortWindow, width = 640.dp, height = 360.dp, sideBar = RailWidth)
+        val window = window(fit = LayoutFit.ShortWindow, width = 640.dp, height = 360.dp, sideBar = RailWidth)
 
-        assertAll(window, card = SheetPlacement.Full, sign = SheetPlacement.Full, entrance = SheetPlacement.Full)
+        assertAll(
+            window = window,
+            card = SheetPlacement.Full,
+            sign = SheetPlacement.Full,
+            entrance = SheetPlacement.Full,
+        )
     }
 
     /** Wiersz tabeli: niskie i wąskie okno → na cały ekran. */
@@ -63,7 +88,12 @@ class WindowLayoutTest {
     fun showsFullInShortNarrowWindow() {
         val window = window(LayoutFit.ShortWindow, width = 560.dp, height = 360.dp)
 
-        assertAll(window, card = SheetPlacement.Full, sign = SheetPlacement.Full, entrance = SheetPlacement.Full)
+        assertAll(
+            window = window,
+            card = SheetPlacement.Full,
+            sign = SheetPlacement.Full,
+            entrance = SheetPlacement.Full,
+        )
     }
 
     private fun window(fit: LayoutFit, width: Dp, height: Dp, sideBar: Dp = 0.dp) =
