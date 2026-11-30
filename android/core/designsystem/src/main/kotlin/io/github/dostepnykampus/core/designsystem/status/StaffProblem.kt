@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.layout.readingLineWidth
 
 /**
  * Stan wspólny ekranu roli pracowniczej, który potrzebuje serwera.
@@ -44,7 +45,8 @@ public enum class StaffProblem(
 
 /**
  * Stan wspólny [problem]: nagłówek przy braku sieci, komunikat ogłaszany TalkBackowi bez przerywania osoby
- * i kompaktowy przycisk obrysowany czynności.
+ * i kompaktowy przycisk obrysowany czynności. Wiersz komunikatu ma najwyżej 35 em tekstu podstawowego także w ramce
+ * na całą szerokość okna.
  *
  * Tokeny: wcięcie [Odstepy.m], odstęp [Odstepy.s], nagłówek `titleMedium`, komunikat `bodyLarge`.
  *
@@ -54,7 +56,10 @@ public enum class StaffProblem(
  */
 @Composable
 public fun StaffProblemMessage(problem: StaffProblem, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.padding(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+    Column(
+        modifier = modifier.readingLineWidth().padding(Odstepy.m),
+        verticalArrangement = Arrangement.spacedBy(Odstepy.s),
+    ) {
         problem.headline?.let { headline ->
             Text(
                 text = stringResource(headline),

@@ -25,8 +25,10 @@ Button labels use labelLarge and the shared emphasis weight (700). Respect syste
 `Modifier.readableWidth()` in `core:designsystem` centers a column of at most 560 dp when
 available width reaches 600 dp. Apply it before fillMaxWidth/fillMaxSize. Narrow windows retain
 their width. Text, fields, and actions share constraints at 100% and 200% font size.
-Standard content padding remains 16 dp. The app shell applies the column to non-map routes;
-map lists, search, and sheets apply it separately. Maps and floor plans retain the viewport.
+Standard content padding remains 16 dp. Screen frames apply the column: ListScreenFrame and
+ActionScreenFrame; CardListScreenFrame gives card lists the full window, where CardGrid sets columns
+of at least 20.5 em (rule N8). Loading and staff problem messages keep a 35 em line in any frame.
+Map lists, search, and sheets apply the column separately. Maps and floor plans retain the viewport.
 
 AdaptiveScreen measures the header and actions against 25% of the current window height.
 When they exceed the remaining budget, at any font size, they scroll with the content.
@@ -34,7 +36,7 @@ Help resets scroll position when its step changes.
 
 ## 6. Component system
 
-Reuse `core:designsystem`: a screen with "Wstecz" starts from ListScreenFrame or ActionScreenFrame, not its own Surface and BackHeader; PinnedActionBar, PinnedButton, and the shared card actions.
+Reuse `core:designsystem`: a screen with "Wstecz" starts from ListScreenFrame, CardListScreenFrame or ActionScreenFrame, not its own Surface and BackHeader; PinnedActionBar, PinnedButton, and the shared card actions.
 Screen code owns navigation and state; shared components own presentation and layout.
 
 Each element described in `docs/docs/ux/wymagania-ekranow.md` has one component, so a change of its look
@@ -44,6 +46,7 @@ happens in one place. Screen types are listed in the section "Typy ekranów" of 
 | --- | --- |
 | Header with "Wstecz" | `bar/BackHeader` |
 | Screen frame of a list screen: background, insets, reading column, header with "Wstecz" | `bar/ListScreenFrame` |
+| Screen frame of a card list (rule N8): as above, content in the full window for `CardGrid` | `bar/CardListScreenFrame` |
 | Screen frame of a form, step or decision screen; header and actions laid out by `AdaptiveScreen` | `bar/ActionScreenFrame` |
 | Pinned elements within 25% of the window (rule 10), used inside the frames | `bar/AdaptiveScreen` |
 | Pinned action bar and its buttons | `bar/PinnedActionBar`, `PinnedButton` |

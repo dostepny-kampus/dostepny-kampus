@@ -65,7 +65,6 @@ import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.bar.SideBar
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.hasSideNavigation
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.model.hasStaffRole
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
 import io.github.dostepnykampus.feature.capture.report.ReportDraft
@@ -158,7 +157,7 @@ private fun RouteContent(route: NavKey, content: @Composable () -> Unit) {
         if (route is MapRoute || route is BuildingRoute) {
             Modifier
         } else {
-            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer).readableWidth()
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)
         }
     Box(modifier = frame, propagateMinConstraints = true) { content() }
 }
