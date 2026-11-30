@@ -14,6 +14,7 @@ import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.campus.BARRIER_BUILDING
 import io.github.dostepnykampus.feature.map.campus.BARRIER_ENTRANCE
 import io.github.dostepnykampus.feature.map.campus.BARRIER_FLOOR
+import io.github.dostepnykampus.feature.map.campus.BARRIER_FLOOR_NUMBER
 import io.github.dostepnykampus.feature.map.campus.BARRIER_ID
 import io.github.dostepnykampus.feature.map.campus.BARRIER_OFFSET
 import io.github.dostepnykampus.feature.map.campus.BARRIER_SEVERITY
@@ -144,19 +145,28 @@ internal fun barrierLayers(
 }
 
 /**
- * Filtr warstw barier przy planie piętra [floor] budynku [building]: bariery tego budynku z innego piętra znikają,
- * a bariery bez piętra i spoza budynku zostają. Bez planu (`null`) przepuszcza wszystkie.
+ * Filtr warstw barier przy planie piętra [floor] o numerze [order] budynku [building]: bariery tego budynku z innego
+ * piętra znikają, a bariery bez piętra i spoza budynku zostają. Bariera z numerem piętra zamiast identyfikatora
+ * stoi na piętrze planu o tym numerze. Bez planu (`null`) przepuszcza wszystkie.
  *
  * Wymagania: US16.1, BR-14
  */
-internal fun barriersOnPlan(building: String?, floor: String?): JsonElement =
-    expression(
+internal fun barriersOnPlan(building: String?, floor: String?, order: Int?): JsonElement {
+    val unknown =
+        expression(
+            "all",
+            expression("!", expression("has", JsonPrimitive(BARRIER_FLOOR))),
+            expression("!", expression("has", JsonPrimitive(BARRIER_FLOOR_NUMBER))),
+        )
+    return expression(
         "any",
         expression("!=", property(BARRIER_BUILDING), JsonPrimitive(building.orEmpty())),
-        expression("!", expression("has", JsonPrimitive(BARRIER_FLOOR))),
+        unknown,
         expression("==", property(BARRIER_FLOOR), JsonPrimitive(floor.orEmpty())),
+        order?.let { expression("==", property(BARRIER_FLOOR_NUMBER), JsonPrimitive(it)) } ?: JsonPrimitive(false),
         JsonPrimitive(building == null),
     )
+}
 
 /**
  * Filtr warstw barier według powiększenia: „Blokada” przy każdym, pozostałe uciążliwości od [MINOR_BARRIER_ZOOM].

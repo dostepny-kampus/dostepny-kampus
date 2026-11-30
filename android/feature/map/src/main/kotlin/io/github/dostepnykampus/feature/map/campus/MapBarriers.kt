@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.campus
 
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.geo.toPosition
+import io.github.dostepnykampus.core.model.submission.SubmissionFloor
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -34,6 +35,25 @@ const val BARRIER_BUILDING = "building"
 
 /** Właściwość punktu bariery z piętrem budynku szczegółowego (`Floor.id`); brak bez piętra. Wymagania: US16.1 */
 const val BARRIER_FLOOR = "floor"
+
+/**
+ * Właściwość punktu bariery z numerem piętra budynku podstawowego (0 to parter), porównywanym z numerem piętra
+ * planu; brak przy piętrze z identyfikatorem, antresoli i bez piętra. Wymagania: US16.1, BR-14
+ */
+const val BARRIER_FLOOR_NUMBER = "floor_number"
+
+/**
+ * Numer piętra, na którym bariera stoi przy planie piętra: numer piętra budynku podstawowego bez identyfikatora
+ * piętra; `null` przy identyfikatorze, antresoli albo bez numeru.
+ *
+ * Wymagania: US16.1, BR-14
+ */
+internal val SubmissionFloor.planNumber: Int?
+    get() = number?.takeIf { floorId == null && isMezzanine != true }
+
+/** Piętro bariery nie wskazuje piętra planu: brak identyfikatora piętra i numeru piętra. Wymagania: US16.1 */
+internal val SubmissionFloor?.isUnknownOnPlan: Boolean
+    get() = this?.floorId == null && this?.planNumber == null
 
 /**
  * Właściwość punktu bariery przy wejściu z przesunięciem znaku w dp, `[x, y]` na ekranie, na zewnątrz konturu;
@@ -77,6 +97,7 @@ fun CampusMapData.withBarriers(barriers: List<AcceptedBarrier>): CampusMapData {
                     barrier.entranceId?.let { put(key = BARRIER_ENTRANCE, value = it) }
                     barrier.buildingSymbol?.let { put(key = BARRIER_BUILDING, value = it) }
                     barrier.floor?.floorId?.let { put(key = BARRIER_FLOOR, value = it) }
+                    barrier.floor?.planNumber?.let { put(key = BARRIER_FLOOR_NUMBER, value = it) }
                     outwardDirection(barrier)?.let { (x, y) ->
                         val signX = x * ENTRANCE_BARRIER_DP
                         val signY = y * ENTRANCE_BARRIER_DP

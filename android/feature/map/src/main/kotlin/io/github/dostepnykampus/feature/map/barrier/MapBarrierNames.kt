@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.campus.isUnknownOnPlan
 
 private val NodeSize = 1.dp
 
@@ -69,7 +70,7 @@ private fun barrierName(barrier: AcceptedBarrier, planBuilding: String?, isSelec
             stringResource(R.string.mapa_bariera_w_budynku, what, symbol)
         }
     val isUnknownFloorOnPlan =
-        planBuilding != null && symbol == planBuilding && barrier.floor?.floorId == null
+        planBuilding != null && symbol == planBuilding && barrier.floor.isUnknownOnPlan
     return if (isUnknownFloorOnPlan) {
         stringResource(R.string.mapa_bariera_pietro_nieznane, place)
     } else {

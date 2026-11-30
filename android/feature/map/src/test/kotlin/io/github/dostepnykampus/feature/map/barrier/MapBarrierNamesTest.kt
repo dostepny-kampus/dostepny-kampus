@@ -64,16 +64,19 @@ class MapBarrierNamesTest {
     }
 
     /**
-     * Wiersz: V1 z planem budynku A-1, TalkBack dopowiada „piętro nieznane” tylko barierze tego budynku bez piętra.
+     * Wiersz: V1 z planem budynku A-1, TalkBack dopowiada „piętro nieznane” tylko barierze tego budynku bez piętra;
+     *   bariera z numerem piętra budynku podstawowego ma piętro znane.
      *
      * Wymagania: NFR-18, US16.1, BR-14
      */
     @Test
     fun namesUnknownFloorOnPlan() {
         val known = stairs.copy(id = "known", type = BarrierType.CURB, floor = SubmissionFloor(floorId = "P1"))
+        val numbered = stairs.copy(id = "numbered", type = null, floor = SubmissionFloor(number = 2))
+        val shown = ShownBarriers(listOf(stairs, known, numbered, untyped))
         compose.setContent {
             DostepnyKampusTheme {
-                BarrierDescriptions(barriers = ShownBarriers(listOf(stairs, known, untyped)), planBuilding = "A-1")
+                BarrierDescriptions(barriers = shown, planBuilding = "A-1")
             }
         }
 
@@ -81,6 +84,7 @@ class MapBarrierNamesTest {
             .onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1, piętro nieznane")
             .assertExists()
         compose.onNodeWithContentDescription("Blokada: krawężnik, budynek A-1").assertExists()
+        compose.onNodeWithContentDescription("Blokada, budynek A-1").assertExists()
         compose.onNodeWithContentDescription("Tylko z pomocą, budynek C-13").assertExists()
     }
 

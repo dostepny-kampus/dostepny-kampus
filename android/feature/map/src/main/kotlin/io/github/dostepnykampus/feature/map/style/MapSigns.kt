@@ -16,6 +16,7 @@ import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.campus.BARRIER_BUILDING
 import io.github.dostepnykampus.feature.map.campus.BARRIER_FLOOR
+import io.github.dostepnykampus.feature.map.campus.BARRIER_FLOOR_NUMBER
 import io.github.dostepnykampus.feature.map.campus.BARRIER_SEVERITY
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -67,6 +68,7 @@ private fun barrierImage(
             "all",
             expression("==", property(BARRIER_BUILDING), JsonPrimitive(planBuilding)),
             expression("!", expression("has", JsonPrimitive(BARRIER_FLOOR))),
+            expression("!", expression("has", JsonPrimitive(BARRIER_FLOOR_NUMBER))),
         )
     return expression("case", unknownFloor, bySeverity(noFloor), base)
 }
