@@ -24,13 +24,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
@@ -159,12 +160,14 @@ private fun halfWindow(): Dp = currentWindowLayout().height / 2
 
 @Composable
 private fun SheetButton(text: String, spoken: String, onClick: () -> Unit) {
-    PinnedButton(
-        text = text,
+    OutlinedAction(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
-        kind = PinnedButtonKind.Outlined,
-    )
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = CeleDotyku.przycisk)
+                .semantics { contentDescription = spoken },
+    ) { Text(text = text, textAlign = TextAlign.Center) }
 }
 
 @Composable

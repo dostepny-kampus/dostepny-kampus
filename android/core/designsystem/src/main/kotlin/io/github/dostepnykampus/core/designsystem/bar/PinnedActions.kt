@@ -57,12 +57,13 @@ public fun PinnedActionBar(modifier: Modifier = Modifier, content: @Composable P
  * Przycisk przypiętego paska czynności ([PinnedActionBar]) rodzaju [kind] z napisem [text]; szerokość nadaje
  * [modifier], a gdy stoi sam w pasku, zajmuje całą jego szerokość. Wysokość co najmniej [CeleDotyku.przypiety],
  * rośnie z tekstem. Kolory rodzajów opisuje [PinnedButtonKind]; w ciemnym motywie czynność główna ma grubą ramkę
- * na tle `primaryContainer`, bo jasne tło `primary` świeciłoby.
+ * na tle `primaryContainer`, bo jasne tło `primary` świeciłoby. Wywołać go można tylko w zasięgu paska
+ * ([PinnedActionScope]); przycisk w treści ekranu to `PrimaryAction` albo `OutlinedAction`.
  *
  * Wymagania: NFR-17, NFR-20, NFR-16, NFR-21
  */
 @Composable
-public fun PinnedButton(
+public fun PinnedActionScope.PinnedButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

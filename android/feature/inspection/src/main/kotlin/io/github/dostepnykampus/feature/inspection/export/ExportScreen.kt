@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.ActionScreenFrame
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
+import io.github.dostepnykampus.core.designsystem.bar.PinnedActionScope
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
@@ -116,7 +117,7 @@ private fun problemOf(stage: ExportStage): StaffProblem? =
     }
 
 @Composable
-private fun DownloadButton(onDownload: () -> Unit) {
+private fun PinnedActionScope.DownloadButton(onDownload: () -> Unit) {
     PinnedButton(
         text = stringResource(R.string.eksport_pobierz),
         onClick = onDownload,

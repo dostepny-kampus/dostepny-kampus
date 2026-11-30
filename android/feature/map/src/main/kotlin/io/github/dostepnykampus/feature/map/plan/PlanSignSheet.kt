@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.plan
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,8 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import androidx.compose.ui.text.style.TextAlign
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.room.RoomCategory
@@ -92,12 +94,14 @@ private fun ReportButton(report: PlanReport, onReport: (PlanReport) -> Unit) {
     val text = PLAN_REPORT_BUTTONS[report.category]?.let { stringResource(it) } ?: return
     val floor = report.floorLabel.lowercaseFirst()
     val spoken = stringResource(R.string.mapa_zglos_obiekt_czytaj, text, report.building, floor)
-    PinnedButton(
-        text = text,
+    OutlinedAction(
         onClick = { onReport(report) },
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
-        kind = PinnedButtonKind.Outlined,
-    )
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = CeleDotyku.przycisk)
+                .semantics { contentDescription = spoken },
+    ) { Text(text = text, textAlign = TextAlign.Center) }
 }
 
 private val PLAN_REPORT_BUTTONS =

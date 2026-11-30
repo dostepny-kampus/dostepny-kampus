@@ -29,13 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
@@ -320,11 +321,9 @@ private fun ColumnScope.BuildingFacts(
 internal fun MissingBuilding(onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         Text(text = stringResource(R.string.karta_brak_w_telefonie), style = MaterialTheme.typography.bodyLarge)
-        PinnedButton(
-            text = stringResource(R.string.karta_sprobuj),
-            onClick = onRetry,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        PrimaryAction(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+            Text(text = stringResource(R.string.karta_sprobuj), textAlign = TextAlign.Center)
+        }
     }
 }
 
