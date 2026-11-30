@@ -11,14 +11,13 @@ import org.jspecify.annotations.Nullable;
 /**
  * Wejście budynku z karty budynku.
  *
- * <p>Wymagania: US2, US17, BR-24, US18.2, BR-27, BR-25</p>
+ * <p>Wymagania: US2, US17, BR-24, US18.2, BR-27, BR-25, US3.3, BR-G6</p>
  *
  * @param id Identyfikator wejścia, np. node/1167953448
  * @param name Nazwa wejścia i to, czy nadał ją import
  * @param type Rodzaj wejścia z OpenStreetMap albo null
  * @param main Czy to wejście główne
- * @param location Położenie wejścia jako tekst punktu GeoJSON
- * @param floorId Piętro wejścia z listy pięter budynku albo null, gdy dane go nie podają
+ * @param place Miejsce wejścia: punkt, piętro i dostosowana ścieżka do niego
  * @param marking Oznaczenie wejścia
  * @param layer Obecność wejścia w warstwie wejść planów PWr z jej danymi
  * @since 0.1.0
@@ -28,11 +27,23 @@ public record Entrance(
     Name name,
     @Nullable String type,
     boolean main,
-    String location,
-    @Nullable String floorId,
+    Place place,
     Marking marking,
     Layer layer
 ) {
+
+    /**
+     * Miejsce wejścia i dostosowana ścieżka do niego.
+     *
+     * <p>Wymagania: US18.2, US3.3, BR-G6</p>
+     *
+     * @param location Położenie wejścia jako tekst punktu GeoJSON
+     * @param floorId Piętro wejścia z listy pięter budynku albo null, gdy dane go nie podają
+     * @param reach Dostosowana ścieżka, która prowadzi do wejścia, albo jej brak
+     * @since 0.1.0
+     */
+    public record Place(String location, @Nullable String floorId, Reach reach) {
+    }
 
     /**
      * Nazwa wejścia.
@@ -85,6 +96,34 @@ public record Entrance(
          * @since 0.1.0
          */
         record Unlisted() implements Layer {
+        }
+    }
+
+    /**
+     * Dostosowana ścieżka, na której leży wejście albo do której wejście ma dojście,
+     * albo jej brak.
+     *
+     * <p>Wymagania: US3.3, NFR-19, BR-G6</p>
+     *
+     * @since 0.1.0
+     */
+    public sealed interface Reach permits Reach.OnPath, Reach.OffPath {
+
+        /**
+         * Do wejścia prowadzi ścieżka dostosowana.
+         *
+         * @param remarks Uwaga odcinka z danych PWr jako opis albo jego brak
+         * @since 0.1.0
+         */
+        record OnPath(Approach remarks) implements Reach {
+        }
+
+        /**
+         * Do wejścia nie prowadzi ścieżka dostosowana.
+         *
+         * @since 0.1.0
+         */
+        record OffPath() implements Reach {
         }
     }
 

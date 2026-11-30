@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Obecność wejścia w warstwie planów PWr staje się polami odpowiedzi bez wartości
  * zastępczych w miejscu brakujących danych.
  *
- * <p>Wymagania: BR-27, US3.3, US17.3</p>
+ * <p>Wymagania: BR-27, US3.3, US17.3, BR-G6</p>
  *
  * @since 0.1.0
  */
@@ -55,6 +55,28 @@ final class EntranceResponseTest {
         MatcherAssert.assertThat(
             "Wejście spoza warstwy dostało dane z planów PWr",
             EntranceResponse.Plan.of(new Entrance.Layer.Unlisted()),
+            Matchers.nullValue()
+        );
+    }
+
+    @Test
+    void givesRemarksOfPathLeadingToEntrance() {
+        MatcherAssert.assertThat(
+            "Wejście na ścieżce nie ma ścieżki z uwagą odcinka",
+            EntranceResponse.EntrancePath.of(
+                new Entrance.Reach.OnPath(
+                    new Entrance.Approach.Described("Na ścieżkę wystaje krzak")
+                )
+            ),
+            Matchers.equalTo(new EntranceResponse.EntrancePath("Na ścieżkę wystaje krzak"))
+        );
+    }
+
+    @Test
+    void givesNoPathWhenNoneLeadsToEntrance() {
+        MatcherAssert.assertThat(
+            "Wejście bez ścieżki dostało ścieżkę w odpowiedzi",
+            EntranceResponse.EntrancePath.of(new Entrance.Reach.OffPath()),
             Matchers.nullValue()
         );
     }
