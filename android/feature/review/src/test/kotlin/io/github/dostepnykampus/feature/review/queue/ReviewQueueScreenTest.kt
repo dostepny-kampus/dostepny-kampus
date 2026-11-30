@@ -76,10 +76,40 @@ class ReviewQueueScreenTest {
 
     @Test
     fun showsTakenNotice() {
-        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), isTaken = true))
+        show(ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), refusal = ClaimRefusal.TAKEN))
         compose.onNodeWithText("Ktoś inny wziął już to zgłoszenie.").assertIsDisplayed()
         compose.onNodeWithText("Wybierz inne.").assertIsDisplayed()
     }
+
+    /** 403 przy wzięciu: komunikat o własnym zgłoszeniu nad listą, lista zostaje. Wymagania: BR-4 */
+    @Test
+    fun showsOwnSubmissionNotice() {
+        assertRefusal(
+            refusal = ClaimRefusal.OWN,
+            title = "To Twoje zgłoszenie.",
+            message = "Własne zgłoszenia sprawdza inny Weryfikator. Wybierz inne.",
+        )
+    }
+
+    /** 429 przy wzięciu: komunikat „za chwilę” nad listą, lista zostaje. Wymagania: NFR-34 */
+    @Test
+    fun showsTryLaterNotice() {
+        assertRefusal(
+            refusal = ClaimRefusal.TRY_LATER,
+            title = "Nie udało się wziąć zgłoszenia.",
+            message = "Serwer ma teraz dużo zapytań. Spróbuj ponownie za chwilę.",
+        )
+    }
+
+    private fun assertRefusal(refusal: ClaimRefusal, title: String, message: String) {
+        show(refused(refusal))
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithText(message).assertIsDisplayed()
+        compose.onNodeWithText("Weź do sprawdzenia").assertIsDisplayed()
+    }
+
+    private fun refused(refusal: ClaimRefusal): ReviewQueueUiState =
+        ReviewQueueUiState.Ready(waiting = listOf(WAITING), mine = emptyList(), refusal = refusal)
 
     /**
      * Wiersz: R1 po przyjęciu albo odrzuceniu zgłoszenia na R2, nad listą komunikat z fokusem, więc TalkBack czyta go

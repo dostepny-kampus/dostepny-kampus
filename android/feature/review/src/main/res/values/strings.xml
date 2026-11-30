@@ -10,6 +10,10 @@
     <string name="kolejka_wczytujemy">Wczytujemy zgłoszenia…</string>
     <string name="kolejka_zajete">Ktoś inny wziął już to zgłoszenie.</string>
     <string name="kolejka_zajete_wybierz">Wybierz inne.</string>
+    <string name="kolejka_wlasne">To Twoje zgłoszenie.</string>
+    <string name="kolejka_wlasne_wybierz">Własne zgłoszenia sprawdza inny Weryfikator. Wybierz inne.</string>
+    <string name="kolejka_nie_wzieto">Nie udało się wziąć zgłoszenia.</string>
+    <string name="kolejka_za_chwile">Serwer ma teraz dużo zapytań. Spróbuj ponownie za chwilę.</string>
     <string name="kolejka_przyjete">Zgłoszenie przyjęte.</string>
     <string name="kolejka_odrzucone">Zgłoszenie odrzucone.</string>
     <string name="kolejka_pomiar">Zgłoszenie z pomiaru</string>

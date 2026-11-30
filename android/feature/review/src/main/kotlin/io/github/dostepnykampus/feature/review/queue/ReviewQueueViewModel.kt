@@ -28,9 +28,9 @@ sealed interface ReviewQueueUiState {
      *
      * @property waiting zgłoszenia do wzięcia, od najdawniej wysłanego
      * @property mine zgłoszenia wzięte przez tego Weryfikatora, bez decyzji
-     * @property isTaken czy ostatnie wzięcie się nie udało, bo zgłoszenie wziął ktoś inny
+     * @property refusal dlaczego ostatnie wzięcie się nie udało; `null`, gdy się udało albo go nie było
      */
-    data class Ready(val waiting: List<Submission>, val mine: List<Submission>, val isTaken: Boolean = false) :
+    data class Ready(val waiting: List<Submission>, val mine: List<Submission>, val refusal: ClaimRefusal? = null) :
         ReviewQueueUiState
 
     /** Bez internetu: kolejka jest tylko na serwerze. */
@@ -41,6 +41,22 @@ sealed interface ReviewQueueUiState {
 
     /** Serwer odmówił, bo osoba nie ma już roli Weryfikatora. */
     data object Forbidden : ReviewQueueUiState
+}
+
+/**
+ * Odmowa wzięcia jednego zgłoszenia z R1. Lista zostaje, a komunikat mówi tylko o tym zgłoszeniu.
+ *
+ * Wymagania: BR-4, BR-11, NFR-34
+ */
+enum class ClaimRefusal {
+    /** Zgłoszenie wziął już ktoś inny; znika z listy. */
+    TAKEN,
+
+    /** To własne zgłoszenie Weryfikatora (403); znika z listy, bo własnych się nie sprawdza. */
+    OWN,
+
+    /** Serwer ogranicza zapytania (429); zgłoszenie zostaje na liście do ponownej próby. */
+    TRY_LATER,
 }
 
 /**
@@ -70,7 +86,8 @@ class ReviewQueueViewModel
         }
 
         /**
-         * „Weź do sprawdzenia”. Zgłoszenie wzięte przez kogoś innego znika z listy z komunikatem.
+         * „Weź do sprawdzenia”. Zgłoszenie wzięte przez kogoś innego albo własne znika z listy z komunikatem, a przy
+         * limicie zapytań zostaje z komunikatem; pozostałe błędy zastępują ekran.
          *
          * @param submissionId identyfikator zgłoszenia
          * @param onClaimed otwarcie wziętego zgłoszenia; argument to jego identyfikator
@@ -81,7 +98,7 @@ class ReviewQueueViewModel
                 if (reply is ServerReply.Ok) {
                     claimed(reply.value, submissionId, onClaimed)
                 } else {
-                    current.value = reply.failure()
+                    current.value = refusedState(reply, submissionId)
                 }
             }
         }
@@ -90,6 +107,16 @@ class ReviewQueueViewModel
             val shown = current.value
             if (shown is ReviewQueueUiState.Ready) current.value = shown.after(claim, submissionId)
             if (claim is ReviewClaim.Claimed) onClaimed(submissionId)
+        }
+
+        private fun refusedState(reply: ServerReply<*>, submissionId: String): ReviewQueueUiState {
+            val shown = current.value
+            val refusal = (reply as? ServerReply.Fault)?.let { claimRefusalOf(it.code) }
+            return if (refusal != null && shown is ReviewQueueUiState.Ready) {
+                shown.refused(refusal, submissionId)
+            } else {
+                reply.failure()
+            }
         }
 
         private fun load() {
@@ -117,13 +144,27 @@ class ReviewQueueViewModel
 
         private companion object {
             const val FORBIDDEN = 403
+            const val TOO_MANY_REQUESTS = 429
+
+            fun claimRefusalOf(code: Int): ClaimRefusal? =
+                when (code) {
+                    FORBIDDEN -> ClaimRefusal.OWN
+                    TOO_MANY_REQUESTS -> ClaimRefusal.TRY_LATER
+                    else -> null
+                }
         }
     }
 
 internal fun ReviewQueueUiState.Ready.after(claim: ReviewClaim, submissionId: String): ReviewQueueUiState.Ready {
     val left = waiting.filterNot { it.id == submissionId }
     return when (claim) {
-        is ReviewClaim.Claimed -> copy(waiting = left, mine = mine + claim.submission, isTaken = false)
-        ReviewClaim.Taken -> copy(waiting = left, isTaken = true)
+        is ReviewClaim.Claimed -> copy(waiting = left, mine = mine + claim.submission, refusal = null)
+        ReviewClaim.Taken -> refused(ClaimRefusal.TAKEN, submissionId)
     }
+}
+
+/** Lista po odmowie [refusal] wzięcia [submissionId]: zajęte i własne znika, przy limicie zapytań zostaje. */
+internal fun ReviewQueueUiState.Ready.refused(refusal: ClaimRefusal, submissionId: String): ReviewQueueUiState.Ready {
+    val left = if (refusal == ClaimRefusal.TRY_LATER) waiting else waiting.filterNot { it.id == submissionId }
+    return copy(waiting = left, refusal = refusal)
 }

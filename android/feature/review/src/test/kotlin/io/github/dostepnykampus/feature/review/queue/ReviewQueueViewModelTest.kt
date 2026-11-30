@@ -60,9 +60,38 @@ class ReviewQueueViewModelTest {
             val opened = mutableListOf<String>()
             model.claim(OLDER.id) { opened += it }
             runCurrent()
-            val expected = ReviewQueueUiState.Ready(waiting = listOf(NEWER), mine = emptyList(), isTaken = true)
+            val expected =
+                ReviewQueueUiState.Ready(waiting = listOf(NEWER), mine = emptyList(), refusal = ClaimRefusal.TAKEN)
             assertEquals(expected, model.state.value, "zajęte zgłoszenie znika z komunikatem")
             assertEquals(emptyList<String>(), opened, "zajęte zgłoszenie się nie otwiera")
+        }
+
+    /** 403 przy wzięciu to własne zgłoszenie: znika z listy, reszta zostaje. Wymagania: BR-4 */
+    @Test
+    fun ownSubmissionDisappears() =
+        queueTest(claim = ServerReply.Fault(FORBIDDEN)) { model ->
+            runCurrent()
+            model.claim(OLDER.id) {}
+            runCurrent()
+            val expected =
+                ReviewQueueUiState.Ready(waiting = listOf(NEWER), mine = emptyList(), refusal = ClaimRefusal.OWN)
+            assertEquals(expected, model.state.value, "własne zgłoszenie znika z komunikatem, lista zostaje")
+        }
+
+    /** 429 przy wzięciu: lista i zgłoszenie zostają z komunikatem. Wymagania: NFR-34 */
+    @Test
+    fun tooManyRequestsKeepsList() =
+        queueTest(claim = ServerReply.Fault(TOO_MANY_REQUESTS)) { model ->
+            runCurrent()
+            model.claim(OLDER.id) {}
+            runCurrent()
+            val expected =
+                ReviewQueueUiState.Ready(
+                    waiting = listOf(OLDER, NEWER),
+                    mine = emptyList(),
+                    refusal = ClaimRefusal.TRY_LATER,
+                )
+            assertEquals(expected, model.state.value, "lista zostaje, zgłoszenie do ponownej próby")
         }
 
     @Test
@@ -140,6 +169,7 @@ class ReviewQueueViewModelTest {
     private companion object {
         const val FORBIDDEN = 403
         const val SERVER_ERROR = 500
+        const val TOO_MANY_REQUESTS = 429
         val OLDER = queued(id = "a", day = 26)
         val NEWER = queued(id = "b", day = 27)
         val MINE = queued(id = "c", day = 25).copy(status = SubmissionStatus.IN_REVIEW)
