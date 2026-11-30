@@ -35,11 +35,6 @@ import tools.jackson.databind.json.JsonMapper;
 public final class PathJoinSteps {
 
     /**
-     * Przedrostek identyfikatorów danych scenariusza.
-     */
-    private static final String PREFIX = "spec-";
-
-    /**
      * Budynek scenariusza dojścia.
      */
     private static final String BUILDING = "T-SPEC";
@@ -48,11 +43,6 @@ public final class PathJoinSteps {
      * Wschodnia współrzędna początku odcinków w PUWG 1992.
      */
     private static final double EAST = 700_000.0;
-
-    /**
-     * Północna współrzędna pierwszego rzędu odcinków w PUWG 1992.
-     */
-    private static final double NORTH = 600_000.0;
 
     /**
      * Klient żądań HTTP do aplikacji.
@@ -115,10 +105,7 @@ public final class PathJoinSteps {
      * @param number Numer odcinka z rozwidleniem
      * @param gap Odległość w zapisie scenariusza, np. „77 mm”
      */
-    @Given(
-        "^koniec ścieżki (\\d+) ma w odległości (\\d+(?:,\\d+)? m?m) "
-            + "końce dwóch innych ścieżek$"
-    )
+    @Given("^koniec ścieżki (\\d+) ma w odległości (\\S+ m?m) końce dwóch .+$")
     public void fork(final String number, final String gap) {
         final double north = this.nextRow();
         final double start = PathJoinSteps.EAST + 10.0 + PathJoinSteps.meters(gap);
@@ -133,10 +120,7 @@ public final class PathJoinSteps {
      *
      * @throws Exception Błąd wywołania MockMvc
      */
-    @Given(
-        "^koniec ścieżki leży 1 m od jedynego wejścia budynku "
-            + "z oznaczeniem „dostępne” z planów PWr$"
-    )
+    @Given("^koniec ścieżki leży 1 m od jedynego wejścia budynku z oznaczeniem „dostępne” .+$")
     public void accessibleDoor() throws Exception {
         final double north = this.nextRow();
         final double east = PathJoinSteps.EAST;
@@ -253,7 +237,7 @@ public final class PathJoinSteps {
 
     private double nextRow() {
         this.row += 1;
-        return PathJoinSteps.NORTH + this.row * 100.0;
+        return 600_000.0 + this.row * 100.0;
     }
 
     private void path(
@@ -268,7 +252,7 @@ public final class PathJoinSteps {
                 ), 4326)
             )
             """
-        ).param("id", PathJoinSteps.PREFIX + number).param("west", west)
+        ).param("id", "spec-" + number).param("west", west)
             .param("south", south).param("east", east).param("north", north).update();
     }
 
