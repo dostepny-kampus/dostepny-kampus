@@ -37,7 +37,12 @@ import io.github.dostepnykampus.feature.map.overlay.dataDay
 import io.github.dostepnykampus.feature.map.plan.FloorColumn
 import io.github.dostepnykampus.feature.map.plan.hasBasicBuildingInCenter
 
-/** Sterowanie, kolumna pięter i arkusze nad widokiem mapy. Wymagania: US1.1, US2, US18.2 */
+/**
+ * Sterowanie, kolumna pięter i arkusze nad widokiem mapy. Mapa ukryta pod listą budynków (`plan.isHidden`) nie ma
+ * ich wcale, więc fokus klawiatury nie trafia pod listę.
+ *
+ * Wymagania: US1.1, US2, US18.2, NFR-19
+ */
 @Composable
 internal fun CampusMapPanels(
     state: MapSceneState,
@@ -70,23 +75,25 @@ internal fun CampusMapPanels(
         val barTop = top?.takeUnless { state.isCovered }
         MapStatusBar(topInset, isShown = barTop == null)
         val underBar = barTop?.let { PaddingValues(top = it) } ?: topInset.asPaddingValues()
-        MapOverlay(
-            camera = camera,
-            hasControls = state.hasControls && !isKeyboardOpen,
-            dataDay = catalog?.dataDay(),
-            onCameraChange = state::move,
-            areas = areas,
-            onAreaShow = { state.land(buildings = it, area = areas.current?.bounds) },
-            modifier = Modifier.overlayArea(underBar = underBar, sheet = sheet),
-            hasPanels = hasPanels,
-            hasNotice = !isKeyboardOpen,
-            hasPlan = shownPlan != null,
-            hasMissingPlan = hasMissingPlan,
-            motion = motion,
-            controlsCover = roomCover,
-            start = { FloorColumn(plan = shownPlan, onChoose = plan.onFloor) },
-            content = content,
-        )
+        if (!plan.isHidden) {
+            MapOverlay(
+                camera = camera,
+                hasControls = state.hasControls && !isKeyboardOpen,
+                dataDay = catalog?.dataDay(),
+                onCameraChange = state::move,
+                areas = areas,
+                onAreaShow = { state.land(buildings = it, area = areas.current?.bounds) },
+                modifier = Modifier.overlayArea(underBar = underBar, sheet = sheet),
+                hasPanels = hasPanels,
+                hasNotice = !isKeyboardOpen,
+                hasPlan = shownPlan != null,
+                hasMissingPlan = hasMissingPlan,
+                motion = motion,
+                controlsCover = roomCover,
+                start = { FloorColumn(plan = shownPlan, onChoose = plan.onFloor) },
+                content = content,
+            )
+        }
     }
 }
 
