@@ -91,7 +91,7 @@ Priorytety ustaliliśmy metodą MoSCoW. „Musi być” tworzy minimalną wersj�
 | Część | Technologia | Dlaczego ta |
 | --- | --- | --- |
 | Aplikacja | Kotlin, Jetpack Compose, Material 3 | natywny Android daje pełny dostęp do odbiornika GNSS, potrzebny do uśredniania pozycji |
-| Mapa | MapLibre, dane OpenStreetMap | otwarta licencja, działa bez klucza i bez internetu z zapisanymi danymi |
+| Mapa | MapLibre, dane OpenStreetMap | otwarta licencja; działa bez klucza, a bez internetu na zapisanych danych |
 | Praca bez sieci | Room (baza w telefonie), WorkManager (zadanie w tle) | gotowe biblioteki Androida: zapis kolejki i wysyłka, gdy wróci sieć |
 | Serwer | Java, Spring Boot, Maven | gotowe logowanie, dostęp do bazy i dane przestrzenne |
 | Baza | PostgreSQL z PostGIS | zapytania przestrzenne, np. „jaki budynek jest najbliżej tego punktu” |
@@ -155,4 +155,3 @@ Plan odpowiada harmonogramowi kursu.
 7. Plan działania na rzecz poprawy dostępności osobom ze szczególnymi potrzebami na lata 2025–2028, PWr, tabela 1: <https://bip.pwr.edu.pl/d/gGBUKOTtQKxVvBFh6GDxYBxZIQX14QU8OS39DQQpVVm8QRQxpXhsJFXkSGQcBBxNZBUREenlUWx8/plan_poprawy_dostepnosci_2025-28.pdf>
 8. Dział Dostępności PWr, zgłoszenia w sprawie zapewniania dostępności: <https://dzd.pwr.edu.pl/pl/dostepnosc-pwr/wnioskowanie-o-dostepnosc>
 9. Pełny opis wymagań, procesów i decyzji: [dokumentacja projektu w repozytorium](https://github.com/dostepny-kampus/dostepny-kampus/tree/main/docs/docs)
-

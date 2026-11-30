@@ -16,7 +16,7 @@ Narysowaliśmy makiety wszystkich 19 ekranów aplikacji, razem 70 makiet ze stan
 | Wymaganie kursu | Wynik | Stan |
 | --- | --- | --- |
 | Makiety UI | 70 makiet low-fi dla 19 ekranów, mapa nawigacji, słownik napisów dla użytkownika | zrobione |
-| Struktura aplikacji | ekrany podzielone według ról, układ repozytorium i modułów zaplanowany; kod jeszcze nie istnieje | częściowo |
+| Struktura aplikacji | ekrany podzielone według ról, zaplanowany układ repozytorium i modułów; kod jeszcze nie istnieje | częściowo |
 | Repozytorium Git | publiczne repozytorium, gałęzie zadań, przegląd przed scaleniem, automatyczne kontrole dokumentacji | zrobione |
 
 Plan z raportu „Tydzień 2” przewidywał w tym sprincie także szkielet serwera i aplikacji, pierwszą wersję API i CI dla kodu. Nie zdążyliśmy: cały czas sprintu poszedł na analizę i makiety. Te zadania przeszły do Sprintu 2 i tam zostały zrobione.
