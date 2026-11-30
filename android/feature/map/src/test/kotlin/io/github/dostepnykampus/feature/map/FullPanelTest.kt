@@ -7,8 +7,10 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -61,6 +63,22 @@ class FullPanelTest {
         assertFullScreen(header = "Legenda")
         compose.onNodeWithText("Zamknij").performClick()
         compose.onNode(hasContentDescription("Powiększ")).assertIsDisplayed()
+    }
+
+    /**
+     * Wiersz: okno 800 × 360 dp przy czcionce 200%: „Teren na mapie” na cały ekran z listą terenów i „Zamknij”
+     *   z nazwą.
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun showsLargeAreaPanel() {
+        start()
+        compose.onNode(hasContentDescription("Zmień teren", substring = true)).performClick()
+
+        assertFullScreen(header = "Teren na mapie")
+        compose.onNode(hasText("C-13", substring = true) and hasClickAction()).assertIsDisplayed()
+        compose.onNode(hasText("Zamknij") and hasClickAction()).assertIsDisplayed()
+        compose.onRoot().captureRoboImage()
     }
 
     private fun assertFullScreen(header: String) {
