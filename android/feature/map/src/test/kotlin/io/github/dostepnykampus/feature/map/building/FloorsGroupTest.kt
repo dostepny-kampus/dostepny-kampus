@@ -99,7 +99,8 @@ class FloorsGroupTest {
             compose
                 .onAllNodes(hasClickAction())
                 .fetchSemanticsNodes()
-                .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text }
+                .mapNotNull { node -> node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull() }
+                .map { it.text }
                 .filter { it in SIGN_NAMES }
         assertEquals("Wiersze znaków nie idą po kolei", SIGN_NAMES, names)
     }

@@ -97,9 +97,10 @@ class FloorFactsTest {
     fun signsFollowPlanSignKinds() {
         val rooms = RoomCategory.entries.map { sign(id = it.name, category = it) }
         val facts = floorFacts(FLOORS, mapOf("P1" to plan(*rooms.toTypedArray())))
+        val signs = facts.floors.single { it.floor.id == "P1" }.signs
         assertEquals(
             PLAN_SIGN_TITLES.map { (category, title) -> category.name to title },
-            facts.floors.single { it.floor.id == "P1" }.signs.map { it.room to it.title },
+            signs.map { it.room to it.title },
             "Znaki piętra nie pochodzą z rodzajów znaków planu",
         )
     }

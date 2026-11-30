@@ -89,29 +89,9 @@ private fun FloorRow(described: FloorDescription, onShowPlan: () -> Unit, onShow
     val label = described.floor.label
     var isExpanded by rememberSaveable(described.floor.id) { mutableStateOf(false) }
     val isExpandable = described.functions.isNotEmpty() || described.signs.isNotEmpty()
-    val state = expandStateDescription(isExpanded)
-    val header = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)
     Column {
-        Row(
-            modifier =
-                if (isExpandable) {
-                    header
-                        .clickable(role = Role.Button) { isExpanded = !isExpanded }
-                        .semantics { stateDescription = state }
-                } else {
-                    header
-                },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            if (isExpandable) {
-                Icon(if (isExpanded) ChevronIcons.Up else ChevronIcons.Down, contentDescription = null)
-            }
-        }
-        if (isExpanded && described.functions.isNotEmpty()) {
-            Text(text = floorDescriptionText(described.functions), style = MaterialTheme.typography.bodyLarge)
-        }
-        if (isExpanded && described.signs.isNotEmpty()) FloorSigns(signs = described.signs, onShowSign = onShowSign)
+        FloorHeader(label = label, isExpanded = isExpanded.takeIf { isExpandable }) { isExpanded = !isExpanded }
+        if (isExpanded) FloorDetails(described = described, onShowSign = onShowSign)
         val action = stringResource(R.string.karta_pokaz_na_planie_czytaj, label)
         TextAction(onClick = onShowPlan, modifier = Modifier.semantics { contentDescription = action }) {
             Text(stringResource(R.string.karta_pokaz_na_planie))
@@ -120,7 +100,35 @@ private fun FloorRow(described: FloorDescription, onShowPlan: () -> Unit, onShow
 }
 
 @Composable
-private fun FloorSigns(signs: List<FloorSign>, onShowSign: (String) -> Unit) {
+private fun FloorHeader(label: String, isExpanded: Boolean?, onToggle: () -> Unit) {
+    val header = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)
+    val state = expandStateDescription(isExpanded == true)
+    Row(
+        modifier =
+            if (isExpanded != null) {
+                header.clickable(role = Role.Button, onClick = onToggle).semantics { stateDescription = state }
+            } else {
+                header
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        if (isExpanded != null) {
+            Icon(if (isExpanded) ChevronIcons.Up else ChevronIcons.Down, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun FloorDetails(described: FloorDescription, onShowSign: (String) -> Unit) {
+    if (described.functions.isNotEmpty()) {
+        Text(text = floorDescriptionText(described.functions), style = MaterialTheme.typography.bodyLarge)
+    }
+    if (described.signs.isNotEmpty()) FloorSigns(described = described, onShowSign = onShowSign)
+}
+
+@Composable
+private fun FloorSigns(described: FloorDescription, onShowSign: (String) -> Unit) {
     Column(modifier = Modifier.padding(top = Odstepy.s)) {
         Text(
             text = stringResource(R.string.karta_na_tym_pietrze),
@@ -128,7 +136,7 @@ private fun FloorSigns(signs: List<FloorSign>, onShowSign: (String) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge,
         )
-        signs.forEachIndexed { index, sign ->
+        described.signs.forEachIndexed { index, sign ->
             if (index > 0) HorizontalDivider()
             FloorSignRow(sign = sign, onClick = { onShowSign(sign.room) })
         }
@@ -158,9 +166,9 @@ private fun FloorSignRow(sign: FloorSign, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = name, fontWeight = Typografia.wyroznienieWaga, style = MaterialTheme.typography.titleMedium)
-            stops?.let {
+            stops?.let { range ->
                 Text(
-                    text = stringResource(R.string.mapa_winda_jedzie, it),
+                    text = stringResource(R.string.mapa_winda_jedzie, range),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
