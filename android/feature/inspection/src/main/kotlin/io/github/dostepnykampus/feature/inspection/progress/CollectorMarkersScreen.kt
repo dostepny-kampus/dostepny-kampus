@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.ItemTitle
 import io.github.dostepnykampus.core.designsystem.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
@@ -110,7 +111,7 @@ fun CollectorMarkersContent(
 private fun FloorRows(symbol: String, state: CollectorMarkersUiState.Ready, actions: CollectorMarkerActions) {
     LazyColumn(contentPadding = PaddingValues(Odstepy.m), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         item {
-            Text(stringResource(R.string.zbierajacy_budynek, symbol), style = MaterialTheme.typography.titleMedium)
+            ItemTitle(stringResource(R.string.zbierajacy_budynek, symbol))
         }
         items(state.rows, key = { it.place.toString() }) { row ->
             FloorCard(
@@ -134,7 +135,7 @@ private fun FloorCard(
 ) {
     ListItemCard {
         val name = row.label ?: stringResource(R.string.znaczniki_caly_budynek)
-        Text(name, style = MaterialTheme.typography.titleMedium)
+        ItemTitle(name)
         if (row.markerId != null) {
             Inspected(row = row, isAsking = isAsking, isUnsaved = isUnsaved, isOffline = isOffline, actions = actions)
         } else {

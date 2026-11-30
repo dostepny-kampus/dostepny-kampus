@@ -6,8 +6,10 @@
 package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -220,6 +222,18 @@ class CollectorMarkersScreenTest {
     fun matchesDarkMockup() {
         show(CollectorMarkersUiState.Ready(ROWS))
         compose.onRoot().captureRoboImage()
+    }
+
+    /**
+     * Budynek nad listą i nazwa piętra w karcie są nagłówkami dla TalkBack.
+     *
+     * Wymagania: NFR-18
+     */
+    @Test
+    fun marksTitlesAsHeadings() {
+        show(CollectorMarkersUiState.Ready(listOf(FloorRow(place = MarkerPlace.Floor("p0"), label = "Parter"))))
+        compose.onNodeWithText("Budynek A-1").assert(isHeading())
+        compose.onNodeWithText("Parter").assert(isHeading())
     }
 
     private fun checkFloorQuestion(label: String) {
