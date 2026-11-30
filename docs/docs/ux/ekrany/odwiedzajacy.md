@@ -224,6 +224,14 @@ Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiet
 | --- | --- |
 | [![Ta sama mapa w poziomie z wpisanym c13 w polu i przyciskiem czyszczenia: zaraz pod polem wynik C-13 Zintegrowane Centrum Studenckie, Budynek C-13, a pod wynikiem dalej widać mapę](obrazy/p-v1-mapa-wyszukiwanie-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-wyszukiwanie-jasny.webp) | [![To samo wyszukiwanie w poziomie w motywie ciemnym](obrazy/p-v1-mapa-wyszukiwanie-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-wyszukiwanie-ciemny.webp) |
 
+### V1 w poziomie: lista budynków
+
+`p-v1-mapa-lista` · [wymagania](../wymagania-ekranow.md#niskie-okno): US1.8, NFR-19, NFR-51
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Lista budynków w poziomie: u góry w jednym wierszu pole Szukaj budynku i Pokaż mapę, pod nim nagłówek Kampus główny · 78 i karty w dwóch kolumnach. Po lewej wysoka karta A-1 Gmach Główny z trzema barierami, obok niej po prawej po kolei krótkie karty A-2, A-3 i dalsze z napisem Brak zgłoszonych barier](obrazy/p-v1-mapa-lista-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-lista-jasny.webp) | [![Ta sama lista w dwóch kolumnach w motywie ciemnym](obrazy/p-v1-mapa-lista-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v1-mapa-lista-ciemny.webp) |
+
 ### V1 w poziomie: arkusz bariery z boku
 
 `p-v1-mapa-bariera` · [wymagania](../wymagania-ekranow.md#niskie-okno): US2.1, NFR-22, NFR-51
