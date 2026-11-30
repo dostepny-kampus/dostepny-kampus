@@ -141,10 +141,10 @@ class MySubmissionsViewModel
         /** Lista od najnowszego; zmienia się po każdym zapisie, wysyłce z kolejki i sprawdzeniu statusów. */
         val state: StateFlow<MySubmissionsUiState> =
             combine(
-                history.observe(),
-                check,
-                networkStatus.isOnline(),
-                syncStatus.lastSyncedAt(),
+                flow = history.observe(),
+                flow2 = check,
+                flow3 = networkStatus.isOnline(),
+                flow4 = syncStatus.lastSyncedAt(),
             ) { rows, current, online, synced ->
                 MySubmissionsUiState.Ready(
                     list = MySubmissions(rows.map { it.toItem() }),
@@ -171,7 +171,8 @@ class MySubmissionsViewModel
         }
     }
 
-private fun SyncStatusSource.lastSyncedAt(): Flow<Instant?> =
+/** Chwila ostatniej pełnej wysyłki kolejki; `null` od razu, zanim kolejka poda stan. Wymagania: US9.1 */
+internal fun SyncStatusSource.lastSyncedAt(): Flow<Instant?> =
     status()
         .map { it.lastSyncedAt }
         .onStart { emit(null) }
