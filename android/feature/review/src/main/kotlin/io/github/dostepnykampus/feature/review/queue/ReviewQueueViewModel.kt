@@ -49,13 +49,13 @@ sealed interface ReviewQueueUiState {
  * Wymagania: BR-4, BR-11, NFR-34
  */
 enum class ClaimRefusal {
-    /** Zgłoszenie wziął już ktoś inny; znika z listy (BR-11). */
+    /** Zgłoszenie wziął już ktoś inny; znika z listy. */
     TAKEN,
 
-    /** To własne zgłoszenie Weryfikatora (403); znika z listy, bo własnych się nie sprawdza (BR-4). */
+    /** To własne zgłoszenie Weryfikatora (403); znika z listy, bo własnych się nie sprawdza. */
     OWN,
 
-    /** Serwer ogranicza zapytania (429); zgłoszenie zostaje na liście do ponownej próby (NFR-34). */
+    /** Serwer ogranicza zapytania (429); zgłoszenie zostaje na liście do ponownej próby. */
     TRY_LATER,
 }
 
