@@ -215,7 +215,7 @@ fun CampusMapScreen(
         val isList = if (room == null) state.isListSaved ?: isLarge else false
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
-            MapArea(state = state, sheet = placed, search = search, plan = plan?.building, hidden = hidden) { shown ->
+            MapArea(state = state, sheet = placed, search = search, hidden = hidden) { shown ->
                 CampusMap(
                     ui = state,
                     barriers = shown,
@@ -323,7 +323,6 @@ private fun MapArea(
     state: CampusMapUiState,
     sheet: ScreenSheet,
     search: SearchFocus,
-    plan: String?,
     hidden: MapHidden,
     content: @Composable (ShownBarriers) -> Unit,
 ) {
@@ -332,17 +331,8 @@ private fun MapArea(
         Modifier
             .fillMaxSize()
             .releasesSearchOnTouch(search)
-            .then(if (sheet.isSignFull || hidden.isUnderList) Modifier.clearAndSetSemantics {} else Modifier)
             .alpha(if (hidden.isUnderList) 0f else 1f)
-    Box(modifier) {
-        content(shown)
-        BarrierDescriptions(
-            barriers = shown,
-            planBuilding = plan,
-            selected = sheet.signs.barrierId,
-            onOpen = { sheet.signs.open(sign = TouchSign.BARRIER, id = it) },
-        )
-    }
+    Box(modifier) { content(shown) }
 }
 
 @Composable
@@ -387,7 +377,8 @@ private fun CampusMap(
     val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
     Box(modifier) {
-        MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = frame.hiddenUnder(sheet.link)) {
+        val covered = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList)
+        MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = covered) {
             val move = state.move
             if (state.scene != null && move != null && state.limits != null) {
                 mapView.SceneMap(
@@ -420,12 +411,22 @@ private fun CampusMap(
                     content = sheets.takeUnless { open.isSide } ?: {},
                 )
             }
+            BarrierDescriptions(
+                barriers = barriers,
+                planBuilding = plan.shown?.building,
+                selected = sheet.signs.barrierId,
+                onOpen = { sheet.signs.open(sign = TouchSign.BARRIER, id = it) },
+            )
         }
         sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     }
 }
 
-private fun Modifier.hiddenUnder(panel: PanelLink): Modifier = if (panel.isFull) clearAndSetSemantics {} else this
+/**
+ * Warstwa mapy poza drzewem TalkBack, gdy [isCovered]: mapę zakrywa nakładka na cały ekran albo lista budynków.
+ * Nakładki są sąsiadami tej warstwy, więc ich treść zostaje dostępna.
+ */
+private fun Modifier.coveredFor(isCovered: Boolean): Modifier = if (isCovered) clearAndSetSemantics {} else this
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
