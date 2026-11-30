@@ -63,7 +63,8 @@ import io.github.dostepnykampus.core.designsystem.bar.BottomBarItem
 import io.github.dostepnykampus.core.designsystem.bar.BottomBarItems
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.bar.SideBar
-import io.github.dostepnykampus.core.designsystem.layout.WideWindowWidth
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+import io.github.dostepnykampus.core.designsystem.layout.hasSideNavigation
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.model.hasStaffRole
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
@@ -126,7 +127,7 @@ fun AppShell(
                 listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
         )
     BoxWithConstraints(modifier = modifier) {
-        val isWide = maxWidth >= WideWindowWidth
+        val isWide = hasSideNavigation(windowWidth = maxWidth, fit = currentLayoutFit())
         val selected = selectedItem(navigator.current)?.ordinal
         var bar by remember { mutableStateOf(IntSize.Zero) }
         NavigationSuiteScaffoldLayout(
