@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
@@ -18,8 +19,10 @@ import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
+import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selection
+import io.github.dostepnykampus.feature.map.path.PathRemark
 import io.github.dostepnykampus.feature.map.plan.chosenSign
 import io.github.dostepnykampus.feature.map.plan.roomAt
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -27,12 +30,12 @@ import io.github.dostepnykampus.feature.map.room.RoomView
 import io.github.dostepnykampus.feature.map.room.markersOn
 
 /**
- * Widok mapy V1 sceny [scene] po ruchu [move] z zaznaczeniem znaku z [sheet] i pinezką wybranego wejścia, z opisem
- * wybranego punktu dla TalkBack. Dotknięcie budynków idzie do [onBuildingClick] albo [onEmptyMap], znaku do arkusza
- * znaku, a sali na planie do [onRoomClick]; spoczynek kamery zapisuje widok w [state], [plan] i [rooms] i zgłasza
- * [onCameraIdle].
+ * Widok mapy V1 sceny [scene] po ruchu [move] z zaznaczeniem znaku z [sheet] (uwagi na ścieżce z [remarks])
+ * i pinezką wybranego wejścia, z opisem wybranego punktu dla TalkBack. Dotknięcie budynków idzie do
+ * [onBuildingClick] albo [onEmptyMap], znaku do arkusza znaku, a sali na planie do [onRoomClick]; spoczynek kamery
+ * zapisuje widok w [state], [plan] i [rooms] i zgłasza [onCameraIdle].
  *
- * Wymagania: US1.1, US2, US2.1, US3.3, US16.1, US18.1, NFR-18, NFR-19
+ * Wymagania: US1.1, US2, US2.1, US3.3, US16.1, US18.1, US1.4, NFR-18, NFR-19
  */
 @Composable
 internal fun CampusMapView.SceneMap(
@@ -42,6 +45,7 @@ internal fun CampusMapView.SceneMap(
     sheet: ScreenSheet,
     catalog: BuildingCatalog?,
     barriers: ShownBarriers,
+    remarks: List<PathRemark>,
     plan: PlanLink,
     room: OpenRoom?,
     rooms: RoomView,
@@ -52,10 +56,11 @@ internal fun CampusMapView.SceneMap(
     onRoomClick: (FoundRoom) -> Unit,
 ) {
     val pinned = sheet.signs.rememberPinnedEntrance(catalog, scene.selection.entrance)
+    val remark = sheet.signs.chosenRemark(remarks)
     val mark = sheet.signs.overlay(base = scene.selection, plan = plan.shown, room = room, pin = pinned)
     Show(
         data = scene.data,
-        selection = mark.copy(barrierCaption = barriers.caption(sheet.signs.barrierId)),
+        selection = mark.copy(barrierCaption = barriers.caption(sheet.signs.barrierId), pathRemark = remark),
         move = move,
         inset = state.inset,
         frame = state.frame,
@@ -89,6 +94,13 @@ private fun SignSheetState.overlay(
     return base.copy(entrance = pin, barrier = barrierId, plan = plan, roomSteps = markers, planSign = sign)
 }
 
+@Composable
+private fun SignSheetState.chosenRemark(remarks: List<PathRemark>): SelectedSign? {
+    val remark = remarks.firstOrNull { it.id == remarkId } ?: return null
+    val label = stringResource(R.string.mapa_uwaga_na_sciezce)
+    return SelectedSign(id = remark.id, location = remark.location, label = label)
+}
+
 private fun SignSheetState.signTouch(
     room: OpenRoom?,
     dismiss: () -> Unit,
@@ -105,7 +117,7 @@ private fun SignSheetState.signTouch(
                 if (room != null && step != null) room.onStep(step)
             }
 
-            TouchSign.BARRIER, TouchSign.ENTRANCE, TouchSign.PLAN -> {
+            TouchSign.BARRIER, TouchSign.ENTRANCE, TouchSign.PLAN, TouchSign.REMARK -> {
                 room?.run { onClose() }
                 open(sign, id)
                 dismiss()

@@ -15,6 +15,7 @@ import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
+import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import kotlin.coroutines.EmptyCoroutineContext
 
 internal fun unitSquareBuilding(symbol: String): Building {
@@ -38,13 +39,15 @@ internal fun entranceFeature(symbol: String, id: String, tags: String): String =
         """"geometry":{"type":"Point","coordinates":[0,0]}}"""
 
 /**
- * Widok zastępczy mapy [view]: budynek [selected], wejście z pinezką [pinned], ruch [camera] i dotknięcia
- * [touchBuildings], [touchSign].
+ * Widok zastępczy mapy [view]: budynek [selected], wejście z pinezką [pinned], zaznaczona uwaga na ścieżce [remark],
+ * ruch [camera] i dotknięcia [touchBuildings], [touchSign].
  */
 internal class TouchableMap {
     var selected: String? = null
         private set
     var pinned: String? = null
+        private set
+    var remark: SelectedSign? = null
         private set
     var camera: Pair<CameraTransition, MapInset>? = null
         private set
@@ -56,6 +59,7 @@ internal class TouchableMap {
         CampusMapView { _: CampusMapData, selection, move, inset, _, _, _, onBuildingsTouch, onSignTouch, _: Modifier ->
             selected = selection.building
             pinned = selection.entrance?.id
+            remark = selection.pathRemark
             camera = move to inset
             touchBuildings = onBuildingsTouch
             touchSign = onSignTouch

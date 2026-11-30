@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.campus.SelectedPlanSign
+import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 
 /**
@@ -23,13 +23,13 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
  * Wymagania: US16.1, NFR-21
  */
 @Composable
-internal fun ShownPlan?.chosenSign(id: String?): SelectedPlanSign? {
+internal fun ShownPlan?.chosenSign(id: String?): SelectedSign? {
     val shown = this?.run { rooms[floor]?.rooms }.orEmpty()
     val room = shown.firstOrNull { room -> room.id == id }
     val title = room?.let { PLAN_SIGN_TITLES[it.category] }
     val label = title?.let { stringResource(it) }
     if (room == null || label == null) return null
-    return SelectedPlanSign(id = room.id, location = room.labelPoint, label = label)
+    return SelectedSign(id = room.id, location = room.labelPoint, label = label)
 }
 
 /**
@@ -39,7 +39,7 @@ internal fun ShownPlan?.chosenSign(id: String?): SelectedPlanSign? {
  * Wymagania: NFR-18, US16.1
  */
 @Composable
-internal fun PlanSignDescription(plan: ShownPlan, chosen: SelectedPlanSign) {
+internal fun PlanSignDescription(plan: ShownPlan, chosen: SelectedSign) {
     val report = plan.signOf(chosen.id)?.report
     val format = report?.let { PLAN_SIGN_SELECTED[it.category] }
     if (report == null || format == null) return

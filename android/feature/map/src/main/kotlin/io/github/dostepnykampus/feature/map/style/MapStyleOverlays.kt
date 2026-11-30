@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.style
 
 import io.github.dostepnykampus.core.geo.toPosition
 import io.github.dostepnykampus.core.map.style.OVERLAP
+import io.github.dostepnykampus.core.map.style.RAMP_SIGN_DP
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
 import io.github.dostepnykampus.core.map.style.property
@@ -46,6 +47,7 @@ private const val LITERAL = "literal"
 internal const val BARRIER_CAPTION_OFFSET = "caption_offset"
 
 private val PLAN_CAPTION_OFFSET_DP = PLAN_SIGN_DP / 2 + 2
+private val REMARK_CAPTION_OFFSET_DP = RAMP_SIGN_DP / 2 + 2
 
 internal data class ChosenPoint(
     val data: JsonObject,
@@ -65,14 +67,17 @@ private fun labelledPoint(location: GeoPoint, label: String): JsonObject {
 }
 
 /**
- * Zaznaczony punkt z [selection] i odpowiadający mu podpis: wejście, znak planu albo bariera. Podpis znaku planu
- * stoi pod znakiem. Wymagania: US3.3, US1.5, US16.1
+ * Zaznaczony punkt z [selection] i odpowiadający mu podpis: wejście, znak planu, znak uwagi na ścieżce albo bariera.
+ * Podpis znaku planu i znaku uwagi stoi pod znakiem. Wymagania: US3.3, US1.5, US16.1, US1.4
  */
 internal fun CampusMapData.chosenPoint(selection: MapSelection): ChosenPoint {
     val point =
         selection.entrance?.let { ChosenPoint(labelledPoint(it.location, it.label)) }
             ?: selection.planSign?.let { sign ->
                 ChosenPoint(labelledPoint(sign.location, sign.label), captionGap = PLAN_CAPTION_OFFSET_DP)
+            }
+            ?: selection.pathRemark?.let { sign ->
+                ChosenPoint(labelledPoint(sign.location, sign.label), captionGap = REMARK_CAPTION_OFFSET_DP)
             }
             ?: barrierPoint(selection)
     val collection =

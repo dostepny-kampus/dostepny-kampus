@@ -364,7 +364,15 @@ private fun CampusMap(
             isHidden = hidden.isUnderList,
         )
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
-    val open = OpenSign(sheet = sheet, barriers = barriers, catalog = ui.catalog, plan = plan.shown, room = shownRoom)
+    val open =
+        OpenSign(
+            sheet = sheet,
+            barriers = barriers,
+            catalog = ui.catalog,
+            plan = plan.shown,
+            room = shownRoom,
+            remarks = ui.pathRemarks,
+        )
     val sheets = signSheets(open = open, state = state, onBuilding = onBuildingClick, entrance = entrance)
     val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
@@ -380,6 +388,7 @@ private fun CampusMap(
                     sheet = sheet,
                     catalog = ui.catalog,
                     barriers = barriers,
+                    remarks = ui.pathRemarks,
                     plan = plan,
                     room = room,
                     rooms = rooms,
@@ -404,6 +413,7 @@ private fun CampusMap(
                 )
             }
             BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
+            RemarkNodes(remarks = ui.pathRemarks, signs = sheet.signs)
         }
         sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     }

@@ -28,7 +28,9 @@ import io.github.dostepnykampus.feature.map.campus.CampusMapDataCache
 import io.github.dostepnykampus.feature.map.campus.MapServer
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import io.github.dostepnykampus.feature.map.campus.withBarriers
+import io.github.dostepnykampus.feature.map.path.PathRemark
 import io.github.dostepnykampus.feature.map.path.barrierPaths
+import io.github.dostepnykampus.feature.map.path.remarks
 import io.github.dostepnykampus.feature.map.path.withPaths
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -74,6 +76,7 @@ private const val STOP_TIMEOUT_MS = 5_000L
  *   danych o barierach, więc pusta lista nie znaczy „brak zgłoszeń przyjętych”
  * @property syncedAt chwila pobrania najstarszych danych z serwera pokazanych na mapie: listy budynków albo barier,
  *   do daty w linii „Bez internetu”; `null`, gdy na mapie są tylko dane z pakietu aplikacji
+ * @property pathRemarks uwagi odcinków ścieżek dostosowanych ze znakami na mapie, do arkusza uwagi i nazw dla TalkBack
  * @property search wyniki wyszukiwania budynku dla ostatniego zapytania z [CampusMapViewModel.search], policzone
  *   poza wątkiem interfejsu
  */
@@ -86,6 +89,7 @@ data class CampusMapUiState(
     val barrierPaths: Map<String, String> = emptyMap(),
     val knownBarriers: KnownBarriers? = null,
     val syncedAt: Instant? = null,
+    val pathRemarks: List<PathRemark> = emptyList(),
     val search: BuildingSearch = BuildingSearch(),
 )
 
@@ -141,6 +145,7 @@ class CampusMapViewModel(
                 barrierPaths = fetched.barrierPaths,
                 knownBarriers = fetched.barriers.takeIf { fetched.syncedAt != null }?.let(::KnownBarriers),
                 syncedAt = listOfNotNull(repository.syncedAt(), fetched.syncedAt).minOrNull(),
+                pathRemarks = fetched.network.remarks(),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CampusMapUiState())
 

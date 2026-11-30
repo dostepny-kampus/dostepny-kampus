@@ -26,6 +26,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
  * @property roomSteps numery kroków na widocznym piętrze
  * @property barrierCaption podpis zaznaczonej bariery, albo `null` bez podpisu
  * @property planSign znak planu z otwartym arkuszem, z pinezką i podpisem; `null` bez zaznaczenia
+ * @property pathRemark znak „Uwaga na ścieżce” z otwartym arkuszem, z pinezką i podpisem; `null` bez zaznaczenia
  */
 data class MapSelection(
     val building: String? = null,
@@ -36,20 +37,21 @@ data class MapSelection(
     val plan: ShownPlan? = null,
     val roomSteps: List<RoomStepMarker> = emptyList(),
     val barrierCaption: String? = null,
-    val planSign: SelectedPlanSign? = null,
+    val planSign: SelectedSign? = null,
+    val pathRemark: SelectedSign? = null,
 )
 
 /**
- * Znak windy, toalety dostosowanej albo schodów zaznaczony na planie piętra pinezką z podpisem.
- * Dwa znaki tego samego rodzaju mają ten sam podpis, a rozróżnia je położenie pinezki.
+ * Znak zaznaczony pinezką z podpisem: znak windy, toalety dostosowanej albo schodów na planie piętra albo znak
+ * „Uwaga na ścieżce”. Dwa znaki tego samego rodzaju mają ten sam podpis, a rozróżnia je położenie pinezki.
  *
- * Wymagania: US16.1, NFR-21
+ * Wymagania: US16.1, US1.4, NFR-21
  *
- * @property id identyfikator pomieszczenia znaku
+ * @property id identyfikator pomieszczenia znaku planu albo odcinka ścieżki
  * @property location punkt znaku, w którym stoi czubek pinezki
  * @property label podpis pinezki: nazwa znaku, np. „Winda”
  */
-data class SelectedPlanSign(val id: String, val location: GeoPoint, val label: String)
+data class SelectedSign(val id: String, val location: GeoPoint, val label: String)
 
 /**
  * Zaznaczenie budynku [building] i wejścia [entrance] na terenie o nazwie [area] wybranym przez osobę,

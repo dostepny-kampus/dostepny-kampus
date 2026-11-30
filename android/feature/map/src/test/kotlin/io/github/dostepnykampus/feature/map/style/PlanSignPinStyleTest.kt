@@ -8,7 +8,7 @@ package io.github.dostepnykampus.feature.map.style
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.campus.SelectedPlanSign
+import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.campusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
 import kotlinx.serialization.json.double
@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test
 class PlanSignPinStyleTest {
     private val data = campusMapData(styleCatalog())
     private val point = GeoPoint(longitude = 17.1, latitude = 51.1)
-    private val stairs = SelectedPlanSign(id = "schody", location = point, label = "Schody")
+    private val stairs = SelectedSign(id = "schody", location = point, label = "Schody")
 
     /** Wiersz: wybrane schody → jedna pinezka w punkcie znaku, podpis „Schody” pod znakiem. */
     @Test

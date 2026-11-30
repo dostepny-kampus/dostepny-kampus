@@ -12,6 +12,8 @@ import io.github.dostepnykampus.feature.map.barrier.BarrierDescriptions
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
+import io.github.dostepnykampus.feature.map.path.PathRemark
+import io.github.dostepnykampus.feature.map.path.PathRemarkDescriptions
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomScene
 
@@ -51,5 +53,19 @@ internal fun BarrierNodes(barriers: ShownBarriers, plan: ShownPlan?, signs: Sign
         planBuilding = plan?.building,
         selected = signs.barrierId,
         onOpen = { signs.open(sign = TouchSign.BARRIER, id = it) },
+    )
+}
+
+/**
+ * Znaki „Uwaga na ścieżce” z [remarks] jako węzły TalkBack; czynność węzła otwiera arkusz uwagi.
+ *
+ * Wymagania: US1.4, NFR-18
+ */
+@Composable
+internal fun RemarkNodes(remarks: List<PathRemark>, signs: SignSheetState) {
+    PathRemarkDescriptions(
+        remarks = remarks,
+        selected = signs.remarkId,
+        onOpen = { signs.open(sign = TouchSign.REMARK, id = it) },
     )
 }
