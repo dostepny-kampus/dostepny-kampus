@@ -21,7 +21,7 @@ $ramka()
 Budynek C-13
 Zgłoszenie z pomiaru
 Wysłane <i>[data]</i>
-$czynnosc_karty("Weź do sprawdzenia")
+$czynnosc_karty("Weź do sprawdzenia", "arrow-right")
 }
 $ekran_koniec()
 @endsalt
