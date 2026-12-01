@@ -29,7 +29,7 @@ import io.github.dostepnykampus.core.designsystem.R as DesignR
 
 /**
  * Pozycja R1: typ albo grupa barier, budynek, rodzaj zgłoszenia, data wysłania i czynność, którą TalkBack czyta z
- * typem po dwukropku, np. „Weź do sprawdzenia: Schody”.
+ * typem po dwukropku, np. „Weź do sprawdzenia: Schody”. Obie czynności otwierają R2, więc mają strzałkę.
  *
  * Wymagania: US10.4, US10.7, BR-14, NFR-18
  *
@@ -52,7 +52,7 @@ internal fun QueueCard(submission: Submission, isMine: Boolean, onAction: () -> 
             Text(text = stringResource(R.string.kolejka_wyslane, campusDay(submission.createdAt)))
         }
         val action = if (isMine) R.string.kolejka_otworz else R.string.kolejka_wez
-        CardAction(text = stringResource(action), onClick = onAction, opensScreen = isMine, itemName = title)
+        CardAction(text = stringResource(action), onClick = onAction, opensScreen = true, itemName = title)
     }
 }
 

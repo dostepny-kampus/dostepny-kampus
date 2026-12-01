@@ -21,21 +21,21 @@ $ramka()
 Budynek D-2
 Zgłoszenie szybkie
 Wysłane <i>[data]</i>
-$czynnosc_karty("Weź do sprawdzenia")
+$czynnosc_karty("Weź do sprawdzenia", "arrow-right")
 }
 $ramka()
 <b>niesprawna winda</b>
 Budynek D-2
 Bariery już nie ma
 Wysłane <i>[data]</i>
-$czynnosc_karty("Weź do sprawdzenia")
+$czynnosc_karty("Weź do sprawdzenia", "arrow-right")
 }
 $ramka()
 <b>Wejście bramą od ul. Norwida</b>
 Budynek A-1
 Zmiana oznaczenia wejścia
 Wysłane <i>[data]</i>
-$czynnosc_karty("Weź do sprawdzenia")
+$czynnosc_karty("Weź do sprawdzenia", "arrow-right")
 }
 $ekran_koniec()
 @endsalt
