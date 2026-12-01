@@ -79,6 +79,8 @@ class FloorPlanDaoTest {
             number = number,
             category = category,
             function = FUNCTIONS.getValue(category),
+            labelLongitude = 17.05,
+            labelLatitude = 51.1,
             liftFloorsJson = lift,
         )
 

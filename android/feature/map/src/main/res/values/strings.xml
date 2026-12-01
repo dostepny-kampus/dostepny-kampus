@@ -168,7 +168,8 @@
     <string name="karta_sale_pietra">Sale piętra</string>
     <string name="karta_sale_wszystkie">Pokaż wszystkie sale (%1$d)</string>
     <string name="karta_sale_mniej">Pokaż mniej sal</string>
-    <string name="karta_znak_numer">%1$s %2$d</string>
+    <string name="karta_znak_przy_sali">Przy sali %1$s</string>
+    <string name="karta_znak_najblizej">Najbliżej: %1$s</string>
     <string name="karta_pietra_od_do">%1$s – %2$s</string>
     <string name="wizyta_pokaz">Pokaż wejście na mapie</string>
     <string name="wizyta_pokaz_czytaj">Pokaż wejście na mapie: %1$s</string>

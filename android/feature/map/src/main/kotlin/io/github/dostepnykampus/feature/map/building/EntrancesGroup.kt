@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +37,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
+import io.github.dostepnykampus.core.designsystem.card.GroupItemDivider
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.card.itemActionName
@@ -170,9 +170,8 @@ private fun EntranceList(
     onShow: ((String) -> Unit)?,
     onChange: ((String) -> Unit)?,
 ) {
-    val line = MaterialTheme.colorScheme.outlineVariant
     card.entrances.forEachIndexed { index, listed ->
-        if (index > 0) HorizontalDivider(Modifier.padding(vertical = Odstepy.s), color = line)
+        if (index > 0) GroupItemDivider()
         EntranceRow(listed = listed, withAssessment = withAssessment, onShowEntrance = onShow)
         onChange?.let { change ->
             val text = stringResource(R.string.karta_zmien_oznaczenie)

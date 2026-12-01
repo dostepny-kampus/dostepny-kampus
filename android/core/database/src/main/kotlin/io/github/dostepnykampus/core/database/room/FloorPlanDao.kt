@@ -21,6 +21,8 @@ import androidx.room.Transaction
  * @property number numer z danych PWr; `null`, gdy plan go nie podaje
  * @property category nazwa grupy funkcji z kontraktu API, np. `ELEVATOR`
  * @property function funkcja z danych PWr
+ * @property labelLongitude długość geograficzna punktu podpisu
+ * @property labelLatitude szerokość geograficzna punktu podpisu
  * @property liftFloorsJson piętra windy jako tablica JSON identyfikatorów; `null` poza windą
  */
 public data class FloorRoomFact(
@@ -29,6 +31,8 @@ public data class FloorRoomFact(
     val number: String?,
     val category: String,
     val function: String,
+    @ColumnInfo(name = "label_longitude") val labelLongitude: Double,
+    @ColumnInfo(name = "label_latitude") val labelLatitude: Double,
     @ColumnInfo(name = "lift_floors_json") val liftFloorsJson: String?,
 )
 
@@ -49,7 +53,8 @@ public interface FloorPlanDao : FloorPlanRows {
 
     /** Pomieszczenia budynku [building] bez geometrii w kolejności pięter i identyfikatorów. */
     @Query(
-        "SELECT floor_id, id, number, category, function, lift_floors_json FROM floor_rooms " +
+        "SELECT floor_id, id, number, category, function, label_longitude, label_latitude, lift_floors_json " +
+            "FROM floor_rooms " +
             "WHERE building_symbol = :building ORDER BY floor_id, id",
     )
     public suspend fun roomFacts(building: String): List<FloorRoomFact>

@@ -8,11 +8,12 @@ package io.github.dostepnykampus.feature.map.building.floor
 import io.github.dostepnykampus.core.data.room.RoomSummary
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
 import io.github.dostepnykampus.core.model.GeoPoint
+import io.github.dostepnykampus.core.model.building.Entrance
+import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
-import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.campus.PLAN_SIGN_TITLES
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -70,8 +71,8 @@ class FloorFactsTest {
     }
 
     /**
-     * Znaki piętra idą w kolejności rodzajów znaków planu: windy, toalety dostosowane, schody. Kilka znaków jednego
-     * rodzaju ma numery, a winda etykiety swoich pięter od najniższego.
+     * Znaki piętra idą w kolejności rodzajów znaków planu: windy, toalety dostosowane, schody; winda ma swoje piętra
+     * od najniższego, które jadą po kolei.
      *
      * Wymagania: US16.1, US16.3
      */
@@ -80,15 +81,80 @@ class FloorFactsTest {
         val stairs = listOf(sign("s1", RoomCategory.STAIRCASE), sign("s2", RoomCategory.STAIRCASE))
         val lift = sign("w1", RoomCategory.ELEVATOR).copy(liftFloors = listOf("P1", "P-1", "P0", "P9"))
         val rooms = plan(stairs[0], sign("wc", RoomCategory.ACCESSIBLE_TOILET), CORRIDOR, stairs[1], lift)
+        val signs = signsOn("P0", rooms)
         assertEquals(
+            listOf("w1", "wc", "s1", "s2") to LiftStops(listOf("Piwnica", "Parter", FIRST), isEveryFloor = true),
+            signs.map { it.room } to signs.first().lift,
+            "Znaki piętra nie idą w kolejności rodzajów albo winda nie ma swoich pięter po kolei",
+        )
+    }
+
+    /** Winda, która omija piętro pośrodku, nie jedzie po kolei. Wymagania: US16.1 */
+    @Test
+    fun marksLiftSkippingFloor() {
+        val lift = sign("w1", RoomCategory.ELEVATOR).copy(liftFloors = listOf("P-1", "P1"))
+        assertEquals(
+            LiftStops(listOf("Piwnica", FIRST), isEveryFloor = false),
+            signsOn("P0", plan(lift)).single().lift,
+            "Winda omijająca parter dostała zakres pięter",
+        )
+    }
+
+    /** Punktem znaku jest najbliższa sala z numerem, a nie sala bez numeru ani inny znak. Wymagania: US16.1 */
+    @Test
+    fun findsNearestNumberedRoom() {
+        val rooms =
+            plan(
+                sign("w1", RoomCategory.ELEVATOR).placedAt(east = 0.0),
+                numbered(number = null, east = 0.00001),
+                sign("wc", RoomCategory.ACCESSIBLE_TOILET).copy(number = "WC").placedAt(east = -0.00002),
+                numbered(number = "105", east = 0.0001),
+                numbered(number = "120", east = 0.001),
+            )
+        assertEquals(
+            SignLandmark.NumberedRoom("105"),
+            signsOn("P0", rooms).first().landmark,
+            "Znak nie dostał najbliższej sali z numerem",
+        )
+    }
+
+    /** Dwa znaki z tą samą najbliższą salą: dalszy bierze następną najbliższą salę. Wymagania: US16.1 */
+    @Test
+    fun givesFartherSignNextRoom() {
+        val rooms =
+            plan(
+                sign("s1", RoomCategory.STAIRCASE).placedAt(east = 0.0),
+                sign("s2", RoomCategory.STAIRCASE).placedAt(east = 0.0002),
+                numbered(number = "105", east = 0.00005),
+                numbered(number = "120", east = 0.001),
+            )
+        assertEquals(
+            listOf(SignLandmark.NumberedRoom("105"), SignLandmark.NumberedRoom("120")),
+            signsOn("P0", rooms).map { it.landmark },
+            "Dalszy znak nie dostał następnej sali",
+        )
+    }
+
+    /**
+     * Piętro bez sali z numerem bierze najbliższe wejście z nazwą na tym piętrze; bez takiego wejścia znak zostaje bez
+     * punktu orientacyjnego.
+     *
+     * Wymagania: US16.1, NFR-19
+     */
+    @Test
+    fun fallsBackToNearestEntrance() {
+        val facts = floorFacts(FLOORS, mapOf("P0" to plan(sign("s1", RoomCategory.STAIRCASE)), "P1" to plan(LIFT)))
+        val entrances =
             listOf(
-                floorSign(room = "w1", title = R.string.karta_winda, liftFloors = listOf("Piwnica", "Parter", FIRST)),
-                floorSign(room = "wc", title = R.string.karta_toaleta),
-                floorSign(room = "s1", title = R.string.mapa_plan_schody, number = 1),
-                floorSign(room = "s2", title = R.string.mapa_plan_schody, number = 2),
-            ),
-            floorFacts(FLOORS, mapOf("P0" to rooms)).floors.single { it.floor.id == "P0" }.signs,
-            "Znaki piętra nie idą w kolejności rodzajów, bez numerów albo bez pięter windy",
+                entrance(name = "Wejście Cesarskie", floor = "P0", east = 0.001),
+                entrance(name = "Wejście od strony północnej", floor = "P0", east = 0.0001),
+                entrance(name = "Wejście z piwnicy", floor = "P-1", east = 0.0),
+                entrance(name = null, floor = "P0", east = 0.0),
+            )
+        assertEquals(
+            listOf(SignLandmark.NamedEntrance("Wejście od strony północnej"), null),
+            facts.withEntrances(entrances).floors.flatMap { described -> described.signs.map { it.landmark } },
+            "Znak bez sali nie dostał najbliższego wejścia na swoim piętrze albo znak bez wejścia coś dostał",
         )
     }
 
@@ -109,7 +175,7 @@ class FloorFactsTest {
     @Test
     fun ordersRoomNumbers() {
         val numbers = listOf("38a", "37/10", "Hol", "38", "37/2", "014", "37/1", "38/1", "2")
-        val rooms = numbers.mapIndexed { index, number -> numbered(id = "r$index", number = number) }
+        val rooms = numbers.mapIndexed { index, number -> numberedRoom(id = "r$index", number = number) }
         val facts = floorFacts(FLOORS, mapOf("P0" to plan(*rooms.toTypedArray())))
         assertEquals(
             listOf("2", "014", "37/1", "37/2", "37/10", "38", "38/1", "38a", "Hol"),
@@ -126,11 +192,11 @@ class FloorFactsTest {
     fun keepsOneRoomPerNumber() {
         val rooms =
             plan(
-                numbered(id = "a", number = "105"),
+                numberedRoom(id = "a", number = "105"),
                 CORRIDOR,
-                numbered(id = "b", number = "105"),
-                numbered(id = "c", number = " "),
-                numbered(id = "d", number = "104"),
+                numberedRoom(id = "b", number = "105"),
+                numberedRoom(id = "c", number = " "),
+                numberedRoom(id = "d", number = "104"),
             )
         assertEquals(
             listOf(FloorRoom(room = "d", number = "104"), FloorRoom(room = "a", number = "105")),
@@ -153,14 +219,20 @@ class FloorFactsTest {
     fun matchesFactsFromSummaries() {
         val rooms =
             mapOf(
-                "P-1" to plan(TOILET, room("Sala"), numbered(id = "s1", number = "12")),
+                "P-1" to plan(TOILET, room("Sala"), numberedRoom(id = "s1", number = "12")),
                 "P0" to plan(LIFT, room("Portiernia"), room("Sala"), room("Sala"), CORRIDOR),
                 "P1" to plan(TOILET, TOILET),
             )
         val summaries =
             rooms.mapValues { (_, list) ->
-                list.rooms.map {
-                    RoomSummary(id = it.id, number = it.number, function = it.function, category = it.category)
+                list.rooms.map { room ->
+                    RoomSummary(
+                        id = room.id,
+                        number = room.number,
+                        function = room.function,
+                        category = room.category,
+                        labelPoint = room.labelPoint,
+                    )
                 }
             }
         assertEquals(
@@ -171,6 +243,27 @@ class FloorFactsTest {
     }
 
     private fun one(name: String) = Counted(name = name, count = 1)
+
+    private fun signsOn(floor: String, rooms: RoomList): List<FloorSign> =
+        floorFacts(FLOORS, mapOf(floor to rooms)).floors.single { it.floor.id == floor }.signs
+
+    private fun Room.placedAt(east: Double): Room =
+        copy(labelPoint = GeoPoint(longitude = 17.0 + east, latitude = 51.0))
+
+    private fun numbered(number: String?, east: Double): Room =
+        room(function = "Sala ${number ?: east}").copy(number = number).placedAt(east = east)
+
+    private fun entrance(name: String?, floor: String, east: Double): Entrance =
+        Entrance(
+            id = "e$east",
+            buildingSymbol = "C-13",
+            name = name,
+            isMain = false,
+            type = null,
+            location = GeoPoint(longitude = 17.0 + east, latitude = 51.0),
+            marking = EntranceMarking.ACCESSIBLE,
+            floorId = floor,
+        )
 
     private fun plan(vararg rooms: Room) = RoomList(source = SOURCE, floorOutline = NO_OUTLINE, rooms = rooms.toList())
 
@@ -188,10 +281,7 @@ class FloorFactsTest {
         val TOILET = room("Toaleta dla niepełnosprawnych", RoomCategory.ACCESSIBLE_TOILET)
         val CORRIDOR = room("Korytarz", RoomCategory.CORRIDOR)
 
-        fun floorSign(room: String, title: Int, number: Int? = null, liftFloors: List<String> = emptyList()) =
-            FloorSign(room = room, title = title, number = number, liftFloors = liftFloors)
-
-        fun numbered(id: String, number: String) = room("Sala").copy(id = id, number = number)
+        fun numberedRoom(id: String, number: String) = room("Sala").copy(id = id, number = number)
 
         fun sign(id: String, category: RoomCategory) = room(function = category.name, category = category).copy(id = id)
 

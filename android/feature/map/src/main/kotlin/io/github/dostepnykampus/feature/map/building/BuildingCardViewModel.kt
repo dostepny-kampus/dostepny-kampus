@@ -28,6 +28,7 @@ import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.map.building.floor.FloorFacts
 import io.github.dostepnykampus.feature.map.building.floor.floorFactsOf
+import io.github.dostepnykampus.feature.map.building.floor.withEntrances
 import io.github.dostepnykampus.feature.map.trace.MapTrace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -246,7 +247,7 @@ class BuildingCardViewModel
                         name = group.firstNotNullOfOrNull(Building::name),
                         entrances = orderedEntrancesFor(raw = raw, accepted = buildingBarriers),
                         barriers = buildingBarriers,
-                        floors = floors.facts,
+                        floors = floors.facts?.withEntrances(raw),
                         isBasic = floors.isDamaged || isListedBasic(catalog, symbols),
                         evacuationExits = card.evacuationExits,
                         ownBarrierIds = own,

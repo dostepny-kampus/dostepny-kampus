@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.feature.map.R
 import org.junit.Assert.assertEquals
@@ -111,7 +112,7 @@ class FloorsGroupTest {
         val shown = mutableListOf<Pair<String, String>>()
         compose.setContent { Group(FACTS, onShowSign = { floor, sign -> shown += floor to sign }) }
         compose.onNodeWithText("Parter").performClick()
-        compose.onNodeWithText("Schody 2").performClick()
+        compose.onNodeWithText(NORTH).performClick()
         assertEquals("Wiersz schodów nie dał piętra i pomieszczenia znaku", listOf("P0" to "s2"), shown)
     }
 
@@ -123,9 +124,21 @@ class FloorsGroupTest {
         compose
             .onNodeWithText("Winda")
             .assert(hasClickAction())
+            .assert(hasText("Przy sali 105"))
             .assert(hasText("Jedzie na: Piwnica – 1 piętro"))
             .assert(SemanticsMatcher("czynność Pokaż na planie") { it.config[SemanticsActions.OnClick].label == SHOW })
             .assertHeightIsAtLeast(48.dp)
+    }
+
+    /** Winda, która omija piętro pośrodku, podaje listę swoich pięter zamiast zakresu. Wymagania: US16.1 */
+    @Test
+    fun listsLiftFloorsWithGap() {
+        val stops = listOf("Piwnica", "Parter", "2 piętro")
+        val skipping = LIFT.copy(lift = LiftStops(floors = stops, isEveryFloor = false))
+        val floor = FACTS.floors[1].copy(signs = listOf(skipping))
+        compose.setContent { Group(FACTS.copy(floors = listOf(floor))) }
+        compose.onNodeWithText("Parter").performClick()
+        compose.onNodeWithText("Jedzie na: Piwnica, parter, 2 piętro").assertExists()
     }
 
     /** Piętro z samymi znakami planu też się rozwija, a piętro bez znaków nie ma części „Na tym piętrze”. */
@@ -225,15 +238,26 @@ class FloorsGroupTest {
         const val RIPPLE_END_MS = 2_000L
         const val HERE = "Na tym piętrze"
         const val SHOW = "Pokaż na planie"
-        val SIGN_NAMES = listOf("Winda", "Schody 1", "Schody 2")
+        const val NORTH = "Najbliżej: Wejście od strony północnej"
+        val SIGN_NAMES = listOf("Winda", "Schody", "Schody")
+        val POINT = GeoPoint(longitude = 17.06, latitude = 51.11)
         val LIFT =
             FloorSign(
                 room = "w1",
                 title = R.string.karta_winda,
-                number = null,
-                liftFloors = listOf("Piwnica", "Parter", "1 piętro"),
+                point = POINT,
+                landmark = SignLandmark.NumberedRoom("105"),
+                lift = LiftStops(floors = listOf("Piwnica", "Parter", "1 piętro"), isEveryFloor = true),
             )
-        val STAIRS = FloorSign(room = "s1", title = R.string.mapa_plan_schody, number = null, liftFloors = emptyList())
+        val STAIRS =
+            FloorSign(
+                room = "s1",
+                title = R.string.mapa_plan_schody,
+                point = POINT,
+                landmark = SignLandmark.NumberedRoom("112"),
+            )
+        val NORTH_STAIRS =
+            STAIRS.copy(room = "s2", landmark = SignLandmark.NamedEntrance("Wejście od strony północnej"))
 
         val FACTS =
             FloorFacts(
@@ -245,7 +269,7 @@ class FloorsGroupTest {
                         FloorDescription(
                             floor = Floor(id = "P0", label = "Parter", order = 0),
                             functions = listOf(Counted("Portiernia", 1), Counted("Aula", 1)),
-                            signs = listOf(LIFT, STAIRS.copy(number = 1), STAIRS.copy(room = "s2", number = 2)),
+                            signs = listOf(LIFT, STAIRS, NORTH_STAIRS),
                         ),
                         FloorDescription(
                             Floor(id = "P1", label = "1 piętro", order = 1),
