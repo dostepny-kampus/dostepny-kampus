@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Vladyslav Yevkov
+ * Author: Vladyslav Yevkov, Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.feature.map.overlay
@@ -24,10 +24,41 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
+
+/**
+ * Nagłówek arkusza albo panelu na mapie: treść [content] obok obrysowanego „Zamknij”, które wywołuje [onClose]
+ * (brak przycisku przy `null`). Przy dużej czcionce „Zamknij” stoi nad treścią, żeby treść miała całą szerokość
+ * arkusza.
+ *
+ * Wymagania: NFR-17, NFR-18, NFR-20, NFR-53
+ */
+@Composable
+internal fun MapSheetHeader(
+    onClose: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    back: SheetBack? = null,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val isLarge = currentLayoutFit().isLargeText
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+        if (isLarge && onClose != null) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                SheetCloseButton(onClose = onClose, back = back)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.s), verticalAlignment = verticalAlignment) {
+            content()
+            if (!isLarge && onClose != null) SheetCloseButton(onClose = onClose, back = back)
+        }
+    }
+}
 
 /**
  * Nagłówek arkusza na mapie: treść [content], np. znak, przed tytułem [title] i obrysowany „Zamknij”, który wywołuje
@@ -38,39 +69,36 @@ import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
  *
  * @param title tytuł arkusza, nagłówek dla TalkBack
  * @param onClose zamyka arkusz
+ * @param modifier modyfikator zewnętrzny nagłówka
  * @param back powrót w miejscu „Zamknij”, gdy arkusz otwarto z innego arkusza; `null` daje „Zamknij”
+ * @param titleStyle styl tekstu tytułu
+ * @param titleWeight pogrubienie tytułu; `null` zostawia wagę ze stylu
  * @param content treść przed tytułem, np. znak; domyślnie pusta
  */
 @Composable
 internal fun MapSheetHeader(
     title: String,
     onClose: () -> Unit,
+    modifier: Modifier = Modifier,
     back: SheetBack? = null,
+    titleStyle: TextStyle = MaterialTheme.typography.headlineMedium,
+    titleWeight: FontWeight? = Typografia.wyroznienieWaga,
     content: @Composable RowScope.() -> Unit = {},
 ) {
     val header = remember { FocusRequester() }
-    val isLarge = currentLayoutFit().isLargeText
     LaunchedEffect(header) { withFrameMillis { header.requestFocus() } }
-    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        if (isLarge) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                SheetCloseButton(onClose = onClose, back = back)
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.s), verticalAlignment = Alignment.CenterVertically) {
-            content()
-            Text(
-                text = title,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .focusRequester(header)
-                        .focusable()
-                        .semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium.copy(hyphens = Hyphens.Auto),
-                fontWeight = Typografia.wyroznienieWaga,
-            )
-            if (!isLarge) SheetCloseButton(onClose = onClose, back = back)
-        }
+    MapSheetHeader(onClose = onClose, modifier = modifier, back = back) {
+        content()
+        Text(
+            text = title,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .focusRequester(header)
+                    .focusable()
+                    .semantics { heading() },
+            style = titleStyle.copy(hyphens = Hyphens.Auto),
+            fontWeight = titleWeight,
+        )
     }
 }

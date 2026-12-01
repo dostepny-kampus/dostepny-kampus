@@ -9,7 +9,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
@@ -31,7 +31,7 @@ import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
+import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
 import io.github.dostepnykampus.feature.map.overlay.entranceTitle
 
 /**
@@ -49,9 +49,11 @@ internal fun CardHeader(symbol: String, card: BuildingCardUiState, mode: CardMod
     val isShown = ready != null || card.isWaiting(!isCompact)
     val space = if (ready == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+        MapSheetHeader(
+            onClose = if (mode != CardMode.Direct) onClose else null,
+            verticalAlignment = Alignment.Top,
+        ) {
             Box(Modifier.weight(1f).then(space)) { if (isShown) NameOrSpace(symbol = symbol, ready = ready) }
-            if (mode != CardMode.Direct) SheetCloseButton(onClose = onClose)
         }
         if (isShown) Box(space) { EntrancesOrSpace(ready) }
     }

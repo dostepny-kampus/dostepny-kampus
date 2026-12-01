@@ -5,17 +5,19 @@
  */
 package io.github.dostepnykampus.feature.map.barrier
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -23,17 +25,15 @@ import androidx.compose.ui.text.TextStyle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
-import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.marking.BarrierPhoto
 import io.github.dostepnykampus.core.designsystem.marking.SeverityLabel
 import io.github.dostepnykampus.core.designsystem.marking.barrierPlace
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.core.designsystem.time.campusDay
-import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.BuildingLink
 import io.github.dostepnykampus.feature.map.overlay.MapSheet
-import io.github.dostepnykampus.feature.map.overlay.SheetCloseButton
+import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 
 /**
@@ -59,28 +59,17 @@ internal fun BarrierSheet(
     placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
     MapSheet(modifier = modifier, placement = placement) {
-        SheetTop(chosen.barrier.severity, exits.onClose)
+        val header = remember { FocusRequester() }
+        LaunchedEffect(header) { withFrameMillis { header.requestFocus() } }
+        MapSheetHeader(onClose = exits.onClose) {
+            Box(Modifier.weight(1f).focusRequester(header).focusable()) {
+                SeverityLabel(chosen.barrier.severity)
+            }
+        }
         chosen.building?.let { building ->
             BuildingLink(building.symbol, onClick = { exits.onBuilding(building.symbol) })
         }
         BarrierFacts(chosen)
-    }
-}
-
-@Composable
-private fun SheetTop(severity: Severity, onClose: () -> Unit) {
-    val isLarge = currentLayoutFit().isLargeText
-    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        if (isLarge) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                SheetCloseButton(onClose)
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SeverityLabel(severity)
-            Spacer(Modifier.weight(1f))
-            if (!isLarge) SheetCloseButton(onClose)
-        }
     }
 }
 

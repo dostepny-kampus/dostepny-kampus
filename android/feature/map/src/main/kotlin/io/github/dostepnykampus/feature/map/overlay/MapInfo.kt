@@ -8,7 +8,6 @@ package io.github.dostepnykampus.feature.map.overlay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -117,7 +116,13 @@ internal fun LegendContent(dataDay: LocalDate?, hasPlan: Boolean, onClose: () ->
     HeaderedPane(
         header = {
             Column {
-                InfoHeader(onClose)
+                MapSheetHeader(
+                    title = stringResource(R.string.mapa_legenda),
+                    onClose = onClose,
+                    modifier = Modifier.padding(horizontal = Odstepy.m, vertical = Odstepy.s),
+                    titleStyle = MaterialTheme.typography.titleMedium,
+                    titleWeight = null,
+                )
                 HorizontalDivider()
             }
         },
@@ -144,22 +149,6 @@ internal fun LegendContent(dataDay: LocalDate?, hasPlan: Boolean, onClose: () ->
             Text(text = campus, style = MaterialTheme.typography.bodyLarge)
         }
         if (scroll.canScrollForward) ScrollHint()
-    }
-}
-
-@Composable
-private fun InfoHeader(onClose: () -> Unit) {
-    Row(
-        modifier = Modifier.padding(horizontal = Odstepy.m, vertical = Odstepy.s),
-        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.mapa_legenda),
-            modifier = Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        SheetCloseButton(onClose)
     }
 }
 
