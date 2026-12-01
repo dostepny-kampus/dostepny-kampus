@@ -32,7 +32,7 @@ public const val PATH_BLOCKED: String = "zablokowany"
 /** Źródło stylu z punktami pochylni. Wymagania: US1.4 */
 public const val RAMPS_SOURCE: String = "pochylnie"
 
-/** Właściwość linii ścieżki i punktu pochylni z identyfikatorem z danych PWr. */
+/** Właściwość linii ścieżki, punktu pochylni i znaku uwagi z identyfikatorem z danych PWr. */
 public const val PATH_ID: String = "id"
 
 /** Warstwa znaków pochylni. Wymagania: US1.4, NFR-21 */

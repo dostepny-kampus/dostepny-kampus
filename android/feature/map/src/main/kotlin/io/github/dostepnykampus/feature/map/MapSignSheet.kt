@@ -43,6 +43,9 @@ import io.github.dostepnykampus.feature.map.entrance.isFullEntranceSheet
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.SideCard
+import io.github.dostepnykampus.feature.map.path.PathRemarkSheet
+import io.github.dostepnykampus.feature.map.path.ShownRemarks
+import io.github.dostepnykampus.feature.map.path.byId
 import io.github.dostepnykampus.feature.map.plan.ChosenPlanSheet
 import io.github.dostepnykampus.feature.map.plan.MapPanel
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -82,6 +85,10 @@ internal class SignSheetState(initial: ChosenSign?) {
     /** Pomieszczenie znaku planu z otwartym arkuszem; `null`, gdy otwarty arkusz nie dotyczy znaku planu. */
     val planSignId: String?
         get() = chosen?.takeIf { it.sign == TouchSign.PLAN }?.id
+
+    /** Odcinek ścieżki z otwartym arkuszem uwagi; `null`, gdy otwarty arkusz nie dotyczy uwagi na ścieżce. */
+    val remarkId: String?
+        get() = chosen?.takeIf { it.sign == TouchSign.REMARK }?.id
 
     /** Wysokość arkusza wejścia albo znaku planu w pikselach; 0 bez takiego arkusza. */
     var height by mutableIntStateOf(0)
@@ -334,6 +341,7 @@ internal fun ScreenSheet.FullSignSheet(
             barriers = ShownBarriers(ui.barriers, ui.barrierPaths.keys),
             catalog = ui.catalog,
             plan = plan,
+            remarks = ui.pathRemarks,
             onBuildingTap = onBuildingClick,
             entranceActions = actions,
             placement = SheetPlacement.Full,
@@ -342,15 +350,16 @@ internal fun ScreenSheet.FullSignSheet(
 }
 
 /**
- * Arkusz znaku z [signs]: bariera spośród [barriers], wejście z [catalog] albo znak [plan]; bez znaku arkusza
- * nie ma.
+ * Arkusz znaku z [signs]: bariera spośród [barriers], wejście z [catalog], znak [plan] albo uwaga na ścieżce
+ * spośród [remarks]; bez znaku arkusza nie ma.
  *
- * Wymagania: US1.5, US2.1, US3.3, US16.1
+ * Wymagania: US1.5, US2.1, US3.3, US16.1, US1.4
  *
  * @param signs znak z otwartym arkuszem; zamknięcie arkusza go zdejmuje i wraca do karty, którą arkusz zastąpił
  * @param barriers bariery pokazane na mapie
  * @param catalog katalog budynków i wejść; `null` przed jego wczytaniem
  * @param plan plan piętra na mapie; `null`, gdy planu nie widać
+ * @param remarks uwagi odcinków ścieżek ze znakami na mapie
  * @param onBuildingTap wiersz budynku w arkuszu bez karty pod spodem, jak dotknięcie konturu
  * @param entranceActions czynności arkusza wejścia i zgłoszenie z arkusza znaku planu
  * @param modifier położenie arkusza na mapie
@@ -362,6 +371,7 @@ internal fun ChosenSignSheet(
     barriers: ShownBarriers,
     catalog: BuildingCatalog?,
     plan: ShownPlan?,
+    remarks: ShownRemarks,
     onBuildingTap: (String) -> Unit,
     entranceActions: EntranceActions,
     modifier: Modifier = Modifier,
@@ -407,6 +417,14 @@ internal fun ChosenSignSheet(
             )
         }
 
+        TouchSign.REMARK -> {
+            val remark = remarks.byId(id)
+            if (remark != null) {
+                val exits = signs.exits(onTap = onBuildingTap)
+                PathRemarkSheet(remarks = remark.text, exits = exits, modifier = measured, placement = placement)
+            }
+        }
+
         TouchSign.ROOM_STEP, TouchSign.ROOM, null -> {}
     }
 }
@@ -431,13 +449,14 @@ internal fun signPlacement(mapWidth: Dp): SignPlacement {
     return SignPlacement(sheet = window.placement(SheetKind.Sign), entrance = window.placement(SheetKind.Entrance))
 }
 
-/** Arkusz znaku z [sheet] z barierami [barriers], katalogiem [catalog] i planem [plan] na mapie. */
+/** Arkusz znaku z [sheet] z barierami [barriers], katalogiem [catalog], planem [plan] i uwagami [remarks] na mapie. */
 internal data class OpenSign(
     val sheet: ScreenSheet,
     val barriers: ShownBarriers,
     val catalog: BuildingCatalog?,
     val plan: ShownPlan?,
     val room: OpenRoom?,
+    val remarks: ShownRemarks = ShownRemarks(),
 ) {
     /** Arkusze znaków i karta sali stoją z boku mapy. */
     val isSide: Boolean
@@ -480,6 +499,7 @@ internal fun BoxScope.MapSheets(
             barriers = open.barriers,
             catalog = open.catalog,
             plan = open.plan,
+            remarks = open.remarks,
             onBuildingTap = { state.taps.choose(it, onBuilding) },
             entranceActions = entranceActions,
             modifier = modifier,

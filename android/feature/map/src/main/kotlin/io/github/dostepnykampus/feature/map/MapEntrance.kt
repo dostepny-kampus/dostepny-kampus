@@ -18,7 +18,7 @@ import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
-import io.github.dostepnykampus.feature.map.campus.SelectedPlanSign
+import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.selectedEntrance
 import io.github.dostepnykampus.feature.map.campus.selection
@@ -133,7 +133,7 @@ internal fun EntranceDescription(chosen: SelectedEntrance) {
  * Wymagania: NFR-18
  */
 @Composable
-internal fun ChosenPointDescription(entrance: SelectedEntrance?, plan: ShownPlan?, sign: SelectedPlanSign?) {
+internal fun ChosenPointDescription(entrance: SelectedEntrance?, plan: ShownPlan?, sign: SelectedSign?) {
     Box(Modifier.fillMaxSize()) {
         if (entrance != null) EntranceDescription(entrance)
         if (plan != null && sign != null) PlanSignDescription(plan, sign)
