@@ -19,7 +19,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -36,14 +35,10 @@ final class BuildingPlanContractIT {
     @Test
     void listsFloorsWithTheirRoomsInOneReply(final WebApplicationContext context)
         throws Exception {
-        FloorRoomsContractIT.insertPlan(context);
+        BuildingPlanContractIT.insertPlan(context);
         final ObjectMapper mapper = context.getBean(ObjectMapper.class);
-        final JsonNode ground =
-            BuildingPlanContractIT.json(context, "/buildings/G-960/floors/P0/rooms");
-        final JsonNode upper =
-            BuildingPlanContractIT.json(context, "/buildings/G-960/floors/P1/rooms");
         MatcherAssert.assertThat(
-            "Plan budynku nie składa się z pięter od najniższego i pomieszczeń z listFloorRooms",
+            "Plan budynku nie składa się z pięter od najniższego z obrysem, windą i pomieszczeniem bez numeru",
             mapper.readTree(
                 BuildingPlanContractIT.reply(context, "G-960", "")
                     .getContentAsString(StandardCharsets.UTF_8)
@@ -52,11 +47,18 @@ final class BuildingPlanContractIT {
                 mapper.readTree(
                     """
                     {"source":"Politechnika Wrocławska","floors":[
-                    {"id":"P0","label":"Parter","order":0,"floorOutline":%s,"rooms":%s},
-                    {"id":"P1","label":"1 piętro","order":1,"floorOutline":%s,"rooms":%s}]}
+                    {"id":"P0","label":"Parter","order":0,"floorOutline":%1$s,"rooms":[
+                    {"id":"1","number":"101","function":"Winda","category":"ELEVATOR",
+                    "geometry":%1$s,"labelPoint":%2$s,"labelled":true,
+                    "liftId":"P0/1","liftFloors":["P0","P1"]},
+                    {"id":"2","function":"Korytarz","category":"CORRIDOR","geometry":%1$s,
+                    "labelPoint":%2$s,"labelled":false}]},
+                    {"id":"P1","label":"1 piętro","order":1,"floorOutline":%1$s,"rooms":[
+                    {"id":"9","function":"Winda","category":"ELEVATOR","geometry":%1$s,
+                    "labelPoint":%2$s,"labelled":false,"liftId":"P0/1","liftFloors":["P0","P1"]}]}]}
                     """.formatted(
-                        ground.get("floorOutline"), ground.get("rooms"),
-                        upper.get("floorOutline"), upper.get("rooms")
+                        "{\"type\":\"MultiPolygon\",\"coordinates\":[[[[0,0],[1,0],[1,1],[0,0]]]]}",
+                        "{\"type\":\"Point\",\"coordinates\":[0.5,0.25]}"
                     )
                 )
             )
@@ -65,8 +67,8 @@ final class BuildingPlanContractIT {
 
     @Test
     void includesEmptyFloorInBuildingPlan(final WebApplicationContext context) throws Exception {
-        FloorRoomsContractIT.insertPlan(context);
-        FloorRoomsContractIT.insertEmptyFloor(context);
+        BuildingPlanContractIT.insertPlan(context);
+        BuildingPlanContractIT.insertEmptyFloor(context);
         final ObjectMapper mapper = context.getBean(ObjectMapper.class);
         MatcherAssert.assertThat(
             "Plan nie zawiera piętra z pustym obrysem i bez pomieszczeń",
@@ -88,7 +90,7 @@ final class BuildingPlanContractIT {
     @Test
     void answersNotModifiedUntilPlanChanges(final WebApplicationContext context)
         throws Exception {
-        FloorRoomsContractIT.insertPlan(context);
+        BuildingPlanContractIT.insertPlan(context);
         final String tag = BuildingPlanContractIT.reply(context, "G-960", "")
             .getHeader(HttpHeaders.ETAG);
         final MockHttpServletResponse same = BuildingPlanContractIT.reply(context, "G-960", tag);
@@ -143,6 +145,41 @@ final class BuildingPlanContractIT {
         );
     }
 
+    static void insertEmptyFloor(final WebApplicationContext context) {
+        context.getBean(JdbcClient.class).sql(
+            """
+            INSERT INTO floors (building_symbol, id, label, sort_order)
+            VALUES ('G-960', 'P2', '2 piętro', 2)
+            """
+        ).update();
+    }
+
+    static void insertPlan(final WebApplicationContext context) {
+        final JdbcClient jdbc = context.getBean(JdbcClient.class);
+        new SampleBuilding("G-960", "Budynek z planem", "DETAILED")
+            .wkt(jdbc, "POLYGON((0 0,0.001 0,0.001 0.001,0 0.001,0 0))");
+        jdbc.sql(
+            """
+            INSERT INTO floors (building_symbol, id, label, sort_order, outline) VALUES
+                ('G-960', 'P0', 'Parter', 0, 'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))'),
+                ('G-960', 'P1', '1 piętro', 1, 'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))');
+            INSERT INTO rooms (
+                building_symbol, floor_id, id, number, function, category, outline,
+                label_point, labelled, lift_id
+            ) VALUES
+                ('G-960', 'P1', '9', NULL, 'Winda', 'ELEVATOR',
+                    'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))', 'SRID=4326;POINT(0.5 0.25)',
+                    FALSE, 'P0/1'),
+                ('G-960', 'P0', '1', '101', 'Winda', 'ELEVATOR',
+                    'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))', 'SRID=4326;POINT(0.5 0.25)',
+                    TRUE, 'P0/1'),
+                ('G-960', 'P0', '2', NULL, 'Korytarz', 'CORRIDOR',
+                    'SRID=4326;MULTIPOLYGON(((0 0,1 0,1 1,0 0)))', 'SRID=4326;POINT(0.5 0.25)',
+                    FALSE, NULL)
+            """
+        ).update();
+    }
+
     private static MockHttpServletResponse reply(
         final WebApplicationContext context, final String symbol, final String tag
     ) throws Exception {
@@ -152,13 +189,5 @@ final class BuildingPlanContractIT {
             request.header(HttpHeaders.IF_NONE_MATCH, tag);
         }
         return context.getBean(MockMvc.class).perform(request).andReturn().getResponse();
-    }
-
-    private static JsonNode json(final WebApplicationContext context, final String path)
-        throws Exception {
-        return context.getBean(ObjectMapper.class).readTree(
-            context.getBean(MockMvc.class).perform(MockMvcRequestBuilders.get(path)).andReturn()
-                .getResponse().getContentAsString(StandardCharsets.UTF_8)
-        );
     }
 }

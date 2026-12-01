@@ -33,7 +33,7 @@ public record BuildingPlanResponse(String source, List<Level> floors) {
      */
     public record Level(
         String id, String label, int order, @JsonRawValue String floorOutline,
-        List<RoomListResponse.Room> rooms
+        List<RoomResponse> rooms
     ) {
 
         /**
@@ -45,7 +45,7 @@ public record BuildingPlanResponse(String source, List<Level> floors) {
         public Level(final Floor floor, final RoomList list) {
             this(
                 floor.id(), floor.label(), floor.order(), list.outline(),
-                list.rooms().stream().map(RoomListResponse.Room::new).toList()
+                list.rooms().stream().map(RoomResponse::new).toList()
             );
         }
     }
