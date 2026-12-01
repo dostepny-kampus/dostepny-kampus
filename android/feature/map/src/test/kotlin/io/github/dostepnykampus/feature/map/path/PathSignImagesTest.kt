@@ -7,12 +7,10 @@ package io.github.dostepnykampus.feature.map.path
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_DP
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.REMARK_SIGN_IMAGE
-import io.github.dostepnykampus.feature.map.style.MapImages
+import io.github.dostepnykampus.feature.map.style.mapImages
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,22 +38,14 @@ class PathSignImagesTest {
      */
     @Test
     fun drawsSignsWithoutWord() {
-        val images = pathSignImages(images())
+        val images = pathSignImages(compose.mapImages(density = DENSITY))
 
         assertEquals("same znaki, bez słowa", setOf(RAMP_SIGN_IMAGE, REMARK_SIGN_IMAGE), images.keys)
         val sides = listOf(RAMP_SIGN_IMAGE, REMARK_SIGN_IMAGE).map { images.getValue(it).width }
         assertEquals("bok znaków w pikselach", List(2) { ceil(RAMP_SIGN_DP * DENSITY).toInt() }, sides)
     }
 
-    private fun images(): MapImages {
-        var colors: MapColors? = null
-        compose.setContent { DostepnyKampusTheme { colors = DostepnyKampusTheme.mapColors } }
-        compose.waitForIdle()
-        return MapImages(colors = checkNotNull(colors), density = DENSITY, labelSize = LABEL_PX)
-    }
-
     private companion object {
         const val DENSITY = 2f
-        const val LABEL_PX = 28f
     }
 }

@@ -42,7 +42,7 @@ class PathRemarksStyleTest {
     fun drawsRemarksAboveRamps() {
         val remarks = ids.indexOf(REMARK_SIGNS_LAYER)
         assertTrue(ids.indexOf(RAMP_SIGNS_LAYER) < remarks, "znak uwagi nad znakiem pochylni: $ids")
-        val above = listOf(ENTRANCES_LAYER, BARRIER_WORDS_LAYER, BARRIERS_LAYER, LABELS_LAYER)
+        val above = listOf(ENTRANCES_LAYER, BARRIERS_LAYER, LABELS_LAYER)
         above.forEach { assertTrue(remarks < ids.indexOf(it), "znak uwagi pod warstwą $it: $ids") }
     }
 

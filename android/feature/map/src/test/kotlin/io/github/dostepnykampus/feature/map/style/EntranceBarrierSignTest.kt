@@ -141,17 +141,12 @@ class EntranceBarrierSignTest {
                 buildingSymbol = "C-13",
             )
         val zero = """["literal",[0.0,0.0]]"""
-        val still = """["literal",[20.0,0.0]]"""
         val sign = """["literal",[48.0,0.0]]"""
-        val word = """["literal",[68.0,0.0]]"""
         val pin = """["==",["get","entrance"],"w1"]"""
         val selection = data.selection(entrance = entrance)
         val signMoves = """["coalesce",["get","$BARRIER_OFFSET"],$zero]"""
-        val wordMoves = """["coalesce",["get","word_offset"],$still]"""
         val expectedSign = """["step",["zoom"],["case",$pin,$sign,$zero],17.0,["case",$pin,$sign,$signMoves]]"""
-        val expectedWord = """["step",["zoom"],["case",$pin,$word,$still],17.0,["case",$pin,$word,$wordMoves]]"""
         assertEquals(listOf(expectedSign), signOffsets(selection), "Znak obok pinezki")
-        assertEquals(listOf(expectedWord), iconOffsets(selection, listOf(BARRIER_WORDS_LAYER)), "Słowo obok znaku")
         val beside = selectionLook(data, selection).besideEntrance
         assertEquals(48.0, beside.pinnedOffset("w1"), "Przesunięcie używane przy dotknięciu")
         assertNull(beside.pinnedOffset("w2"), "Inne wejście zachowuje zwykłe przesunięcie")

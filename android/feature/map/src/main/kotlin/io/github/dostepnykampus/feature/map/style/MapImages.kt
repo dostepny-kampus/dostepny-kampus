@@ -13,11 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.res.stringResource
 import androidx.core.graphics.createBitmap
 import io.github.dostepnykampus.core.designsystem.MapColors
-import io.github.dostepnykampus.core.designsystem.marking.nameRes
-import io.github.dostepnykampus.core.model.submission.Severity
 import kotlin.math.ceil
 
 private const val LABEL_HALO_PER_TEXT = 0.25f
@@ -50,27 +47,17 @@ private fun textImage(label: String, text: Color, halo: Color, size: Float): Bit
 }
 
 /**
- * Wygląd obrazów mapy w barwach [colors], gęstości ekranu [density] i wysokości podpisu [labelSize] w pikselach,
- * ze słowami uciążliwości w języku ekranu; nowy tylko po zmianie któregoś z nich.
+ * Wygląd obrazów mapy w barwach [colors], gęstości ekranu [density] i wysokości podpisu [labelSize] w pikselach;
+ * nowy tylko po zmianie któregoś z nich.
  */
 @Composable
-internal fun rememberMapImages(colors: MapColors, density: Float, labelSize: Float): MapImages {
-    val words = Severity.entries.map { stringResource(it.nameRes()) }
-    return remember(colors, density, labelSize, words) {
-        MapImages(colors = colors, density = density, labelSize = labelSize, words = words)
+internal fun rememberMapImages(colors: MapColors, density: Float, labelSize: Float): MapImages =
+    remember(key1 = colors, key2 = density, key3 = labelSize) {
+        MapImages(colors = colors, density = density, labelSize = labelSize)
     }
-}
 
-/**
- * Wygląd obrazów mapy: barwy [colors], gęstość ekranu [density], wysokość podpisu [labelSize] w pikselach, słowa
- * uciążliwości [words] w kolejności [Severity]; bez słów bariery mają same znaki.
- */
-internal data class MapImages(
-    val colors: MapColors,
-    val density: Float,
-    val labelSize: Float,
-    val words: List<String> = emptyList(),
-)
+/** Wygląd obrazów mapy: barwy [colors], gęstość ekranu [density] i wysokość podpisu [labelSize] w pikselach. */
+internal data class MapImages(val colors: MapColors, val density: Float, val labelSize: Float)
 
 private const val ROOM_STEP_SIZE_DP = 32f
 private const val ROOM_STEP_NUMBER_DP = 16f

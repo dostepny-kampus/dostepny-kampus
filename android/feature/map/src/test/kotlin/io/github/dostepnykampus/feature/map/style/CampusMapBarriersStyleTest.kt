@@ -19,13 +19,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.double
-import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /** Warstwy barier w stylu mapy V1 na konturze „Budynek testowy” (nie dane PWr). Wymagania: US1.3, NFR-20, NFR-21 */
@@ -51,36 +47,21 @@ class CampusMapBarriersStyleTest {
         assertEquals("true", signs.getValue("icon-allow-overlap").toString())
     }
 
-    /** Wiersz: V1, słowo obok znaku od powiększenia 17, bez nakładania; symbole budynków pierwsze. Wymagania: NFR-20 */
-    @Test
-    fun showsWordFromZoom17() {
-        val style = style(campusMapData(catalog).withBarriers(barriers))
-        val words = style.layer(BARRIER_WORDS_LAYER)
-        assertEquals(BARRIER_WORD_ZOOM, words.getValue("minzoom").jsonPrimitive.int)
-        assertNull(words.obj("layout")["icon-allow-overlap"])
-        assertEquals("true", words.obj("layout").getValue("symbol-avoid-edges").toString())
-        val order = style.getValue("layers").jsonArray.map { it.jsonObject.text("id") }
-        assertEquals(true, order.indexOf(BARRIER_WORDS_LAYER) < order.indexOf(BARRIERS_LAYER))
-        assertEquals(true, order.indexOf(BARRIERS_LAYER) < order.indexOf("podpisy"))
-    }
-
     /**
-     * Wiersz: V1, słowo staje obok znaku, gdy obok jest wolne miejsce: ramka kolizji słowa nie styka się z ramką
-     * znaku z domyślnym marginesem MapLibre.
+     * Wiersz: V1, znak bariery bez słowa obok: styl nie ma warstwy ani obrazu słowa uciążliwości, a znak leży pod
+     * podpisami budynków.
      *
-     * Wymagania: NFR-20
+     * Wymagania: US1.3, NFR-21
      */
     @Test
-    fun keepsWordClearOfSignCollision() {
-        val words = style(campusMapData(catalog).withBarriers(barriers)).layer(BARRIER_WORDS_LAYER).obj("layout")
-        val still = Regex("""\["literal",\[([\d.]+),""").find(words.getValue("icon-offset").toString())
-        val start = checkNotNull(still) { "przesunięcie słowa bez stałej wartości" }.groupValues[1].toDouble()
-        val padding = words["icon-padding"]?.run { jsonPrimitive.double } ?: MAPLIBRE_DEFAULT_ICON_PADDING_DP
-        assertEquals(
-            true,
-            start - padding > BARRIER_SIGN_DP / 2.0 + MAPLIBRE_DEFAULT_ICON_PADDING_DP,
-            "ramka słowa od $start - $padding dp dotyka ramki znaku",
-        )
+    fun drawsNoWordBesideSign() {
+        val style = style(campusMapData(catalog).withBarriers(barriers))
+        val layers = style.getValue("layers").jsonArray.map { it.jsonObject }
+        val order = layers.map { it.text("id") }
+        assertEquals(emptyList<String>(), order.filter { "slowa" in it }, "warstwa słów obok znaków")
+        val images = layers.mapNotNull { it["layout"] }.mapNotNull { it.jsonObject["icon-image"]?.toString() }
+        assertEquals(emptyList<String>(), images.filter { "bariera_slowo" in it }, "obraz słowa uciążliwości")
+        assertEquals(true, order.indexOf(BARRIERS_LAYER) < order.indexOf("podpisy"))
     }
 
     /** Wybrany znak ma pinezkę i podpis, a styl znaku pozostaje ten sam. Wymagania: US1.5, NFR-21 */
@@ -178,5 +159,3 @@ class CampusMapBarriersStyleTest {
         return source.obj("data").getValue("features").jsonArray
     }
 }
-
-private const val MAPLIBRE_DEFAULT_ICON_PADDING_DP = 2.0

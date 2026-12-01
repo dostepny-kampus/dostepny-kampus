@@ -7,8 +7,6 @@ package io.github.dostepnykampus.feature.map.style
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
@@ -57,7 +55,7 @@ class MapStyleDataTest {
         val data = dataOf("C-13")
         val full = sourcesOf(fullStyle(data))
         val target = RecordingStyleTarget()
-        val images = images()
+        val images = compose.mapImages(density = 1f, labelSize = LABEL_PX)
         runBlocking { target.showData(data = data, images = images, labelled = mutableSetOf(), worker = worker) }
         target.data.forEach { (source, text) ->
             assertEquals("dane źródła $source", full.getValue(source).jsonObject["data"], Json.parseToJsonElement(text))
@@ -70,7 +68,7 @@ class MapStyleDataTest {
     fun addsOnlyNewLabelImages() {
         val target = RecordingStyleTarget()
         val labelled = mutableSetOf<String>()
-        val images = images()
+        val images = compose.mapImages(density = 1f, labelSize = LABEL_PX)
         runBlocking {
             listOf("C-13", "C-14", "C-13").forEach { symbol ->
                 target.showData(data = dataOf(symbol), images = images, labelled = labelled, worker = worker)
@@ -95,13 +93,6 @@ class MapStyleDataTest {
                 attribution = "",
             ),
         )
-
-    private fun images(): MapImages {
-        var palette: MapColors? = null
-        compose.setContent { DostepnyKampusTheme { palette = DostepnyKampusTheme.mapColors } }
-        compose.waitForIdle()
-        return MapImages(colors = checkNotNull(palette), density = 1f, labelSize = LABEL_PX)
-    }
 
     private fun sourcesOf(style: String): Map<String, JsonElement> {
         val root = Json.parseToJsonElement(style).jsonObject

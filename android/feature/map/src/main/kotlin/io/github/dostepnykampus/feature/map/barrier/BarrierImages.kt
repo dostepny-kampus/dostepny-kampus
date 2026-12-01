@@ -20,25 +20,19 @@ import io.github.dostepnykampus.feature.map.style.MapImages
 import io.github.dostepnykampus.feature.map.style.barrierNoFloorImage
 import io.github.dostepnykampus.feature.map.style.barrierSign
 import io.github.dostepnykampus.feature.map.style.barrierSignImage
-import io.github.dostepnykampus.feature.map.style.barrierWordImage
-import io.github.dostepnykampus.feature.map.style.labelImage
 import kotlin.math.ceil
 
 /**
  * Obrazy barier: znak każdej uciążliwości z [barrierSign], jego wersja z dopiskiem „?” dla barier bez piętra
- * na planie i słowo z [MapImages.words]. Każda uciążliwość ma też większy znak wybranej bariery na kole `papier`
- * w obwódce `tusz`, w obu wersjach.
+ * na planie. Każda uciążliwość ma też większy znak wybranej bariery na kole `papier` w obwódce `tusz`, w obu
+ * wersjach.
  *
  * Wymagania: US1.3, NFR-21, US1.5, US16.1, BR-14
  */
 internal fun barrierImages(images: MapImages): Map<String, Bitmap> {
     val signs = Severity.entries.associate { barrierSignImage(it) to barrierSign(it, images.colors, images.density) }
     val noFloor = Severity.entries.associate { barrierNoFloorImage(it) to unknownFloorSign(it, images) }
-    val words =
-        Severity.entries.zip(images.words).associate { (severity, word) ->
-            barrierWordImage(severity) to labelImage(word, images.colors, images.labelSize)
-        }
-    return signs + noFloor + words
+    return signs + noFloor
 }
 
 private const val BADGE_DP = 17f
