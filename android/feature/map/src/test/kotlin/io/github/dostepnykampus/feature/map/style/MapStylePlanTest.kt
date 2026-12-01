@@ -32,6 +32,7 @@ class MapStylePlanTest {
 
         val expected =
             listOf(
+                """{"floor":"P0","kind":"floor"}""",
                 """{"floor":"P0","kind":"outline"}""",
                 """{"floor":"P0","kind":"room","category":"ELEVATOR","room_id":"0"}""",
                 """{"floor":"P0","kind":"room","category":"CORRIDOR","room_id":"1"}""",
@@ -118,6 +119,31 @@ class MapStylePlanTest {
         assertEquals(2.4, width.double, "Ściana piętra nie ma 2,4 dp")
     }
 
+    @Test
+    fun drawsHolesLikeRoomWalls() {
+        val hole = RING.map { it.copy(latitude = it.latitude / 4 + 0.1, longitude = it.longitude / 4 + 0.1) }
+        val area = GeoMultiPolygon(listOf(GeoPolygon(listOf(RING, hole))))
+        val features = planFeatures(mapOf("P0" to plan().copy(floorOutline = area))).jsonObject.items("features")
+        val shapes =
+            features.map { it.jsonObject }.associate { feature ->
+                feature.part("properties").text("kind") to feature.part("geometry")
+            }
+        val ground = shapes.getValue("floor").items("coordinates")
+        val outline = shapes.getValue("outline")
+        val outerStart = outline.items("coordinates").first().jsonArray
+        val holeGeometry = shapes.getValue("hole")
+        val holeStart = holeGeometry.items("coordinates").first().jsonArray
+
+        assertEquals(2, ground.single().jsonArray.size, "Tło zachowuje otwór")
+        assertEquals("LineString", outline.text("type"), "Obrys to tylko zewnętrzny pierścień")
+        assertEquals(0.0, outerStart.first().jsonPrimitive.double, "Początek pierścienia zewnętrznego")
+        assertEquals(0.1, holeStart.first().jsonPrimitive.double, "Początek pierścienia otworu")
+        val layers = layers()
+        val holeLayer = layers.getValue(PLAN_HOLES_LAYER)
+        assertEquals(layers.paint(PLAN_WALLS_LAYER), holeLayer.part("paint"), "Ściana otworu ma styl pomieszczenia")
+        assertEquals(planFilter(floor = null, kind = "hole"), holeLayer.getValue("filter"), "Otwory ukryte bez piętra")
+    }
+
     /** Ściany pomieszczeń mają 0,75 dp przy powiększeniu 17 i rosną liniowo do 1,5 dp przy 20. Wymagania: US16.1 */
     @Test
     fun growsRoomWallsWithZoom() {
@@ -132,7 +158,7 @@ class MapStylePlanTest {
         val layers = layers()
         val floor = layers.getValue(PLAN_FLOOR_LAYER)
         assertEquals("#FFFFFF", layers.paint(PLAN_FLOOR_LAYER).text("fill-color"), "Tło piętra nie ma barwy korytarza")
-        assertEquals(planFilter(floor = null, kind = "outline"), floor.getValue("filter"), "Tło piętra bez piętra")
+        assertEquals(planFilter(floor = null, kind = "floor"), floor.getValue("filter"), "Tło piętra bez piętra")
         val order = planLayers(TOKENS).map { it.text("id") }
         assertEquals(0, order.indexOf(PLAN_FLOOR_LAYER), "Tło piętra nie leży pod pomieszczeniami")
     }
@@ -159,7 +185,7 @@ class MapStylePlanTest {
         val source = sources.getValue(PLAN_SOURCE).jsonObject.getValue("data")
         val outline = planFilter(floor = "P1", kind = "outline")
         assertEquals(
-            listOf(planFilter(floor = "P1", kind = "room"), outline, outline, 2),
+            listOf(planFilter(floor = "P1", kind = "room"), outline, planFilter(floor = "P1", kind = "floor"), 3),
             filters + source.jsonObject.items("features").size,
             "Plan nie pokazuje wybranego piętra z jego obiektami",
         )
@@ -178,7 +204,7 @@ class MapStylePlanTest {
         val byId = layers.associateBy { it.text("id") }
         val outline = byId.paint(PLAN_CHOSEN_OUTLINE_LAYER)
         assertEquals(
-            listOf(ids.indexOf(PLAN_WALLS_LAYER) + 1, "#8FD3EA", "#001F27", true),
+            listOf(ids.indexOf(PLAN_HOLES_LAYER) + 1, "#8FD3EA", "#001F27", true),
             listOf(
                 ids.indexOf(PLAN_CHOSEN_LAYER),
                 byId.paint(PLAN_CHOSEN_LAYER).text("fill-color"),

@@ -17,8 +17,6 @@ import kotlin.coroutines.CoroutineContext
  * brak sieci i każdy inny błąd to [SpeechResult.Unavailable]; pusty bufor to [SpeechResult.NoSpeech] bez wysyłki.
  * Kodowanie i wysyłka idą poza wątkiem wywołującego, a anulowanie korutyny przerywa żądanie.
  *
- * TODO(#1536): wiązanie w grafie Hilt modułu głosu.
- *
  * Wymagania: US4, NFR-57
  *
  * @param workContext kontekst kodowania i wysyłki

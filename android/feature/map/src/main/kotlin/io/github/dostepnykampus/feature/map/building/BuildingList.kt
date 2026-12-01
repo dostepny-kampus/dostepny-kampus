@@ -83,7 +83,7 @@ internal fun BuildingList(
             onBuildingClick(building.symbol)
         }
     }
-    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
     CardGrid(modifier = modifier.fillMaxWidth().windowInsetsPadding(insets), scrollKey = areas.areas.isEmpty()) {
         items(buildings - groups.values.flatten().toSet(), key = Building::symbol) { building ->
             card(building)
