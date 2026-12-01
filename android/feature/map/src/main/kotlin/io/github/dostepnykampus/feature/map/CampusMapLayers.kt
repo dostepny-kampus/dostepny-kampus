@@ -31,6 +31,7 @@ import io.github.dostepnykampus.feature.map.area.rememberNoticeHeight
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.overlay.MapBesideSheet
 import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
@@ -66,7 +67,7 @@ internal fun CampusMap(
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     var free by remember { mutableStateOf(UncoveredMap()) }
-    val (state, rooms) =
+    val scene =
         rememberCampusScene(
             ui = ui,
             areas = areas,
@@ -76,13 +77,19 @@ internal fun CampusMap(
             room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
             isHidden = hidden.isUnderList,
         )
-    val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
-    val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
-    val sheets =
-        signSheets(open = open, state = state, onBuilding = actions.onBuildingClick, entrance = actions.entrance)
-    val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
-    val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
-    val layers = MapLayers(state = state, rooms = rooms, open = open, sheets = sheets, isKeyboardOpen = isKeyboardOpen)
+    val layers =
+        mapLayers(
+            ui = ui,
+            scene = scene,
+            sheet = sheet,
+            areas = areas,
+            barriers = barriers,
+            plan = plan.shown,
+            room = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen },
+            actions = actions,
+            card = content,
+            isKeyboardOpen = isKeyboardOpen,
+        )
     Box(modifier) {
         MapWithSheets(
             ui = ui,
@@ -97,20 +104,47 @@ internal fun CampusMap(
             hidden = hidden,
             actions = actions,
             barriers = barriers,
-            side = beside,
             onMapSize = { free = it },
         )
-        sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
+        sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = layers.state)
     }
 }
 
-private fun signSheets(
-    open: OpenSign,
-    state: MapSceneState,
-    onBuilding: (String) -> Unit,
-    entrance: EntranceActions,
-): @Composable BoxScope.() -> Unit =
-    { MapSheets(open = open, state = state, onBuilding = onBuilding, entranceActions = entrance) }
+/**
+ * Warstwy nad sceną [scene]: otwarty znak dla zasłon [barriers], planu [plan] i sali [room] z arkuszami znaków oraz
+ * arkusz z boku mapy, czyli panel mapy z [sheet] albo, bez panelu, karta [card] lub arkusze znaków; [isKeyboardOpen]
+ * przechodzi do warstw bez zmian.
+ */
+@Composable
+private fun mapLayers(
+    ui: CampusMapUiState,
+    scene: Pair<MapSceneState, RoomView>,
+    sheet: ScreenSheet,
+    areas: MapAreas,
+    barriers: ShownBarriers,
+    plan: ShownPlan?,
+    room: OpenRoom?,
+    actions: MapActions,
+    card: (@Composable () -> Unit)?,
+    isKeyboardOpen: Boolean,
+): MapLayers {
+    val (state, rooms) = scene
+    val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan, room = room)
+    val sheets = signSheets(open = open, state = state, actions = actions)
+    val panel = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan, state = state)
+    val side = panel ?: open.beside(card = card, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
+    return MapLayers(
+        state = state,
+        rooms = rooms,
+        open = open,
+        sheets = sheets,
+        side = side,
+        isKeyboardOpen = isKeyboardOpen,
+    )
+}
+
+private fun signSheets(open: OpenSign, state: MapSceneState, actions: MapActions): @Composable BoxScope.() -> Unit =
+    { MapSheets(open = open, state = state, onBuilding = actions.onBuildingClick, entranceActions = actions.entrance) }
 
 @Composable
 private fun rememberKeyboardOpenFlag(): Boolean {
@@ -159,13 +193,14 @@ private fun rememberCampusScene(
 
 /**
  * Stan mapy złożony w [CampusMap]: scena [state] z widokiem sali [rooms], otwarty znak [open] z arkuszami znaków
- * [sheets] i otwarta klawiatura ([isKeyboardOpen]).
+ * [sheets], arkusz z boku mapy [side] (`null` bez niego) i otwarta klawiatura ([isKeyboardOpen]).
  */
 private data class MapLayers(
     val state: MapSceneState,
     val rooms: RoomView,
     val open: OpenSign,
     val sheets: @Composable BoxScope.() -> Unit,
+    val side: (@Composable BoxScope.() -> Unit)?,
     val isKeyboardOpen: Boolean,
 )
 
@@ -196,12 +231,11 @@ private fun MapWithSheets(
     hidden: MapHidden,
     actions: MapActions,
     barriers: ShownBarriers,
-    side: (@Composable BoxScope.() -> Unit)?,
     onMapSize: (UncoveredMap) -> Unit,
 ) {
     val frame = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     MapBesideSheet(
-        side = side,
+        side = layers.side,
         motion = motion,
         top = top,
         onMapSize = onMapSize,
