@@ -12,15 +12,19 @@ package io.github.dostepnykampus.feature.review.photo
  *
  * @property onBack „Wstecz”: powrót do R2 bez zmian
  * @property onTap dotknięcie zdjęcia we współrzędnych względnych
+ * @property onAdd stawianie zasłony na środku zdjęcia
+ * @property onMove przesuwanie zaznaczonej zasłony o krok
  * @property onBigger „Większy”
  * @property onSmaller „Mniejszy”
  * @property onRemove „Usuń zasłonę”
  * @property onSave „Zapisz zdjęcie”
  * @property onRetry „Spróbuj ponownie”
  */
-data class CoverActions(
+internal data class CoverActions(
     val onBack: () -> Unit,
     val onTap: (x: Float, y: Float) -> Unit,
+    val onAdd: () -> Unit,
+    val onMove: (CoverDirection) -> Unit,
     val onBigger: () -> Unit,
     val onSmaller: () -> Unit,
     val onRemove: () -> Unit,
