@@ -5,7 +5,11 @@
  */
 package io.github.dostepnykampus.feature.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.GeoPolygon
@@ -41,7 +45,7 @@ internal fun entranceFeature(symbol: String, id: String, tags: String): String =
 /**
  * Widok zastępczy mapy [view]: budynek [selected], wejście z pinezką [pinned], znak planu z pinezką [planSign],
  * zaznaczona uwaga na ścieżce [remark],
- * ruch [camera] i dotknięcia [touchBuildings], [touchSign].
+ * ruch [camera], dotknięcia [touchBuildings], [touchSign] i kolejne rozmiary widoku [sizes].
  */
 internal class TouchableMap {
     var selected: String? = null
@@ -58,8 +62,20 @@ internal class TouchableMap {
         private set
     var touchBuildings: (List<String>) -> Unit = {}
         private set
+    val sizes = mutableListOf<IntSize>()
     val view =
-        CampusMapView { _: CampusMapData, selection, move, inset, _, _, _, onBuildingsTouch, onSignTouch, _: Modifier ->
+        CampusMapView {
+            _: CampusMapData,
+            selection,
+            move,
+            inset,
+            _,
+            _,
+            _,
+            onBuildingsTouch,
+            onSignTouch,
+            modifier: Modifier,
+            ->
             selected = selection.building
             pinned = selection.entrance?.id
             planSign = selection.planSign?.id
@@ -67,5 +83,6 @@ internal class TouchableMap {
             camera = move to inset
             touchBuildings = onBuildingsTouch
             touchSign = onSignTouch
+            Box(modifier.fillMaxSize().onSizeChanged { sizes += it })
         }
 }

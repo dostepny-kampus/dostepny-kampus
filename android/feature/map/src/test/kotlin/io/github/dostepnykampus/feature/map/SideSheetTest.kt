@@ -25,6 +25,7 @@ import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomCard
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -140,6 +141,32 @@ class SideSheetTest {
         compose.onNode(hasContentDescription("Legenda i źródła mapy")).performClick()
 
         assertBesideMap(header = "Legenda")
+    }
+
+    /**
+     * Wiersz: okno 914 × 411 dp, arkusz wejścia, „Legenda” i „Teren na mapie” otwierane i zamykane z boku → widok
+     * mapy ma cały czas szerokość okna, bo arkusz z boku leży nad mapą.
+     *
+     * Wymagania: NFR-51, NFR-53
+     */
+    @Test
+    @Config(qualifiers = "w914dp-h411dp-xhdpi")
+    fun keepsMapSizeUnderSideSheets() {
+        start()
+        compose.runOnIdle { map.touchSign(TouchSign.ENTRANCE, "node/1") }
+        closeSheet()
+        compose.onNode(hasContentDescription("Legenda i źródła mapy")).performClick()
+        closeSheet()
+        compose.onNode(hasContentDescription("Zmień teren", substring = true)).performClick()
+        closeSheet()
+
+        val window = compose.onRoot().fetchSemanticsNode().size
+        assertEquals("widok mapy na całą szerokość okna", listOf(window.width), map.sizes.map { it.width }.distinct())
+    }
+
+    private fun closeSheet() {
+        compose.onNodeWithText("Zamknij").performClick()
+        compose.waitForIdle()
     }
 
     private fun assertBesideMap(header: String) {

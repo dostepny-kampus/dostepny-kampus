@@ -187,6 +187,25 @@ class CameraControllerTest {
         assertEquals(CameraMoveState.Idle, rounded.state, "kamera stoi")
     }
 
+    /**
+     * Wiersz: V1 w poziomie, arkusz z boku zasłania pas 360 dp przy prawej krawędzi. Dopełnienie dochodzi bez ruchu
+     * obrazu mapy: środek widoku idzie na zachód o połowę pasa, 180 dp, czyli 180 · 360° / (512 · 2^17) długości.
+     *
+     * Wymagania: NFR-51, NFR-56
+     */
+    @Test
+    fun keepsPictureUnderSideSheet() {
+        val side = MapInset(end = 720.0)
+        val wide = CameraController(port = map, pxPerDp = 2f)
+        wide.pad(side)
+
+        val west = 180.0 * 360.0 / (512.0 * 131_072.0)
+        val camera = map.running.last().first
+        assertEquals(start.center.longitude - west, camera.center.longitude, 1e-12, "obraz mapy przesunięty")
+        assertEquals(start.center.latitude, camera.center.latitude, 1e-12, "obraz mapy przesunięty w pionie")
+        assertEquals(side, map.inset, "dopełnienie arkusza z boku")
+    }
+
     private fun view(longitude: Double) =
         MapCamera(center = GeoPoint(longitude = longitude, latitude = 51.005), zoom = 17.0)
 
@@ -215,7 +234,7 @@ class CameraControllerTest {
     private inner class FakeCamera(override var camera: MapCamera, private val drift: Double = 0.0) : CameraPort {
         override var inset = MapInset()
         val calls = mutableListOf<String>()
-        private val running = mutableListOf<Pair<MapCamera, () -> Unit>>()
+        val running = mutableListOf<Pair<MapCamera, () -> Unit>>()
         private val posted = mutableListOf<() -> Unit>()
 
         override fun lift() {
