@@ -111,11 +111,11 @@ fun BuildingCardScreen(
 
 /**
  * V2 dla gotowego stanu [card] i [isOnline]; „Spróbuj ponownie” to [onRetry], „Pokaż na planie” to [onShowPlan]
- * z identyfikatorem piętra, wiersz znaku planu w „Na tym piętrze” to [onShowSign] z identyfikatorem piętra
- * i pomieszczenia znaku, „Oznacz obejrzane piętra” pod grupą „Piętra” to [onMarkFloors] (`null` ukrywa przycisk),
- * „Zmień oznaczenie” pod wejściem to [onChangeMarking] z identyfikatorem wejścia (`null` ukrywa przycisk),
- * dotknięcie wystającego nagłówka „Wejścia” niskiej karty to [onExpand], przewijanie treści to [scroll], reszta jak
- * w [BuildingCardScreen]. Przy przewiniętej treści nad jej górną krawędzią stoi linia.
+ * z identyfikatorem piętra, wiersz znaku planu w „Na tym piętrze” to [onShowSign], a numer w „Sale piętra” to
+ * [onShowRoom], oba z identyfikatorem piętra i pomieszczenia. „Oznacz obejrzane piętra” to [onMarkFloors] (`null`
+ * ukrywa przycisk), „Zmień oznaczenie” pod wejściem to [onChangeMarking] z identyfikatorem wejścia (`null` ukrywa
+ * przycisk), dotknięcie wystającego nagłówka „Wejścia” niskiej karty to [onExpand], przewijanie treści to [scroll],
+ * reszta jak w [BuildingCardScreen].
  */
 @Composable
 fun BuildingCardContent(
@@ -134,6 +134,7 @@ fun BuildingCardContent(
     onReplaceBarrier: ((String) -> Unit)? = null,
     onShowPlan: (String) -> Unit = {},
     onShowSign: (String, String) -> Unit = { _, _ -> },
+    onShowRoom: (String, String) -> Unit = { _, _ -> },
     onMarkFloors: (() -> Unit)? = null,
     onChangeMarking: ((String) -> Unit)? = null,
     onExpand: () -> Unit = {},
@@ -175,6 +176,7 @@ fun BuildingCardContent(
                         onRetry = onRetry,
                         onShowPlan = onShowPlan,
                         onShowSign = onShowSign,
+                        onShowRoom = onShowRoom,
                         onMarkFloors = onMarkFloors,
                         onChangeMarking = onChangeMarking,
                         onExpand = onExpand,
@@ -224,6 +226,7 @@ private fun ColumnScope.FactsOrMissing(
     onRetry: () -> Unit,
     onShowPlan: (String) -> Unit,
     onShowSign: (String, String) -> Unit,
+    onShowRoom: (String, String) -> Unit,
     onMarkFloors: (() -> Unit)?,
     onChangeMarking: ((String) -> Unit)?,
     onExpand: () -> Unit,
@@ -243,6 +246,7 @@ private fun ColumnScope.FactsOrMissing(
             onReplaceBarrier = onReplaceBarrier,
             onShowPlan = onShowPlan,
             onShowSign = onShowSign,
+            onShowRoom = onShowRoom,
             onMarkFloors = onMarkFloors,
             onChangeMarking = onChangeMarking,
         )
@@ -263,6 +267,7 @@ private fun ColumnScope.BuildingFacts(
     onReplaceBarrier: ((String) -> Unit)?,
     onShowPlan: (String) -> Unit,
     onShowSign: (String, String) -> Unit,
+    onShowRoom: (String, String) -> Unit,
     onMarkFloors: (() -> Unit)?,
     onChangeMarking: ((String) -> Unit)?,
 ) {
@@ -288,8 +293,13 @@ private fun ColumnScope.BuildingFacts(
         onReplaceBarrier = onReplaceBarrier,
     )
     card.floors?.let { LiftToiletGroup(facts = it, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
-    // TODO(#4465): numer sali w „Sale piętra” otwiera kartę sali.
-    FloorsGroup(facts = card.floors, isBasic = card.isBasic, onShowPlan = onShowPlan, onShowSign = onShowSign)
+    FloorsGroup(
+        facts = card.floors,
+        isBasic = card.isBasic,
+        onShowPlan = onShowPlan,
+        onShowSign = onShowSign,
+        onShowRoom = { floor, room -> onShowRoom(floor, room.room) },
+    )
     onMarkFloors?.let { onMark ->
         OutlinedAction(onClick = onMark, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)) {
             Text(stringResource(R.string.karta_oznacz_pietra))

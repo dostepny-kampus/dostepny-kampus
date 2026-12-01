@@ -58,6 +58,26 @@ class RoomCardViewModelTest {
         assertEquals(RoomCard(found = FOUND, way = VIA_LIFT), card.shown.value, "Karta nie wczytała drogi")
     }
 
+    /** Wiersz: numer sali z karty budynku otwiera kartę tej sali z planów, tę samą co wynik wyszukiwania. */
+    @Test
+    fun opensRoomFromPlans() {
+        val card = RoomCardViewModel(plans = Plans(hasRoom = true), entrances = ENTRANCES, barriers = NO_BARRIERS)
+
+        card.open(building = FOUND.building, floor = FOUND.floor.id, room = FOUND.room.id)
+
+        assertEquals(FOUND, card.shown.value?.found, "Numer sali nie otworzył karty tej sali")
+    }
+
+    /** Sala, której nie ma w planach piętra, nie otwiera karty. */
+    @Test
+    fun skipsRoomMissingFromPlans() {
+        val card = RoomCardViewModel(plans = Plans(), entrances = ENTRANCES, barriers = NO_BARRIERS)
+
+        card.open(building = FOUND.building, floor = FOUND.floor.id, room = FOUND.room.id)
+
+        assertEquals(null, card.shown.value, "Karta otworzyła salę spoza planów")
+    }
+
     /** Wiersz: „Pokaż po kolei”, „Dalej” i „Wstecz” przestawiają krok, a „Zamknij” zamyka kartę. */
     @Test
     fun walksStepsAndCloses() {
@@ -182,7 +202,8 @@ class RoomCardViewModelTest {
         assertEquals(RoomWay.NoEntrance, card.shown.value?.way, "Karta prowadzi przez zablokowane wejście")
     }
 
-    private class Plans(private val waitFor: CompletableDeferred<Unit>? = null) : FloorPlans {
+    private class Plans(private val waitFor: CompletableDeferred<Unit>? = null, private val hasRoom: Boolean = false) :
+        FloorPlans {
         override suspend fun download(symbol: String): Boolean = false
 
         override suspend fun floors(symbol: String): FloorList {
@@ -190,8 +211,10 @@ class RoomCardViewModelTest {
             return FloorList(source = "PWr", floors = listOf(GROUND, SECOND))
         }
 
-        override suspend fun rooms(symbol: String, floor: String): RoomList =
-            RoomList(source = "PWr", floorOutline = NO_AREA, rooms = listOf(lift(floor)))
+        override suspend fun rooms(symbol: String, floor: String): RoomList {
+            val room = FOUND.room.takeIf { hasRoom && floor == FOUND.floor.id }
+            return RoomList(source = "PWr", floorOutline = NO_AREA, rooms = listOfNotNull(lift(floor), room))
+        }
     }
 
     private companion object {

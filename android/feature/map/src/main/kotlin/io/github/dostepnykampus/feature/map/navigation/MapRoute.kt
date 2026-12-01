@@ -33,6 +33,8 @@ sealed interface MapFocus {
      * @property room identyfikator sali z danych planu, wyróżnionej na planie; `null` bez wyróżnienia
      * @property sign pomieszczenie znaku planu na piętrze [floor], którego arkusz otwiera się raz na zaznaczenie,
      *   gdy plan pokaże ten znak, i wraca do karty budynku [symbol]; `null` bez arkusza znaku
+     * @property isRoomCard sala [room] z piętra [floor] otwiera raz na zaznaczenie kartę sali, tę samą co wynik
+     *   wyszukiwania sali
      */
     @Serializable
     data class Building(
@@ -41,6 +43,7 @@ sealed interface MapFocus {
         val floor: String? = null,
         val room: String? = null,
         val sign: String? = null,
+        val isRoomCard: Boolean = false,
     ) : MapFocus
 
     /**
