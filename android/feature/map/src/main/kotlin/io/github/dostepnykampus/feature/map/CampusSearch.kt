@@ -74,8 +74,14 @@ import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.model.room.FoundRoom
+import io.github.dostepnykampus.feature.map.area.AreaList
 import io.github.dostepnykampus.feature.map.area.AreaOrder
+import io.github.dostepnykampus.feature.map.area.AreaPill
+import io.github.dostepnykampus.feature.map.area.MapAreaSwitch
+import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.building.BuildingList
+import io.github.dostepnykampus.feature.map.search.FieldRowWithArea
+import io.github.dostepnykampus.feature.map.search.HeaderArea
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.SearchResults
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
@@ -92,7 +98,7 @@ private val ClearIcon =
  * „c13” i szuka bez sieci; tekst, który nie jest symbolem, daje kartę „brak wyniku”, która przy mapie prowadzi do
  * listy. Przy liście pole zawęża listę.
  *
- * Wymagania: NFR-19, US1.1, UC1, NFR-21, NFR-20, NFR-53, NFR-18, US2.5, NFR-11, US1.8, NFR-15
+ * Wymagania: NFR-19, US1.1, UC1, NFR-21, NFR-20, NFR-53, NFR-18, US2.5, NFR-11, US1.8, NFR-15, N2
  *
  * @param ui katalog budynków, wynik wyszukiwania z modelu widoku (pokazany tylko dla zapytania z pola), stan
  *   internetu i chwila pobrania danych do [OfflineLine] oraz bariery do kart listy budynków
@@ -109,6 +115,7 @@ private val ClearIcon =
  * @param onBarHeight wysokość w pikselach wiersza tytułu, pola i wiersza bez internetu, bez wyników: tę część mapy
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
  * @param searchFocus fokus pola widziany przez mapę i listę
+ * @param area przycisk terenu na początku wiersza nagłówka w niskim oknie, gdy się mieści; `null` bez niego
  */
 @Composable
 internal fun CampusSearch(
@@ -122,6 +129,7 @@ internal fun CampusSearch(
     onRoomClick: (FoundRoom) -> Unit = {},
     onBarHeight: (Int) -> Unit = {},
     searchFocus: SearchFocus? = null,
+    area: HeaderArea? = null,
 ) {
     val field = rememberTextFieldState()
     val query = field.text.toString()
@@ -147,6 +155,7 @@ internal fun CampusSearch(
                 onShowResults = { isHidden = !it },
                 onBarHeight = onBarHeight,
                 searchFocus = searchFocus,
+                area = area,
             )
         }
     val results =
@@ -217,6 +226,7 @@ private fun SearchTop(
     onShowResults: (Boolean) -> Unit,
     onBarHeight: (Int) -> Unit,
     searchFocus: SearchFocus?,
+    area: HeaderArea?,
 ) {
     Column(
         Modifier
@@ -229,6 +239,7 @@ private fun SearchTop(
             onFieldLeave = { onShowResults(false) },
             isList = isList,
             onListChange = onListChange,
+            area = area,
         )
         if (!ui.isOnline) OfflineLine(ui.syncedAt)
     }
@@ -241,11 +252,13 @@ private fun SearchHeader(
     onFieldLeave: () -> Unit,
     isList: Boolean,
     onListChange: (Boolean) -> Unit,
+    area: HeaderArea?,
 ) {
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     val fit = currentLayoutFit()
     val title = stringResource(R.string.mapa_kampusu)
     val named = if (fit.isShortWindow) Modifier.semantics { paneTitle = title } else Modifier
+    if (!fit.isShortWindow) SideEffect { area?.onFit(false) }
     val focus = remember { FieldFocus() }
     val onFocus = { isFocused: Boolean -> if (focus.isLost(isFocused)) onFieldLeave() }
     Surface(Modifier.fillMaxWidth().then(named), color = MaterialTheme.colorScheme.surface) {
@@ -257,9 +270,11 @@ private fun SearchHeader(
                 verticalArrangement = Arrangement.spacedBy(Odstepy.s),
             ) {
                 if (fit.isShortWindow) {
-                    FieldRow(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) {
-                        SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
-                    }
+                    FieldRowWithArea(
+                        area = area,
+                        field = { SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus) },
+                        end = { ViewButton(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) },
+                    )
                 } else {
                     TitleRow(isList, onListChange)
                     SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
@@ -267,19 +282,6 @@ private fun SearchHeader(
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
         }
-    }
-}
-
-@Composable
-private fun FieldRow(
-    isList: Boolean,
-    hasIcon: Boolean,
-    onListChange: (Boolean) -> Unit,
-    content: @Composable () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        Box(Modifier.weight(1f)) { content() }
-        ViewButton(isList = isList, hasIcon = hasIcon, onListChange = onListChange)
     }
 }
 
@@ -428,4 +430,29 @@ internal class FieldFocus {
         isFocused = isNowFocused
         return isLostNow
     }
+}
+
+/**
+ * Przycisk terenu dla wiersza nagłówka niskiego okna, gdy nagłówek jest nad mapą ([isShown]); otwiera ten sam
+ * panel [link] co przycisk na mapie, a [onFit] dostaje, czy zmieścił się przed polem. `null` bez terenów.
+ *
+ * Wymagania: N2, US1.7
+ */
+internal fun MapAreas.headerArea(link: PanelLink, isShown: Boolean, onFit: (Boolean) -> Unit): HeaderArea? {
+    val shown = choices.firstOrNull()?.takeIf { isShown } ?: return null
+    val isOpen = link.open == MapPanelKind.Area
+    return HeaderArea(
+        button = {
+            MapAreaSwitch(
+                areas = AreaList(choices),
+                isOpen = isOpen,
+                onOpenChange = { link.onChange(MapPanelKind.Area.takeIf { _ -> it }) },
+                onChoose = {},
+                hasPanel = false,
+                isRaised = false,
+            )
+        },
+        probe = { AreaPill(name = shown.name, isOpen = isOpen, isRaised = false) },
+        onFit = onFit,
+    )
 }

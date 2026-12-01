@@ -207,9 +207,10 @@ fun CampusMapScreen(
     var barHeight by remember { mutableIntStateOf(0) }
     var headerHeight by remember { mutableIntStateOf(0) }
     val search = rememberSearchFocus()
+    var isAreaInHeader by remember { mutableStateOf(false) }
     sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
-        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked()
         val isList = if (room == null) state.isListSaved ?: isLarge else false
+        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked(isAreaInHeader && !isList)
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
             MapArea(state = state, sheet = placed, search = search, hidden = hidden) { shown ->
@@ -246,6 +247,7 @@ fun CampusMapScreen(
                     onRoomClick = onRoomClick,
                     onBarHeight = { headerHeight = it },
                     searchFocus = search,
+                    area = areas.headerArea(link = placed.link, isShown = !isList) { isAreaInHeader = it },
                     modifier = Modifier.searchBarArea(isList = isList, barExit = barExit) { barHeight = it },
                 )
             }

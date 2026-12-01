@@ -6,6 +6,7 @@ Mapa kampusu: budynki, wejścia i bariery na mapie, wyszukiwanie budynku, karta 
 
 Tekstowe listy, wyszukiwanie i arkusze stosują wspólną kolumnę w szerokim oknie; mapa zachowuje pełny obszar.
 Krawędzie otworów w planie piętra używają stylu ścian pomieszczeń.
+Węzły dostępności barier są umieszczone w odsłoniętej części mapy.
 
 ## Pakiety
 
@@ -24,7 +25,8 @@ Krawędzie otworów w planie piętra używają stylu ścian pomieszczeń.
 - `feature.map.path` — ścieżki dostosowane w danych mapy.
 - `feature.map.plan` — plan piętra budynku po przybliżeniu mapy i arkusz znaku planu.
 - `feature.map.room` — znaleziona sala: wynik pod polem szukaj, karta sali i droga z czynnościami zmiany kroku.
-- `feature.map.search` — wyniki pod polem szukaj: budynki i sale, prośba o budynek i karta „brak wyniku”.
+- `feature.map.search` — wyniki pod polem szukaj: budynki i sale, prośba o budynek i karta „brak wyniku”; wiersz
+  pola z przyciskiem terenu w niskim oknie.
 - `feature.map.style` — styl mapy: warstwy i obrazy, w tym pinezka i podpis wybranego punktu.
 - `feature.map.trace` — sekcje śladu systemowego (Perfetto) wokół pracy mapy.
 

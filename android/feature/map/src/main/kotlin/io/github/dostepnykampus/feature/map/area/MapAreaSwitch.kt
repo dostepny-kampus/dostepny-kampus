@@ -53,6 +53,7 @@ import io.github.dostepnykampus.feature.map.overlay.MapTogglePill
  * @param onChoose nazwa terenu wybranego na liście
  * @param modifier położenie na mapie
  * @param hasPanel czy otwarty panel stoi pod przyciskiem; bez tego stoi w miejscu arkusza poza przyciskiem
+ * @param isRaised czy przycisk stoi nad mapą z cieniem; w nagłówku niskiego okna jest obrysowany jak pole, bez cienia
  */
 @Composable
 internal fun MapAreaSwitch(
@@ -62,6 +63,7 @@ internal fun MapAreaSwitch(
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier,
     hasPanel: Boolean = true,
+    isRaised: Boolean = true,
 ) {
     val shown = areas.choices.firstOrNull() ?: return
     val button = remember { FocusRequester() }
@@ -79,24 +81,35 @@ internal fun MapAreaSwitch(
                 .focusable()
                 .clickable(role = Role.Button) { onOpenChange(!isOpen) }
                 .semantics { contentDescription = label }
-        val row = Modifier.padding(horizontal = Odstepy.s).clearAndSetSemantics {}
-        MapTogglePill(isOpen = isOpen, modifier = toggle, rowModifier = row) {
-            Icon(imageVector = MapControlIcons.Area, contentDescription = null)
-            Text(
-                text = shown.name,
-                modifier = Modifier.weight(weight = 1f, fill = false),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = Typografia.wyroznienieWaga,
-            )
-            Icon(
-                imageVector = if (isOpen) ChevronIcons.Up else ChevronIcons.Down,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        AreaPill(name = shown.name, isOpen = isOpen, isRaised = isRaised, modifier = toggle)
         if (isOpen && hasPanel) {
             val panel = Modifier.weight(weight = 1f, fill = false)
             AreaPanel(areas = areas, onClose = { onOpenChange(false) }, onChoose = onChoose, modifier = panel)
         }
+    }
+}
+
+/**
+ * Wygląd przycisku terenu bez zachowania: znak „⊙”, nazwa [name] i znak rozwinięcia, wypełniony przy [isOpen].
+ * Nad mapą ([isRaised]) z cieniem, w nagłówku obrysowany jak pole. Służy też do pomiaru wiersza nagłówka.
+ *
+ * Wymagania: US1.6, N2
+ */
+@Composable
+internal fun AreaPill(name: String, isOpen: Boolean, isRaised: Boolean, modifier: Modifier = Modifier) {
+    val row = Modifier.padding(horizontal = Odstepy.s).clearAndSetSemantics {}
+    MapTogglePill(isOpen = isOpen, modifier = modifier, rowModifier = row, isRaised = isRaised) {
+        Icon(imageVector = MapControlIcons.Area, contentDescription = null)
+        Text(
+            text = name,
+            modifier = Modifier.weight(weight = 1f, fill = false),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = Typografia.wyroznienieWaga,
+        )
+        Icon(
+            imageVector = if (isOpen) ChevronIcons.Up else ChevronIcons.Down,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

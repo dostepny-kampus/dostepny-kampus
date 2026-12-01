@@ -164,6 +164,7 @@ internal fun MapOverlay(
                 MapAreaSelection(
                     areas = areas,
                     isVisible = hasPanels && inline != MapPanelKind.Info && controlsCover == 0.dp,
+                    hasSwitch = !link.isSwitchAbove,
                     isOpen = open == MapPanelKind.Area,
                     hasMissingPlan = hasMissingPlan,
                     onOpenChange = { isOpening -> link.onChange(MapPanelKind.Area.takeIf { isOpening }) },
@@ -218,6 +219,7 @@ private fun MissingPlanNotice() {
 private fun MapAreaSelection(
     areas: MapAreas,
     isVisible: Boolean,
+    hasSwitch: Boolean,
     isOpen: Boolean,
     hasMissingPlan: Boolean,
     onOpenChange: (Boolean) -> Unit,
@@ -226,17 +228,19 @@ private fun MapAreaSelection(
 ) {
     if (!isVisible) return
     Column {
-        MapAreaSwitch(
-            areas = AreaList(areas.choices),
-            isOpen = isOpen,
-            onOpenChange = onOpenChange,
-            onChoose = { name ->
-                areas.show(name)?.let(onAreaShow)
-                onOpenChange(false)
-            },
-            modifier = Modifier.padding(start = Odstepy.s, top = Odstepy.s, end = Odstepy.s),
-            hasPanel = hasPanel,
-        )
+        if (hasSwitch) {
+            MapAreaSwitch(
+                areas = AreaList(areas.choices),
+                isOpen = isOpen,
+                onOpenChange = onOpenChange,
+                onChoose = { name ->
+                    areas.show(name)?.let(onAreaShow)
+                    onOpenChange(false)
+                },
+                modifier = Modifier.padding(start = Odstepy.s, top = Odstepy.s, end = Odstepy.s),
+                hasPanel = hasPanel,
+            )
+        }
         if (hasMissingPlan && !isOpen) MissingPlanNotice()
     }
 }
@@ -280,7 +284,8 @@ internal enum class MapPanelKind { Area, Info }
 /**
  * Panel mapy V1 otwarty z zewnątrz nakładki: [open] to otwarty panel albo `null`, a [onChange] go zmienia. Panel
  * stoi tak jak arkusze nad mapą w tym oknie ([placement]): przy swoim przycisku zamiast od dołu, w miejscu arkusza
- * z boku mapy albo na cały ekran zamiast mapy.
+ * z boku mapy albo na cały ekran zamiast mapy. [isSwitchAbove], gdy przycisk terenu stoi w nagłówku niskiego okna,
+ * więc nakładka go nie pokazuje.
  *
  * Wymagania: US1.4, US1.7, NFR-20, NFR-22, NFR-51
  */
@@ -288,6 +293,7 @@ internal data class PanelLink(
     val open: MapPanelKind?,
     val onChange: (MapPanelKind?) -> Unit,
     val placement: SheetPlacement,
+    val isSwitchAbove: Boolean = false,
 ) {
     /** Panel stoi przy swoim przycisku na mapie. */
     val isInline: Boolean
@@ -305,9 +311,15 @@ internal fun rememberPanelLink(placement: SheetPlacement): PanelLink {
     return PanelLink(open = open, onChange = { open = it }, placement = placement)
 }
 
-/** Arkusz z panelem mapy ([PanelLink]) pokazanym tak jak arkusze w [ScreenSheet.placement]. Wymagania: NFR-22 */
+/**
+ * Arkusz z panelem mapy ([PanelLink]) pokazanym tak jak arkusze w [ScreenSheet.placement]; [isSwitchAbove], gdy
+ * przycisk terenu stoi w nagłówku nad mapą.
+ *
+ * Wymagania: NFR-22, N2
+ */
 @Composable
-internal fun ScreenSheet.linked(): ScreenSheet = copy(link = rememberPanelLink(placement = placement))
+internal fun ScreenSheet.linked(isSwitchAbove: Boolean): ScreenSheet =
+    copy(link = rememberPanelLink(placement = placement).copy(isSwitchAbove = isSwitchAbove))
 
 /**
  * Otwarty panel w miejscu arkusza z boku mapy: „Teren na mapie” z terenami [areas], których wybór przenosi kamerę

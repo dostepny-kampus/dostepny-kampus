@@ -5,7 +5,9 @@
  */
 package io.github.dostepnykampus.feature.map
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.dostepnykampus.feature.map.barrier.BarrierDescriptions
@@ -48,9 +50,10 @@ internal fun Modifier.coveredFor(isCovered: Boolean): Modifier = if (isCovered) 
  * Wymagania: NFR-18
  */
 @Composable
-internal fun BarrierNodes(barriers: ShownBarriers, plan: ShownPlan?, signs: SignSheetState) {
+internal fun BoxScope.BarrierNodes(barriers: ShownBarriers, plan: ShownPlan?, signs: SignSheetState) {
     BarrierDescriptions(
         barriers = barriers,
+        modifier = Modifier.align(Alignment.Center),
         planBuilding = plan?.building,
         selected = signs.barrierId,
         onOpen = { signs.open(sign = TouchSign.BARRIER, id = it) },
