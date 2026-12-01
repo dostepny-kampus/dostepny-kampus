@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 
-private const val CARD_EMS = 20.5f
+internal const val CARD_EMS = 20.5f
 
 /**
  * Lista kart w kolumnach o szerokości co najmniej 20,5 em tekstu podstawowego (328 dp przy zwykłej czcionce): w wąskim
