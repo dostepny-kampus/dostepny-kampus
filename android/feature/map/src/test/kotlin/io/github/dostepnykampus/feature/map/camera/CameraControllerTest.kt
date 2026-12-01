@@ -146,7 +146,7 @@ class CameraControllerTest {
 
     /**
      * Wiersz: V2, dopełnienie zmienione w trakcie ruchu nie przerywa go; dosuwa się po końcu, poza wywołaniem
-     * MapLibre.
+     * MapLibre, i zostawia obraz mapy.
      *
      * Wymagania: US2.8, NFR-56
      */
@@ -158,7 +158,8 @@ class CameraControllerTest {
         map.endWithoutPost()
         assertEquals("EASE do $near", map.calls.last(), "nic w wywołaniu końca")
         map.runPosted()
-        assertEquals("EASE do $near z $card", map.calls.last(), "dopełnienie po końcu ruchu")
+        val kept = near.under(from = bar, to = card, pxPerDp = 1f)
+        assertEquals("EASE do $kept", map.calls.last(), "dopełnienie po końcu ruchu, obraz stoi")
     }
 
     /** Wiersz: V1, kamera już w celu z tym samym dopełnieniem nie rusza. Wymagania: NFR-56 */
@@ -167,7 +168,7 @@ class CameraControllerTest {
         controller.pad(card)
         map.end(reached = true)
         val calls = map.calls.size
-        controller.move(ease(start), card)
+        controller.move(ease(map.camera), card)
         assertEquals(calls, map.calls.size, "bez ruchu")
     }
 

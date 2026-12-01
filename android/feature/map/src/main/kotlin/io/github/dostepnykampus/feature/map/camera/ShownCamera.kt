@@ -130,7 +130,7 @@ internal fun ShownCamera.rememberSeen(
 
 /**
  * Obraz mapy z chwili zamknięcia arkusza ([wasCovered], ale nie [isCovered]): ostatni widok [ShownCamera.camera]
- * pod nowym dopełnieniem [to] przy [pxPerDp] pikselach na dp ([keptUnder]). `null` bez zamknięcia, bez widoku albo
+ * pod nowym dopełnieniem [to] przy [pxPerDp] pikselach na dp ([under]). `null` bez zamknięcia, bez widoku albo
  * gdy zaznaczenie samo wyznacza widok ([hasTarget]).
  *
  * Wymagania: US2.8, US18.1, NFR-56
@@ -144,25 +144,17 @@ internal fun ShownCamera.closingView(
 ): MapCamera? =
     camera
         ?.takeIf { wasCovered && !isCovered && !hasTarget }
-        ?.keptUnder(from = inset, to = to, pxPerDp = pxPerDp)
+        ?.under(from = inset, to = to, pxPerDp = pxPerDp)
 
 /**
- * Ten sam obraz mapy po zmianie dopełnienia kamery z [from] na [to] (piksele, [pxPerDp] pikseli na dp): środek
- * widoku idzie na południe o połowę przyrostu górnego dopełnienia i o połowę ubytku dolnego.
+ * Ten sam obraz mapy po zmianie dopełnienia kamery z [from] na [to] na dowolnej krawędzi (piksele, [pxPerDp]
+ * pikseli na dp): środek widoku idzie o połowę zmiany każdej krawędzi, więc punkt w środku całego widoku stoi.
  *
- * Wymagania: US2.8, US18.1, NFR-56
+ * Wymagania: US2.8, US18.1, NFR-51, NFR-56
  */
-internal fun MapCamera.keptUnder(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
+internal fun MapCamera.under(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
     shiftedNorth(-(to.top - from.top - (to.bottom - from.bottom)) / 2.0 / pxPerDp)
-
-/**
- * Ten sam obraz mapy po zmianie pasa zasłoniętego arkuszem z boku z [from] na [to] (piksele, [pxPerDp] pikseli
- * na dp): środek widoku idzie na zachód o połowę przyrostu pasa przy prawej krawędzi.
- *
- * Wymagania: NFR-51, NFR-56
- */
-internal fun MapCamera.keptBeside(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
-    shiftedEast(-(to.end - from.end) / 2.0 / pxPerDp)
+        .shiftedEast(-(to.end - from.end) / 2.0 / pxPerDp)
 
 /** Wartość [value] z poprzedniej udanej kompozycji; w pierwszej kompozycji sama [value]. */
 @Composable
