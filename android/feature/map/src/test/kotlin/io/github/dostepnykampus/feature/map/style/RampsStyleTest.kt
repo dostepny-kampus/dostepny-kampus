@@ -70,10 +70,17 @@ class RampsStyleTest {
         assertEquals(expected, scales, "bok znaku 22 dp przy 16,25 i 30 dp przy 17,5 względem obrazu")
     }
 
-    /** Pochylnia nie jest celem dotyku: żaden znak dotyku nie czyta jej warstw. Wymagania: US1.4 */
+    /**
+     * Wiersz: znak pochylni jest celem dotyku, w kolejności zaraz po znaku uwagi na ścieżce, a przed salą.
+     *
+     * Wymagania: US1.4, NFR-17
+     */
     @Test
-    fun leavesRampsOutOfTouch() {
-        assertTrue(TouchSign.entries.none { it.layer == RAMP_SIGNS_LAYER }, "warstwy dotyku")
+    fun touchesRampAfterRemark() {
+        assertEquals(RAMP_SIGNS_LAYER, TouchSign.RAMP.layer, "warstwa dotyku pochylni")
+        val order = TouchSign.entries
+        assertEquals(order.indexOf(TouchSign.REMARK) + 1, order.indexOf(TouchSign.RAMP), "pochylnia po uwadze")
+        assertTrue(order.indexOf(TouchSign.RAMP) < order.indexOf(TouchSign.ROOM), "pochylnia przed salą")
     }
 
     /** Pochylnia trafia do źródła [RAMPS_SOURCE] jako punkt z identyfikatorem. Wymagania: US1.4 */

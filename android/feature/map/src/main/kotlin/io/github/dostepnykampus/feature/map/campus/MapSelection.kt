@@ -26,7 +26,8 @@ import io.github.dostepnykampus.core.model.GeoPoint
  * @property roomSteps numery kroków na widocznym piętrze
  * @property barrierCaption podpis zaznaczonej bariery, albo `null` bez podpisu
  * @property planSign znak planu z otwartym arkuszem, z pinezką i podpisem; `null` bez zaznaczenia
- * @property pathRemark znak „Uwaga na ścieżce” z otwartym arkuszem, z pinezką i podpisem; `null` bez zaznaczenia
+ * @property pathSign znak „Uwaga na ścieżce” albo pochylnia z otwartym arkuszem, z pinezką i podpisem; `null` bez
+ *   zaznaczenia
  */
 data class MapSelection(
     val building: String? = null,
@@ -38,7 +39,7 @@ data class MapSelection(
     val roomSteps: List<RoomStepMarker> = emptyList(),
     val barrierCaption: String? = null,
     val planSign: SelectedSign? = null,
-    val pathRemark: SelectedSign? = null,
+    val pathSign: SelectedSign? = null,
 )
 
 /**

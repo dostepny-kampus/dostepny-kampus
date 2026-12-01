@@ -47,7 +47,7 @@ internal fun CampusMapUiState.openSign(
     plan: ShownPlan?,
     room: OpenRoom?,
 ): OpenSign =
-    OpenSign(sheet = sheet, barriers = barriers, catalog = catalog, plan = plan, room = room, remarks = pathRemarks)
+    OpenSign(sheet = sheet, barriers = barriers, catalog = catalog, plan = plan, room = room, remarks = pathSigns)
 
 /**
  * Sterowanie, kolumna pięter i arkusze nad widokiem mapy. Mapa ukryta pod listą budynków (`plan.isHidden`) nie ma

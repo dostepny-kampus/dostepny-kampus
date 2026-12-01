@@ -17,6 +17,7 @@ import org.maplibre.spatialk.geojson.Position
 import org.maplibre.spatialk.turf.measurement.distance
 import org.maplibre.spatialk.turf.measurement.length
 import org.maplibre.spatialk.turf.measurement.locateAlong
+import org.maplibre.spatialk.turf.misc.nearestPointTo
 import org.maplibre.spatialk.units.International
 import kotlin.math.roundToInt
 
@@ -36,6 +37,16 @@ public fun GeoPoint.metersTo(other: GeoPoint): Double =
  */
 public fun GeoPoint.roundedMetersTo(other: GeoPoint): Int =
     (metersTo(other) / ROUNDING_METERS).roundToInt().coerceAtLeast(1) * ROUNDING_METERS
+
+/**
+ * Odległość od tego punktu do najbliższego punktu linii [line] w metrach; [line] ma co najmniej dwa punkty.
+ *
+ * Wymagania: US1.4
+ */
+public fun GeoPoint.metersToLine(line: List<GeoPoint>): Double {
+    val nearest = LineString(line.map(GeoPoint::toPosition)).nearestPointTo(toPosition())
+    return nearest.properties.distance.toDouble(International.Meters)
+}
 
 /**
  * Punkt w połowie długości linii [line] liczonej po linii na ziemi (Turf `length` i `along`), więc leży na linii, a nie

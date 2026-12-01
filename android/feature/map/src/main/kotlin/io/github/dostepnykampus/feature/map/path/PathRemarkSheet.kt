@@ -38,15 +38,59 @@ internal fun PathRemarkSheet(
     modifier: Modifier = Modifier,
     placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
+    val title = stringResource(R.string.mapa_uwaga_na_sciezce)
+    PathSignSheet(title = title, exits = exits, modifier = modifier, placement = placement) {
+        SheetSentence(remarks)
+    }
+}
+
+/**
+ * Arkusz pochylni na mapie V1: nagłówek „Pochylnia” z „Zamknij”, uwagi odcinków pochylni [ramp] jako zdania
+ * w osobnych akapitach, a bez uwag „Dane PWr nie podają szczegółów tej pochylni.”, i pod nimi źródło danych.
+ * Otwiera go dotknięcie pochylni albo czynność jej węzła TalkBack.
+ *
+ * Wymagania: US1.4, NFR-40, NFR-53
+ *
+ * @param ramp pochylnia z uwagami swoich odcinków
+ * @param exits „Zamknij” i „Wstecz”
+ * @param modifier położenie arkusza na mapie
+ * @param placement od dołu albo z boku mapy
+ */
+@Composable
+internal fun RampSheet(
+    ramp: RampNote,
+    exits: SheetExits,
+    modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
+) {
+    val title = stringResource(R.string.mapa_pochylnia)
+    PathSignSheet(title = title, exits = exits, modifier = modifier, placement = placement) {
+        if (ramp.remarks.isEmpty()) SheetSentence(stringResource(R.string.mapa_pochylnia_bez_szczegolow))
+        ramp.remarks.forEach { SheetSentence(it) }
+    }
+}
+
+@Composable
+private fun PathSignSheet(
+    title: String,
+    exits: SheetExits,
+    modifier: Modifier = Modifier,
+    placement: SheetPlacement = SheetPlacement.Bottom,
+    content: @Composable () -> Unit,
+) {
     BackHandler(onBack = exits.onBack)
     MapSheet(modifier = modifier, placement = placement) {
-        val title = stringResource(R.string.mapa_uwaga_na_sciezce)
         MapSheetHeader(title = title, onClose = exits.onClose, back = exits.back)
-        Text(text = remarks.trim().asSentence(), style = MaterialTheme.typography.bodyLarge)
+        content()
         Text(
             text = stringResource(R.string.mapa_uwaga_zrodlo),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun SheetSentence(text: String) {
+    Text(text = text.trim().asSentence(), style = MaterialTheme.typography.bodyLarge)
 }

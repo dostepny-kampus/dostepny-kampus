@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.feature.map.camera
 
 import io.github.dostepnykampus.core.map.style.PATH_ID
+import io.github.dostepnykampus.core.map.style.RAMP_SIGNS_LAYER
 import io.github.dostepnykampus.core.map.style.REMARK_SIGNS_LAYER
 import io.github.dostepnykampus.feature.map.campus.BARRIER_ID
 import io.github.dostepnykampus.feature.map.campus.ENTRANCE_ID
@@ -36,6 +37,9 @@ enum class TouchSign(internal val layer: String, internal val idKey: String) {
 
     /** Znak „Uwaga na ścieżce” w połowie odcinka ścieżki dostosowanej z uwagą. */
     REMARK(layer = REMARK_SIGNS_LAYER, idKey = PATH_ID),
+
+    /** Znak pochylni z mapy kampusu PWr. */
+    RAMP(layer = RAMP_SIGNS_LAYER, idKey = PATH_ID),
 
     /** Numer kroku drogi do sali. */
     ROOM_STEP(layer = ROOM_STEPS_LAYER, idKey = ROOM_STEP_INDEX),

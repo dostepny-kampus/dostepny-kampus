@@ -63,7 +63,7 @@ internal class TouchableMap {
             selected = selection.building
             pinned = selection.entrance?.id
             planSign = selection.planSign?.id
-            remark = selection.pathRemark
+            remark = selection.pathSign
             camera = move to inset
             touchBuildings = onBuildingsTouch
             touchSign = onSignTouch

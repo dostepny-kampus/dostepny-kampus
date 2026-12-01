@@ -44,8 +44,10 @@ import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.path.PathRemarkSheet
-import io.github.dostepnykampus.feature.map.path.ShownRemarks
-import io.github.dostepnykampus.feature.map.path.byId
+import io.github.dostepnykampus.feature.map.path.PathSigns
+import io.github.dostepnykampus.feature.map.path.RampSheet
+import io.github.dostepnykampus.feature.map.path.ramp
+import io.github.dostepnykampus.feature.map.path.remark
 import io.github.dostepnykampus.feature.map.plan.ChosenPlanSheet
 import io.github.dostepnykampus.feature.map.plan.MapPanel
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -89,6 +91,10 @@ internal class SignSheetState(initial: ChosenSign?) {
     /** Odcinek ścieżki z otwartym arkuszem uwagi; `null`, gdy otwarty arkusz nie dotyczy uwagi na ścieżce. */
     val remarkId: String?
         get() = chosen?.takeIf { it.sign == TouchSign.REMARK }?.id
+
+    /** Pochylnia z otwartym arkuszem; `null`, gdy otwarty arkusz nie dotyczy pochylni. */
+    val rampId: String?
+        get() = chosen?.takeIf { it.sign == TouchSign.RAMP }?.id
 
     /** Wysokość arkusza wejścia albo znaku planu w pikselach; 0 bez takiego arkusza. */
     var height by mutableIntStateOf(0)
@@ -341,7 +347,7 @@ internal fun ScreenSheet.FullSignSheet(
             barriers = ShownBarriers(ui.barriers, ui.barrierPaths.keys),
             catalog = ui.catalog,
             plan = plan,
-            remarks = ui.pathRemarks,
+            remarks = ui.pathSigns,
             onBuildingTap = onBuildingClick,
             entranceActions = actions,
             placement = SheetPlacement.Full,
@@ -371,7 +377,7 @@ internal fun ChosenSignSheet(
     barriers: ShownBarriers,
     catalog: BuildingCatalog?,
     plan: ShownPlan?,
-    remarks: ShownRemarks,
+    remarks: PathSigns,
     onBuildingTap: (String) -> Unit,
     entranceActions: EntranceActions,
     modifier: Modifier = Modifier,
@@ -418,10 +424,16 @@ internal fun ChosenSignSheet(
         }
 
         TouchSign.REMARK -> {
-            val remark = remarks.byId(id)
-            if (remark != null) {
+            remarks.remark(id)?.let { remark ->
                 val exits = signs.exits(onTap = onBuildingTap)
                 PathRemarkSheet(remarks = remark.text, exits = exits, modifier = measured, placement = placement)
+            }
+        }
+
+        TouchSign.RAMP -> {
+            remarks.ramp(id)?.let { ramp ->
+                val exits = signs.exits(onTap = onBuildingTap)
+                RampSheet(ramp = ramp, exits = exits, modifier = measured, placement = placement)
             }
         }
 
@@ -456,7 +468,7 @@ internal data class OpenSign(
     val catalog: BuildingCatalog?,
     val plan: ShownPlan?,
     val room: OpenRoom?,
-    val remarks: ShownRemarks = ShownRemarks(),
+    val remarks: PathSigns = PathSigns(),
 ) {
     /** Arkusze znaków i karta sali stoją z boku mapy. */
     val isSide: Boolean

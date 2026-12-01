@@ -418,7 +418,7 @@ private fun CampusMap(
                 )
             }
             BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
-            RemarkNodes(remarks = ui.pathRemarks, signs = sheet.signs)
+            PathSignNodes(paths = ui.pathSigns, signs = sheet.signs)
         }
         sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     }

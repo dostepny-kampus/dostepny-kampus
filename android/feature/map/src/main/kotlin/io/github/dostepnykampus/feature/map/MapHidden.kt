@@ -13,7 +13,8 @@ import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.path.PathRemarkDescriptions
-import io.github.dostepnykampus.feature.map.path.ShownRemarks
+import io.github.dostepnykampus.feature.map.path.PathSigns
+import io.github.dostepnykampus.feature.map.path.RampDescriptions
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomScene
 
@@ -57,15 +58,20 @@ internal fun BarrierNodes(barriers: ShownBarriers, plan: ShownPlan?, signs: Sign
 }
 
 /**
- * Znaki „Uwaga na ścieżce” z [remarks] jako węzły TalkBack; czynność węzła otwiera arkusz uwagi.
+ * Znaki „Uwaga na ścieżce” i pochylnie z [paths] jako węzły TalkBack; czynność węzła otwiera arkusz znaku.
  *
  * Wymagania: US1.4, NFR-18
  */
 @Composable
-internal fun RemarkNodes(remarks: ShownRemarks, signs: SignSheetState) {
+internal fun PathSignNodes(paths: PathSigns, signs: SignSheetState) {
     PathRemarkDescriptions(
-        remarks = remarks,
+        signs = paths,
         selected = signs.remarkId,
         onOpen = { signs.open(sign = TouchSign.REMARK, id = it) },
+    )
+    RampDescriptions(
+        signs = paths,
+        selected = signs.rampId,
+        onOpen = { signs.open(sign = TouchSign.RAMP, id = it) },
     )
 }
