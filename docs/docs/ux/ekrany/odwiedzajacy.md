@@ -22,7 +22,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Lista budynków: w wierszu tytułu przycisk „Pokaż mapę”, pod nim pole symbolu, niżej nagłówki terenów: „Kampus główny · 78”, „Wittigowo · 9”, „Długa · 4”, „T-9 Atol · 1”, „Bartoszowice · 3”; pod każdym nagłówkiem karty budynków. Na karcie pod nazwą wiersz o wejściach: znak i „Wejście dostępne” przy A-1, cichy „Brak danych o wejściach” przy A-2](obrazy/m-v1-mapa-lista-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny.webp) | [![Ta sama lista z nagłówkami terenów w motywie ciemnym](obrazy/m-v1-mapa-lista-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-ciemny.webp) | [![Ta sama lista z nagłówkami terenów przy czcionce 200%](obrazy/m-v1-mapa-lista-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny-200.webp) |
+| [![Lista budynków: w wierszu tytułu przycisk „Pokaż mapę”, pod nim pole symbolu, niżej nagłówki terenów: „Kampus główny · 78”, „Wittigowo · 9”, „Długa · 4”, „T-9 Atol · 1”, „Bartoszowice · 3”; pod każdym nagłówkiem karty budynków. Na karcie pod nazwą wiersz o wejściach: znak i „Wejście dostępne” przy A-1, cichy „Brak danych o wejściach” przy A-2](obrazy/m-v1-mapa-lista-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny.webp) | [![Ta sama lista z nagłówkami terenów w motywie ciemnym](obrazy/m-v1-mapa-lista-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-ciemny.webp) | [![Ta sama lista z nagłówkami terenów przy czcionce 200%: na karcie znak budynku nad nazwą, a nazwa, wiersz o wejściach i bariery na całą szerokość karty, bez wiersza „Budynek A-1”](obrazy/m-v1-mapa-lista-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-lista-jasny-200.webp) |
 
 ### V1: wyszukiwanie `c13`
 
@@ -30,7 +30,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Wyszukiwanie: w polu wpisano c13, pod polem karta wyniku C-13 Zintegrowane Centrum Studenckie, Budynek C-13, a niżej mapa](obrazy/m-v1-mapa-wyszukiwanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-jasny.webp) | [![To samo wyszukiwanie w motywie ciemnym](obrazy/m-v1-mapa-wyszukiwanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-ciemny.webp) | [![To samo wyszukiwanie przy czcionce 200%: nazwa budynku w wyniku zajmuje trzy wiersze, mapa jest niżej](obrazy/m-v1-mapa-wyszukiwanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-jasny-200.webp) |
+| [![Wyszukiwanie: w polu wpisano c13, pod polem karta wyniku C-13 Zintegrowane Centrum Studenckie, Budynek C-13, a niżej mapa](obrazy/m-v1-mapa-wyszukiwanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-jasny.webp) | [![To samo wyszukiwanie w motywie ciemnym](obrazy/m-v1-mapa-wyszukiwanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-ciemny.webp) | [![To samo wyszukiwanie przy czcionce 200%: w wyniku znak C-13 nad nazwą, nazwa budynku w trzech wierszach na całą szerokość karty, mapa jest niżej](obrazy/m-v1-mapa-wyszukiwanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-jasny-200.webp) |
 
 ### V1: brak wyniku dla „C-31”
 
