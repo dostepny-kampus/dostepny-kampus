@@ -836,7 +836,7 @@ Dostępność: status jest słowem, a ikona go tylko wzmacnia (NFR-21). TalkBack
 | Wygasłe zalogowanie | „Logowanie wygasło. Zaloguj się, a wyślemy zgłoszenia same.” Zgłoszenia czekają (US9.4) |
 | Konflikt | napis o skutku, obie wersje i trzy przyciski wyboru (US9.3) |
 
-Dostępność: w pionie wersje stoją jedna pod drugą, w poziomie obok siebie, by przy czcionce 200% nic się nie ucinało (NFR-20, NFR-22).
+Dostępność: w każdym oknie wersje stoją jedna pod drugą w jednej kolumnie, by przy czcionce 200% nic się nie ucinało (NFR-20, NFR-22).
 
 ### C5 Piętra obejrzane
 

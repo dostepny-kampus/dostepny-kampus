@@ -101,6 +101,23 @@ class VersionConflictScreenTest {
         compose.onRoot().captureRoboImage()
     }
 
+    /** Zrzut w szerokim oknie: obie wersje stoją w jednej kolumnie. Wymagania: NFR-22 */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi")
+    fun drawsConflictInWideWindow() {
+        show(SubmissionStatus.SENT)
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut w szerokim oknie przy czcionce 200 %: jedna kolumna bez ucinania tekstu. Wymagania: NFR-20, NFR-22 */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-xhdpi")
+    fun drawsWideConflictAtFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(SubmissionStatus.SENT)
+        compose.onRoot().captureRoboImage()
+    }
+
     private fun show(status: SubmissionStatus) {
         val actions =
             ConflictActions(
