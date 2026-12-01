@@ -80,12 +80,12 @@ public fun BackHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BackButton(onBack = onBack)
-                if (!isTitleBelow) titleText(Modifier.weight(1f))
+                if (!isTitleBelow && title.isNotEmpty()) titleText(Modifier.weight(1f))
             }
         }
         HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
         val below = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding).padding(top = Odstepy.m)
-        if (isTitleBelow) titleText(below)
+        if (isTitleBelow && title.isNotEmpty()) titleText(below)
     }
 }
 

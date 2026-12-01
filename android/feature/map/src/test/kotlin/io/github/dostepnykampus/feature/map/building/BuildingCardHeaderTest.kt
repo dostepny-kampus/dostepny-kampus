@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -39,6 +40,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 private const val NO_DATA = "Brak danych o wejściach"
 private const val SHOW_ENTRANCE = "Pokaż wejście na mapie"
@@ -217,6 +219,18 @@ class BuildingCardHeaderTest {
         compose.onRoot().performTouchInput { swipeDown() }
         compose.waitForIdle()
         compose.onNodeWithText(BACK).assertIsDisplayed()
+    }
+
+    /** Karta bezpośrednia przy czcionce 200 % w poziomie ma jeden węzeł z symbolem budynku. Wymagania: NFR-20, US2.8 */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun showsSymbolOnceInDirectCard() {
+        val card = BuildingCardUiState.Ready(symbol = "A-1", name = "Gmach Główny", entrances = emptyList())
+        showCard(card = card, mode = CardMode.Direct)
+        compose.onNodeWithText(BACK).assertIsDisplayed()
+        compose.onAllNodes(hasText("A-1"), useUnmergedTree = true).assertCountEquals(1)
+        compose.onRoot().captureRoboImage()
     }
 
     private fun styleOf(text: String): TextStyle {

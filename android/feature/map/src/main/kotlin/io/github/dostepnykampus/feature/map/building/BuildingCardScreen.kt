@@ -143,7 +143,7 @@ fun BuildingCardContent(
     Column(if (isFullScreen) column.fillMaxSize() else column) {
         val header =
             @Composable {
-                if (mode == CardMode.Direct) DirectHeader(symbol = symbol, card = card, onBack = onBack)
+                if (mode == CardMode.Direct) BackHeader(title = "", onBack = onBack)
                 if (isHeaderFixed) Box(Modifier.fixedTopPadding()) { top() }
             }
         HeaderedPane(header = header, modifier = Modifier.weight(1f, isFullScreen)) {
@@ -181,12 +181,6 @@ fun BuildingCardContent(
             }
         }
     }
-}
-
-@Composable
-private fun DirectHeader(symbol: String, card: BuildingCardUiState, onBack: () -> Unit) {
-    val title = (card as? BuildingCardUiState.Ready)?.run { symbols.joinToString(separator = " / ") } ?: symbol
-    BackHeader(title = title, onBack = onBack)
 }
 
 @Composable
