@@ -75,8 +75,7 @@ internal class RoomCameraModel {
 
     /** Scena [scene] pokazuje dotknięte na mapie: arkusz znaku albo kartę dotkniętej sali bez kroku. */
     fun isTouched(scene: RoomScene): Boolean =
-        scene.signPoint != null || scene.sign != null ||
-            scene.room?.run { card.step == null && card.found.room.id == tapped } == true
+        scene.isSign || scene.room?.run { card.step == null && card.found.room.id == tapped } == true
 
     /** Karta otwarta ([isOpenNow]) albo nie: zamknięcie otwartej karty kasuje dotknięcie. */
     fun follow(isOpenNow: Boolean) {
@@ -191,7 +190,13 @@ internal data class RoomScene(
     val sign: String? = null,
     val signPoint: SignReveal? = null,
     val width: Int = 0,
-)
+) {
+    /** Prawda dla dowolnego znaku z arkuszem nad mapą. */
+    val isSign: Boolean get() = signPoint != null || sign != null
+
+    /** Klucz czynności otwierającej arkusz znaku. */
+    val signKey: Any? get() = signPoint?.key ?: sign
+}
 
 /**
  * Widok karty [scene] przy zaznaczeniu [focus] i dole mapy zasłoniętym według [panel]. Czynność to polecenie
@@ -205,38 +210,41 @@ internal data class RoomScene(
 @Composable
 internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPanel, height: Int): RoomView {
     val (room, isOnMap, plan) = scene
-    val isSign = scene.signPoint != null || scene.sign != null
     val model = remember { RoomCameraModel() }
-    val signKey = scene.signPoint?.key ?: scene.sign
-    model.begin(next = (focus as? MapFocus.Building)?.command to signKey, plan = plan?.building)
-    model.measure(cover = panel.cover.takeIf { isSign } ?: panel.wayCover)
+    model.begin(next = (focus as? MapFocus.Building)?.command to scene.signKey, plan = plan?.building)
+    model.measure(cover = panel.cover.takeIf { scene.isSign } ?: panel.wayCover)
     model.follow(isOpenNow = room != null)
     val seen = model.seen
     val seenInset = model.seenInset
-    val kept = if (isOnMap || isSign) model.held else panel.cover
+    val kept = if (isOnMap || scene.isSign) model.held else panel.cover
     val isTouched = model.isTouched(scene)
     val density = LocalDensity.current
     val keptDp = with(density) { kept.toDp() }
     val screen = density.tapScreen(map = with(density) { height.toDp() }, inset = seenInset, card = keptDp)
     val widthDp = with(density) { scene.width.toDp().value.toDouble() }
-    val tap = seen?.takeIf { isTouched }?.let { current ->
-        when {
-            isSign && kept == 0 -> TappedView(camera = current.camera, isJump = true)
-            scene.signPoint != null ->
-                current.camera.revealing(scene.signPoint, screen, widthDp).let { TappedView(it, it == current.camera) }
-            else -> current.tapped(area = scene.touchedArea(), screen = screen)
-        }
-    }
+    val tap = seen?.takeIf { isTouched }?.tappedMove(scene, screen, widthDp, isWait = scene.isSign && kept == 0)
     val searched = room?.cameraForRoom(isRoomOnMap = isOnMap, cover = keptDp, seen = seen, isTapped = isTouched)
     val mapCover = with(density) { panel.cover.toDp() }.takeIf { isOnMap } ?: 0.dp
     val touch =
         PlanTouch(
             isJump = tap?.isJump == true,
             held = seenInset.takeIf { isTouched },
-            isSign = isSign,
+            isSign = scene.isSign,
             isReveal = tap?.isJump == false,
         )
     return RoomView(camera = tap?.camera ?: searched, kept = kept, mapCover = mapCover, touch = touch, model = model)
+}
+
+private fun SeenPlan.tappedMove(
+    scene: RoomScene,
+    screen: TapScreen,
+    widthDp: Double,
+    isWait: Boolean,
+): TappedView {
+    if (isWait) return TappedView(camera = camera, isJump = true)
+    val shown = scene.signPoint?.let { camera.revealing(sign = it, screen = screen, widthDp = widthDp) }
+    return shown?.let { TappedView(camera = it, isJump = it == camera) }
+        ?: tapped(area = scene.touchedArea(), screen = screen)
 }
 
 /**
@@ -305,7 +313,7 @@ internal fun MapCamera.revealing(sign: SignReveal?, screen: TapScreen, widthDp: 
     if (sign == null || screen.card <= 0.dp || map <= upper) return this
     val perDegree = dpPerDegree(zoom)
     val centerDp = upper + (map - upper - screen.bottom.value) / 2
-    val (dx, dy) = (sign.besideOffset?.takeIf { zoom >= sign.besideMinZoom }) ?: (0.0 to 0.0)
+    val (dx, dy) = sign.besideOffset?.takeIf { zoom >= sign.besideMinZoom } ?: (0.0 to 0.0)
     val pointX = widthDp / 2 + (sign.point.longitude - center.longitude) * perDegree + dx
     val dyLat = (mercatorY(center.latitude) - mercatorY(sign.point.latitude)) * perDegree * HALF_TURN_DEGREES / PI
     val pointY = centerDp + dyLat + dy

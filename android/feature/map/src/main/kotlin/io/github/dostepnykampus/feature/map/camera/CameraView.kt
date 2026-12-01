@@ -107,17 +107,8 @@ internal fun rememberCameraView(
     if (isPending && show?.room != null) {
         SideEffect { kept.keep(target) }
     }
-    val appliedSign = rememberSaveable(saver = KeptSaver) { KeptView() }
-    val isSignPending = signCamera != null && signCamera != appliedSign.camera
-    SideEffect {
-        if (signCamera == null) {
-            appliedSign.keep(null)
-        } else if (isSignPending) {
-            kept.keep(signCamera)
-            appliedSign.keep(signCamera)
-        }
-    }
-    val visible = signCamera.takeIf { isSignPending } ?: target.takeIf { isPending } ?: camera
+    val pendingSign = rememberSignTarget(signCamera = signCamera, kept = kept)
+    val visible = pendingSign ?: target.takeIf { isPending } ?: camera
     val sync: () -> Unit = { show?.command?.let { applied = it } }
     return CameraView(
         camera = visible,
@@ -130,7 +121,7 @@ internal fun rememberCameraView(
             sync()
         },
         shown = show?.symbol.takeIf { isPending && show?.room == null },
-        hasTarget = isSignPending || isPending || (entranceId != null && camera == null),
+        hasTarget = pendingSign != null || isPending || (entranceId != null && camera == null),
         land = { next ->
             landed = next
             kept.show(next)
@@ -138,6 +129,17 @@ internal fun rememberCameraView(
         },
         isLanding = visible != null && visible == landed,
     )
+}
+
+@Composable
+private fun rememberSignTarget(signCamera: MapCamera?, kept: KeptView): MapCamera? {
+    var applied by rememberSaveable(stateSaver = CameraSaver) { mutableStateOf<MapCamera?>(null) }
+    val pending = signCamera?.takeIf { it != applied }
+    SideEffect {
+        pending?.let(kept::keep)
+        applied = signCamera
+    }
+    return pending
 }
 
 /** Punkt podpisu budynku o symbolu [symbol] z gotowych danych mapy; `null`, gdy dane go nie znają. */

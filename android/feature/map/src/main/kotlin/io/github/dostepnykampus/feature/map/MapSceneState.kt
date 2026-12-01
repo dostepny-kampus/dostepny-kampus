@@ -212,17 +212,9 @@ internal fun rememberMapSceneState(
     }
     val above = picks.move?.takeIf { isCovered }
     val toArea = last.landingMove(target = uncovered, view = view, closed = closed, free = fit, scale = scale)
-    val move =
-        rememberAction(
-            above ?: toArea ?: last.moveTo(
-                target = uncovered,
-                closed = closed,
-                free = fit,
-                isJump = isRoomJump,
-                isReveal = isRoomReveal,
-                animationScale = scale,
-            ),
-        )
+    val reveal = last.reveal(target = uncovered, animationScale = scale).takeIf { isRoomReveal }
+    val fallback = reveal ?: last.moveTo(target = uncovered, closed = closed, free = fit, isJump = isRoomJump)
+    val move = rememberAction(above ?: toArea ?: fallback)
     val inset =
         cameraInset(held = heldInset, isAbove = above != null, top = topInset, bottom = bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }

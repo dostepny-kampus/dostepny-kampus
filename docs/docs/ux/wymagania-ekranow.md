@@ -104,7 +104,7 @@ Czubek pinezki stoi w punkcie znaku, także wtedy, gdy znaki się stykają. Znak
 
 Pod znakiem stoi nazwa wejścia (lub „Wejście”), typ bariery albo nazwa znaku na planie. Pinezka i podpis znikają po zamknięciu arkusza oraz po zmianie piętra, jeśli wybrany znak znika z mapy. Kształt i podpis pokazują wybór także bez koloru (NFR-21).
 
-Gdy dotknięcie znaku na mapie otwiera arkusz nad mapą bez otwartej karty budynku, powiększenie zostaje. Mapa przesuwa się w górę tylko wtedy, gdy punkt znaku był widoczny w odkrytej części mapy, a arkusz od dołu zasłoniłby ten znak razem z pinezką albo podpisem: pionowo w 300 ms z krzywą przesunięcia mapy, aż podpis stanie 16 dp nad arkuszem, najwyżej do 16 dp między górą pinezki a górą odkrytej części mapy (przy „Usuń animacje” od razu). Gdy znak z pinezką i podpisem mieści się już nad arkuszem, przy arkuszu na cały ekran, przy otwartej karcie budynku i po zamknięciu arkusza kamera stoi (NFR-56).
+Gdy dotknięcie znaku otwiera arkusz bez karty budynku, powiększenie zostaje. Jeśli punkt był widoczny w odkrytej mapie, a arkusz od dołu go zasłania, mapa przesuwa się w górę. Ruch trwa 300 ms (przy „Usuń animacje” od razu) z krzywą mapy, aż podpis stanie 16 dp nad arkuszem. Góra pinezki zostaje co najmniej 16 dp pod górną krawędzią odkrytej mapy. Gdy znak z podpisem już się mieści, przy pełnym arkuszu i przy karcie kamera stoi. Po zamknięciu arkusza kamera też nie wraca (NFR-56).
 
 TalkBack czyta wybór wraz z danymi znaku (NFR-18, NFR-19).
 
@@ -323,7 +323,7 @@ Przycisk zgłoszenia w arkuszu toalety, schodów albo windy otwiera krok 1 V4 z 
 
 Arkusz wejścia nie ma czynności głównej: odpowiedź już podała karta V2. Innych wejść budynku arkusz nie pokazuje: są na liście „Wejścia” karty V2.
 
-Arkusz ma wysokość treści, najwyżej pół ekranu; treść, która się nie mieści, przewija się pod nagłówkiem z „Zamknij”. Kamera stawia zaznaczone wejście z V2 na środku części mapy nad arkuszem przy jego rzeczywistej wysokości, a po dotknięciu znaku na mapie stosuje [wspólną zasadę](#zaznaczenie-na-mapie), więc pinezkę widać przy każdej treści (US3.3, NFR-19, NFR-53).
+Arkusz ma wysokość treści, najwyżej pół ekranu; treść, która się nie mieści, przewija się pod nagłówkiem z „Zamknij”. Kamera stawia wejście z V2 na środku mapy nad arkuszem przy jego rzeczywistej wysokości. Po dotknięciu znaku na mapie stosuje [wspólną zasadę](#zaznaczenie-na-mapie), więc pinezkę widać przy każdej treści (US3.3, NFR-19, NFR-53).
 
 Przy dużej czcionce arkusz wejścia zajmuje cały ekran (reguła 6 sekcji [Duża czcionka](#duza-czcionka)). Arkusz zamykają „Zamknij”, „Wstecz” telefonu i dotknięcie pustej mapy (NFR-18, NFR-20, NFR-53).
 

@@ -60,6 +60,7 @@ import io.github.dostepnykampus.feature.map.room.RoomCardLayer
 import io.github.dostepnykampus.feature.map.room.RoomScene
 import io.github.dostepnykampus.feature.map.room.RoomSheetSources
 import io.github.dostepnykampus.feature.map.room.RoomView
+import io.github.dostepnykampus.feature.map.room.SignReveal
 import io.github.dostepnykampus.feature.map.room.rememberRoomView
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.closingSearchFirst
@@ -369,10 +370,6 @@ private fun CampusMap(
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     val frame = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     var free by remember { mutableStateOf(UncoveredMap()) }
-    val signPoint = sheet.rememberSignReveal(ui, barriers, plan.shown)
-    val roomScene =
-        hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId)
-            .copy(signPoint = signPoint, width = free.size.width)
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
@@ -380,8 +377,9 @@ private fun CampusMap(
             sheet = sheet,
             free = free,
             top = cameraTop,
-            room = roomScene,
+            room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
             isHidden = hidden.isUnderList,
+            signPoint = sheet.rememberSignReveal(ui, barriers, plan.shown),
         )
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
     val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
@@ -467,12 +465,14 @@ private fun rememberCampusScene(
     top: Dp,
     room: RoomScene,
     isHidden: Boolean,
+    signPoint: SignReveal? = null,
 ): Pair<MapSceneState, RoomView> {
     val focus = sheet.layout.focus
     val size = free.size
     val width = with(LocalDensity.current) { size.width.toDp() }
+    val scene = room.copy(signPoint = signPoint, width = size.width)
     val view =
-        rememberRoomView(scene = room, focus = focus, panel = sheet.panel, height = size.height)
+        rememberRoomView(scene = scene, focus = focus, panel = sheet.panel, height = size.height)
     val state =
         rememberMapSceneState(
             layers = ui.mapData,

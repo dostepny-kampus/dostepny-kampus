@@ -45,7 +45,7 @@ class RoomRevealTest {
 
     /** Wiersz: zasłonięty znak staje podpisem 16 dp nad arkuszem, z zapasem 16 dp od góry i bez ruchu spoza mapy. */
     @Test
-    fun liftsSignCoveredBySheetWithMarginAndClamp() {
+    fun liftsCoveredSignWithClamp() {
         val covered = SignReveal(key = "z1", point = pointAt(downDp = 150.0), belowDp = 30.0)
         assertEquals(northLat(-196.0), VIEW.revealing(covered, SCREEN, 360.0).center.latitude, 1e-9, "Zły ruch")
         val high = SignReveal(key = "z2", point = pointAt(downDp = 100.0), aboveDp = 400.0, belowDp = 30.0)
