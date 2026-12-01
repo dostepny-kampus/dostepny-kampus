@@ -180,8 +180,9 @@ internal fun rememberMapSceneState(
     val beside = MapWithColumn(catalog = catalog, layers = layers, size = size, column = floorColumn.intValue)
     val shown = seen?.let { density.besideFloorColumn(camera = it, symbol = view.shown, map = beside) }
     val bounds = selection?.bounds
+    val whole = IntSize(width = size.width + end, height = size.height)
     val frame =
-        remember(bounds, size, density, topInset) { density.frameOf(bounds = bounds, size = size, top = topInset) }
+        remember(bounds, whole, density, topInset) { density.frameOf(bounds = bounds, size = whole, top = topInset) }
     val limits = frame.limits
     val entrance = selection?.entrance?.location
     val uncovered = uncoveredView(shown = shown, entrance = entrance, start = layers?.start, limits = limits)
