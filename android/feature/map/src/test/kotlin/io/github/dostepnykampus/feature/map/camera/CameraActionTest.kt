@@ -16,6 +16,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -191,6 +192,23 @@ class CameraActionTest {
         val flight = camera.moves.singleOrNull()
         assertEquals("Jeden przelot: ${camera.moves}", CameraMotion.FLIGHT, flight?.motion)
         assertTrue("Czas z drogi, 300–1500 ms: ${camera.moves}", (flight?.millis ?: 0L) in 301L..FLIGHT_MAX_MILLIS)
+    }
+
+    /**
+     * Wiersz: V1, wybór terenu z panelu „Teren na mapie” zamyka panel razem z przelotem, więc nie zasłania mapy
+     * w czasie ruchu.
+     *
+     * Wymagania: US1.7, NFR-56
+     */
+    @Test
+    fun areaChoiceClosesPanel() {
+        showMap()
+        compose.onNode(hasClickAction() and hasContentDescription("Teren: Kampus główny. Zmień teren")).performClick()
+        compose.onNodeWithText("Teren na mapie").assertExists()
+        compose.onNode(hasText("Wittigowo") and isSelectable()).performClick()
+        compose.waitForIdle()
+        assertEquals("Jeden przelot: ${camera.moves}", CameraMotion.FLIGHT, camera.moves.singleOrNull()?.motion)
+        compose.onNodeWithText("Teren na mapie").assertDoesNotExist()
     }
 
     /**
