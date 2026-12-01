@@ -16,7 +16,9 @@ import io.github.dostepnykampus.core.map.style.paint
 import io.github.dostepnykampus.core.map.style.property
 import io.github.dostepnykampus.core.map.style.styleLayer
 import io.github.dostepnykampus.core.map.style.symbolLayer
+import io.github.dostepnykampus.core.model.GeoArea
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
+import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.map.campus.PLAN_SIGN_TITLES
@@ -30,6 +32,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.maplibre.spatialk.geojson.Feature
+import org.maplibre.spatialk.geojson.Geometry
+import org.maplibre.spatialk.geojson.LineString
 import org.maplibre.spatialk.geojson.Point
 import kotlin.coroutines.CoroutineContext
 
@@ -44,6 +48,9 @@ internal const val PLAN_FLOOR_LAYER = "plan_tlo"
 
 /** Warstwa ścian pomieszczeń wybranego piętra. Wymagania: US16.1 */
 internal const val PLAN_WALLS_LAYER = "plan_sciany"
+
+/** Warstwa krawędzi otworów w obrysie piętra. Wymagania: US16.1 */
+internal const val PLAN_HOLES_LAYER = "plan_otwory"
 
 /** Warstwa ściany piętra z obrysu sumy jego pomieszczeń (R11). Wymagania: US16.1 */
 internal const val PLAN_OUTLINE_LAYER = "plan_obrys"
@@ -71,6 +78,8 @@ private const val KIND = "kind"
 private const val CATEGORY = "category"
 private const val ROOM = "room"
 private const val OUTLINE = "outline"
+private const val GROUND = "floor"
+private const val HOLE = "hole"
 private const val NUMBER = "number"
 private const val SIGN = "sign"
 private const val FILTER = "filter"
@@ -80,9 +89,10 @@ internal const val PLAN_ROOM_NUMBER_ZOOM = 19.0
 /** Rodzaj obiektów planu, które każda warstwa planu pokazuje na wybranym piętrze. Wymagania: US16.1 */
 internal val PLAN_LAYER_KINDS: List<Pair<String, String>> =
     listOf(
-        PLAN_FLOOR_LAYER to OUTLINE,
+        PLAN_FLOOR_LAYER to GROUND,
         PLAN_ROOMS_LAYER to ROOM,
         PLAN_WALLS_LAYER to ROOM,
+        PLAN_HOLES_LAYER to HOLE,
         PLAN_OUTLINE_LAYER to OUTLINE,
         PLAN_SIGNS_LAYER to SIGN,
         PLAN_NUMBERS_LAYER to NUMBER,
@@ -115,7 +125,8 @@ data class PlanColors(
 
 /**
  * Obiekty planu pięter [floors] (identyfikator piętra → jego plan): pomieszczenie z właściwościami `floor`, `kind`
- * = `room` i `category`, ściana piętra z `floor` i `kind` = `outline`; piętro bez pomieszczeń nie ma ściany. Punkt
+ * = `room` i `category`, tło piętra (`floor`), ściana zewnętrzna (`outline`) i krawędzie otworów (`hole`).
+ * Piętro bez pomieszczeń nie ma ściany. Punkt
  * podpisu pomieszczenia z `labelled` ma `kind` = `number` i nazwę obrazu numeru `image` z [roomNumberImage]. Punkt
  * podpisu windy, toalety dostosowanej i klatki schodowej ma `kind` = `sign`, obraz znaku z [planSignImage]
  * i identyfikator pomieszczenia [PLAN_ROOM_ID].
@@ -125,8 +136,7 @@ data class PlanColors(
 internal fun planFeatures(floors: Map<String, RoomList>): JsonElement =
     featureCollection(
         floors.flatMap { (floor, plan) ->
-            val walls = plan.floorOutline.takeUnless { it is GeoMultiPolygon && it.polygons.isEmpty() }
-            val outline = listOfNotNull(walls?.let { Feature(it.toGeometry(), part(floor, OUTLINE)) })
+            val outline = floorBoundary(floor, plan.floorOutline)
             val rooms =
                 plan.rooms.map { room ->
                     val roomProperties = part(floor = floor, kind = ROOM, category = room.category, room = room.id)
@@ -149,6 +159,24 @@ internal fun planFeatures(floors: Map<String, RoomList>): JsonElement =
             outline + rooms + signs + numbers
         },
     )
+
+private fun floorBoundary(floor: String, area: GeoArea): List<Feature<Geometry, JsonObject?>> {
+    val polygons =
+        when (area) {
+            is GeoPolygon -> listOf(area)
+            is GeoMultiPolygon -> area.polygons
+        }
+    if (polygons.isEmpty()) return emptyList()
+    return buildList {
+        add(Feature(area.toGeometry(), part(floor, GROUND)))
+        polygons.forEach { polygon ->
+            polygon.rings.forEachIndexed { index, ring ->
+                val kind = if (index == 0) OUTLINE else HOLE
+                add(Feature(LineString(ring.map { it.toPosition() }), part(floor, kind)))
+            }
+        }
+    }
+}
 
 /**
  * Warstwy planu w kolorach [colors]: tło piętra [floor] w barwie korytarza, pomieszczenia według grupy funkcji, ich
@@ -173,9 +201,11 @@ internal fun planLayers(colors: PlanColors, floor: String? = null, room: String?
             paint("fill-color" to JsonPrimitive(colors.corridor))
         }
     val walls =
-        styleLayer(id = PLAN_WALLS_LAYER, type = "line", source = PLAN_SOURCE) {
-            put(key = FILTER, element = none)
-            paint("line-color" to JsonPrimitive(colors.wall), "line-width" to byZoom(MapaPlan.scianyDp))
+        listOf(PLAN_WALLS_LAYER, PLAN_HOLES_LAYER).map { layer ->
+            styleLayer(id = layer, type = "line", source = PLAN_SOURCE) {
+                put(key = FILTER, element = filters.getValue(layer))
+                paint("line-color" to JsonPrimitive(colors.wall), "line-width" to byZoom(MapaPlan.scianyDp))
+            }
         }
     val chosen = chosenRoomLayers(colors = colors, floor = floor, room = room)
     val above =
@@ -203,7 +233,7 @@ internal fun planLayers(colors: PlanColors, floor: String? = null, room: String?
                     ("minzoom" to JsonPrimitive(PLAN_ROOM_NUMBER_ZOOM)),
             ),
         )
-    return listOf(ground, fill, walls) + chosen + above
+    return listOf(ground, fill) + walls + chosen + above
 }
 
 private fun signOrder(): JsonElement =
