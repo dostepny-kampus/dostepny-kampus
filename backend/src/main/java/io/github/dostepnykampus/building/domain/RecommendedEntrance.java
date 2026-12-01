@@ -16,28 +16,21 @@ import java.util.Set;
  *
  * <p>Wymagania: BR-25</p>
  *
+ * @param severities Najwyższa uciążliwość przyjętych barier według identyfikatora wejścia
  * @since 0.1.0
  */
-public final class RecommendedEntrance {
+public record RecommendedEntrance(Map<String, Integer> severities) {
 
     /** Rodzaje wejść, które nie służą osobom odwiedzającym. */
     private static final Set<String> HIDDEN = Set.of("emergency", "exit", "garage");
 
-    /** Najwyższa uciążliwość przyjętych barier przy danym identyfikatorze wejścia. */
-    private final Map<String, Integer> severities;
-
-    private RecommendedEntrance(final Map<String, Integer> severities) {
-        this.severities = severities;
-    }
-
     /**
-     * Tworzy regułę wyboru dla aktualnego stanu barier przy wejściach.
+     * Utrwala stan barier przy wejściach.
      *
-     * @param severities Najwyższa uciążliwość przyjętych barier przy danym identyfikatorze wejścia
-     * @return Reguła z utrwalonym stanem barier
+     * @param severities Najwyższa uciążliwość przyjętych barier według identyfikatora wejścia
      */
-    public static RecommendedEntrance withBarriers(final Map<String, Integer> severities) {
-        return new RecommendedEntrance(Map.copyOf(severities));
+    public RecommendedEntrance {
+        severities = Map.copyOf(severities);
     }
 
     /**
@@ -54,12 +47,14 @@ public final class RecommendedEntrance {
             .filter(RecommendedEntrance::isVisitorEntrance)
             .filter(item -> "ACCESSIBLE".equals(item.marking().marking()))
             .filter(item -> this.severity(item) < 3)
-            .sorted(
-                Comparator.comparingInt(this::severity)
-                    .thenComparing(item -> !item.main())
-                    .thenComparing(item -> !RecommendedEntrance.hasSourceName(item))
-            )
+            .sorted(this.ordering())
             .findFirst();
+    }
+
+    private Comparator<Entrance> ordering() {
+        return Comparator.comparingInt(this::severity)
+            .thenComparing(item -> !item.main())
+            .thenComparing(item -> !RecommendedEntrance.hasSourceName(item));
     }
 
     private int severity(final Entrance entrance) {
