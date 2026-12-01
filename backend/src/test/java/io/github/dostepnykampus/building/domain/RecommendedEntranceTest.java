@@ -77,12 +77,12 @@ final class RecommendedEntranceTest {
     void prefersLighterBarrierThenOriginalOrderForEqualEntrances() {
         final Entrance first = RecommendedEntranceTest.marked("e-1", "ACCESSIBLE");
         final Entrance second = RecommendedEntranceTest.marked("e-2", "ACCESSIBLE");
-        final RecommendedEntrance recommendation = new RecommendedEntrance();
+        final RecommendedEntrance policy = new RecommendedEntrance();
         Assertions.assertEquals(
             List.of(Optional.of(second), Optional.of(first)),
             List.of(
-                recommendation.select(List.of(first, second), Map.of("e-1", 2, "e-2", 1)),
-                recommendation.select(List.of(first, second), Map.of("e-1", 2, "e-2", 2))
+                policy.select(List.of(first, second), Map.of("e-1", 2, "e-2", 1)),
+                policy.select(List.of(first, second), Map.of("e-1", 2, "e-2", 2))
             ),
             "BR-25 powinno porównać uciążliwość, a przy remisie zachować kolejność wejść"
         );

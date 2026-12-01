@@ -23,8 +23,11 @@ public final class RecommendedEntrance {
     /** Rodzaje wejść, które nie służą osobom odwiedzającym. */
     private static final Set<String> HIDDEN = Set.of("emergency", "exit", "garage");
 
-    /** Uciążliwość oznaczająca blokadę wejścia. */
-    private static final int BLOCKER = 3;
+    /**
+     * Tworzy regułę wyboru zalecanego wejścia.
+     */
+    public RecommendedEntrance() {
+    }
 
     /**
      * Wybiera dostępne wejście bez blokady. Przy równej uciążliwości wybiera wejście główne,
@@ -42,20 +45,21 @@ public final class RecommendedEntrance {
         final Comparator<Entrance> order = Comparator
             .<Entrance>comparingInt(item -> severities.getOrDefault(item.id(), 0))
             .thenComparing(item -> !item.main())
-            .thenComparing(item -> !this.hasSourceName(item));
+            .thenComparing(item -> !RecommendedEntrance.hasSourceName(item));
         return entrances.stream()
-            .filter(this::isVisitorEntrance)
+            .filter(RecommendedEntrance::isVisitorEntrance)
             .filter(item -> "ACCESSIBLE".equals(item.marking().marking()))
-            .filter(item -> severities.getOrDefault(item.id(), 0) < RecommendedEntrance.BLOCKER)
-            .reduce((first, second) -> order.compare(first, second) <= 0 ? first : second);
+            .filter(item -> severities.getOrDefault(item.id(), 0) < 3)
+            .sorted(order)
+            .findFirst();
     }
 
-    private boolean isVisitorEntrance(final Entrance entrance) {
+    private static boolean isVisitorEntrance(final Entrance entrance) {
         final String kind = entrance.type();
         return kind == null || !RecommendedEntrance.HIDDEN.contains(kind);
     }
 
-    private boolean hasSourceName(final Entrance entrance) {
+    private static boolean hasSourceName(final Entrance entrance) {
         final String text = entrance.name().text();
         return !entrance.name().generated() && text != null && !text.isBlank();
     }

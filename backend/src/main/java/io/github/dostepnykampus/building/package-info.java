@@ -7,7 +7,8 @@
 /**
  * Moduł building: budynki kampusu z konturami i wejściami.
  *
- * <p>Zadanie: budynki z wejściami, wybór zalecanego wejścia, dopasowanie punktu, plany, ścieżki i pochylnie PWr.</p>
+ * <p>Zadanie: budynki z wejściami, wybór zalecanego wejścia, dopasowanie punktu, plany,
+ * ścieżki i pochylnie PWr.</p>
  *
  * <p>API: pakiet {@code api}; HTTP {@code /buildings}, {@code /accessible-paths}.</p>
  *
