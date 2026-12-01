@@ -23,6 +23,11 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.building.Floor
+import io.github.dostepnykampus.feature.map.building.floor.Counted
+import io.github.dostepnykampus.feature.map.building.floor.FACT_ICON_TAG
+import io.github.dostepnykampus.feature.map.building.floor.FloorDescription
+import io.github.dostepnykampus.feature.map.building.floor.FloorFacts
+import io.github.dostepnykampus.feature.map.building.floor.FloorPresence
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

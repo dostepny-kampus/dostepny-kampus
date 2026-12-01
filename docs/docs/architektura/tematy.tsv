@@ -19,6 +19,7 @@ entrance	temat	wejście	Wejście do budynku wybrane na mapie i jego arkusz.
 error	temat	błąd	Błędy wspólne dla modułów i ich odpowiedź HTTP.
 expand	temat	rozwinięcie	Rozwijanie i zwijanie treści pod przyciskiem.
 export	temat	eksport	Eksport barier dla Koordynatora do pliku.
+floor	temat	piętro	Piętro budynku z planów PWr: fakty o piętrach i grupy pięter na karcie budynku.
 focus	temat	fokus	Wskaźnik fokusu klawiatury na elementach, które mogą mieć fokus.
 form	ścieżka	formularz zgłoszenia	Pełny formularz nowego zgłoszenia.
 geo	temat	geometria	Punkty, obszary i układy współrzędnych.

@@ -42,6 +42,9 @@ import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.status.OfflinePill
 import io.github.dostepnykampus.feature.map.R
+import io.github.dostepnykampus.feature.map.building.floor.FactsShortcut
+import io.github.dostepnykampus.feature.map.building.floor.FloorsGroup
+import io.github.dostepnykampus.feature.map.building.floor.LiftToiletGroup
 
 /** Znacznik kreski między górą karty a pełnym opisem. */
 internal const val DESCRIPTION_LINE_TAG = "kreska-opisu"
