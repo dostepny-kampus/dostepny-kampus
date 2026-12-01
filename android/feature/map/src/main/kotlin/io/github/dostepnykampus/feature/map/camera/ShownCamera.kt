@@ -24,15 +24,16 @@ import kotlin.math.roundToLong
  *
  * Wymagania: US2.8, NFR-56
  */
-internal class ShownCamera {
+internal class ShownCamera(private val pxPerDp: Float = 1f) {
     /** Ostatni widok podany mapie; `null`, gdy mapa jeszcze nic nie pokazała. */
     var camera: MapCamera? = null
         private set
 
-    /** Dopełnienie kamery przy [camera] w pikselach. */
+    /** Krawędzie zasłonięte w pikselach, z którymi mapa dostała [camera]: punkt na środku części odkrytej spod nich. */
     var inset: MapInset = MapInset()
         private set
 
+    private var now = MapInset()
     private var origin: MapCamera? = null
     private var rested: MapCamera? = null
     private var lastMove: CameraTransition? = null
@@ -40,6 +41,13 @@ internal class ShownCamera {
 
     /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
     val view: State<MapCamera?> get() = latest
+
+    /**
+     * Punkt na środku części odkrytej spod obecnych krawędzi przy obrazie mapy z [view] ([pxPerDp] pikseli na dp);
+     * `null`, gdy mapa jeszcze nic nie pokazała.
+     */
+    val focus: MapCamera?
+        get() = latest.value?.reframed(from = inset, to = now, pxPerDp = pxPerDp)
 
     /** Ostatni widok albo [fallback], gdy mapa jeszcze nic nie pokazała. */
     fun startOr(fallback: MapCamera?): MapCamera? = camera ?: fallback
@@ -74,22 +82,29 @@ internal class ShownCamera {
         return move
     }
 
-    /** Mapa stanęła po geście osoby w widoku [view], z dotychczasowym dopełnieniem; nie rusza się do niego. */
+    /** Mapa stanęła po geście osoby w punkcie [view] przy obecnych krawędziach; nie rusza się do niego. */
     fun rest(view: MapCamera) {
         rested = view
         lastMove = null
-        keep(shown = view, inset = inset)
+        if (view != camera) origin = camera
+        camera = view
+        latest.value = view
+        inset = now
     }
 
-    /** Zapisuje widok [shown] podany mapie z dopełnieniem kamery [inset]. */
+    /**
+     * Zapisuje punkt [shown] podany mapie przy krawędziach [inset]. Ten sam punkt przy nowych krawędziach to ten
+     * sam ruch, więc krawędzie zostają te, z którymi mapa go dostała.
+     */
     fun keep(shown: MapCamera?, inset: MapInset) {
         if (shown != camera) {
             if (shown != lastMove?.camera) lastMove = null
             origin = camera
+            this.inset = inset
         }
+        now = inset
         camera = shown
         latest.value = shown
-        this.inset = inset
     }
 }
 
@@ -151,7 +166,7 @@ internal fun ShownCamera.rememberSeen(
 
 /**
  * Obraz mapy z chwili zamknięcia arkusza ([wasCovered], ale nie [isCovered]): ostatni widok [ShownCamera.camera]
- * pod nowym dopełnieniem [to] przy [pxPerDp] pikselach na dp ([under]). `null` bez zamknięcia, bez widoku albo
+ * przeniesiony na krawędzie [to] przy [pxPerDp] pikselach na dp ([reframed]). `null` bez zamknięcia, bez widoku albo
  * gdy zaznaczenie samo wyznacza widok ([hasTarget]).
  *
  * Wymagania: US2.8, US18.1, NFR-56
@@ -165,17 +180,7 @@ internal fun ShownCamera.closingView(
 ): MapCamera? =
     camera
         ?.takeIf { wasCovered && !isCovered && !hasTarget }
-        ?.under(from = inset, to = to, pxPerDp = pxPerDp)
-
-/**
- * Ten sam obraz mapy po zmianie dopełnienia kamery z [from] na [to] na dowolnej krawędzi (piksele, [pxPerDp]
- * pikseli na dp): środek widoku idzie o połowę zmiany każdej krawędzi, więc punkt w środku całego widoku stoi.
- *
- * Wymagania: US2.8, US18.1, NFR-51, NFR-56
- */
-internal fun MapCamera.under(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
-    shiftedNorth(-(to.top - from.top - (to.bottom - from.bottom)) / 2.0 / pxPerDp)
-        .shiftedEast(-(to.end - from.end) / 2.0 / pxPerDp)
+        ?.reframed(from = inset, to = to, pxPerDp = pxPerDp)
 
 /** Wartość [value] z poprzedniej udanej kompozycji; w pierwszej kompozycji sama [value]. */
 @Composable
