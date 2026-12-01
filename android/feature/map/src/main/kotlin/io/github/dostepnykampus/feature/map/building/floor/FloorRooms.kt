@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
@@ -24,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +44,8 @@ import io.github.dostepnykampus.feature.map.R
 private const val SHORT_ROWS = 2
 
 private const val MAX_FULL_ROWS = 3
+
+private const val TOGGLE = "toggle"
 
 /**
  * „Sale piętra”: nagłówek i numery sal piętra [described] jako przyciski obrysowane w rzędach; numer daje [onShowRoom]
@@ -58,6 +63,7 @@ internal fun FloorRooms(described: FloorDescription, onShowRoom: (FloorRoom) -> 
     var firstNew by remember { mutableIntStateOf(-1) }
     val shown = remember { ShownCount() }
     val focus = remember { FocusRequester() }
+    val showRoom by rememberUpdatedState(onShowRoom)
     LaunchedEffect(firstNew) { if (firstNew >= 0) withFrameMillis { focus.requestFocus() } }
     Column(modifier = Modifier.padding(top = Odstepy.s)) {
         Text(
@@ -67,17 +73,17 @@ internal fun FloorRooms(described: FloorDescription, onShowRoom: (FloorRoom) -> 
             style = MaterialTheme.typography.labelLarge,
         )
         RowsWithToggle(
+            count = rooms.size,
             isShort = !isExpanded,
             shown = shown,
-            numbers = {
-                rooms.forEachIndexed { index, room ->
-                    OutlinedAction(
-                        onClick = { onShowRoom(room) },
-                        modifier = if (index == firstNew) Modifier.firstNew(focus) else Modifier,
-                        contentPadding = PaddingValues(horizontal = Odstepy.m),
-                    ) {
-                        Text(room.number)
-                    }
+            number = { index ->
+                val room = rooms[index]
+                OutlinedAction(
+                    onClick = { showRoom(room) },
+                    modifier = if (index == firstNew) Modifier.firstNew(focus) else Modifier,
+                    contentPadding = PaddingValues(horizontal = Odstepy.m),
+                ) {
+                    Text(room.number)
                 }
             },
             toggle = {
@@ -115,41 +121,63 @@ private class ShownCount {
 
 @Composable
 private fun RowsWithToggle(
+    count: Int,
     isShort: Boolean,
     shown: ShownCount,
-    numbers: @Composable () -> Unit,
+    number: @Composable (Int) -> Unit,
     toggle: @Composable () -> Unit,
 ) {
-    Layout(contents = listOf(numbers, toggle)) { (numberItems, toggleItems), constraints ->
+    val numbers = remember(count, number) { List(count) { index -> @Composable { number(index) } } }
+    SubcomposeLayout { constraints ->
         val gap = Odstepy.s.roundToPx()
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
         val loose = Constraints(maxWidth = width)
-        val placeables = numberItems.map { it.measure(loose) }
-        val rows = rowsOf(placeables, maxWidth = width, gap = gap)
-        val isLong = rows.size > MAX_FULL_ROWS
-        val shownRows = if (isLong && isShort) rows.take(SHORT_ROWS) else rows
-        shown.count = shownRows.sumOf { it.size }
-        val button = if (isLong) toggleItems.single().measure(loose) else null
-        val tops = shownRows.runningFold(0) { top, row -> top + row.maxOf(Placeable::height) + gap }
-        val numbersHeight = (tops.last() - gap).coerceAtLeast(0)
-        val buttonTop = if (button == null || shownRows.isEmpty()) numbersHeight else numbersHeight + gap
-        layout(width = width, height = buttonTop + (button?.height ?: 0)) {
-            shownRows.forEachIndexed { index, row ->
-                var left = 0
-                row.forEach { placeable ->
-                    placeable.place(x = left, y = tops[index])
-                    left += placeable.width + gap
-                }
-            }
-            button?.place(x = 0, y = buttonTop)
+        val rows = RoomRows(maxWidth = width, gap = gap)
+        var index = 0
+        while (index < count && (!isShort || rows.size <= MAX_FULL_ROWS)) {
+            rows.add(subcompose(index, numbers[index]).single().measure(loose))
+            index++
         }
+        val isLong = rows.size > MAX_FULL_ROWS
+        val shownRows = if (isLong && isShort) rows.rows.take(SHORT_ROWS) else rows.rows
+        shown.count = shownRows.sumOf { it.size }
+        val button = if (isLong) subcompose(TOGGLE, toggle).single().measure(loose) else null
+        placeRows(rows = shownRows, button = button, width = width, gap = gap)
     }
 }
 
-private fun rowsOf(placeables: List<Placeable>, maxWidth: Int, gap: Int): List<List<Placeable>> {
+private fun MeasureScope.placeRows(
+    rows: List<List<Placeable>>,
+    button: Placeable?,
+    width: Int,
+    gap: Int,
+): MeasureResult {
+    val tops = rows.runningFold(0) { top, row -> top + row.maxOf(Placeable::height) + gap }
+    val numbersHeight = (tops.last() - gap).coerceAtLeast(0)
+    val buttonTop = if (button == null || rows.isEmpty()) numbersHeight else numbersHeight + gap
+    return layout(width = width, height = buttonTop + (button?.height ?: 0)) {
+        rows.forEachIndexed { row, placeables ->
+            var left = 0
+            placeables.forEach { placeable ->
+                placeable.place(x = left, y = tops[row])
+                left += placeable.width + gap
+            }
+        }
+        button?.place(x = 0, y = buttonTop)
+    }
+}
+
+/** Numery ułożone w rzędy o szerokości [maxWidth] z odstępem [gap], dokładane po jednym. */
+private class RoomRows(private val maxWidth: Int, private val gap: Int) {
+    /** Rzędy od góry. */
     val rows = mutableListOf<MutableList<Placeable>>()
-    var width = 0
-    placeables.forEach { placeable ->
+    private var width = 0
+
+    /** Liczba rzędów. */
+    val size get() = rows.size
+
+    /** Dokłada [placeable] do ostatniego rzędu albo zaczyna nim nowy rząd, gdy się nie mieści. */
+    fun add(placeable: Placeable) {
         val row = rows.lastOrNull()
         if (row == null || width + gap + placeable.width > maxWidth) {
             rows += mutableListOf(placeable)
@@ -159,5 +187,4 @@ private fun rowsOf(placeables: List<Placeable>, maxWidth: Int, gap: Int): List<L
             width += gap + placeable.width
         }
     }
-    return rows
 }
