@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Odczyt wskazówek dostępności przez publiczne API modułu budynków.
  *
- * <p>Wymagania: BR-25</p>
+ * <p>Wymagania: BR-25, US18.1</p>
  *
  * @since 0.1.0
  */
@@ -45,14 +45,6 @@ final class CampusGuidanceIT {
         ).update();
         final CampusGuidance guidance = context.getBean(CampusGuidance.class);
         Assertions.assertEquals(
-            List.of(
-                Optional.of(new CampusGuidance.BuildingSummary("G-4902", "Budynek wskazówek")),
-                Optional.empty()
-            ),
-            List.of(guidance.building("G-4902"), guidance.building("G-UNKNOWN")),
-            "Nieznany symbol powinien dać pusty wynik"
-        );
-        Assertions.assertEquals(
             List.of(Optional.of("node/49021"), Optional.of("node/49022"), Optional.empty()),
             List.of(
                 guidance.entrance("G-4902", Map.of()).map(CampusGuidance.EntranceView::id),
@@ -65,8 +57,43 @@ final class CampusGuidanceIT {
     }
 
     @Test
+    void distinguishesKnownBuildingFromUnknown(final ApplicationContext context) {
+        final CampusGuidance guidance = context.getBean(CampusGuidance.class);
+        Assertions.assertEquals(
+            List.of(Optional.of("A-1"), Optional.empty()),
+            List.of(
+                guidance.building("A-1").map(CampusGuidance.BuildingSummary::symbol),
+                guidance.building("G-UNKNOWN").map(CampusGuidance.BuildingSummary::symbol)
+            ),
+            "Nieznany symbol powinien dać pusty wynik"
+        );
+    }
+
+    @Test
     void listsLiftStopsAndToiletFloorsFromPlans(final ApplicationContext context) {
-        final JdbcClient jdbc = context.getBean(JdbcClient.class);
+        CampusGuidanceIT.plan(context.getBean(JdbcClient.class));
+        Assertions.assertEquals(
+            List.of(
+                new CampusGuidance.LiftStop("shaft-a", "L0", "Parter"),
+                new CampusGuidance.ToiletFloor("L0", "Parter", true),
+                new CampusGuidance.LiftStop("shaft-a", "L1", "1 piętro")
+            ),
+            context.getBean(CampusGuidance.class).facilities("G-4903"),
+            "Winda i toaleta powinny pochodzić z planów i zachować kolejność pięter"
+        );
+    }
+
+    @Test
+    void findsRoomOnItsFloor(final ApplicationContext context) {
+        CampusGuidanceIT.plan(context.getBean(JdbcClient.class));
+        Assertions.assertEquals(
+            List.of(new CampusGuidance.RoomMatch("room", "123", "L1", "1 piętro")),
+            context.getBean(CampusGuidance.class).rooms("G-4903", "12"),
+            "API powinno zwrócić rzeczywiste piętro i identyfikator sali"
+        );
+    }
+
+    private static void plan(final JdbcClient jdbc) {
         new SampleBuilding("G-4903", "Budynek z planem", "DETAILED").wkt(
             jdbc, "POLYGON((17 51,17.001 51,17.001 51.001,17 51.001,17 51))"
         );
@@ -94,20 +121,5 @@ final class CampusGuidanceIT {
             ) AS form
             """
         ).update();
-        final CampusGuidance guidance = context.getBean(CampusGuidance.class);
-        Assertions.assertEquals(
-            List.of(
-                new CampusGuidance.LiftStop("shaft-a", "L0", "Parter"),
-                new CampusGuidance.ToiletFloor("L0", "Parter", true),
-                new CampusGuidance.LiftStop("shaft-a", "L1", "1 piętro")
-            ),
-            guidance.facilities("G-4903"),
-            "Winda i toaleta powinny pochodzić z planów i zachować kolejność pięter"
-        );
-        Assertions.assertEquals(
-            List.of(new CampusGuidance.RoomMatch("room", "123", "L1", "1 piętro")),
-            guidance.rooms("G-4903", "12"),
-            "API powinno zwrócić rzeczywiste piętro i identyfikator sali"
-        );
     }
 }

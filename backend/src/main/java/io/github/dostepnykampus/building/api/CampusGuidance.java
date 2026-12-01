@@ -91,7 +91,7 @@ public interface CampusGuidance {
      *
      * @since 0.1.0
      */
-    sealed interface Facility {
+    sealed interface Facility permits LiftStop, ToiletFloor {
     }
 
     /**

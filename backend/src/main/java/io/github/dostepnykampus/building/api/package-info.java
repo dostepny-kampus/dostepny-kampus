@@ -5,8 +5,7 @@
  */
 
 /**
- * Interfejs modułu budynków dla innych modułów: teren kampusu, kontury, piętra, wejścia
- * oraz wskazówki dostępności.
+ * Publiczne dane kampusu: teren, kontury, piętra, wejścia i wskazówki dostępności.
  *
  * @since 0.1.0
  */
