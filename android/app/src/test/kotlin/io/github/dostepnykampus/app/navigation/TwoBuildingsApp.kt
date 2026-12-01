@@ -22,6 +22,7 @@ import io.github.dostepnykampus.feature.map.CampusMapViewModel
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.campus.MapServer
+import io.github.dostepnykampus.feature.map.navigation.MapRoute
 
 /**
  * Cała aplikacja nad katalogiem [TwoBuildings] bez planów pięter, z mapą bez MapLibre: zamiast niej pusty widok,
