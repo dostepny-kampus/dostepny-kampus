@@ -34,6 +34,8 @@
     <string name="zbierajacy_pytanie_pietra">Cofnąć znacznik: %1$s? Postęp budynku się zmniejszy.</string>
     <string name="zbierajacy_pytanie_budynku">Cofnąć znacznik całego budynku? Postęp budynku się zmniejszy.</string>
     <string name="zbierajacy_blad_zapisu">Nie udało się zapisać znacznika w telefonie. Spróbuj ponownie, a jeśli to nie pomoże, zwolnij miejsce.</string>
+    <string name="zbierajacy_logowanie_wygaslo_tytul">Logowanie wygasło.</string>
+    <string name="zbierajacy_logowanie_wygaslo_opis">Zaloguj się ponownie, aby oznaczać piętra.</string>
     <string name="eksport_naglowek">Pobierz eksport</string>
     <string name="eksport_format">Format pliku</string>
     <string name="eksport_geojson">GeoJSON (WGS84)</string>

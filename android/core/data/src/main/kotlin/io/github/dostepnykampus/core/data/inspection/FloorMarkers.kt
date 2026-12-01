@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.first
 import java.io.IOException
 import java.util.UUID
 
+/** Zapis znacznika w telefonie wymaga zalogowanego konta; logowanie wygasło albo osoba nie jest zalogowana. */
+public class NotSignedInException : IOException("Brak zalogowanego konta")
+
 /**
  * Zmiana znacznika piętra obejrzanego, która czeka w telefonie na wysłanie.
  *
@@ -95,7 +98,7 @@ internal fun floorMarkersOf(
 
         private suspend fun Marker.change(type: PendingMarkerChangeType): PendingMarkerChangeEntity =
             PendingMarkerChangeEntity(
-                ownerSub = subjects.first() ?: throw IOException("Brak zalogowanego konta"),
+                ownerSub = subjects.first() ?: throw NotSignedInException(),
                 operationId = newId(),
                 type = type,
                 markerId = markerId,
