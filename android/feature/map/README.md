@@ -12,6 +12,7 @@ Tekstowe listy, wyszukiwanie i arkusze stosują wspólną kolumnę w szerokim ok
 - `feature.map.area` — wybór terenu kampusu i komunikat o pokazywanym terenie.
 - `feature.map.barrier` — bariery na mapie, ich wybór, arkusz bariery ze zdjęciem i wiersz bariery wejścia.
 - `feature.map.building` — karta, lista i wyszukiwanie budynków, stan wejść i bariery.
+- `feature.map.building.floor` — fakty o piętrach z planów PWr na karcie budynku: grupa „Piętra”, winda i toaleta.
 - `feature.map.camera` — położenie i ruch kamery mapy; kamerę zmienia jeden sterownik (ADR-0015), także
   przy synchronicznym ustawieniu pierwszego widoku. Widok mapy zgłasza dotknięte kontury i znaki.
 - `feature.map.campus` — dane mapy kampusu (kontury, tereny, wejścia, punkty barier, pokazany plan piętra)
