@@ -51,11 +51,13 @@ class MapPlanCameraTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val moves = mutableListOf<MapCamera>()
+    private val actions = mutableListOf<Long>()
     private val reported = mutableListOf<MapCamera>()
     private var idle: (MapCamera) -> Unit = {}
     private val fakeMap =
         CampusMapView { _: CampusMapData, _, move, _, _, _, onCameraIdle, _, _, _: Modifier ->
             moves += move.camera
+            actions += move.action
             idle = onCameraIdle
         }
     private val repository = unitSquareCatalog("C-13")
@@ -168,6 +170,40 @@ class MapPlanCameraTest {
         isList = false
         compose.waitForIdle()
         assertEquals("plan nie dostał widoku po powrocie z listy", listOf(view), reported)
+    }
+
+    /**
+     * Wiersz: R14, plan budynku A-1 na mapie, osoba wybiera „Piwnica” w kolumnie pięter → plan pokazuje piwnicę,
+     *   a kamera nie dostaje nowego ruchu.
+     *
+     * Wymagania: US16.1
+     */
+    @Test
+    fun keepsCameraOnFloorChange() {
+        var plan by mutableStateOf<ShownPlan?>(OLD_PLAN)
+        compose.setContent {
+            val state by viewModel.uiState.collectAsState()
+            DostepnyKampusTheme {
+                CampusMapScreen(
+                    state = state,
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = {},
+                    mapView = fakeMap,
+                    plan = plan,
+                    onFloorChoose = { _, floor -> plan = plan?.copy(floor = floor) },
+                )
+            }
+        }
+        compose.waitUntil { actions.isNotEmpty() }
+        compose.waitForIdle()
+        val before = actions.toSet()
+
+        compose.onNodeWithContentDescription(BASEMENT).performClick()
+        compose.waitForIdle()
+
+        assertEquals("plan nie przeszedł na piwnicę", "P-1", plan?.floor)
+        assertEquals("nowy ruch kamery po zmianie piętra", before, actions.toSet())
     }
 
     /** Bez planu legenda na ekranie nie ma części „Plan piętra”, a z planem ją pokazuje. Wymagania: US1.4, US16.1 */
