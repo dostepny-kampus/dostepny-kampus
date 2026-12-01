@@ -705,14 +705,14 @@ Dostępność i osoby starsze: klauzula jest najwyżej 2 dotknięcia od mapy: �
 | Dokładność pozycji w metrach z dopiskiem „szacunek”, np. „Dokładność: 0,8 m (szacunek)” | dane | US6.1, NFR-2 | — |
 | Liczba satelitów osobno dla każdego systemu GNSS, np. „Satelity: GPS 7, Galileo 5” | dane | US6.1, NFR-2 | — |
 | Mapa nieba; system satelity rozróżniony kształtem i podpisem, pod mapą legenda kształtów | dane | US6.5, NFR-21 | — |
-| „Powtórz pomiar” | czynność | UC8 2a, NFR-23 | początek pomiaru |
+| „Powtórz pomiar”: w trakcie i po pomiarze przycisk obrysowany w treści pod wynikiem pomiaru; przy szukaniu satelitów w przypiętym pasie | czynność | UC8 2a, NFR-23 | początek pomiaru |
 | Podpowiedź budynku: „Czy to budynek C-13?”, pod pytaniem nazwa budynku z danych i odległość od punktu, i „Potwierdź”, „Wybierz inny”, „Poza budynkiem”. „Potwierdź” jest wypełniony, a „Wybierz inny” i „Poza budynkiem” obrysowane, bo to czynności drugorzędne jednej decyzji | czynność | US6.2, BR-G2 | „Wybierz inny”: lista budynków na C1 |
 | Budynek szczegółowy: przełącznik „Plan piętra” i „Mapa” nad jedną powierzchnią, domyślnie „Plan piętra”. Plan ma nad sobą wybór piętra, a mapa pokazuje ten sam punkt. | czynność | US6.3, US6.4, NFR-21 | C1, ten sam ekran |
 | Punkt stoi na środku planu albo mapy. Nad nimi podpis „Przesuń mapę, aby punkt stał na miejscu bariery.” Plan i mapę przesuwają te same przyciski co na V1: „Powiększ”, „Pomniejsz” i strzałki w krzyżu, a punkt zostaje na środku | czynność | US6.3, US6.4, NFR-3, NFR-53; wymagania V1; decyzja 51, decyzja 93 | — |
 | „ⓘ” na mapie i planie: legenda znaków tej mapy, źródła i pełna licencja mapy jak na V1 | czynność | US1.4, NFR-37, NFR-40 | C1, arkusz „Legenda” |
 | Napis „Korekta ręczna” po przesunięciu punktu | dane | US6.3, US6.4 | — |
 | Napis „© OpenStreetMap contributors”; pod planem „Źródło: Politechnika Wrocławska” | dane | NFR-37, NFR-40 | — |
-| „Dalej”; pojawia się po końcu uśredniania, razem z podpowiedzią budynku | czynność główna | US6, US6.1 | C2 |
+| „Dalej”; jedyny przycisk w przypiętym pasie, pojawia się po końcu uśredniania i decyzji o budynku | czynność główna | US6, US6.1 | C2 |
 
 | Stan | Co widać |
 | --- | --- |

@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.capture.measure
 import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,11 +23,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
-import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.PositionAverage
@@ -107,7 +109,13 @@ fun MeasureContent(
         modifier = modifier,
         actions = { MeasureActions(state = state, onRepeat = onRepeat, onNext = onNext) },
     ) {
-        MeasureBody(state = state, buildings = buildings, placeActions = placeActions, isRestarted = isRestarted)
+        MeasureBody(
+            state = state,
+            buildings = buildings,
+            placeActions = placeActions,
+            onRepeat = onRepeat,
+            isRestarted = isRestarted,
+        )
     }
 }
 
@@ -116,6 +124,7 @@ private fun MeasureBody(
     state: MeasureUiState,
     buildings: Buildings,
     placeActions: PlaceActions,
+    onRepeat: () -> Unit,
     isRestarted: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
@@ -144,13 +153,13 @@ private fun MeasureBody(
 
             is MeasureUiState.Measuring -> {
                 Headline(stringResource(R.string.pomiar_zostalo, state.remainingSeconds))
-                Result(state.average, resources.satellitesLine(state.satellites))
+                Result(state.average, resources.satellitesLine(state.satellites), onRepeat = onRepeat)
                 SkyMap(Sky(state.sky))
             }
 
             is MeasureUiState.Finished -> {
                 Headline(stringResource(R.string.pomiar_zakonczony), isAnnounced = true)
-                Result(state.average, resources.satellitesLine(state.satellites))
+                Result(state.average, resources.satellitesLine(state.satellites), onRepeat = onRepeat)
                 PlaceSection(place = state.place, buildings = buildings, actions = placeActions)
                 SkyMap(Sky(state.sky))
             }
@@ -161,18 +170,28 @@ private fun MeasureBody(
 @Composable
 private fun MeasureActions(state: MeasureUiState, onRepeat: () -> Unit, onNext: (ReportFormRoute) -> Unit) {
     val context = LocalContext.current
-    PinnedActionBar {
-        if (state == MeasureUiState.LocationOff) {
-            PinnedButton(
-                text = stringResource(R.string.pomiar_otworz_ustawienia),
-                onClick = { context.startActivity(locationSettings()) },
-            )
-        } else {
-            val next = state.reportFormRoute()
-            val isWaiting = state == MeasureUiState.Searching || state == MeasureUiState.Failed
-            val kind = if (isWaiting) PinnedButtonKind.Filled else PinnedButtonKind.Outlined
-            PinnedButton(text = stringResource(R.string.pomiar_powtorz), onClick = onRepeat, kind = kind)
-            next?.let { PinnedButton(text = stringResource(R.string.pomiar_dalej), onClick = { onNext(it) }) }
+    when {
+        state == MeasureUiState.LocationOff -> {
+            PinnedActionBar {
+                PinnedButton(
+                    text = stringResource(R.string.pomiar_otworz_ustawienia),
+                    onClick = { context.startActivity(locationSettings()) },
+                )
+            }
+        }
+
+        state == MeasureUiState.Searching || state == MeasureUiState.Failed -> {
+            PinnedActionBar {
+                PinnedButton(text = stringResource(R.string.pomiar_powtorz), onClick = onRepeat)
+            }
+        }
+
+        else -> {
+            state.reportFormRoute()?.let { route ->
+                PinnedActionBar {
+                    PinnedButton(text = stringResource(R.string.pomiar_dalej), onClick = { onNext(route) })
+                }
+            }
         }
     }
 }
@@ -192,10 +211,13 @@ private fun Headline(text: String, isAnnounced: Boolean = false) {
 }
 
 @Composable
-private fun Result(average: PositionAverage, satellitesLine: String) {
+private fun Result(average: PositionAverage, satellitesLine: String, onRepeat: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         Text(stringResource(R.string.pomiar_dokladnosc, String.format(POLISH, "%.1f", average.accuracyMeters)))
         Text(satellitesLine)
+        OutlinedAction(onClick = onRepeat, modifier = Modifier.heightIn(min = CeleDotyku.przycisk)) {
+            Text(stringResource(R.string.pomiar_powtorz))
+        }
     }
 }
 
