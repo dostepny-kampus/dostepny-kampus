@@ -53,6 +53,7 @@ import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.model.Account
@@ -273,6 +274,7 @@ private fun ActionRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = CeleDotyku.minimum)
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                 .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
         verticalAlignment = Alignment.CenterVertically,
