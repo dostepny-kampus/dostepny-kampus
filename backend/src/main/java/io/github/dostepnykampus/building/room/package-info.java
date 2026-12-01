@@ -7,6 +7,8 @@
 /**
  * Pomieszczenia pięter z planów PWr: numer sali, funkcja, kontur.
  *
+ * Odczyt wyposażenia wskazuje piętra wind i toalet.
+ *
  * @since 0.1.0
  */
 @NullMarked
