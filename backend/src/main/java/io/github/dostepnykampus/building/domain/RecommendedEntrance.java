@@ -37,8 +37,6 @@ public record RecommendedEntrance(Map<String, Integer> severities) {
      * Wybiera dostępne wejście bez blokady. Przy równej uciążliwości wybiera wejście główne,
      * następnie wejście z nazwą z danych, a przy remisie zachowuje kolejność wejść.
      *
-     * <p>TODO(#4902) Udostępnić wynik przez API budynku.</p>
-     *
      * @param entrances Wejścia budynku w kolejności z danych
      * @return Zalecane wejście albo pusty wynik, gdy brak odpowiedniego wejścia
      */

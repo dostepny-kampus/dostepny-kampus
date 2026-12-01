@@ -5,7 +5,7 @@
  */
 
 /**
- * Pomieszczenia pięter z planów PWr: numer sali, funkcja, kontur.
+ * Pomieszczenia z planów PWr: numer, funkcja i kontur oraz piętra wind i toalet.
  *
  * @since 0.1.0
  */
