@@ -5,6 +5,10 @@
  */
 package io.github.dostepnykampus.feature.map.area
 
+import kotlin.math.roundToLong
+
+private const val FADE_MILLIS = 200f
+
 /**
  * Chwila odsłonięcia podkładu nowego terenu. Po wczytaniu stylu albo zmianie terenu podkład jest ukryty, a odsłania
  * go pierwsza klatka narysowana w pełni, czyli z wczytanymi kafelkami w widoku, przy powiększeniu, od którego
@@ -30,3 +34,11 @@ internal class BasemapReveal {
         return isDue
     }
 }
+
+/**
+ * Czas przenikania podkładu w ms: 200 ms (`short4` Material 3) razy systemowa skala animacji [animatorScale], czyli 0,
+ * gdy animacje są wyłączone.
+ *
+ * Wymagania: US1.8, NFR-56
+ */
+internal fun basemapFadeMillis(animatorScale: Float): Long = (FADE_MILLIS * animatorScale).roundToLong()

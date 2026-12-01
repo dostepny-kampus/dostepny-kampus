@@ -37,6 +37,7 @@ import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.feature.map.area.MapStyleOwner
 import io.github.dostepnykampus.feature.map.area.StyleArea
+import io.github.dostepnykampus.feature.map.area.basemapFadeMillis
 import io.github.dostepnykampus.feature.map.area.styleAreaOf
 import io.github.dostepnykampus.feature.map.barrier.barrierImages
 import io.github.dostepnykampus.feature.map.camera.CameraController
@@ -113,11 +114,9 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.Point
 import timber.log.Timber
-import kotlin.math.roundToLong
 
 private const val LABEL_MAX_FONT_SCALE = 1.4f
 private const val TOUCH_TOLERANCE_DP = 24f
-private const val BASEMAP_FADE_MILLIS = 200f
 
 /**
  * Widok MapLibre Android bez kluczy i kont (ADR-0005); logo i podpis biblioteki zastępuje podpis ekranu. Podpis konturu
@@ -302,7 +301,7 @@ object MapLibreMapView : CampusMapView {
     @Composable
     private fun MapLibreMap?.FollowBasemapReveal(mapView: MapView, owner: MapStyleOwner) {
         val map = this
-        val fadeMillis = (BASEMAP_FADE_MILLIS * rememberAnimatorScale()).roundToLong()
+        val fadeMillis = basemapFadeMillis(animatorScale = rememberAnimatorScale())
         DisposableEffect(mapView, map) {
             val listener =
                 MapView.OnDidFinishRenderingFrameListener { isFull, _, _ ->
