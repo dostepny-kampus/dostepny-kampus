@@ -119,7 +119,6 @@ class MapStylePlanTest {
         assertEquals(2.4, width.double, "Ściana piętra nie ma 2,4 dp")
     }
 
-    /** Ściany pomieszczeń mają 0,75 dp przy powiększeniu 17 i rosną liniowo do 1,5 dp przy 20. Wymagania: US16.1 */
     @Test
     fun drawsHolesLikeRoomWalls() {
         val hole = RING.map { it.copy(latitude = it.latitude / 4 + 0.1, longitude = it.longitude / 4 + 0.1) }
@@ -136,6 +135,7 @@ class MapStylePlanTest {
         assertEquals(planFilter(floor = null, kind = "hole"), layers.getValue(PLAN_HOLES_LAYER).getValue("filter"))
     }
 
+    /** Ściany pomieszczeń mają 0,75 dp przy powiększeniu 17 i rosną liniowo do 1,5 dp przy 20. Wymagania: US16.1 */
     @Test
     fun growsRoomWallsWithZoom() {
         val width = layers().paint(PLAN_WALLS_LAYER).getValue("line-width").toString()
@@ -195,7 +195,7 @@ class MapStylePlanTest {
         val byId = layers.associateBy { it.text("id") }
         val outline = byId.paint(PLAN_CHOSEN_OUTLINE_LAYER)
         assertEquals(
-            listOf(ids.indexOf(PLAN_WALLS_LAYER) + 1, "#8FD3EA", "#001F27", true),
+            listOf(ids.indexOf(PLAN_HOLES_LAYER) + 1, "#8FD3EA", "#001F27", true),
             listOf(
                 ids.indexOf(PLAN_CHOSEN_LAYER),
                 byId.paint(PLAN_CHOSEN_LAYER).text("fill-color"),
