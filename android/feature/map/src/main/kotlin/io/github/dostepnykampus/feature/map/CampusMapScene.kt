@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.area.rememberNoticeHeight
 import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
@@ -61,7 +62,11 @@ internal fun rememberCampusScene(
             isRoomReveal = view.isReveal,
             heldInset = view.heldInset,
             isHidden = isHidden,
+            isUnderCard = sheet.layout.isOverMapBottomOrBeside(end = free.end),
         )
     SideEffect { state.shown?.run { view.onShown(view = move.camera, inset = inset) } }
     return state to view
 }
+
+private fun CardLayout.isOverMapBottomOrBeside(end: Int): Boolean =
+    padding.calculateBottomPadding() > 0.dp || (isBeside && end > 0)

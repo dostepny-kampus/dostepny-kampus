@@ -230,11 +230,11 @@ internal fun rememberSignSheetState(
 }
 
 /**
- * Zasłonięcie mapy przez kartę budynku [padding] i zaznaczenie z trasy [focus].
+ * Zasłonięcie mapy przez kartę budynku od dołu [padding] albo z boku ([isBeside]) i zaznaczenie z trasy [focus].
  *
- * Wymagania: US2.1, US2.8
+ * Wymagania: US2.1, US2.8, NFR-51
  */
-internal data class CardLayout(val padding: PaddingValues, val focus: MapFocus?)
+internal data class CardLayout(val padding: PaddingValues, val focus: MapFocus?, val isBeside: Boolean = false)
 
 /**
  * Układ karty budynku dla kamery i ekranu: przy arkuszu, który zastąpił kartę, i do powrotu karty zostaje układ
@@ -289,19 +289,15 @@ internal data class ScreenSheet(
 }
 
 /**
- * Arkusz znaku przy zaznaczeniu [focus] i zasłonięciu ekranu [padding] przez kartę budynku, którą zamyka
+ * Arkusz znaku przy zaznaczeniu i zasłonięciu ekranu przez kartę budynku według [card], którą zamyka
  * [onCardClose], a do której arkusz wraca przez [onCardReturn]. Wejście zaznaczone z trasy ma od razu otwarty
  * swój arkusz, raz na zaznaczenie. Sposób pokazania arkuszy dodaje [placed].
  *
  * Wymagania: US2.1, US2.8, US3.3
  */
 @Composable
-internal fun screenSheet(
-    focus: MapFocus?,
-    padding: PaddingValues,
-    onCardClose: () -> Unit,
-    onCardReturn: (String) -> Unit,
-): ScreenSheet {
+internal fun screenSheet(card: CardLayout, onCardClose: () -> Unit, onCardReturn: (String) -> Unit): ScreenSheet {
+    val (padding, focus) = card
     val cover = padding.calculateBottomPadding()
     val signs =
         rememberSignSheetState(focus = focus, cover = cover, onCardClose = onCardClose, onCardReturn = onCardReturn)
@@ -314,7 +310,7 @@ internal fun screenSheet(
             isOpened = true
         }
     }
-    val layout = signs.cardLayout(CardLayout(padding = padding, focus = focus))
+    val layout = signs.cardLayout(card)
     return ScreenSheet(signs = signs, layout = layout, padding = padding)
 }
 

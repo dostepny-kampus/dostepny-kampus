@@ -20,14 +20,18 @@ private const val VISIBLE_TOLERANCE_DP = 0.5
  * @property belowDp o ile środek widoku, od którego liczy się dotknięcie, leży niżej niż środek wolnej części
  * @property topDp górny brzeg części mapy, którą osoba widziała przed kartą
  * @property bottomDp dolny brzeg tej części, także pod kartą
+ * @property besideDp o ile środek widoku, od którego liczy się dotknięcie, leży na wschód od środka wolnej części
+ *   obok karty z boku
  */
-internal data class TapSight(val belowDp: Double, val topDp: Double, val bottomDp: Double)
+internal data class TapSight(val belowDp: Double, val topDp: Double, val bottomDp: Double, val besideDp: Double = 0.0)
 
 /**
  * Ruch mapy po dotknięciu konturu [outline] przy wolnej części mapy [free] i widoku [from] widzianym jak [sight].
  * Powiększenie zostaje. Kontur cały widoczny w [sight], którego dół zasłoniłaby karta, przesuwa się w górę tak, że
- * dolny brzeg staje 16 dp nad kartą, a górny brzeg zostaje co najmniej 16 dp pod górą wolnej części; tylko w pionie,
- * w 300 ms × [animationScale]. Każdy inny kontur zostawia widok, a karta rusza się w 300 ms × [animationScale].
+ * dolny brzeg staje 16 dp nad kartą, a górny brzeg zostaje co najmniej 16 dp pod górą wolnej części. Kontur, którego
+ * prawy brzeg zasłoniłaby karta z boku albo przyciski mapy, przesuwa się w lewo do 16 dp od nich, a lewy brzeg
+ * zostaje co najmniej 16 dp od lewego brzegu mapy. Ruch trwa 300 ms × [animationScale]; każdy inny kontur zostawia
+ * widok, a karta rusza się w tym samym czasie.
  *
  * Wymagania: US2.8, US3.2, NFR-56
  */
@@ -38,11 +42,23 @@ internal fun tapTransition(
     sight: TapSight,
     animationScale: Float,
 ): CameraTransition {
-    val view = from.shiftedNorth(sight.belowDp)
+    val view = from.shiftedNorth(sight.belowDp).shiftedEast(-sight.besideDp)
     val lift = view.lift(outline = outline, free = free, sight = sight)
+    val shove = if (sight.besideDp > 0) view.shove(outline = outline, free = free) else 0.0
     val millis = (TAP_MILLIS * animationScale).roundToLong()
-    val motion = if (lift == 0.0 || millis == 0L) CameraMotion.NONE else CameraMotion.EASE
-    return CameraTransition(camera = view.shiftedNorth(-lift), motion = motion, durationMillis = millis)
+    val isStill = lift == 0.0 && shove == 0.0
+    val motion = if (isStill || millis == 0L) CameraMotion.NONE else CameraMotion.EASE
+    val camera = view.shiftedNorth(-lift).shiftedEast(shove)
+    return CameraTransition(camera = camera, motion = motion, durationMillis = millis)
+}
+
+private fun MapCamera.shove(outline: CampusBounds, free: FreeMap): Double {
+    val perDegree = dpPerDegree(zoom)
+    val left = free.widthDp / 2 + (outline.west - center.longitude) * perDegree
+    val right = free.widthDp / 2 + (outline.east - center.longitude) * perDegree
+    val covered = right - (free.widthDp - free.endDp - TAP_MARGIN_DP)
+    val room = (left - TAP_MARGIN_DP).coerceAtLeast(minimumValue = 0.0)
+    return if (covered > VISIBLE_TOLERANCE_DP) minOf(a = covered, b = room) else 0.0
 }
 
 private fun MapCamera.lift(outline: CampusBounds, free: FreeMap, sight: TapSight): Double {

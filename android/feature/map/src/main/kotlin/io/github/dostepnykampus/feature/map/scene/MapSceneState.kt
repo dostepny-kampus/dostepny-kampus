@@ -146,10 +146,10 @@ internal class MapSceneState(
 /**
  * Stan sceny mapy z danych [layers], katalogu [catalog], zaznaczenia [focus] z trasy i nazwy terenu [area] dla
  * wolnej części mapy [size], zasłoniętej od dołu arkuszem V2 na [cover] albo innym na [sheet] pikseli, a z prawej
- * arkuszem z boku na [end] pikseli i z góry paskiem na [top] (`null`: pasek niezmierzony, kamera czeka). Nad V2
- * budynek mieści się też nad napisem o zmianie terenu wysokim na [notice]. Widok kamery i lista budynków do wyboru
- * wracają po obrocie ekranu. Zamknięcie arkusza zostawia obraz mapy z chwili zamknięcia, a wybór budynku na mapie
- * ukrytej przed chwilą pod listą ([isHidden]) staje bez ruchu.
+ * arkuszem z boku na [end] pikseli i z góry paskiem na [top] (`null`: kamera czeka na pomiar). Budynek karty V2
+ * od dołu albo z boku ([isUnderCard]) staje w wolnej części, nad V2 także nad napisem wysokim na [notice]. Widok
+ * i lista do wyboru wracają po obrocie; zamknięcie arkusza zostawia obraz mapy, a wybór na mapie ukrytej przed
+ * chwilą ([isHidden]) staje.
  *
  * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-51, NFR-56
  */
@@ -171,12 +171,13 @@ internal fun rememberMapSceneState(
     isRoomReveal: Boolean = false,
     heldInset: MapInset? = null,
     isHidden: Boolean = false,
+    isUnderCard: Boolean = cover > 0.dp,
 ): MapSceneState {
     val scene = rememberMapScene(layers = layers, catalog = catalog, focus = focus, area = area)
     val selection = scene?.selection
     val view = rememberCameraView(focus = focus, layers = layers, roomCamera = roomCamera, signCamera = signCamera)
     val choices = rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf(emptyList<String>()) }
-    val isCovered = cover > 0.dp
+    val isCovered = isUnderCard
     val density = LocalDensity.current
     val last = remember { ShownCamera(pxPerDp = density.density) }
     val floorColumn = remember { mutableIntStateOf(0) }
@@ -198,11 +199,13 @@ internal fun rememberMapSceneState(
     val bottomInset = with(density) { (cover + reserve).toPx() }.toDouble()
     val free = density.freeMap(size, cover)
     val fit = free.copy(heightDp = free.heightDp - reserve.value)
+    val sideDp = with(density) { end.toDp() }.value.toDouble()
+    val card = CoveredEdges(bottomDp = (cover + reserve).value.toDouble(), endDp = sideDp)
     val outline = layers?.run { outlinesBySymbol[selection?.building] }.takeIf { isCovered }
     val scale = rememberAnimatorScale()
     val picks = rememberSaveable(saver = BuildingPick.saver(isUnderCard = isCovered)) { BuildingPick(isCovered) }
     SideEffect { picks.follow(selection?.building) }
-    val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, under = cover + reserve, free = fit)
+    val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, card = card, free = fit)
     val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
     picks.hidden(isHidden)
     val picked = picks.pick(building = selection?.building, view = shot, keepsZoom = isCoveredBefore, sight = sight)
@@ -222,7 +225,7 @@ internal fun rememberMapSceneState(
         scene = scene,
         shown = move?.let { SceneCamera(move = it, inset = inset, landing = fit) },
         frame = frame,
-        cover = mapCover(isCovered, hasControls = free.hasRoomForControls),
+        cover = mapCover(isCovered = cover > 0.dp, hasControls = free.hasRoomForControls),
         taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
         onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last, column = floorColumn),
     )
@@ -342,14 +345,18 @@ private fun LogPick(pick: CameraTransition?, line: (CameraTransition) -> String)
     }
 }
 
-private fun tapSight(wasCovered: Boolean, bar: Dp, under: Dp, free: FreeMap): TapSight {
-    val bottom = free.heightDp + under.value
+private fun tapSight(wasCovered: Boolean, bar: Dp, card: CoveredEdges, free: FreeMap): TapSight {
+    val bottom = free.heightDp + card.bottomDp
     return if (wasCovered) {
         TapSight(belowDp = 0.0, topDp = 0.0, bottomDp = bottom)
     } else {
         val seen = CoveredEdges(topDp = bar.value.toDouble())
-        val above = CoveredEdges(bottomDp = under.value.toDouble())
-        TapSight(belowDp = above.focusNorthOf(seen), topDp = bar.value.toDouble(), bottomDp = bottom)
+        TapSight(
+            belowDp = card.focusNorthOf(seen),
+            topDp = seen.topDp,
+            bottomDp = bottom,
+            besideDp = card.focusWestOf(seen),
+        )
     }
 }
 

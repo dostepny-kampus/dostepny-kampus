@@ -151,7 +151,6 @@ internal fun AppNavigator.MapScreen(
 ) {
     val accessibility = checkNotNull(LocalContext.current.getSystemService(AccessibilityManager::class.java))
     val isFullOnly = isFullOnlySheet(currentLayoutFit())
-    // TODO(#4483): kamera stawia budynek karty z boku na środku wolnej części mapy.
     val side = LocalSheetPadding.current.side
     val isSheetAbove = SheetSceneStrategy.isSheet(current) && !isFullOnly && side == null
     CampusMapScreen(

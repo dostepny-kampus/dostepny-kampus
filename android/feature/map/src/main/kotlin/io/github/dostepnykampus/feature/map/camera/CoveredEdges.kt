@@ -28,6 +28,12 @@ internal class CoveredEdges(val topDp: Double = 0.0, val bottomDp: Double = 0.0,
      */
     fun focusNorthOf(before: CoveredEdges): Double = (before.topDp - before.bottomDp - topDp + bottomDp) / 2
 
+    /**
+     * O ile dp na zachód idzie punkt na środku części odkrytej, gdy te krawędzie zastąpią [before] przy tej samej
+     * kamerze.
+     */
+    fun focusWestOf(before: CoveredEdges): Double = (endDp - before.endDp) / 2
+
     /** Prostokąt kamer bez dopełnienia przy powiększeniu [zoom], które pokazują punkty prostokąta [focus]. */
     fun cameraBounds(focus: CampusBounds, zoom: Double): CampusBounds {
         val southWest = cameraShowing(MapCamera(GeoPoint(longitude = focus.west, latitude = focus.south), zoom)).center
