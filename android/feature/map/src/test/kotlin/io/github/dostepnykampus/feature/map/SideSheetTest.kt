@@ -6,11 +6,15 @@
 package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
@@ -26,6 +30,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.feature.map.camera.TouchSign
+import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomCard
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures
@@ -200,6 +205,40 @@ class SideSheetTest {
 
         val window = compose.onRoot().fetchSemanticsNode().size
         assertEquals("widok mapy na całą szerokość okna", listOf(window.width), map.sizes.map { it.width }.distinct())
+    }
+
+    /**
+     * Wiersz: okno 914 × 411 dp, karta budynku C-13 z boku → kamera stawia budynek na środku wolnej części mapy:
+     * prawe dopełnienie kamery to szerokość karty, a środek widoku stoi w budynku.
+     *
+     * Wymagania: NFR-51, US2.8
+     */
+    @Test
+    @Config(qualifiers = "w914dp-h411dp-xhdpi")
+    fun centersBuildingBesideCard() {
+        val model = testMapViewModel(repository = unitSquareCatalog(symbol = "C-13"))
+        compose.setContent {
+            DostepnyKampusTheme {
+                val state by model.uiState.collectAsState()
+                CampusMapScreen(
+                    state = state,
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = {},
+                    focus = MapFocus.Building(symbol = "C-13"),
+                    mapView = map.view,
+                    content = { Box(Modifier.fillMaxHeight().width(SideSheetWidth)) },
+                )
+            }
+        }
+        compose.waitUntil { model.uiState.value.mapData != null }
+        compose.waitForIdle()
+
+        val (move, inset) = checkNotNull(map.camera)
+        val center = move.camera.center
+        assertEquals("prawe dopełnienie: karta z boku", SideSheetWidth.value * 2.0, inset.end, 1.0)
+        assertEquals("środek widoku w budynku: $center", 0.5, center.longitude, 0.2)
+        assertEquals("środek widoku w budynku: $center", 0.5, center.latitude, 0.2)
     }
 
     private fun closeSheet() {
