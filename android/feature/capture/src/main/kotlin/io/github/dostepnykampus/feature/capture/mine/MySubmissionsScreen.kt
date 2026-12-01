@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.capture.mine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -142,8 +143,11 @@ private fun ListTop(list: MySubmissions, onMeasure: () -> Unit, onSync: (() -> U
                 CardAction(text = waiting, onClick = onSync, opensScreen = true)
             }
         }
-        PrimaryAction(onClick = onMeasure) {
-            Text(stringResource(R.string.pomiar_naglowek))
+        val label: @Composable RowScope.() -> Unit = { Text(stringResource(R.string.pomiar_naglowek)) }
+        if (list.items.isEmpty()) {
+            PrimaryAction(onClick = onMeasure, content = label)
+        } else {
+            OutlinedAction(onClick = onMeasure, content = label)
         }
     }
 }

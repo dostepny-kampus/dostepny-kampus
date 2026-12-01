@@ -790,7 +790,7 @@ Dostępność: błąd walidacji jest tekstem przy polu i w podsumowaniu, a fokus
 | Przy powodzie „nieaktualne”: „Ktoś już zmienił to zgłoszenie. Twoja zmiana trafi do jego aktualnej wersji.” (przy zmianie oznaczenia wejścia: „Oznaczenie tego wejścia już się zmieniło. Sprawdź je i wyślij swoją zmianę ponownie.”) i przycisk „Wyślij ponownie” | czynność | BR-23, BR-24, PW-14 | C2; zmiana oznaczenia wejścia: C6; „bariera usunięta”: C7 |
 | Przy „nieaktualne” po usunięciu bariery: „Bariery nie ma już na mapie. Jeśli nadal istnieje, zgłoś ją od nowa.” Przycisk „Zmierz i zgłoś barierę” | dane, czynność | BR-23, PW-12 | C1 |
 | Stan synchronizacji, np. „Czeka na wysłanie: 3” | czynność | US9.1 | C4 |
-| „Zmierz i zgłoś barierę” | czynność | US6, PW-12 | C1 |
+| „Zmierz i zgłoś barierę” nad listą, przy lewej krawędzi treści: kompaktowy przycisk obrysowany, jak czynność typu Lista, bo nie ma czynności głównej. W stanie pustym to jedyna czynność ekranu, więc jest wypełniony | czynność | US6, PW-12 | C1 |
 
 | Stan | Co widać |
 | --- | --- |

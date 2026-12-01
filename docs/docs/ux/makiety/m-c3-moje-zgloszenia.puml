@@ -11,7 +11,7 @@
 $ekran_poczatek()
 $naglowek("Moje zgłoszenia")
 $przycisk("Czeka na wysłanie: 2")
-$przycisk("Zmierz i zgłoś barierę")
+$czynnosc_karty("Zmierz i zgłoś barierę")
 ..
 $ramka()
 <b>$w_telefonie()</b>

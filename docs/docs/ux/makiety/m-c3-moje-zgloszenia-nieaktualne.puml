@@ -6,7 +6,7 @@
 !include _zespol-w-terenie.iuml
 $ekran_poczatek()
 $naglowek("Moje zgłoszenia")
-$przycisk("Zmierz i zgłoś barierę")
+$czynnosc_karty("Zmierz i zgłoś barierę")
 ..
 $ramka()
 <b>$odrzucone()</b>
