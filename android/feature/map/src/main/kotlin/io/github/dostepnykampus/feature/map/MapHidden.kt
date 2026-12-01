@@ -48,9 +48,15 @@ internal fun Modifier.coveredFor(isCovered: Boolean): Modifier = if (isCovered) 
  * Wymagania: NFR-18
  */
 @Composable
-internal fun BarrierNodes(barriers: ShownBarriers, plan: ShownPlan?, signs: SignSheetState) {
+internal fun BarrierNodes(
+    barriers: ShownBarriers,
+    plan: ShownPlan?,
+    signs: SignSheetState,
+    modifier: Modifier = Modifier,
+) {
     BarrierDescriptions(
         barriers = barriers,
+        modifier = modifier,
         planBuilding = plan?.building,
         selected = signs.barrierId,
         onOpen = { signs.open(sign = TouchSign.BARRIER, id = it) },

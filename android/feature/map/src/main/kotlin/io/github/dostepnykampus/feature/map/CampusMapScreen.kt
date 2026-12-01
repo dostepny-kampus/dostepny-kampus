@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
@@ -417,7 +418,12 @@ private fun CampusMap(
                 panel = sheet.link,
                 content = sheets.takeUnless { open.isSide } ?: {},
             )
-            BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
+            BarrierNodes(
+                barriers = barriers,
+                plan = plan.shown,
+                signs = sheet.signs,
+                modifier = Modifier.align(Alignment.Center),
+            )
             PathSignNodes(paths = ui.pathSigns, signs = sheet.signs)
         }
         sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
