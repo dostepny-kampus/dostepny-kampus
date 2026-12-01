@@ -152,6 +152,7 @@ private fun ShellFrame(
     BoxWithConstraints {
         val isWide = hasSideNavigation(windowWidth = maxWidth, fit = currentLayoutFit())
         val selected = selectedItem(navigator.current)?.ordinal
+        val isAboveBars = isWide && !navigator.current.isMapUnderBars
         var bar by remember { mutableStateOf(IntSize.Zero) }
         NavigationSuiteScaffoldLayout(
             navigationSuite = {
@@ -164,7 +165,7 @@ private fun ShellFrame(
                 display(
                     Modifier
                         .consumeWindowInsets(insetsTakenByBar(bar, selected != null, isWide))
-                        .windowInsetsPadding(wideNavigationInsets(isWide)),
+                        .windowInsetsPadding(contentAboveBottomBars(isAboveBars)),
                 )
             },
         )
@@ -174,7 +175,7 @@ private fun ShellFrame(
 @Composable
 private fun RouteContent(route: NavKey, content: @Composable () -> Unit) {
     val frame =
-        if (route is MapRoute || route is BuildingRoute) {
+        if (route.isMapUnderBars) {
             Modifier
         } else {
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)
@@ -210,9 +211,11 @@ private fun insetsTakenByBar(bar: IntSize, isShown: Boolean, isWide: Boolean): W
     }
 }
 
+private val NavKey.isMapUnderBars: Boolean get() = this is MapRoute || this is BuildingRoute
+
 @Composable
-private fun wideNavigationInsets(isWide: Boolean): WindowInsets =
-    if (isWide) {
+private fun contentAboveBottomBars(isPadded: Boolean): WindowInsets =
+    if (isPadded) {
         WindowInsets.navigationBars.union(WindowInsets.mandatorySystemGestures).only(WindowInsetsSides.Bottom)
     } else {
         WindowInsets(0)
