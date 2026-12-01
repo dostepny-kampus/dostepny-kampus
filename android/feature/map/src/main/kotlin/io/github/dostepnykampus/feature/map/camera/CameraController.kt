@@ -85,6 +85,7 @@ internal class CameraController(
     private val port: CameraPort,
     private val motion: MapMotion? = null,
     private val events: CameraEvents? = null,
+    private val pxPerDp: Float = 1f,
 ) {
     /** Ruch kamery w tej chwili; zmiana rekomponuje czytających. */
     var state: CameraMoveState by mutableStateOf(CameraMoveState.Idle)
@@ -177,10 +178,13 @@ internal class CameraController(
 
     private fun padNow(next: MapInset) {
         Timber.d(paddingLine(next))
-        start(move = CameraTransition(port.camera, CameraMotion.EASE, PADDING_MILLIS), inset = next)
+        val kept = port.camera.keptBeside(from = port.inset, to = next, pxPerDp = pxPerDp)
+        start(move = CameraTransition(kept, CameraMotion.EASE, PADDING_MILLIS), inset = next)
     }
 }
 
 /** Czy [other] to to samo dopełnienie: krawędzie różnią się o mniej niż piksel. Wymagania: NFR-56 */
 internal fun MapInset.isSameInset(other: MapInset): Boolean =
-    abs(top - other.top) < SAME_INSET_PX && abs(bottom - other.bottom) < SAME_INSET_PX
+    abs(top - other.top) < SAME_INSET_PX &&
+        abs(bottom - other.bottom) < SAME_INSET_PX &&
+        abs(end - other.end) < SAME_INSET_PX

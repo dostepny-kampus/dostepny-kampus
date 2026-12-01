@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.barrier.caption
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.TouchSign
@@ -30,18 +29,17 @@ import io.github.dostepnykampus.feature.map.room.RoomView
 import io.github.dostepnykampus.feature.map.room.markersOn
 
 /**
- * Widok mapy V1 sceny [scene] po ruchu [move] z zaznaczeniem znaku z arkusza [open] (bariery, uwagi na ścieżce)
- * i pinezką wybranego wejścia, z opisem wybranego punktu dla TalkBack. Dotknięcie budynków idzie do
- * [onBuildingClick] albo [onEmptyMap], znaku do arkusza znaku, a sali na planie do [onRoomClick]; spoczynek kamery
- * zapisuje widok w [state], [plan] i [rooms] i zgłasza [onCameraIdle].
+ * Widok mapy V1 sceny [MapSceneState.scene] po ruchu [MapSceneState.move] z zaznaczeniem znaku z arkusza [open]
+ * (bariery, uwagi na ścieżce) i pinezką wybranego wejścia, z opisem wybranego punktu dla TalkBack. Dotknięcie
+ * budynków idzie do [onBuildingClick] albo [onEmptyMap], znaku do arkusza znaku, a sali na planie do [onRoomClick];
+ * spoczynek kamery zapisuje widok w [state], [plan] i [rooms] i zgłasza [onCameraIdle]. Bez sceny, ruchu albo granic
+ * mapy nie ma.
  *
  * Wymagania: US1.1, US2, US2.1, US3.3, US16.1, US18.1, US1.4, NFR-18, NFR-19
  */
 @Composable
 internal fun CampusMapView.SceneMap(
     state: MapSceneState,
-    scene: MapScene,
-    move: CameraTransition,
     open: OpenSign,
     plan: PlanLink,
     room: OpenRoom?,
@@ -52,6 +50,9 @@ internal fun CampusMapView.SceneMap(
     onEmptyMap: () -> Unit,
     onRoomClick: (FoundRoom) -> Unit,
 ) {
+    val scene = state.scene
+    val move = state.move
+    if (scene == null || move == null || state.limits == null) return
     val sheet = open.sheet
     val pinned = sheet.signs.rememberPinnedEntrance(open.catalog, scene.selection.entrance)
     val pathSign = sheet.signs.chosenPathSign(open.remarks)
