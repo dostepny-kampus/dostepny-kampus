@@ -19,7 +19,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.feature.map.CampusMapScreen
 import io.github.dostepnykampus.feature.map.CampusMapViewModel
@@ -33,9 +32,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.coroutines.EmptyCoroutineContext
 
 private val Card = 280.dp
 private const val FLIGHT_MAX_MILLIS = 1500L
@@ -211,11 +207,7 @@ class CameraActionTest {
     }
 
     private fun showMap(isSettled: Boolean = true): CampusMapViewModel {
-        val file =
-            generateSequence(Path.of("").toAbsolutePath(), Path::getParent)
-                .map { it.resolve("data/buildings/pwr-buildings.geojson") }
-                .first(Files::exists)
-        val model = testMapViewModel(BuildingCatalogRepository(EmptyCoroutineContext) { Files.readString(file) })
+        val model = testMapViewModel(pwrBuildings())
         compose.setContent {
             DostepnyKampusTheme {
                 CampusMapScreen(
