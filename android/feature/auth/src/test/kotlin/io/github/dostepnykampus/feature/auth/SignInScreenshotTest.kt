@@ -68,7 +68,7 @@ class SignInScreenshotTest {
         capture(SignInUiState())
     }
 
-    /** Brak sieci: plakietka, komunikat i „Wróć do mapy”. */
+    /** Brak sieci: linia „Bez internetu”, komunikat i „Wróć do mapy”. */
     @Test
     fun drawsLightOffline() {
         capture(SignInUiState(isOnline = false))

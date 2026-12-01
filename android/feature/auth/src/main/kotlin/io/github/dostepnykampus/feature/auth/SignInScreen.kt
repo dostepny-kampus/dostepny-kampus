@@ -31,7 +31,7 @@ import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.status.OfflinePill
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 
 /**
  * L1 „Prośba o logowanie” ze stanem z modelu widoku.
@@ -90,6 +90,7 @@ fun SignInContent(
         actions = choices,
         scrollingActions = ScrollingActions.AFTER_CONTENT,
     ) {
+        if (!state.isOnline) OfflineLine(syncedAt = null)
         Column(
             modifier = Modifier.fillMaxWidth().padding(Odstepy.m),
             verticalArrangement = Arrangement.spacedBy(Odstepy.m),
@@ -110,7 +111,6 @@ private fun Message(state: SignInUiState, isForReport: Boolean, onLeave: () -> U
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         when {
             !state.isOnline -> {
-                OfflinePill()
                 SignInPanel(title = R.string.logowanie_wymaga_internetu, text = R.string.logowanie_mapa_bez_internetu) {
                     OutlinedAction(onClick = onLeave) { Text(stringResource(R.string.logowanie_wroc_do_mapy)) }
                 }

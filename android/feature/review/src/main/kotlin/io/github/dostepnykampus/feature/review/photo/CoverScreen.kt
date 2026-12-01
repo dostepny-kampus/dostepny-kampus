@@ -31,7 +31,7 @@ import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
-import io.github.dostepnykampus.core.designsystem.status.OfflinePill
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.feature.review.R
@@ -98,7 +98,10 @@ internal fun CoverContent(state: CoverUiState, actions: CoverActions, modifier: 
     ) {
         when (state) {
             CoverUiState.Loading -> LoadingMessage(stringResource(DesignR.string.zdjecie_wczytujemy))
-            is CoverUiState.Ready -> Ready(state = state, actions = actions)
+            is CoverUiState.Ready -> {
+                if (state.isOffline) OfflineLine(syncedAt = null)
+                Ready(state = state, actions = actions)
+            }
             CoverUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
             CoverUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
             CoverUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
@@ -114,7 +117,6 @@ private fun Ready(state: CoverUiState.Ready, actions: CoverActions) {
         verticalArrangement = Arrangement.spacedBy(Odstepy.m),
     ) {
         if (state.isOffline) {
-            OfflinePill()
             Text(
                 text = stringResource(R.string.zaslona_bez_sieci),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

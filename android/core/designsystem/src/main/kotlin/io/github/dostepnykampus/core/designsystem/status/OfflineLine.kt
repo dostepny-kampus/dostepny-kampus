@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -31,13 +32,26 @@ import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.core.designsystem.time.campusMoment
 import java.time.Instant
 
 /**
+ * Ikona braku sieci: fale Wi-Fi z ukośną kreską z Material Icons, siatka 24 × 24.
+ */
+public val NoInternetIcon: ImageVector =
+    pathIcon(
+        "M21 11l2-2c-3.73-3.73-8.87-5.15-13.7-4.31l2.58 2.58c3.3-.02 6.61 1.22 9.12 3.73zm-2 2c-1.08-1.08-2.36-1.85" +
+            "-3.72-2.33l3.02 3.02.7-.69zM9 17l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zM3.41 1.64L2 3.05 5.05 6.1C3.59 6.83 " +
+            "2.22 7.79 1 9l2 2c1.23-1.23 2.65-2.16 4.17-2.78l2.24 2.24C7.79 10.89 6.27 11.74 5 13l2 2c1.35-1.35 3.11" +
+            "-2.04 4.89-2.06l7.08 7.07 1.41-1.41L3.41 1.64z",
+    )
+
+/**
  * Wskaźnik braku sieci: jedna linia z ikoną i napisem „Bez internetu” na całą szerokość, pod górą ekranu
- * (PW-4). Gdy ekran ma dane pobrane z serwera, linia ma dopisek „dane z …” z dniem
+ * (PW-4). Ta sama linia stoi na każdym ekranie, także nad komunikatem o czynności, która wymaga internetu.
+ * Gdy ekran ma dane pobrane z serwera, linia ma dopisek „dane z …” z dniem
  * pobrania najstarszych z nich; przy samych danych z pakietu aplikacji daty nie ma. Zbierający widzi zamiast tego
  * „Ostatnia synchronizacja: …” z dniem i godziną ostatniej wysyłki, która doszła do końca kolejki. Linia
  * pojawia się sama, więc TalkBack czyta ją jako komunikat stanu

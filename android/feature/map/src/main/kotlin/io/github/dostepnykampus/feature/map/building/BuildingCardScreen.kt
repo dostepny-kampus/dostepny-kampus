@@ -40,7 +40,7 @@ import io.github.dostepnykampus.core.designsystem.layout.CardColumns
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
-import io.github.dostepnykampus.core.designsystem.status.OfflinePill
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.building.floor.FactsShortcut
 import io.github.dostepnykampus.feature.map.building.floor.FloorsGroup
@@ -56,7 +56,7 @@ internal const val SCROLL_LINE_TAG = "linia-przewiniecia"
  * nim wiersz o wejściach z odpowiedzią, a bez danych o wejściach cichy napis. Czynności stoją w przewijanej treści:
  * „Pokaż wejście na mapie” dla wejścia zalecanego, „Pokaż budynek na mapie” w [CardMode.isWhole]; grupy
  * „Wejścia” i „Bariery w budynku” ma pełny opis, a pasek „Wstecz” tylko [CardMode.Direct].
- * Nieznany symbol: „budynku nie ma w telefonie”. Bez internetu nad nagłówkiem stoi [OfflinePill] bez daty.
+ * Nieznany symbol: „budynku nie ma w telefonie”. Bez internetu nad nagłówkiem stoi [OfflineLine] bez daty.
  *
  * Wymagania: US2, BR-25, US2.8, US3.2, NFR-18, US2.7, NFR-10
  *
@@ -202,7 +202,7 @@ private fun CardTop(
     onClose: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-        if (!isOnline) OfflinePill()
+        if (!isOnline) OfflineLine(syncedAt = null)
         CardHeader(symbol = symbol, card = card, mode = mode, onClose = onClose)
     }
 }

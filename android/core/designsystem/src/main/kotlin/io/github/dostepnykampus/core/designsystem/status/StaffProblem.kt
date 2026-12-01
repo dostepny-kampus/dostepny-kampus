@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
@@ -31,10 +30,9 @@ import io.github.dostepnykampus.core.designsystem.layout.readingLineWidth
 public enum class StaffProblem(
     @param:StringRes internal val message: Int,
     @param:StringRes internal val action: Int,
-    @param:StringRes internal val headline: Int? = null,
 ) {
     /** Brak sieci; czynność ponawia żądanie. */
-    OFFLINE(R.string.praca_wymaga_internetu, R.string.sprobuj_ponownie, R.string.bez_internetu),
+    OFFLINE(R.string.praca_wymaga_internetu, R.string.sprobuj_ponownie),
 
     /** Błąd serwera; czynność ponawia żądanie. */
     SERVER(R.string.praca_blad_serwera, R.string.sprobuj_ponownie),
@@ -44,11 +42,11 @@ public enum class StaffProblem(
 }
 
 /**
- * Stan wspólny [problem]: nagłówek przy braku sieci, komunikat ogłaszany TalkBackowi bez przerywania osoby
- * i kompaktowy przycisk obrysowany czynności. Wiersz komunikatu ma najwyżej 35 em tekstu podstawowego także w ramce
- * na całą szerokość okna.
+ * Stan wspólny [problem]: przy braku sieci [OfflineLine] na całą szerokość, pod nią komunikat ogłaszany TalkBackowi
+ * bez przerywania osoby i kompaktowy przycisk obrysowany czynności. Wiersz komunikatu ma najwyżej 35 em tekstu
+ * podstawowego także w ramce na całą szerokość okna.
  *
- * Tokeny: wcięcie [Odstepy.m], odstęp [Odstepy.s], nagłówek `titleMedium`, komunikat `bodyLarge`.
+ * Tokeny: wcięcie [Odstepy.m], odstęp [Odstepy.s], komunikat `bodyLarge`.
  *
  * @param problem rodzaj stanu
  * @param onAction „Spróbuj ponownie” albo „Wróć do mapy”
@@ -56,22 +54,18 @@ public enum class StaffProblem(
  */
 @Composable
 public fun StaffProblemMessage(problem: StaffProblem, onAction: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.readingLineWidth().padding(Odstepy.m),
-        verticalArrangement = Arrangement.spacedBy(Odstepy.s),
-    ) {
-        problem.headline?.let { headline ->
+    Column(modifier = modifier) {
+        if (problem == StaffProblem.OFFLINE) OfflineLine(syncedAt = null)
+        Column(
+            modifier = Modifier.readingLineWidth().padding(Odstepy.m),
+            verticalArrangement = Arrangement.spacedBy(Odstepy.s),
+        ) {
             Text(
-                text = stringResource(headline),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(problem.message),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyLarge,
             )
+            OutlinedAction(onClick = onAction) { Text(stringResource(problem.action)) }
         }
-        Text(
-            text = stringResource(problem.message),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        OutlinedAction(onClick = onAction) { Text(stringResource(problem.action)) }
     }
 }
