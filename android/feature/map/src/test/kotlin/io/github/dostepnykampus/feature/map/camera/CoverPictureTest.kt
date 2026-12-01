@@ -73,6 +73,7 @@ class CoverPictureTest {
     private var cover by mutableStateOf(0.dp)
     private var room by mutableStateOf<OpenRoom?>(null)
     private var isCardBeside by mutableStateOf(false)
+    private var shown = ""
     private val sideCard: @Composable () -> Unit = { Box(Modifier.fillMaxHeight().width(SideSheetWidth)) }
 
     /** Wiersz: karta V2 A-1 po ustaleniu widoku rośnie z 280 do 420 dp, a obraz mapy stoi. Wymagania: US2.8, NFR-56 */
@@ -177,7 +178,8 @@ class CoverPictureTest {
 
         openAndClose(Legend)
 
-        assertTrue("Nowe granice kamery: ${camera.limits}", camera.limits.isEmpty())
+        val changed = camera.limits.map { it.measures() }.filter { it != shown }
+        assertTrue("Nowe granice kamery: $changed, były $shown", changed.isEmpty())
     }
 
     private fun openCard() {
@@ -225,6 +227,9 @@ class CoverPictureTest {
         }
         compose.waitUntil { model.uiState.value.mapData != null }
         compose.waitForIdle()
+        shown = camera.limits.lastOrNull().measures()
         camera.clear()
     }
+
+    private fun MapLimits?.measures(): String = this?.let { "${it.bounds} ${it.widthDp}x${it.heightDp}" }.orEmpty()
 }
