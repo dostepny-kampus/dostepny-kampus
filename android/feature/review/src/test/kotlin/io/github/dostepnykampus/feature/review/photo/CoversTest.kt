@@ -23,7 +23,7 @@ class CoversTest {
     }
 
     @Test
-    fun addsNewSelectedCoverAtCenterEvenWhenCenterIsCovered() {
+    fun addsSelectedCoverAtCenter() {
         val covers = Covers().addAtCenter().addAtCenter()
         val centered = Cover(x = 0.5f, y = 0.5f, size = Cover.START)
         assertEquals(listOf(centered, centered), covers.items, "dwie zasłony na środku")
@@ -31,7 +31,7 @@ class CoversTest {
     }
 
     @Test
-    fun movesSelectedCoverFivePercentInEveryDirection() {
+    fun movesSelectedCoverByStep() {
         val covers = Covers().tap(x = 0.2f, y = 0.2f).addAtCenter()
         val expected = listOf(0.5f to 0.45f, 0.45f to 0.5f, 0.55f to 0.5f, 0.5f to 0.55f)
         CoverDirection.entries.zip(expected).forEach { (direction, point) ->
@@ -47,7 +47,12 @@ class CoversTest {
         val covers = Covers().addAtCenter()
         val expected = listOf(0.5f to 0.1f, 0.1f to 0.5f, 0.9f to 0.5f, 0.5f to 0.9f)
         CoverDirection.entries.zip(expected).forEach { (direction, point) ->
-            val cover = generateSequence(covers) { it.move(direction) }.take(STEPS).last().items.single()
+            val cover =
+                generateSequence(covers) { it.move(direction) }
+                    .take(STEPS)
+                    .last()
+                    .items
+                    .single()
             assertEquals(point, cover.x to cover.y, direction.name)
         }
         assertEquals(Covers(), Covers().move(CoverDirection.UP), "brak zaznaczenia")

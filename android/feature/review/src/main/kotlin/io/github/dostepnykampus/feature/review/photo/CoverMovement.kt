@@ -31,6 +31,25 @@ import io.github.dostepnykampus.feature.review.R
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
+private const val MOVE_STEP = 0.05f
+
+internal enum class CoverDirection(val horizontal: Int, val vertical: Int) {
+    UP(0, -1),
+    LEFT(-1, 0),
+    RIGHT(1, 0),
+    DOWN(0, 1),
+}
+
+/** Przesuwa zaznaczoną zasłonę o 5% zdjęcia, zatrzymując prostokąt wewnątrz jego granic. */
+internal fun Covers.move(direction: CoverDirection): Covers =
+    changeSelected { cover ->
+        val half = cover.size / 2
+        val bounds = half..(1f - half)
+        cover.copy(
+            x = (cover.x + direction.horizontal * MOVE_STEP).coerceIn(bounds),
+            y = (cover.y + direction.vertical * MOVE_STEP).coerceIn(bounds),
+        )
+    }
 
 /** Położenie [cover] i czynności przesuwania, wyłączone, gdy [enabled] jest fałszem. */
 @Composable
@@ -61,7 +80,13 @@ internal fun CoverMovement(
             MoveButton(ChevronIcons.Up, R.string.zaslona_przesun_w_gore, enabled) { onMove(CoverDirection.UP) }
             Row(horizontalArrangement = Arrangement.spacedBy(CeleDotyku.minimum + Odstepy.s)) {
                 MoveButton(ChevronIcons.Left, R.string.zaslona_przesun_w_lewo, enabled) { onMove(CoverDirection.LEFT) }
-                MoveButton(ChevronIcons.Right, R.string.zaslona_przesun_w_prawo, enabled) { onMove(CoverDirection.RIGHT) }
+                MoveButton(
+                    icon = ChevronIcons.Right,
+                    label = R.string.zaslona_przesun_w_prawo,
+                    enabled = enabled,
+                ) {
+                    onMove(CoverDirection.RIGHT)
+                }
             }
             MoveButton(ChevronIcons.Down, R.string.zaslona_przesun_w_dol, enabled) { onMove(CoverDirection.DOWN) }
         }

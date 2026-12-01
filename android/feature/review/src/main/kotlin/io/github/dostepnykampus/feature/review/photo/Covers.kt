@@ -35,14 +35,6 @@ data class Cover(val x: Float, val y: Float, val size: Float) {
 
 private const val THIRDS = 3
 private const val CENTER = 0.5f
-private const val MOVE_STEP = 0.05f
-
-internal enum class CoverDirection(val horizontal: Int, val vertical: Int) {
-    UP(0, -1),
-    LEFT(-1, 0),
-    RIGHT(1, 0),
-    DOWN(0, 1),
-}
 
 /** Czy punkt ([px], [py]) leży w zasłonie. */
 fun Cover.contains(px: Float, py: Float): Boolean = abs(px - x) <= size / 2 && abs(py - y) <= size / 2
@@ -105,17 +97,6 @@ fun Covers.tap(x: Float, y: Float): Covers {
 /** Stawia i zaznacza nową zasłonę na środku zdjęcia. */
 internal fun Covers.addAtCenter(): Covers = place(x = CENTER, y = CENTER)
 
-/** Przesuwa zaznaczoną zasłonę o 5% zdjęcia, zatrzymując prostokąt wewnątrz jego granic. */
-internal fun Covers.move(direction: CoverDirection): Covers =
-    changeSelected { cover ->
-        val half = cover.size / 2
-        val bounds = half..(1f - half)
-        cover.copy(
-            x = (cover.x + direction.horizontal * MOVE_STEP).coerceIn(bounds),
-            y = (cover.y + direction.vertical * MOVE_STEP).coerceIn(bounds),
-        )
-    }
-
 /** „Większy” dla zaznaczonej zasłony, najwyżej do [Cover.MAX]. */
 fun Covers.bigger(): Covers = resized(Cover.STEP)
 
@@ -134,7 +115,8 @@ private fun Covers.place(x: Float, y: Float): Covers =
 private fun Covers.resized(step: Float): Covers =
     changeSelected { it.copy(size = (it.size + step).coerceIn(range = Cover.MIN..Cover.MAX)) }
 
-private fun Covers.changeSelected(change: (Cover) -> Cover): Covers {
+/** Zmienia zaznaczoną zasłonę przez [change]; bez zaznaczenia zwraca stan bez zmian. */
+internal fun Covers.changeSelected(change: (Cover) -> Cover): Covers {
     val index = selected ?: return this
     return copy(items = items.mapIndexed { at, cover -> if (at == index) change(cover) else cover })
 }

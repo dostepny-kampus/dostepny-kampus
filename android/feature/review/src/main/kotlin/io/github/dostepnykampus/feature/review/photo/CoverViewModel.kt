@@ -155,16 +155,13 @@ class CoverViewModel
                 if (burned == null) {
                     current.value = CoverUiState.ServerError
                 } else {
-                    upload(shown = shown, jpeg = burned, onSaved = onSaved)
+                    val reply = reviews.replacePhoto(submissionId = submissionId, photoId = photoId, jpeg = burned)
+                    when (reply) {
+                        is ServerReply.Ok -> onSaved()
+                        ServerReply.Offline -> current.value = shown.copy(isOffline = true)
+                        ServerReply.Missing, is ServerReply.Fault -> current.value = reply.toCoverFailure()
+                    }
                 }
-            }
-        }
-
-        private suspend fun upload(shown: CoverUiState.Ready, jpeg: ByteArray, onSaved: () -> Unit) {
-            when (val reply = reviews.replacePhoto(submissionId = submissionId, photoId = photoId, jpeg = jpeg)) {
-                is ServerReply.Ok -> onSaved()
-                ServerReply.Offline -> current.value = shown.copy(isOffline = true)
-                ServerReply.Missing, is ServerReply.Fault -> current.value = reply.failure()
             }
         }
 
@@ -172,7 +169,8 @@ class CoverViewModel
             viewModelScope.launch {
                 val reply = reviews.photo(submissionId = submissionId, photoId = photoId)
                 val photo = (reply as? ServerReply.Ok)?.value
-                current.value = if (photo != null) CoverUiState.Ready(photo = CoverPhoto(photo)) else reply.failure()
+                current.value =
+                    if (photo != null) CoverUiState.Ready(photo = CoverPhoto(photo)) else reply.toCoverFailure()
             }
         }
 
@@ -180,13 +178,6 @@ class CoverViewModel
             val shown = current.value as? CoverUiState.Ready ?: return
             if (!shown.isSaving) current.value = shown.copy(covers = step(shown.covers))
         }
-
-        private fun ServerReply<*>.failure(): CoverUiState =
-            when (this) {
-                ServerReply.Offline -> CoverUiState.Offline
-                is ServerReply.Fault -> if (code == FORBIDDEN) CoverUiState.Forbidden else CoverUiState.ServerError
-                is ServerReply.Ok, ServerReply.Missing -> CoverUiState.ServerError
-            }
 
         /** Tworzy [CoverViewModel] dla zdjęcia z trasy zasłaniania. */
         @AssistedFactory
@@ -197,8 +188,13 @@ class CoverViewModel
                 @Assisted("photoId") photoId: String,
             ): CoverViewModel
         }
+    }
 
-        private companion object {
-            const val FORBIDDEN = 403
-        }
+private const val FORBIDDEN = 403
+
+private fun ServerReply<*>.toCoverFailure(): CoverUiState =
+    when (this) {
+        ServerReply.Offline -> CoverUiState.Offline
+        is ServerReply.Fault -> if (code == FORBIDDEN) CoverUiState.Forbidden else CoverUiState.ServerError
+        is ServerReply.Ok, ServerReply.Missing -> CoverUiState.ServerError
     }
