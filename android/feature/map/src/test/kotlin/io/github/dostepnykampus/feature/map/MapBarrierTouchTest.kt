@@ -64,24 +64,13 @@ class MapBarrierTouchTest {
     private lateinit var move: CameraTransition
     private var idle: (MapCamera) -> Unit = {}
     private val fakeMap =
-        CampusMapView {
-            _: CampusMapData,
-            selection,
-            transition,
-            _,
-            _,
-            _,
-            onCameraIdle,
-            onBuildingsTouch,
-            onSignTouch,
-            _: Modifier,
-            ->
-            marked = selection.barrier
+        CampusMapView { _: CampusMapData, sel, transition, _, _, _, onIdle, onBuildings, onSign, _: Modifier ->
+            marked = sel.barrier
             move = transition
-            idle = onCameraIdle
-            touchBuildings = onBuildingsTouch
-            touchSign = onSignTouch
-            touchBarrier = { onSignTouch(TouchSign.BARRIER, it) }
+            idle = onIdle
+            touchBuildings = onBuildings
+            touchSign = onSign
+            touchBarrier = { onSign(TouchSign.BARRIER, it) }
         }
     private val repository =
         BuildingCatalogRepository(ioContext = EmptyCoroutineContext) {
@@ -185,13 +174,18 @@ class MapBarrierTouchTest {
         compose.runOnIdle { assertFalse(compose.activity.isFinishing) }
     }
 
-    // Scenariusz: przegladanie-mapy.feature: Znak z pinezką zasłonięty przez arkusz od dołu przesuwa się nad arkusz
+    /**
+     * Wiersz: arkusz znaku podnosi zasłonięty znak nad arkusz bez zmiany powiększenia i zostawia widok po zamknięciu.
+     * Scenariusz: przegladanie-mapy.feature: Znak z pinezką zasłonięty przez arkusz od dołu przesuwa się nad arkusz
+     *
+     * Wymagania: US1.4, US1.5, US2.1, US16.1, NFR-56
+     */
     @Test
     fun revealsCoveredSignsAndKeeps() {
         val zero = GeoPoint(longitude = 0.0, latitude = 0.0)
         val entrance = entranceFeature(symbol = "C-13", id = "node/1", tags = """"entrance":"yes","wheelchair":"yes"""")
-        val path = AccessiblePath("s-1", listOf(zero, zero), "K")
-        val net = PathNetwork(paths = listOf(path), ramps = listOf(Ramp("p-1", zero)))
+        val path = AccessiblePath(id = "s-1", line = listOf(zero, zero), remarks = "K")
+        val net = PathNetwork(paths = listOf(path), ramps = listOf(Ramp(id = "p-1", location = zero)))
         start(plan = SIGN_PLAN, paths = net, entrances = listOf(entrance))
         val half = GeoPoint(longitude = 0.5, latitude = 0.5)
         for ((sign, id, point) in listOf(
@@ -201,7 +195,7 @@ class MapBarrierTouchTest {
             Triple(TouchSign.REMARK, "s-1", zero),
             Triple(TouchSign.RAMP, "p-1", zero),
         )) {
-            val startCam = MapCamera(center = point.shiftedNorth(260.0), zoom = 19.0)
+            val startCam = MapCamera(center = point, zoom = 19.0).shiftedNorth(260.0)
             compose.runOnIdle { idle(startCam) }
             compose.runOnIdle { touchSign(sign, id) }
             compose.waitForIdle()
@@ -213,7 +207,7 @@ class MapBarrierTouchTest {
             compose.onNodeWithText("Zamknij").performClick()
             assertEquals("Koniec $sign", moved to CameraMotion.NONE, move.camera to move.motion)
         }
-        val topCam = MapCamera(center = half.shiftedNorth(-120.0), zoom = 19.0)
+        val topCam = MapCamera(center = half, zoom = 19.0).shiftedNorth(-120.0)
         compose.runOnIdle { idle(topCam) }
         compose.runOnIdle { touchBarrier("z1") }
         compose.runOnIdle { assertEquals("Widoczny znak ruszył kamerę", topCam, move.camera) }
@@ -221,10 +215,10 @@ class MapBarrierTouchTest {
 
     private fun start(
         plan: ShownPlan? = null,
-        paths: PathNetwork = PathNetwork(),
+        paths: PathNetwork = PathNetwork(paths = emptyList(), ramps = emptyList()),
         entrances: List<String> = emptyList(),
     ) {
-        val catalog = if (entrances.isEmpty()) repository else unitSquareCatalog("C-13", entrances)
+        val catalog = if (entrances.isEmpty()) repository else unitSquareCatalog(symbol = "C-13", entrances = entrances)
         val viewModel =
             CampusMapViewModel(
                 repository = catalog,

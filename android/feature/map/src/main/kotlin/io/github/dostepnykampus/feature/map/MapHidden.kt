@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.barrier.BarrierDescriptions
@@ -121,37 +121,36 @@ internal fun ScreenSheet.rememberSignReveal(
     val scale = LocalDensity.current.fontScale.coerceAtMost(CAPTION_MAX_FONT_SCALE)
     val captionDp = Typografia.napisyMapy.value * scale * CAPTION_HEIGHT_FACTOR
     val focus = layout.focus
-    val marked = active?.sign == TouchSign.ENTRANCE && (focus as? MapFocus.Entrance)?.id == active.id
+    val isMarked = active?.sign == TouchSign.ENTRANCE && (focus as? MapFocus.Entrance)?.id == active.id
+    if (active == null || isMarked) return null
     val base =
-        active?.takeUnless { marked }?.let { chosen ->
-            if (chosen.sign == TouchSign.BARRIER) {
-                barrierReveal(id = chosen.id, focus = focus, ui = ui, barriers = barriers, plan = plan)
-            } else {
-                SIGN_GAPS[chosen.sign]?.let { gap ->
-                    signPoint(chosen, ui, plan)?.let { SignReveal(key = chosen, point = it, belowDp = gap) }
-                }
-            }
+        if (active.sign == TouchSign.BARRIER) {
+            barrierReveal(id = active.id, focus = focus, data = ui.mapData, barriers = barriers, plan = plan)
+        } else {
+            signWithGap(chosen = active, ui = ui, plan = plan)
         }
     return base?.copy(key = active, belowDp = base.belowDp + captionDp)
+}
+
+private fun signWithGap(chosen: ChosenSign, ui: CampusMapUiState, plan: ShownPlan?): SignReveal? {
+    val gap = SIGN_GAPS[chosen.sign]
+    val point = signPoint(chosen = chosen, ui = ui, plan = plan)
+    return if (gap != null && point != null) SignReveal(key = chosen, point = point, belowDp = gap) else null
 }
 
 private fun barrierReveal(
     id: String,
     focus: MapFocus?,
-    ui: CampusMapUiState,
+    data: CampusMapData?,
     barriers: ShownBarriers,
     plan: ShownPlan?,
 ): SignReveal? {
     val barrier = barriers.barriers.firstOrNull { it.id == id } ?: return null
-    val isUnknown = plan != null && plan.building == barrier.buildingSymbol && barrier.floor.isUnknownOnPlan
-    val beside = barrier.entranceId?.let { ui.mapData?.barrierOffsetDp(it, barrier.buildingSymbol) }
-    val alone = ui.mapData?.outlineOf((focus as? MapFocus.Building)?.takeIf { it.floor == null }?.symbol)
-    val minZoom =
-        when {
-            alone == null -> MARKS_MIN_ZOOM
-            barrier.buildingSymbol in alone -> 0.0
-            else -> Double.POSITIVE_INFINITY
-        }
+    val sym = barrier.buildingSymbol
+    val isUnknown = plan != null && plan.building == sym && barrier.floor.isUnknownOnPlan
+    val beside = barrier.entranceId?.let { data?.barrierOffsetDp(entranceId = it, buildingSymbol = sym) }
+    val alone = data?.outlineOf((focus as? MapFocus.Building)?.takeIf { it.floor == null }?.symbol)
+    val minZoom = if (alone == null) MARKS_MIN_ZOOM else if (sym in alone) 0.0 else Double.POSITIVE_INFINITY
     return SignReveal(
         key = id,
         point = barrier.location,
@@ -161,11 +160,14 @@ private fun barrierReveal(
     )
 }
 
-private fun signPoint(chosen: ChosenSign, ui: CampusMapUiState, plan: ShownPlan?): GeoPoint? =
-    when (chosen.sign) {
-        TouchSign.ENTRANCE -> ui.catalog?.entrances.orEmpty().firstOrNull { it.id == chosen.id }?.location
-        TouchSign.PLAN -> plan?.run { rooms[floor]?.rooms }?.firstOrNull { it.id == chosen.id }?.labelPoint
+private fun signPoint(chosen: ChosenSign, ui: CampusMapUiState, plan: ShownPlan?): GeoPoint? {
+    val entrances = ui.catalog?.entrances.orEmpty()
+    val rooms = plan?.run { rooms[floor]?.rooms }.orEmpty()
+    return when (chosen.sign) {
+        TouchSign.ENTRANCE -> entrances.firstOrNull { it.id == chosen.id }?.location
+        TouchSign.PLAN -> rooms.firstOrNull { it.id == chosen.id }?.labelPoint
         TouchSign.REMARK -> ui.pathSigns.remark(chosen.id)?.location
         TouchSign.RAMP -> ui.pathSigns.ramp(chosen.id)?.location
         TouchSign.BARRIER, TouchSign.ROOM_STEP, TouchSign.ROOM -> null
     }
+}

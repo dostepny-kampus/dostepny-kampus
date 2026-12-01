@@ -60,12 +60,7 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
      * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed].
      * `null` bez celu.
      */
-    fun moveTo(
-        target: MapCamera?,
-        closed: MapCamera?,
-        free: FreeMap,
-        isJump: Boolean = false,
-    ): CameraTransition? {
+    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? {
         val cached = lastMove.takeIf { isJump && target != null && target == camera && it?.camera == target }
         if (cached != null) return cached
         val move =
@@ -78,15 +73,14 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
     }
 
     /** Przesunięcie w pionie do [target] w 300 ms × [animationScale] bez przelotu, dla odsłonięcia znaku. */
-    fun reveal(target: MapCamera?, animationScale: Float = 1f): CameraTransition? =
-        target?.let {
-            lastMove.takeIf { target == camera && it?.camera == target } ?: run {
-                val millis = (CONTROL_MILLIS * animationScale).roundToLong()
-                val motion = if (millis == 0L) CameraMotion.NONE else CameraMotion.EASE
-                CameraTransition(camera = target, motion = motion, durationMillis = millis)
-                    .also { lastMove = it }
-            }
-        }
+    fun reveal(target: MapCamera?, animationScale: Float = 1f): CameraTransition? {
+        if (target != null && target == camera && lastMove?.camera == target) return lastMove
+        val millis = (CONTROL_MILLIS * animationScale).roundToLong()
+        val motion = if (millis == 0L) CameraMotion.NONE else CameraMotion.EASE
+        val move = target?.let { CameraTransition(camera = it, motion = motion, durationMillis = millis) }
+        if (move != null) lastMove = move
+        return move
+    }
 
     /** Mapa stanęła po geście osoby w punkcie [view] przy obecnych krawędziach; nie rusza się do niego. */
     fun rest(view: MapCamera) {

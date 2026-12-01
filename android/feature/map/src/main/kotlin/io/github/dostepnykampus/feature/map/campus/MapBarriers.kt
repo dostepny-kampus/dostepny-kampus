@@ -92,9 +92,8 @@ fun CampusMapData.withBarriers(barriers: List<AcceptedBarrier>): CampusMapData {
                     barrier.buildingSymbol?.let { put(key = BARRIER_BUILDING, value = it) }
                     barrier.floor?.floorId?.let { put(key = BARRIER_FLOOR, value = it) }
                     barrier.floor?.planNumber?.let { put(key = BARRIER_FLOOR_NUMBER, value = it) }
-                    barrierOffsetDp(barrier.entranceId, barrier.buildingSymbol)?.let { (x, y) ->
-                        put(key = BARRIER_OFFSET, element = dpOffset(x = x, y = y))
-                    }
+                    barrierOffsetDp(entranceId = barrier.entranceId, buildingSymbol = barrier.buildingSymbol)
+                        ?.let { (x, y) -> put(key = BARRIER_OFFSET, element = dpOffset(x = x, y = y)) }
                 }
             Feature(Point(barrier.location.toPosition()), properties)
         }

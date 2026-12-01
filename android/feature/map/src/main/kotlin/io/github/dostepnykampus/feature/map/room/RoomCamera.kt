@@ -222,7 +222,8 @@ internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPane
     val keptDp = with(density) { kept.toDp() }
     val screen = density.tapScreen(map = with(density) { height.toDp() }, inset = seenInset, card = keptDp)
     val widthDp = with(density) { scene.width.toDp().value.toDouble() }
-    val tap = seen?.takeIf { isTouched }?.tappedMove(scene, screen, widthDp, isWait = scene.isSign && kept == 0)
+    val seenTap = seen?.takeIf { isTouched }
+    val tap = seenTap?.tappedMove(scene = scene, screen = screen, widthDp = widthDp, isWait = scene.isSign && kept == 0)
     val searched = room?.cameraForRoom(isRoomOnMap = isOnMap, cover = keptDp, seen = seen, isTapped = isTouched)
     val mapCover = with(density) { panel.cover.toDp() }.takeIf { isOnMap } ?: 0.dp
     val touch =
@@ -235,12 +236,7 @@ internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPane
     return RoomView(camera = tap?.camera ?: searched, kept = kept, mapCover = mapCover, touch = touch, model = model)
 }
 
-private fun SeenPlan.tappedMove(
-    scene: RoomScene,
-    screen: TapScreen,
-    widthDp: Double,
-    isWait: Boolean,
-): TappedView {
+private fun SeenPlan.tappedMove(scene: RoomScene, screen: TapScreen, widthDp: Double, isWait: Boolean): TappedView {
     if (isWait) return TappedView(camera = camera, isJump = true)
     val shown = scene.signPoint?.let { camera.revealing(sign = it, screen = screen, widthDp = widthDp) }
     return shown?.let { TappedView(camera = it, isJump = it == camera) }
@@ -299,7 +295,7 @@ internal fun MapCamera.revealing(area: GeoArea?, screen: TapScreen): MapCamera {
     val bottom = centerDp + (middle - mercatorY(south)) * perRadian
     val top = centerDp + (middle - mercatorY(latitudes.max())) * perRadian
     val isSeen = top >= upper && bottom <= map
-    return if (isSeen) liftVertical(top, bottom, screen) else this
+    return if (isSeen) liftVertical(topDp = top, bottomDp = bottom, screen = screen) else this
 }
 
 /**
@@ -318,7 +314,11 @@ internal fun MapCamera.revealing(sign: SignReveal?, screen: TapScreen, widthDp: 
     val dyLat = (mercatorY(center.latitude) - mercatorY(sign.point.latitude)) * perDegree * HALF_TURN_DEGREES / PI
     val pointY = centerDp + dyLat + dy
     val isSeen = pointY in upper..(map - screen.bottom.value) && (widthDp <= 0.0 || pointX in 0.0..widthDp)
-    return if (isSeen) liftVertical(pointY - sign.aboveDp, pointY + sign.belowDp, screen) else this
+    return if (isSeen) {
+        liftVertical(topDp = pointY - sign.aboveDp, bottomDp = pointY + sign.belowDp, screen = screen)
+    } else {
+        this
+    }
 }
 
 private fun MapCamera.liftVertical(topDp: Double, bottomDp: Double, screen: TapScreen): MapCamera {
