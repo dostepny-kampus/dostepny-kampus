@@ -25,6 +25,10 @@ if ((status == 0)) || ! grep -qE "$central_error" "$log"; then
   exit "$status"
 fi
 
+if grep -qE "$wrapper_error" "$log"; then
+  export MVNW_VERBOSE=true
+fi
+
 delay=5
 grep -qE "$rate_limit" "$log" && delay=60
 echo "::warning title=Maven Central::Pobranie zależności nie powiodło się. Ponowienie za $delay sekund."

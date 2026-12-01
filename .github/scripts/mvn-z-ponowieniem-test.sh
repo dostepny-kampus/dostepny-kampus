@@ -13,6 +13,7 @@ printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$1" >> delays\n' > bin/sleep
 cat > mvnw <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> attempts
+printf '%s\n' "${MVNW_VERBOSE:-off}" >> verbose
 attempt=$(wc -l < attempts | tr -d " ")
 if [[ $CASE == transient && $attempt == 2 || $CASE == transient-wrapper && $attempt == 3 || $CASE == success ]] ||
   [[ $CASE == transient-rate-limit && $attempt == 2 ]]; then
@@ -35,8 +36,8 @@ chmod +x mvnw bin/sleep
 
 run_case() {
   local name="$1" expected="$2" count="$3" delays="${4:-}" status=0
-  rm -f attempts delays
-  CASE="$name" PATH="$test_dir/bin:$PATH" bash "$script" -B verify > output 2>&1 || status=$?
+  rm -f attempts delays verbose
+  MVNW_VERBOSE=off CASE="$name" PATH="$test_dir/bin:$PATH" bash "$script" -B verify > output 2>&1 || status=$?
   if [[ $status != "$expected" || $(wc -l < attempts | tr -d " ") != "$count" ]]; then
     cat output
     exit 1
@@ -47,6 +48,11 @@ run_case() {
   fi
   if [[ -n $delays ]]; then
     diff -u <(tr ' ' '\n' <<< "$delays") delays
+  fi
+  if [[ $name == *wrapper* ]]; then
+    [[ $(head -n 1 verbose) == off && $(grep -c '^true$' verbose) == "$((count - 1))" ]]
+  else
+    [[ $(grep -c '^off$' verbose) == "$count" ]]
   fi
   if [[ $name == persistent* ]]; then
     grep -q '::error title=Maven Central::' output
