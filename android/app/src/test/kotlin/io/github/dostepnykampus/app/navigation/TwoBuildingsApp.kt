@@ -75,6 +75,9 @@ internal class TwoBuildingsApp(
         }
     }
 
+    /** Czy mapa zgłasza postój kamery i ma już bariery z serwera. */
+    fun hasMapBarriers(): Boolean = onIdle != null && mapModel.uiState.value.barriers.isNotEmpty()
+
     /** Czy mapa powstała i zgłasza postój kamery. */
     fun isMapReady(): Boolean = onIdle != null && ::mapModel.isInitialized && mapModel.uiState.value.mapData != null
 

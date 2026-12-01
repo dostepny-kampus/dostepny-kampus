@@ -78,7 +78,7 @@ class BuildingCardNoReportsTest {
     private fun startApp() {
         compose.setContent { app.Content() }
         compose.waitUntil("widok mapy i bariery gotowe", timeoutMillis = WAIT_MS) {
-            app.onIdle != null && app.mapModel.uiState.value.barriers.isNotEmpty()
+            app.hasMapBarriers()
         }
         compose.runOnUiThread { app.onIdle?.invoke(CAMERA) }
         compose.waitForIdle()
@@ -90,7 +90,6 @@ class BuildingCardNoReportsTest {
 
         override fun syncedAt(): Instant = Instant.EPOCH
     }
-
 
     private companion object {
         const val WAIT_MS = 5_000L

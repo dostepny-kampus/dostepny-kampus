@@ -67,7 +67,7 @@ class ChoiceSideCardTest {
      * Wymagania: N9, US2.8
      */
     @Test
-    fun opensNarrowCardFromChoiceOverCard() {
+    fun opensNarrowOverCard() {
         startApp()
         compose.runOnUiThread { app.onBuildings(listOf("A-1")) }
         compose.waitUntil("karta A-1 z boku", timeoutMillis = WAIT_MS) {
