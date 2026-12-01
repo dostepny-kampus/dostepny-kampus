@@ -52,7 +52,7 @@ private val ScreenName = SemanticsMatcher.expectValue(SemanticsProperties.PaneTi
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w800dp-h360dp-xhdpi")
+@Config(qualifiers = "w800dp-h360dp-xhdpi", sdk = [36])
 class SearchHeaderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -74,6 +74,7 @@ class SearchHeaderTest {
         assertOneRow()
         val header = compose.onNode(ScreenName).getBoundsInRoot()
         assertTrue("nagłówek w 25% z 360 dp: $header", header.bottom - header.top <= 90.dp)
+        compose.waitForIdle()
         compose.onRoot().captureRoboImage()
     }
 
