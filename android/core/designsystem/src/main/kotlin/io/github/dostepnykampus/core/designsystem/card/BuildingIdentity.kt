@@ -77,21 +77,34 @@ public fun SymbolLayout(symbol: String, modifier: Modifier = Modifier, content: 
  *
  * @param symbol symbol budynku
  * @param name nazwa z danych; `null`, gdy budynek jej nie ma
+ * @param modifier wymiary nadane przez kartę
  * @param isHeading nazwa jest nagłówkiem dla TalkBack, gdy karta nie łączy treści w jeden przycisk
  */
 @Composable
-public fun BuildingNameLines(symbol: String, name: String?, isHeading: Boolean = false) {
+public fun BuildingNameLines(
+    symbol: String,
+    name: String?,
+    modifier: Modifier = Modifier,
+    isHeading: Boolean = false,
+) {
     val generic = stringResource(R.string.miejsce_budynek, symbol)
+    Column(modifier = modifier) {
+        BuildingName(text = name ?: generic, isHeading = isHeading)
+        if (name != null && !currentLayoutFit().isLargeText) {
+            val color = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(text = generic, style = MaterialTheme.typography.bodyLarge, color = color)
+        }
+    }
+}
+
+@Composable
+private fun BuildingName(text: String, isHeading: Boolean) {
     Text(
-        text = name ?: generic,
+        text = text,
         modifier = if (isHeading) Modifier.semantics { heading() } else Modifier,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = Typografia.wyroznienieWaga,
     )
-    if (name != null && !currentLayoutFit().isLargeText) {
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(text = generic, style = MaterialTheme.typography.bodyLarge, color = color)
-    }
 }
 
 /**
@@ -104,6 +117,7 @@ public fun BuildingNameLines(symbol: String, name: String?, isHeading: Boolean =
  * @param description tekst czytany przez TalkBack zamiast treści karty
  * @param action nazwa czynności dla TalkBack; `null` zostawia domyślną
  * @param onClick wybór karty
+ * @param modifier wymiary nadane przez listę
  * @param content treść obok znaku
  */
 @Composable
@@ -112,6 +126,7 @@ public fun SymbolCard(
     description: String,
     action: String?,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(Zaokraglenia.duze)
@@ -125,7 +140,12 @@ public fun SymbolCard(
             }
         }
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(shape).then(choiceSemantics).clickable(onClick = onClick),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .then(choiceSemantics)
+                .clickable(onClick = onClick),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outlineVariant),

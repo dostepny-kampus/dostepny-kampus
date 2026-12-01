@@ -178,13 +178,6 @@ private fun NearestSection(
     }
 }
 
-/**
- * Budynek na liście „Wybierz budynek” w układzie karty V1: znak, nazwa, „Budynek C-3” i odległość od punktu.
- * Lista wyboru to wybór jednej pozycji, więc cała karta to jeden przycisk jak na V1; TalkBack czyta
- * „Budynek C-3 Nazwa, 31 m”.
- *
- * Wymagania: US6.2, NFR-19
- */
 @Composable
 private fun NearestBuilding(hint: BuildingHint, onPick: (String) -> Unit) {
     val meters = hint.distanceMeters.roundToInt()
