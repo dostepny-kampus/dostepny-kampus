@@ -8,6 +8,7 @@ package io.github.dostepnykampus.barrier;
 import io.github.dostepnykampus.AsCollector;
 import io.github.dostepnykampus.IntegrationTest;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -38,10 +39,12 @@ final class SubmissionsEditHttpIT {
      */
     private static final UUID ID = UUID.fromString("c4e7b2d9-1a3f-4e8c-b6d0-5f9a2e7c1d84");
 
+    /** Przyjęte zgłoszenie wskazywane jako pierwowzór w próbie edycji. */
+    private static final UUID ORIGINAL = UUID.fromString("068af45d-2f4d-4710-a92c-6cad745c2e6a");
+
     @AfterEach
     void clean(final WebApplicationContext context) {
-        context.getBean(JdbcClient.class).sql("DELETE FROM submissions WHERE id = :id")
-            .param("id", SubmissionsEditHttpIT.ID).update();
+        new SampleSubmissions(context).remove(List.of(SubmissionsEditHttpIT.ID, SubmissionsEditHttpIT.ORIGINAL));
     }
 
     @Test
@@ -126,16 +129,15 @@ final class SubmissionsEditHttpIT {
     @Test
     void keepsReplacedSubmissionUnchanged(final WebApplicationContext context)
         throws Exception {
+        new SampleSubmissions(context).add(
+            SubmissionsEditHttpIT.ORIGINAL, "ACCEPTED", SampleSubmissions.quick(UUID.randomUUID())
+        );
         MatcherAssert.assertThat(
             "Edycja ustawiła pole replacesSubmissionId albo nie dała 400",
             "%d %s".formatted(
                 SubmissionsEditHttpIT.edit(
                     context, "SENT", 1,
-                    "1,\"replacesSubmissionId\":\"%s\"".formatted(
-                        new SampleSubmissions(context).add(
-                            "ACCEPTED", SampleSubmissions.quick(UUID.randomUUID())
-                        )
-                    )
+                    "1,\"replacesSubmissionId\":\"%s\"".formatted(SubmissionsEditHttpIT.ORIGINAL)
                 ).getStatus(),
                 context.getBean(JdbcClient.class).sql(
                     String.join(
