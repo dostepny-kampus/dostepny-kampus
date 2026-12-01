@@ -66,17 +66,12 @@ public final class WhisperSpeechEngine implements SpeechEngine {
             body.add("prompt", this.settings.prompt());
         }
         try {
-            final Reply reply = this.client.post()
-                .uri(this.settings.url().concat("/inference"))
-                .contentType(MediaType.MULTIPART_FORM_DATA).body(body)
-                .retrieve().body(Reply.class);
-            final Optional<String> result;
-            if (reply == null || reply.text() == null || reply.text().isBlank()) {
-                result = Optional.empty();
-            } else {
-                result = Optional.of(reply.text().trim());
-            }
-            return result;
+            return Optional.ofNullable(
+                this.client.post()
+                    .uri(this.settings.url().concat("/inference"))
+                    .contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                    .retrieve().body(Reply.class)
+            ).map(Reply::text).map(String::trim).filter(text -> !text.isEmpty());
         } catch (final RestClientException ex) {
             throw new ServiceUnavailable("Usługa rozpoznawania mowy jest niedostępna", ex);
         }
