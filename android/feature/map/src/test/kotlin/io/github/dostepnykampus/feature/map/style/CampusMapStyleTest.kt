@@ -15,7 +15,6 @@ import io.github.dostepnykampus.core.map.style.PATH_EDGE_LAYER
 import io.github.dostepnykampus.core.map.style.PATH_INSIDE_LAYER
 import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
 import io.github.dostepnykampus.core.map.style.RAMP_SIGNS_LAYER
-import io.github.dostepnykampus.core.map.style.RAMP_WORDS_LAYER
 import io.github.dostepnykampus.core.map.style.REMARKS_SOURCE
 import io.github.dostepnykampus.core.map.style.REMARK_SIGNS_LAYER
 import io.github.dostepnykampus.core.map.style.basemapNameLayers
@@ -207,7 +206,7 @@ private val SELECTED = listOf(SELECTED_LAYER, SELECTED_PLAN_LAYER)
 
 private val PATHS = listOf(PATH_EDGE_LAYER, PATH_INSIDE_LAYER, PATH_BLOCKED_LAYER)
 
-private val PATH_SIGNS = listOf(RAMP_WORDS_LAYER, RAMP_SIGNS_LAYER, REMARK_SIGNS_LAYER)
+private val PATH_SIGNS = listOf(RAMP_SIGNS_LAYER, REMARK_SIGNS_LAYER)
 
 private fun basemapShapesPathsNames(): List<String> {
     val names = basemapNameLayers(checkNotNull(styleColors().basemap), minZoom = 0.0, textSize = 1.0)

@@ -502,13 +502,12 @@ mapa:
     przerwa_szerokosci: 0.5
     zrodlo: US1.4, NFR-16, NFR-21
   # Pochylnia na mapie V1: znak planu z klinem nad ścieżką dostosowaną, od powiększenia `od_powiekszenia`. Bok znaku
-  # rośnie liniowo między progami `znak_dp`; słowo „Pochylnia” stoi obok znaku od `slowo_od_powiekszenia`.
+  # rośnie liniowo między progami `znak_dp`. Słowa na mapie nie ma; znaczenie podaje legenda.
   pochylnia:
     od_powiekszenia: 16.25
     znak_dp:
       - {powiekszenie: 16.25, dp: 22}
       - {powiekszenie: 17.5, dp: 30}
-    slowo_od_powiekszenia: 17.5
     zrodlo: US1.4, NFR-16, NFR-21
   # Przygaszony budynek PWr (inne budynki przy zaznaczonym budynku i przy planie piętra) zostaje w swojej barwie,
   # bledszy: tło `pwr` albo `pwr_podstawowy` z kryciem `tlo_krycie`, kontur `pwr_kontur` z kryciem `kontur_krycie`,
