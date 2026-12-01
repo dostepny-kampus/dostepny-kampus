@@ -3,9 +3,8 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.speech.web;
+package io.github.dostepnykampus.speech;
 
-import io.github.dostepnykampus.speech.application.SpeechService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
@@ -23,11 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public final class SpeechController {
 
-    /** Serwis rozpoznający mowę. */
-    private final SpeechService service;
+    /** Port usługi rozpoznawania mowy. */
+    private final SpeechEngine engine;
 
-    SpeechController(final SpeechService service) {
-        this.service = service;
+    SpeechController(final SpeechEngine engine) {
+        this.engine = engine;
     }
 
     @PostMapping(
@@ -36,7 +35,7 @@ public final class SpeechController {
         produces = MediaType.APPLICATION_JSON_VALUE
     )
     Map<String, Object> transcribe(final HttpServletRequest request) throws IOException {
-        return this.service.transcribe(request.getInputStream().readAllBytes())
+        return this.engine.transcribe(request.getInputStream().readAllBytes())
             .<Map<String, Object>>map(text -> Map.of("speechDetected", true, "text", text))
             .orElseGet(() -> Map.of("speechDetected", false));
     }

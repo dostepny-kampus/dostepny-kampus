@@ -3,10 +3,9 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.speech.storage;
+package io.github.dostepnykampus.speech;
 
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
-import io.github.dostepnykampus.speech.domain.SpeechEngine;
 import java.time.Duration;
 import java.util.Optional;
 import org.springframework.boot.context.properties.ConfigurationProperties;

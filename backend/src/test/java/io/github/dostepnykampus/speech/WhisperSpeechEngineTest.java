@@ -7,20 +7,20 @@ package io.github.dostepnykampus.speech;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
-import io.github.dostepnykampus.speech.application.SpeechService;
-import io.github.dostepnykampus.speech.storage.WhisperSpeechEngine;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
- * Testy {@link SpeechService} i {@link WhisperSpeechEngine} z atrapą {@code whisper-server}.
+ * Testy {@link SpeechController} i {@link WhisperSpeechEngine} z atrapą {@code whisper-server}.
  *
  * @since 0.1.0
  */
@@ -32,14 +32,15 @@ final class WhisperSpeechEngineTest {
         final HttpServer server = WhisperSpeechEngineTest.stub(200, "{\"text\":\" winda \"}", seen);
         try {
             Assertions.assertEquals(
-                "Optional[winda], true",
-                String.format(
-                    "%s, %b",
-                    WhisperSpeechEngineTest.service(server).transcribe(new byte[] {1}),
-                    seen.get().contains("name=\"language\"")
-                        && seen.get().contains("name=\"prompt\"")
+                List.of(Map.of("speechDetected", true, "text", "winda"), true, true),
+                List.of(
+                    WhisperSpeechEngineTest.controller(server).transcribe(
+                        WhisperSpeechEngineTest.wav()
+                    ),
+                    seen.get().contains("name=\"language\""),
+                    seen.get().contains("name=\"prompt\"")
                 ),
-                "Serwis nie przekazał języka/podpowiedzi albo nie odczytał tekstu"
+                "Kontroler lub adapter nie przekazał języka/podpowiedzi albo nie odczytał tekstu"
             );
         } finally {
             server.stop(0);
@@ -47,32 +48,39 @@ final class WhisperSpeechEngineTest {
     }
 
     @Test
-    void returnsEmptyOnBlankAndThrowsOnFailure() throws IOException {
+    void returnsNoSpeechOnBlankReply() throws IOException {
         final HttpServer blank = WhisperSpeechEngineTest.stub(
             200, "{\"text\":\" \"}", new AtomicReference<>()
         );
-        final HttpServer fail = WhisperSpeechEngineTest.stub(500, "err", new AtomicReference<>());
         try {
-            Assertions.assertAll(
-                () -> Assertions.assertEquals(
-                    Optional.empty(),
-                    WhisperSpeechEngineTest.service(blank).transcribe(new byte[] {1}),
-                    "Pusty tekst nie dał braku mowy"
-                ),
-                () -> Assertions.assertThrows(
-                    ServiceUnavailable.class,
-                    () -> WhisperSpeechEngineTest.service(fail).transcribe(new byte[] {1}),
-                    "Błąd 500 nie rzucił ServiceUnavailable"
-                )
+            Assertions.assertEquals(
+                Map.of("speechDetected", false),
+                WhisperSpeechEngineTest.controller(blank).transcribe(WhisperSpeechEngineTest.wav()),
+                "Pusty tekst nie dał speechDetected=false"
             );
         } finally {
             blank.stop(0);
+        }
+    }
+
+    @Test
+    void throwsServiceUnavailableOnServerError() throws IOException {
+        final HttpServer fail = WhisperSpeechEngineTest.stub(500, "err", new AtomicReference<>());
+        try {
+            Assertions.assertThrows(
+                ServiceUnavailable.class,
+                () -> WhisperSpeechEngineTest.controller(fail).transcribe(
+                    WhisperSpeechEngineTest.wav()
+                ),
+                "Błąd 500 nie rzucił ServiceUnavailable"
+            );
+        } finally {
             fail.stop(0);
         }
     }
 
-    private static SpeechService service(final HttpServer server) {
-        return new SpeechService(
+    private static SpeechController controller(final HttpServer server) {
+        return new SpeechController(
             new WhisperSpeechEngine(
                 new WhisperSpeechEngine.Settings(
                     String.format("http://127.0.0.1:%d", server.getAddress().getPort()),
@@ -80,6 +88,12 @@ final class WhisperSpeechEngineTest {
                 )
             )
         );
+    }
+
+    private static MockHttpServletRequest wav() {
+        final MockHttpServletRequest req = new MockHttpServletRequest();
+        req.setContent(new byte[] {1});
+        return req;
     }
 
     private static HttpServer stub(
