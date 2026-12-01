@@ -28,6 +28,12 @@ class QuickReportCommandsTest {
         assertEquals(QuickReportDialog.Confirmed(full), confirming.answer("Tak, poproszę."), "„Tak” potwierdza")
     }
 
+    /**
+     * „Nie” wraca do pytania o grupę, nowa grupa zastępuje starą, a zdjęcie zostaje.
+     * Scenariusz (częściowo): glos-zgloszenie-szybkie.feature: Zgłoszenie wychodzi dopiero po potwierdzeniu
+     *
+     * Wymagania: US19.3
+     */
     @Test
     fun noReturnsToGroupKeepingPhoto() {
         val asking = confirming.answer("nie")
@@ -40,6 +46,12 @@ class QuickReportCommandsTest {
         )
     }
 
+    /**
+     * „Anuluj” kończy dialog w każdym stanie bez wysłania.
+     * Scenariusz (częściowo): glos-zgloszenie-szybkie.feature: „Anuluj” w każdym kroku kończy dialog bez wysłania
+     *
+     * Wymagania: US19.4
+     */
     @Test
     fun cancelInEveryState() {
         everyState.forEach { state ->

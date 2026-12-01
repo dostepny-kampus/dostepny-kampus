@@ -16,6 +16,7 @@ Strona prowadzi od potrzeby użytkownika do sprawdzalnego kryterium: potrzeba N 
 | N8 | RO-WER | Odsiać błędy i duplikaty przed publikacją. | hipoteza; wywiad opcjonalny, pytania 10.4–10.5 |
 | N9 | RO-KOO | Widzieć postęp inwentaryzacji i przekazywać dane do QGIS. | hipoteza; wywiad opcjonalny, pytania 10.1, 10.6–10.7 |
 | N10 | RO-GOS, RO-ODW | W budynku wiedzieć, na którym piętrze jest sala i toaleta i jak do nich dojść. | nowa po wywiadach: 3 z 6 osób miało kłopot z trafieniem w środku budynku |
+| N11 | RO-ODW | Zgłosić barierę głosem, gdy pisanie i patrzenie na ekran sprawia kłopot. | hipoteza: pisanie w telefonie jest dla rozmówców niewygodne, a 3 z 6 osób ma powiększone litery; sprawdzi ją test z osobami starszymi |
 
 Wywiady z 6 osobami w wieku 61–75 lat sprawdziły N1–N4 i dały nową potrzebę N10. Wyniki opisuje sekcja „Co sprawdziły wywiady” na stronie [Persony](../ux/persony.md). Numery pytań przy N5–N9 pochodzą ze [scenariusza wywiadu](../ux/scenariusz-wywiadu.md), a wywiad ze Zbierającym jest opcjonalny. Potrzeba niepotwierdzona w wywiadach kieruje swoje historyjki do przeglądu (R-7).
 
@@ -43,6 +44,7 @@ Wywiady wskazały jeszcze jedną potrzebę: pomoc człowieka na miejscu, bo w k�
 | US16 | V1, V2 | N1, N10 | Powinno być | Jako Gość niezalogowany lub Odwiedzający, chcę wybrać piętro budynku szczegółowego, aby zobaczyć na planie piętra windy, toalety i bariery. |
 | US17 | V2, V1; zmiana: C6 | N1, N2 | Musi być | Jako Gość niezalogowany lub Odwiedzający, chcę widzieć przy każdym wejściu aktualne oznaczenie z datą i źródłem, aby wiedzieć, czy mogę mu ufać. |
 | US18 | V1 | N1, N10 | Powinno być | Jako Gość niezalogowany lub Odwiedzający, chcę znaleźć salę po numerze, aby wiedzieć, na którym jest piętrze i jak dojdę do niej bez schodów. |
+| US19 | V4 | N3, N4, N11 | Powinno być | Jako Odwiedzający, chcę zgłosić barierę głosem, aby nie pisać i nie szukać przycisków na ekranie. |
 
 Priorytet to metoda MoSCoW: Musi być, Powinno być, Może być, Nie tym razem. Historyjki „Musi być” tworzą MVP. Priorytet wynika z ważności historyjki według reguły na stronie [QFD](../ux/qfd.md).
 
@@ -50,6 +52,7 @@ Priorytet to metoda MoSCoW: Musi być, Powinno być, Może być, Nie tym razem. 
 - **US15 i US16 to nowe historyjki.** US15 daje podstawę postępu z US11, US16 opisuje plan piętra w budynkach szczegółowych.
 - **US17 to nowa historyjka (decyzja 36).** Oznaczenie wejścia ma trzy wartości, a Zbierający zmienia je na obchodzie (US17.2). Dlatego US2.1 dopuszcza „brak danych”.
 - **US18 to nowa historyjka.** Służy N1, bo dojście do sali bez schodów to dalsza część pytania, czy wejdę do budynku i którym wejściem. Wyszukanie korzysta z numerów, funkcji i pięter pomieszczeń z danych PWr, a drogę aplikacja podaje tekstem.
+- **US19 to nowa historyjka (decyzja z 01.12.2026).** Służy osobie starszej i osobie słabo widzącej (PE-1). Głos składa to samo zgłoszenie szybkie co ekran V4, ze zdjęciem i pozycją z V4.
 
 ## Kryteria: Gość niezalogowany i Odwiedzający
 
@@ -158,6 +161,22 @@ Usunięcie bariery nie ma osobnego procesu ani formularza. Przechodzi tę samą 
 
 Zmiana oznaczenia wejścia to zgłoszenie, więc przechodzi te same statusy co każde zgłoszenie. Po przyjęciu jest od razu archiwalna, podobnie jak „bariera usunięta” (BR-24).
 
+## Kryteria: zgłoszenie głosem
+
+| AC | Kryterium | Odwołania |
+| --- | --- | --- |
+| US19.1 | Dialog zaczyna się na V4 i składa to samo zgłoszenie szybkie: zdjęcie z tego samego aparatu, grupę barier i pozycję z V4. Głos mają tylko role, które mają V4. | BR-8, NFR-27, US4.1 |
+| US19.2 | Gdy pierwsze zdanie nie podaje grupy barier, aplikacja pyta o nią jednym pytaniem. Grupy podanej w pierwszym zdaniu nie pyta drugi raz. | US4.3 |
+| US19.3 | Przed wysłaniem aplikacja pyta o potwierdzenie i wysyła dopiero po „tak”. Po „nie” wraca do pytania o grupę, a zdjęcie zostaje. | NFR-23 |
+| US19.4 | Słowo „anuluj” w każdym kroku kończy dialog bez wysłania zgłoszenia. | NFR-23 |
+| US19.5 | Po dwóch nieudanych próbach rozpoznania aplikacja przechodzi do kroków V4 z polami wypełnionymi tym, co już rozpoznała. | US4.1 |
+
+Pierwsza ścieżka głosu to zgłoszenie szybkie, bo ma najmniej danych i służy osobom starszym (BR-8). Inne polecenia głosowe są odłożone:
+
+- stan pozycji GPS przy pomiarze C1 — Zbierający patrzy na ekran pomiaru, więc głos nic mu nie skraca;
+- eksport K3 — Koordynator robi go rzadko przy biurku;
+- formularz C2 — ma wiele pól i wymaga wcześniej sprawdzonego dialogu zgłoszenia szybkiego.
+
 ## Kryteria: logowanie
 
 | AC | Kryterium | Odwołania |
@@ -177,7 +196,7 @@ Uprawnienia każdej roli podaje macierz na stronie [Role i uprawnienia](../bizne
 | Kroki TO-BE | przed T7 | T20–T23 | T7–T10 | T1–T6 | T6a, T6b, T10–T13, T19 | T14–T19 | T24–T29 |
 | **Musi być (MVP)** | US14 logowanie | US1 wyszukiwanie<br>US2 karta budynku<br>US3 „Którędy wejść”<br>US17 oznaczenie wejścia | US4 zgłoszenie szybkie | US6 pomiar bez US6.3, US6.5<br>US7 formularz | US8 statusy, „bariera usunięta”<br>US17.2 zmiana oznaczenia wejścia<br>US9 synchronizacja | US10 z podobnymi zgłoszeniami | US15 piętro obejrzane<br>US11 postęp<br>US13 eksport |
 | **— linia MVP —** | | | | | | | |
-| **Powinno być** | US5 pomoc | US16 plan piętra<br>US18 wyszukanie sali | — | US6.3 korekta na planie<br>US6.5 mapa nieba | — | — | — |
+| **Powinno być** | US5 pomoc | US16 plan piętra<br>US18 wyszukanie sali | US19 zgłoszenie głosem | US6.3 korekta na planie<br>US6.5 mapa nieba | — | — | — |
 | **Może być** | wersja angielska, tryb ciemny | kolejne budynki szczegółowe, dane z deklaracji dostępności, miejsce portierni na karcie budynku | — | — | — | — | US12 zaproszenie |
 
 Kolumny idą w kolejności korzystania z aplikacji, od Gościa niezalogowanego do Koordynatora. Kroki TO-BE każdej aktywności podaje drugi wiersz. Wiersze nad linią MVP muszą działać na pokazie. Pozycje „Może być” bez numeru nie mają jeszcze historyjek; dostaną je, gdy wejdą do planu sprintu.

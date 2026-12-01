@@ -11,6 +11,12 @@ import org.junit.jupiter.api.Test
 
 /** Rozmowy dialogu zgłoszenia szybkiego: grupa barier. */
 class QuickReportDialogTest {
+    /**
+     * Bez grupy w pierwszym zdaniu dialog pyta o nią, a odpowiedź wypełnia grupę.
+     * Scenariusz (częściowo): glos-zgloszenie-szybkie.feature: Dialog pyta o grupę barier tylko wtedy, gdy jej brakuje
+     *
+     * Wymagania: US19.2
+     */
     @Test
     fun asksForGroupThenFillsIt() {
         val asking = startQuickReport("Zgłoś barierę")
