@@ -44,7 +44,9 @@ final class SubmissionsEditHttpIT {
 
     @AfterEach
     void clean(final WebApplicationContext context) {
-        new SampleSubmissions(context).remove(List.of(SubmissionsEditHttpIT.ID, SubmissionsEditHttpIT.ORIGINAL));
+        new SampleSubmissions(context).remove(
+            List.of(SubmissionsEditHttpIT.ID, SubmissionsEditHttpIT.ORIGINAL)
+        );
     }
 
     @Test
