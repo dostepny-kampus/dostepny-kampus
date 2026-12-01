@@ -104,7 +104,7 @@ internal fun SideCard(modifier: Modifier = Modifier, content: @Composable () -> 
         shape = SideSheetShape,
         shadowElevation = Odstepy.s,
     ) {
-        Box(Modifier.windowInsetsPadding(SideCardInsets)) { content() }
+        Box(Modifier.windowInsetsPadding(SideSheetInsets)) { content() }
     }
 }
 
@@ -123,10 +123,7 @@ internal fun FullCard(content: @Composable () -> Unit) {
 
 private val SideSheetShape = RoundedCornerShape(topStart = Zaokraglenia.duze, bottomStart = Zaokraglenia.duze)
 
+/** Odstępy treści z boku: od paska stanu tylko bez nagłówka V1 nad arkuszem, bo pod nagłówkiem są już zużyte. */
 private val SideSheetInsets: WindowInsets
-    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)
-
-/** Odstępy karty z boku: przy niej nie ma nagłówka V1, więc treść zaczyna się też pod paskiem stanu. */
-private val SideCardInsets: WindowInsets
     @Composable get() =
         WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom)
