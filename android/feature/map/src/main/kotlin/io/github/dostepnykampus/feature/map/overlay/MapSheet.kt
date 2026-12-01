@@ -123,7 +123,6 @@ internal fun FullCard(content: @Composable () -> Unit) {
 
 private val SideSheetShape = RoundedCornerShape(topStart = Zaokraglenia.duze, bottomStart = Zaokraglenia.duze)
 
-/** Odstępy treści z boku: od paska stanu tylko bez nagłówka V1 nad arkuszem, bo pod nagłówkiem są już zużyte. */
 private val SideSheetInsets: WindowInsets
     @Composable get() =
         WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom)
