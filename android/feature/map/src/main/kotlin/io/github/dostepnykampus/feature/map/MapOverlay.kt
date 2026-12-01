@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +46,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.area.AreaList
@@ -335,7 +337,11 @@ internal fun PanelLink.sheet(
     state: MapSceneState,
 ): (@Composable BoxScope.() -> Unit)? {
     val shown = open?.takeIf { placement == SheetPlacement.Side } ?: return null
-    return { SideCard { PanelContent(shown = shown, areas = areas, catalog = catalog, plan = plan, state = state) } }
+    return {
+        SideCard(Modifier.width(SideSheetWidth)) {
+            PanelContent(shown = shown, areas = areas, catalog = catalog, plan = plan, state = state)
+        }
+    }
 }
 
 /**
