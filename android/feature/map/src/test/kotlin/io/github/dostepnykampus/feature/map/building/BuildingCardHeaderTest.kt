@@ -226,7 +226,7 @@ class BuildingCardHeaderTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(qualifiers = "w800dp-h360dp-xhdpi", fontScale = 2f)
     fun showsSymbolOnceInDirectCard() {
-        val card = BuildingCardUiState.Ready(symbol = "A-1", name = "Gmach Główny")
+        val card = BuildingCardUiState.Ready(symbol = "A-1", name = "Gmach Główny", entrances = emptyList())
         showCard(card = card, mode = CardMode.Direct)
         compose.onNodeWithText(BACK).assertIsDisplayed()
         compose.onAllNodes(hasText("A-1"), useUnmergedTree = true).assertCountEquals(1)
