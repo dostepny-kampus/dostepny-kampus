@@ -562,5 +562,5 @@ internal fun OpenSign.beside(
     signs: @Composable BoxScope.() -> Unit,
 ): (@Composable BoxScope.() -> Unit)? {
     val shown = card?.takeIf { sheet.signs.chosen == null && !isChoosing } ?: return signs.takeIf { isSide }
-    return { SideCard(widthModifier = Modifier.widthIn(min = SideSheetWidth), content = shown) }
+    return { SideCard(modifier = Modifier.widthIn(min = SideSheetWidth), content = shown) }
 }

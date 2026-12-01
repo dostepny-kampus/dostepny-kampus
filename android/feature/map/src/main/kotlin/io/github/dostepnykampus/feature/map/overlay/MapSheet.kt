@@ -91,18 +91,15 @@ internal fun MapSheet(
 }
 
 /**
- * Karta [content] z zewnątrz w miejscu arkusza z boku mapy: kształt i cień co [MapSheet] z boku, szerokość
- * z [widthModifier] (domyślnie szerokość arkusza z boku); bez przewijania, które karta ma własne.
+ * Karta [content] z zewnątrz w miejscu arkusza z boku mapy: kształt i cień co [MapSheet] z boku, wysokość mapy
+ * i szerokość z [modifier]; bez przewijania, które karta ma własne.
  *
  * Wymagania: NFR-51, NFR-22
  */
 @Composable
-internal fun SideCard(
-    widthModifier: Modifier = Modifier.width(SideSheetWidth),
-    content: @Composable () -> Unit,
-) {
+internal fun SideCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxHeight().then(widthModifier),
+        modifier = modifier.fillMaxHeight(),
         shape = SideSheetShape,
         shadowElevation = Odstepy.s,
     ) {
