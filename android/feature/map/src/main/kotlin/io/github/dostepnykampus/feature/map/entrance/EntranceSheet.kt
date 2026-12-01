@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.feature.map.entrance
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,23 +18,21 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
+import io.github.dostepnykampus.core.designsystem.marking.MapSymbol
+import io.github.dostepnykampus.core.designsystem.marking.MapSymbolIcon
 import io.github.dostepnykampus.core.designsystem.marking.assessmentText
-import io.github.dostepnykampus.core.designsystem.marking.mapMarkingImage
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -47,7 +44,6 @@ import io.github.dostepnykampus.feature.map.overlay.MapSheet
 import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.spokenEntranceTitle
-import kotlin.math.ceil
 import io.github.dostepnykampus.core.designsystem.R as DesignR
 
 /**
@@ -127,7 +123,7 @@ internal fun EntranceSheet(
         Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
             val unnamed = stringResource(R.string.karta_bez_nazwy)
             MapSheetHeader(title = unnamed, onClose = exits.onClose, back = exits.back) {
-                MarkingSign(entrance.marking)
+                MapSymbolIcon(symbol = MapSymbol.Entrance(entrance.marking), size = Ikony.znakMapy)
             }
             BuildingLink(entrance.buildingSymbol, onClick = { exits.onBuilding(entrance.buildingSymbol) })
         }
@@ -182,18 +178,6 @@ private fun sourceLine(shown: ShownEntrance): String? {
     val source = shown.entrance.assessment?.let { assessmentText(it) }
     val parts = listOfNotNull(recommended.takeIf { shown.isRecommended }, source)
     return parts.takeIf { it.isNotEmpty() }?.joinToString(separator = " ")
-}
-
-@Composable
-private fun MarkingSign(marking: EntranceMarking) {
-    val colors = DostepnyKampusTheme.mapColors
-    val density = LocalDensity.current.density
-    val size = Ikony.znakMapy
-    val image =
-        remember(key1 = marking, key2 = colors, key3 = density) {
-            mapMarkingImage(marking = marking, sizePx = ceil(size.value * density).toInt(), colors = colors)
-        }
-    Image(bitmap = image.asImageBitmap(), contentDescription = null, modifier = Modifier.size(size))
 }
 
 @Composable

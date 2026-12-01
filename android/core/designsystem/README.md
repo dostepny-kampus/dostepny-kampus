@@ -13,7 +13,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.bar` — przewijany ekran z wyborem miejsca czynności, które nie stoją przypięte, nagłówek z powrotem, dolny pasek i przypięte przyciski.
 - `core.designsystem.card` — karta pozycji listy, jej czynność, panel informacyjny, grupa z nagłówkiem i jej ramka, wynik czynności pracownika w panelu i przycisk obrysowany w treści ekranu.
 - `core.designsystem.submission` — zgłoszenie: słowa, ikony i wiersz statusów oraz nazwy pól treści.
-- `core.designsystem.marking` — oznaczenie wejścia i bariery: etykieta, obraz, dzień i źródło oznaczenia, znak uciążliwości ze słowem, wybór uciążliwości, nazwy, wybór typu, zdjęcie i miejsce bariery słowami.
+- `core.designsystem.marking` — oznaczenie wejścia i bariery: etykieta, obraz, znak z mapy w treści ekranu, dzień i źródło oznaczenia, znak uciążliwości ze słowem, wybór uciążliwości, nazwy, wybór typu, zdjęcie i miejsce bariery słowami.
 - `core.designsystem.layout` — próg szerokiego okna, kolumna czytania o ograniczonej szerokości, lista kart w kolumnach, tryb układu (niskie okno, duża czcionka) oraz nagłówek nad treścią, chowany w niskim oknie, z pasem czynności przypiętym w budżecie 25% wysokości okna.
 - `core.designsystem.status` — wczytywanie, błędy, stan połączenia i wspólne komunikaty ekranów pracownika.
 - `core.designsystem.icon` — budowa ikony ze ścieżki wektorowej.

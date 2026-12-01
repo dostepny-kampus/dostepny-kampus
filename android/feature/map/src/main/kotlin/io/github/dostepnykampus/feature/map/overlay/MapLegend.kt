@@ -45,7 +45,8 @@ import io.github.dostepnykampus.core.designsystem.MapaKontur
 import io.github.dostepnykampus.core.designsystem.MapaPlan
 import io.github.dostepnykampus.core.designsystem.MapaSciezka
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.marking.mapPlanSignImage
+import io.github.dostepnykampus.core.designsystem.marking.MapSymbol
+import io.github.dostepnykampus.core.designsystem.marking.MapSymbolIcon
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
 import io.github.dostepnykampus.core.map.style.RAMP_SIGN_IMAGE
 import io.github.dostepnykampus.core.map.style.REMARK_SIGN_IMAGE
@@ -58,7 +59,6 @@ import io.github.dostepnykampus.feature.map.style.barrierSign
 import io.github.dostepnykampus.feature.map.style.entranceSign
 import io.github.dostepnykampus.feature.map.style.rampSign
 import io.github.dostepnykampus.feature.map.style.remarkSign
-import kotlin.math.ceil
 
 private val SampleWidth = 34.dp
 private val SampleHeight = 26.dp
@@ -205,10 +205,7 @@ private fun PlanRoomSignSample(fill: Color, wallStroke: Dp, category: RoomCatego
     val mapColors = DostepnyKampusTheme.mapColors
     Box(Modifier.size(width = SampleWidth, height = SampleHeight), contentAlignment = Alignment.Center) {
         RectSample(fill = fill, outlineColor = mapColors.pKontur, stroke = wallStroke)
-        SignSample(category) { colors, density ->
-            val sizePx = ceil(PlanSignSampleDp.value * density).toInt()
-            mapPlanSignImage(category = category, sizePx = sizePx, colors = colors)
-        }
+        MapSymbolIcon(symbol = MapSymbol.Plan(category), size = PlanSignSampleDp)
     }
 }
 
