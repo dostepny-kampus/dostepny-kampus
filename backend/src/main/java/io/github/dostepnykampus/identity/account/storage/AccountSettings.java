@@ -19,15 +19,19 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param token Adres wydawania tokenów realmu
  * @param client Identyfikator klienta konta technicznego
  * @param secret Sekret klienta konta technicznego
+ * @param sendEmail Czy wysyłać e-mail z linkiem ustawienia hasła dla nowego konta
  * @since 0.1.0
  */
 @ConfigurationProperties("dk.accounts")
-public record AccountSettings(String admin, String token, String client, String secret) {
+public record AccountSettings(
+    String admin, String token, String client, String secret, boolean sendEmail
+) {
 
     @Override
     public String toString() {
         return String.format(
-            "AccountSettings[admin=%s, token=%s, client=%s]", this.admin, this.token, this.client
+            "AccountSettings[admin=%s, token=%s, client=%s, sendEmail=%s]",
+            this.admin, this.token, this.client, this.sendEmail
         );
     }
 }
