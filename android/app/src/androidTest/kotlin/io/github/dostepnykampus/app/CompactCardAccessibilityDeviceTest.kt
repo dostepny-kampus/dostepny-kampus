@@ -23,6 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 
 /** Węzły dostępności mapy nad małą kartą budynku. Wymagania: US1.4, NFR-18, NFR-56 */
 @HiltAndroidTest
@@ -36,6 +37,23 @@ class CompactCardAccessibilityDeviceTest {
 
     @Test
     fun exposesMapAboveCompactCard() {
+        val originalSize = DeviceEvidence.shell("wm size").lineSequence().firstOrNull { it.startsWith("Override size:") }
+        val restore = originalSize?.substringAfter(':')?.trim() ?: "reset"
+        val density = compose.activity.resources.displayMetrics.density
+        val width = (PORTRAIT_WIDTH_DP * density).roundToInt()
+        val height = (PORTRAIT_HEIGHT_DP * density).roundToInt()
+        try {
+            DeviceEvidence.shell("wm size ${width}x$height")
+            compose.waitUntil(MAP_READY_TIMEOUT_MS) {
+                compose.activity.resources.configuration.screenHeightDp >= MIN_PORTRAIT_HEIGHT_DP
+            }
+            inspectCompactCard()
+        } finally {
+            DeviceEvidence.shell("wm size $restore")
+        }
+    }
+
+    private fun inspectCompactCard() {
         val help = hasText("Pomiń instrukcję")
         val search = hasSetTextAction()
         compose.waitUntil(MAP_READY_TIMEOUT_MS) { compose.nodeExists(help) || compose.nodeExists(search) }
@@ -51,7 +69,12 @@ class CompactCardAccessibilityDeviceTest {
                 .getInstrumentation()
                 .getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         val notice = "Pokazuję teren: Wittigowo"
-        compose.waitUntil(MAP_READY_TIMEOUT_MS) { automation.rootInActiveWindow?.findVisible(notice) != null }
+        compose.waitUntil(MAP_READY_TIMEOUT_MS) {
+            val root = automation.rootInActiveWindow
+            root?.findVisible(notice) != null &&
+                root.findVisible("Budynek T-16") != null &&
+                root.findVisible("Powiększ") != null
+        }
         val root = checkNotNull(automation.rootInActiveWindow)
         val card = checkNotNull(root.findVisible("Budynek T-16")) { "Brak nagłówka małej karty w drzewie dostępności" }
         val cardTop = card.screenBounds().top
@@ -69,4 +92,10 @@ class CompactCardAccessibilityDeviceTest {
     }
 
     private fun AccessibilityNodeInfo.screenBounds(): Rect = Rect().also(::getBoundsInScreen)
+
+    private companion object {
+        const val PORTRAIT_WIDTH_DP = 411
+        const val PORTRAIT_HEIGHT_DP = 914
+        const val MIN_PORTRAIT_HEIGHT_DP = 790
+    }
 }
