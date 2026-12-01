@@ -30,7 +30,7 @@ final class RecommendedEntranceTest {
         Assertions.assertEquals(
             List.of(Optional.of(light), Optional.empty()),
             List.of(
-                new RecommendedEntrance().select(
+                RecommendedEntrance.withBarriers(Map.of("e-bl", 3, "e-ok", 2)).select(
                     List.of(
                         RecommendedEntranceTest.entry("e-em", "Awaryjne", false, true, "emergency"),
                         RecommendedEntranceTest.entry("e-ex", "Wyjście", false, true, "exit"),
@@ -39,10 +39,9 @@ final class RecommendedEntranceTest {
                         RecommendedEntranceTest.marked("e-un", "NO_DATA"),
                         blocked,
                         light
-                    ),
-                    Map.of("e-bl", 3, "e-ok", 2)
+                    )
                 ),
-                new RecommendedEntrance().select(List.of(blocked), Map.of("e-bl", 3))
+                RecommendedEntrance.withBarriers(Map.of("e-bl", 3)).select(List.of(blocked))
             ),
             "BR-25 powinno odrzucić ukryte, niedostępne i zablokowane wejścia"
         );
@@ -55,18 +54,17 @@ final class RecommendedEntranceTest {
         Assertions.assertEquals(
             List.of("e-2", "e-3", "e-2"),
             List.of(
-                new RecommendedEntrance().select(
+                RecommendedEntrance.withBarriers(Map.of()).select(
                     List.of(
                         RecommendedEntranceTest.entry("e-1", "Wejście", true, false, null),
                         RecommendedEntranceTest.entry("e-4", " ", false, false, null),
                         RecommendedEntranceTest.entry("e-5", null, false, false, null),
                         named
-                    ),
-                    Map.of()
+                    )
                 ).orElseThrow().id(),
-                new RecommendedEntrance().select(List.of(named, main), Map.of())
+                RecommendedEntrance.withBarriers(Map.of()).select(List.of(named, main))
                     .orElseThrow().id(),
-                new RecommendedEntrance().select(List.of(main, named), Map.of("e-3", 1))
+                RecommendedEntrance.withBarriers(Map.of("e-3", 1)).select(List.of(main, named))
                     .orElseThrow().id()
             ),
             "BR-25 nie zachowało kolejności: bez barier -> główne -> nazwa z danych"
@@ -77,12 +75,13 @@ final class RecommendedEntranceTest {
     void prefersLighterBarrierThenOriginalOrderForEqualEntrances() {
         final Entrance first = RecommendedEntranceTest.marked("e-1", "ACCESSIBLE");
         final Entrance second = RecommendedEntranceTest.marked("e-2", "ACCESSIBLE");
-        final RecommendedEntrance policy = new RecommendedEntrance();
         Assertions.assertEquals(
             List.of(Optional.of(second), Optional.of(first)),
             List.of(
-                policy.select(List.of(first, second), Map.of("e-1", 2, "e-2", 1)),
-                policy.select(List.of(first, second), Map.of("e-1", 2, "e-2", 2))
+                RecommendedEntrance.withBarriers(Map.of("e-1", 2, "e-2", 1))
+                    .select(List.of(first, second)),
+                RecommendedEntrance.withBarriers(Map.of("e-1", 2, "e-2", 2))
+                    .select(List.of(first, second))
             ),
             "BR-25 powinno porównać uciążliwość, a przy remisie zachować kolejność wejść"
         );

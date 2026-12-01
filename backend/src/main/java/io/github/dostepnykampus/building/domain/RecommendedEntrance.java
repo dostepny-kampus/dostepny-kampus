@@ -23,10 +23,21 @@ public final class RecommendedEntrance {
     /** Rodzaje wejść, które nie służą osobom odwiedzającym. */
     private static final Set<String> HIDDEN = Set.of("emergency", "exit", "garage");
 
+    /** Najwyższa uciążliwość przyjętych barier przy danym identyfikatorze wejścia. */
+    private final Map<String, Integer> severities;
+
+    private RecommendedEntrance(final Map<String, Integer> severities) {
+        this.severities = severities;
+    }
+
     /**
-     * Tworzy regułę wyboru zalecanego wejścia.
+     * Tworzy regułę wyboru dla aktualnego stanu barier przy wejściach.
+     *
+     * @param severities Najwyższa uciążliwość przyjętych barier przy danym identyfikatorze wejścia
+     * @return Reguła z utrwalonym stanem barier
      */
-    public RecommendedEntrance() {
+    public static RecommendedEntrance withBarriers(final Map<String, Integer> severities) {
+        return new RecommendedEntrance(Map.copyOf(severities));
     }
 
     /**
@@ -36,22 +47,23 @@ public final class RecommendedEntrance {
      * <p>TODO(#4902) Udostępnić wynik przez API budynku.</p>
      *
      * @param entrances Wejścia budynku w kolejności z danych
-     * @param severities Najwyższa uciążliwość przyjętych barier przy danym identyfikatorze wejścia
      * @return Zalecane wejście albo pusty wynik, gdy brak odpowiedniego wejścia
      */
-    public Optional<Entrance> select(
-        final List<Entrance> entrances, final Map<String, Integer> severities
-    ) {
-        final Comparator<Entrance> order = Comparator
-            .<Entrance>comparingInt(item -> severities.getOrDefault(item.id(), 0))
-            .thenComparing(item -> !item.main())
-            .thenComparing(item -> !RecommendedEntrance.hasSourceName(item));
+    public Optional<Entrance> select(final List<Entrance> entrances) {
         return entrances.stream()
             .filter(RecommendedEntrance::isVisitorEntrance)
             .filter(item -> "ACCESSIBLE".equals(item.marking().marking()))
-            .filter(item -> severities.getOrDefault(item.id(), 0) < 3)
-            .sorted(order)
+            .filter(item -> this.severity(item) < 3)
+            .sorted(
+                Comparator.comparingInt(this::severity)
+                    .thenComparing(item -> !item.main())
+                    .thenComparing(item -> !RecommendedEntrance.hasSourceName(item))
+            )
             .findFirst();
+    }
+
+    private int severity(final Entrance entrance) {
+        return this.severities.getOrDefault(entrance.id(), 0);
     }
 
     private static boolean isVisitorEntrance(final Entrance entrance) {
