@@ -686,7 +686,7 @@ Wymagania: [K3 Eksport](../wymagania-ekranow.md#k3-eksport). Nagłówek w aplika
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Błąd: zaznaczony CSV, pod napisem o zawartości pliku komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut z przyciskiem Spróbuj ponownie w miejscu Pobierz plik](obrazy/m-k3-eksport-blad-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny.webp) | [![Ten sam błąd w motywie ciemnym](obrazy/m-k3-eksport-blad-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k3-eksport-blad-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny-200.webp) |
+| [![Błąd: zaznaczony CSV, pod napisem o zawartości pliku komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut, a w przypiętym pasie zostaje przycisk Pobierz plik jako ponowienie](obrazy/m-k3-eksport-blad-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny.webp) | [![Ten sam błąd w motywie ciemnym](obrazy/m-k3-eksport-blad-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k3-eksport-blad-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny-200.webp) |
 
 ### K3: przygotowanie pliku
 
