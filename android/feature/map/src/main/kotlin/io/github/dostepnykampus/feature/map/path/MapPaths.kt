@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.path
 import io.github.dostepnykampus.core.geo.halfwayAlong
 import io.github.dostepnykampus.core.geo.toPosition
 import io.github.dostepnykampus.core.map.style.PATH_BLOCKED
+import io.github.dostepnykampus.core.map.style.PATH_ID
 import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.featureCollection
@@ -18,9 +19,6 @@ import kotlinx.serialization.json.put
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.LineString
 import org.maplibre.spatialk.geojson.Point
-
-/** Właściwość linii ścieżki i punktu pochylni z identyfikatorem z danych PWr. */
-const val PATH_ID = "id"
 
 /**
  * Dane mapy z siecią [network] zamiast poprzedniej: odcinki ścieżek dostosowanych jako linie GeoJSON, pochylnie
