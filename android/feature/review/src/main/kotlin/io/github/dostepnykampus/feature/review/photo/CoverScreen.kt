@@ -97,14 +97,26 @@ internal fun CoverContent(state: CoverUiState, actions: CoverActions, modifier: 
         actions = { if (state is CoverUiState.Ready) PinnedActionBar { SaveButton(state, actions) } },
     ) {
         when (state) {
-            CoverUiState.Loading -> LoadingMessage(stringResource(DesignR.string.zdjecie_wczytujemy))
+            CoverUiState.Loading -> {
+                LoadingMessage(stringResource(DesignR.string.zdjecie_wczytujemy))
+            }
+
             is CoverUiState.Ready -> {
                 if (state.isOffline) OfflineLine(syncedAt = null)
                 Ready(state = state, actions = actions)
             }
-            CoverUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
-            CoverUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
-            CoverUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
+
+            CoverUiState.Offline -> {
+                StaffProblemMessage(StaffProblem.OFFLINE, actions.onRetry)
+            }
+
+            CoverUiState.ServerError -> {
+                StaffProblemMessage(StaffProblem.SERVER, actions.onRetry)
+            }
+
+            CoverUiState.Forbidden -> {
+                StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
+            }
         }
     }
 }

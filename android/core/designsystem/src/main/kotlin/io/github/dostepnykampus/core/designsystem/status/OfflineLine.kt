@@ -49,13 +49,10 @@ public val NoInternetIcon: ImageVector =
     )
 
 /**
- * Wskaźnik braku sieci: jedna linia z ikoną i napisem „Bez internetu” na całą szerokość, pod górą ekranu
- * (PW-4). Ta sama linia stoi na każdym ekranie, także nad komunikatem o czynności, która wymaga internetu.
- * Gdy ekran ma dane pobrane z serwera, linia ma dopisek „dane z …” z dniem
- * pobrania najstarszych z nich; przy samych danych z pakietu aplikacji daty nie ma. Zbierający widzi zamiast tego
- * „Ostatnia synchronizacja: …” z dniem i godziną ostatniej wysyłki, która doszła do końca kolejki. Linia
- * pojawia się sama, więc TalkBack czyta ją jako komunikat stanu
- * (WCAG 4.1.3).
+ * Wskaźnik braku sieci: linia z ikoną i napisem „Bez internetu” na całą szerokość, pod górą ekranu (PW-4),
+ * także nad komunikatem o czynności, która wymaga internetu. Dopisek „dane z …” podaje dzień pobrania
+ * najstarszych danych z serwera, a „Ostatnia synchronizacja: …” ostatnią pełną wysyłkę kolejki.
+ * Linia jest komunikatem stanu dla TalkBack (WCAG 4.1.3).
  *
  * Wymagania: US9.1, NFR-10, NFR-21, NFR-15
  *

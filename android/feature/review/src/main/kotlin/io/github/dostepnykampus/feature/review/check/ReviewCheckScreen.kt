@@ -103,14 +103,26 @@ internal fun ReviewCheckContent(
         modifier = modifier,
     ) {
         when (state) {
-            CheckUiState.Loading -> LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
+            CheckUiState.Loading -> {
+                LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
+            }
+
             is CheckUiState.Ready -> {
                 if (state.notice == CheckNotice.OFFLINE) OfflineLine(syncedAt = null)
                 Check(state = state, decision = decision, onCover = actions.onCover)
             }
-            CheckUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
-            CheckUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
-            CheckUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
+
+            CheckUiState.Offline -> {
+                StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
+            }
+
+            CheckUiState.ServerError -> {
+                StaffProblemMessage(StaffProblem.SERVER, onRetry)
+            }
+
+            CheckUiState.Forbidden -> {
+                StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
+            }
         }
     }
 }
