@@ -17,8 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.WindowSize
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -27,6 +31,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +59,12 @@ import org.robolectric.annotation.GraphicsMode
 private const val SHOW_ON_MAP = "Pokaż budynek na mapie"
 
 private const val CLOSE = "Zamknij"
+
+private const val WIDTH_HANDLE = "Szerokość karty"
+
+private val ExpandedLeftMax = 200.dp
+
+private const val DRAG_PX = 400f
 
 private val ZoomIn = hasContentDescription("Powiększ")
 
@@ -113,6 +126,63 @@ class SideCardTest {
         assertTrue("przyciski mapy przy prawej krawędzi: $zoom", zoom.right > width - SideSheetWidth + 1.dp)
     }
 
+    /**
+     * Wiersz: dotknięcie pionowego uchwytu → karta na całą szerokość mapy; drugie dotknięcie → z powrotem 360 dp przy
+     * prawej krawędzi. Wymagania: N9
+     */
+    @Test
+    fun handleTapTogglesWidth() {
+        open()
+        val narrowLeft = compose.onRoot().getBoundsInRoot().right - SideSheetWidth
+
+        handle().performClick()
+        compose.waitForIdle()
+        assertTrue("rozwinięta na całą mapę: ${handleLeft()}", handleLeft() < ExpandedLeftMax)
+
+        handle().performClick()
+        compose.waitForIdle()
+        assertEquals("zwinięta do 360 dp", narrowLeft.value, handleLeft().value, 1f)
+    }
+
+    /** Wiersz: TalkBack czyta „Szerokość karty, wąska”, akcja „Rozwiń” rozwija kartę na cały ekran. Wymagania: N9 */
+    @Test
+    @OptIn(ExperimentalTestApi::class)
+    fun handleReadsWidthForTalkBack() {
+        open()
+        handle().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "wąska"))
+
+        handle().performCustomAccessibilityActionWithLabel("Rozwiń")
+        compose.waitForIdle()
+
+        handle().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "na cały ekran"))
+    }
+
+    /** Wiersz: przeciągnięcie uchwytu w lewo → karta staje na całej szerokości mapy. Wymagania: N9 */
+    @Test
+    fun handleDragExpandsCard() {
+        open()
+
+        handle().performTouchInput { swipeLeft(startX = centerX, endX = centerX - DRAG_PX) }
+        compose.waitForIdle()
+
+        assertTrue("rozwinięta przeciągnięciem: ${handleLeft()}", handleLeft() < ExpandedLeftMax)
+    }
+
+    /** Wiersz: „Wstecz” przy rozwiniętej karcie → karta wraca do 360 dp i zostaje otwarta. Wymagania: N9 */
+    @Test
+    fun backCollapsesExpandedCard() {
+        open()
+        val narrowLeft = compose.onRoot().getBoundsInRoot().right - SideSheetWidth
+        handle().performClick()
+        compose.waitForIdle()
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(CLOSE).assertExists()
+        assertEquals("zwinięta po „Wstecz”", narrowLeft.value, handleLeft().value, 1f)
+    }
+
     /** Zrzut V1 w poziomie z kartą V2 z boku, do porównania z makietą. Wymagania: NFR-22 */
     @Test
     fun matchesLandscapeMockup() {
@@ -148,6 +218,10 @@ class SideCardTest {
         assertEquals("widok mapy utworzony raz", 1, maps)
         assertEquals("karta utworzona raz", 1, cards)
     }
+
+    private fun handle() = compose.onNodeWithContentDescription(WIDTH_HANDLE)
+
+    private fun handleLeft() = handle().getBoundsInRoot().left
 
     private fun open() {
         compose.setContent { DostepnyKampusTheme { Shell() } }
