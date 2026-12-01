@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.feature.voice
@@ -36,7 +36,7 @@ sealed interface VoiceScreenState {
  * Jedna rozmowa zgłoszenia szybkiego: nagranie, rozpoznanie, odpowiedź dialogu mową i zdjęcie z aparatu, aż do
  * końca dialogu. Każdą zmianę stanu ekranu dostaje [onState]. Brak mowy powtarza pytanie bez liczenia błędu.
  *
- * TODO(#1532): próg braku mowy. TODO(#1533): komunikat przy niedostępnej usłudze mowy.
+ * TODO(#4900): próg braku mowy. TODO(#1533): komunikat przy niedostępnej usłudze mowy.
  * TODO(#1535): słuchanie dopiero po końcu mówienia.
  *
  * Wymagania: US4.3
