@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.speech;
+package io.github.dostepnykampus.speech.web;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
@@ -29,21 +29,19 @@ final class WhisperSpeechEngineTest {
     @Test
     void forwardsPolishWavWithPromptAndReadsText() throws IOException {
         final AtomicReference<String> seen = new AtomicReference<>("");
-        final HttpServer server = WhisperSpeechEngineTest.stub(200, "{\"text\":\" winda \"}", seen);
+        final HttpServer srv = WhisperSpeechEngineTest.stub(200, "{\"text\":\" winda \"}", seen);
         try {
             Assertions.assertEquals(
                 List.of(Map.of("speechDetected", true, "text", "winda"), true, true),
                 List.of(
-                    WhisperSpeechEngineTest.controller(server).transcribe(
-                        WhisperSpeechEngineTest.wav()
-                    ),
+                    WhisperSpeechEngineTest.ctrl(srv).transcribe(WhisperSpeechEngineTest.wav()),
                     seen.get().contains("name=\"language\""),
                     seen.get().contains("name=\"prompt\"")
                 ),
-                "Kontroler lub adapter nie przekazał języka/podpowiedzi albo nie odczytał tekstu"
+                "Adapter nie przekazał języka/podpowiedzi albo nie odczytał tekstu"
             );
         } finally {
-            server.stop(0);
+            srv.stop(0);
         }
     }
 
@@ -55,7 +53,7 @@ final class WhisperSpeechEngineTest {
         try {
             Assertions.assertEquals(
                 Map.of("speechDetected", false),
-                WhisperSpeechEngineTest.controller(blank).transcribe(WhisperSpeechEngineTest.wav()),
+                WhisperSpeechEngineTest.ctrl(blank).transcribe(WhisperSpeechEngineTest.wav()),
                 "Pusty tekst nie dał speechDetected=false"
             );
         } finally {
@@ -69,9 +67,7 @@ final class WhisperSpeechEngineTest {
         try {
             Assertions.assertThrows(
                 ServiceUnavailable.class,
-                () -> WhisperSpeechEngineTest.controller(fail).transcribe(
-                    WhisperSpeechEngineTest.wav()
-                ),
+                () -> WhisperSpeechEngineTest.ctrl(fail).transcribe(WhisperSpeechEngineTest.wav()),
                 "Błąd 500 nie rzucił ServiceUnavailable"
             );
         } finally {
@@ -79,11 +75,11 @@ final class WhisperSpeechEngineTest {
         }
     }
 
-    private static SpeechController controller(final HttpServer server) {
+    private static SpeechController ctrl(final HttpServer srv) {
         return new SpeechController(
             new WhisperSpeechEngine(
                 new WhisperSpeechEngine.Settings(
-                    String.format("http://127.0.0.1:%d", server.getAddress().getPort()),
+                    String.format("http://127.0.0.1:%d", srv.getAddress().getPort()),
                     Duration.ofSeconds(5), "winda"
                 )
             )
@@ -99,10 +95,10 @@ final class WhisperSpeechEngineTest {
     private static HttpServer stub(
         final int status, final String reply, final AtomicReference<String> seen
     ) throws IOException {
-        final HttpServer server = HttpServer.create(
+        final HttpServer srv = HttpServer.create(
             new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
         );
-        server.createContext(
+        srv.createContext(
             "/inference",
             ex -> {
                 seen.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
@@ -113,7 +109,7 @@ final class WhisperSpeechEngineTest {
                 ex.close();
             }
         );
-        server.start();
-        return server;
+        srv.start();
+        return srv;
     }
 }

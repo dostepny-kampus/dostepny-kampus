@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.speech;
+package io.github.dostepnykampus.speech.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -30,8 +30,7 @@ public final class SpeechController {
     }
 
     @PostMapping(
-        value = "/speech/transcriptions",
-        consumes = "audio/wav",
+        value = "/speech/transcriptions", consumes = "audio/wav",
         produces = MediaType.APPLICATION_JSON_VALUE
     )
     Map<String, Object> transcribe(final HttpServletRequest request) throws IOException {

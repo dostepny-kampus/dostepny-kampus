@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.speech;
+package io.github.dostepnykampus.speech.web;
 
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
 import java.time.Duration;
@@ -68,8 +68,8 @@ public final class WhisperSpeechEngine implements SpeechEngine {
         try {
             final JsonNode reply = this.client.post()
                 .uri(this.settings.url().concat("/inference"))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
-                .body(body).retrieve().body(JsonNode.class);
+                .contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .retrieve().body(JsonNode.class);
             final Optional<String> result;
             if (reply == null || reply.path("text").asString("").isBlank()) {
                 result = Optional.empty();
