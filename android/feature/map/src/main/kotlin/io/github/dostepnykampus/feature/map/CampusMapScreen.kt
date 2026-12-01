@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -186,13 +185,11 @@ fun CampusMapScreen(
     val states = rememberSaveableStateHolder()
     val areas = rememberMapAreas(state.mapData, sheet.layout.focus)
     val barExit = rememberTopBarExit(isCovered = isCovered, motion = motion)
-    var barHeight by remember { mutableIntStateOf(0) }
-    var headerHeight by remember { mutableIntStateOf(0) }
+    val space = remember { TopBarSpace() }
     val search = rememberSearchFocus()
-    var isAreaInHeader by remember { mutableStateOf(false) }
     sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
         val isList = if (room == null) state.isListSaved ?: isLarge else false
-        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked(isAreaInHeader && !isList)
+        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked(space.isAreaInHeader && !isList)
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
             MapArea(state = state, sheet = placed, search = search, hidden = hidden) { shown ->
@@ -200,8 +197,8 @@ fun CampusMapScreen(
                     ui = state,
                     barriers = shown,
                     areas = areas,
-                    top = mapTop(isCovered = isCovered, bar = barHeight),
-                    cameraTop = mapTop(isCovered = isCovered, bar = headerHeight) ?: 0.dp,
+                    top = mapTop(isCovered = isCovered, bar = space.bar),
+                    cameraTop = mapTop(isCovered = isCovered, bar = space.header) ?: 0.dp,
                     sheet = placed.copy(cover = sheetCover),
                     mapView = remember(mapView, search) { mapView.closingSearchFirst(search) },
                     motion = motion,
@@ -230,10 +227,10 @@ fun CampusMapScreen(
                     onListChange = onListChange,
                     onBuildingClick = if (isList) onListBuildingClick else onBuildingClick,
                     onRoomClick = onRoomClick,
-                    onBarHeight = { headerHeight = it },
+                    onBarHeight = { space.header = it },
                     searchFocus = search,
-                    area = areas.headerArea(link = placed.link, isShown = !isList) { isAreaInHeader = it },
-                    modifier = Modifier.searchBarArea(isList = isList, barExit = barExit) { barHeight = it },
+                    area = areas.headerArea(link = placed.link, isShown = !isList) { space.isAreaInHeader = it },
+                    modifier = Modifier.searchBarArea(isList = isList, barExit = barExit) { space.bar = it },
                 )
             }
         }
@@ -342,4 +339,3 @@ internal data class PlanLink(
     val onHide: () -> Unit,
     val isHidden: Boolean = false,
 )
-

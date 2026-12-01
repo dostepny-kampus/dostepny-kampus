@@ -14,9 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -111,3 +115,16 @@ internal fun Modifier.searchBarArea(
     then(if (isList) Modifier.fillMaxSize().pointerInput(Unit) {} else Modifier)
         .slideUp(barExit)
         .onSizeChanged { onHeight(it.height) }
+
+/**
+ * Miejsce zajęte przez pasek V1 nad mapą: wysokość paska [bar] i samego nagłówka [header] w px oraz to, czy przycisk
+ * terenu stoi w nagłówku ([isAreaInHeader]). Pasek je zapisuje, a mapa z nich liczy swoją górę.
+ *
+ * Wymagania: N2, NFR-56
+ */
+@Stable
+internal class TopBarSpace {
+    var bar by mutableIntStateOf(0)
+    var header by mutableIntStateOf(0)
+    var isAreaInHeader by mutableStateOf(false)
+}
