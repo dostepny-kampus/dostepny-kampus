@@ -18,6 +18,7 @@ import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.path.PathNetwork
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.feature.map.CampusMapUiState
 import io.github.dostepnykampus.feature.map.CampusMapViewModel
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
@@ -76,10 +77,12 @@ internal class TwoBuildingsApp(
     }
 
     /** Czy mapa zgłasza postój kamery i ma już bariery z serwera. */
-    fun hasMapBarriers(): Boolean = onIdle != null && mapModel.uiState.value.barriers.isNotEmpty()
+    fun hasMapBarriers(): Boolean = onIdle != null && mapState().barriers.isNotEmpty()
 
     /** Czy mapa powstała i zgłasza postój kamery. */
-    fun isMapReady(): Boolean = onIdle != null && ::mapModel.isInitialized && mapModel.uiState.value.mapData != null
+    fun isMapReady(): Boolean = onIdle != null && ::mapModel.isInitialized && mapState().mapData != null
+
+    private fun mapState(): CampusMapUiState = mapModel.uiState.value
 
     private object NoPlans : FloorPlans {
         override suspend fun download(symbol: String): Boolean = false
