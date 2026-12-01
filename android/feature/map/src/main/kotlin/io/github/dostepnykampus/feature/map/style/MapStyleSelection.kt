@@ -26,7 +26,7 @@ import kotlinx.serialization.json.JsonPrimitive
 internal const val SELECTED_WIDTH = 4.0
 private const val SYMBOLS = "symbols"
 
-private const val MARKS_MIN_ZOOM = 17.0
+internal const val MARKS_MIN_ZOOM = 17.0
 private const val ANY_ZOOM = 0.0
 
 private val ALL_FEATURES = expression("!", JsonPrimitive(false))

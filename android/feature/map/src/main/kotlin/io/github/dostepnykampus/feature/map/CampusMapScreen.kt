@@ -270,7 +270,7 @@ private fun ScreenSheet.withPanel(
     val building = marked?.buildingSymbol ?: entered?.buildingSymbol ?: sign
     val roomCover = signs.roomHeight.takeIf { room != null && isBelowMap } ?: 0
     val roomWay = signs.roomWay?.takeIf { (id) -> isBelowMap && id == room?.run { card.found.room.id } }?.second ?: 0
-    val cover = signs.markedCover(layout.focus).takeIf { it > 0 } ?: signs.planCover().takeIf { isBelowMap } ?: 0
+    val cover = signs.markedCover(layout.focus).takeIf { it > 0 } ?: signs.sheetCover(isBelowMap)
     val panel =
         mapPanel(
             focus = focus,
@@ -367,18 +367,18 @@ private fun CampusMap(
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     val frame = Modifier.fillMaxSize()
     var free by remember { mutableStateOf(UncoveredMap()) }
+    val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
+    val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
             areas = areas,
-            sheet = sheet,
+            open = open,
             free = free,
             top = cameraTop,
             room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
             isHidden = hidden.isUnderList,
         )
-    val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
-    val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
     val sheets = signSheets(open = open, state = state, onBuilding = onBuildingClick, entrance = entrance)
     val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
@@ -456,17 +456,20 @@ private fun rememberKeyboardOpenFlag(): Boolean {
 private fun rememberCampusScene(
     ui: CampusMapUiState,
     areas: MapAreas,
-    sheet: ScreenSheet,
+    open: OpenSign,
     free: UncoveredMap,
     top: Dp,
     room: RoomScene,
     isHidden: Boolean,
 ): Pair<MapSceneState, RoomView> {
+    val sheet = open.sheet
     val focus = sheet.layout.focus
     val size = free.size
     val width = with(LocalDensity.current) { size.width.toDp() }
+    val signPoint = sheet.rememberSignReveal(ui = ui, barriers = open.barriers, plan = open.plan)
+    val scene = room.copy(signPoint = signPoint, width = size.width)
     val view =
-        rememberRoomView(scene = room, focus = focus, panel = sheet.panel, height = size.height)
+        rememberRoomView(scene = scene, focus = focus, panel = sheet.panel, height = size.height)
     val state =
         rememberMapSceneState(
             layers = ui.mapData,
@@ -482,6 +485,7 @@ private fun rememberCampusScene(
             roomCamera = view.roomCamera,
             signCamera = view.signCamera,
             isRoomJump = view.isJump,
+            isRoomReveal = view.isReveal,
             heldInset = view.heldInset,
             isHidden = isHidden,
         )

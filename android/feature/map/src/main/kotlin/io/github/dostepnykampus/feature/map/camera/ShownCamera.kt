@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.roundToLong
 
 /**
  * Ostatni widok podany mapie i zasłonięty wtedy dół mapy: początek ruchu do następnego wybranego budynku, a dla
@@ -34,6 +35,7 @@ internal class ShownCamera {
 
     private var origin: MapCamera? = null
     private var rested: MapCamera? = null
+    private var lastMove: CameraTransition? = null
     private val latest = mutableStateOf<MapCamera?>(null)
 
     /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
@@ -50,22 +52,41 @@ internal class ShownCamera {
      * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed].
      * `null` bez celu.
      */
-    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? =
-        target?.uncoveredMove(
-            closed = target.takeIf { isJump || it == rested } ?: closed,
-            from = originOf(target),
-            free = free,
-        )
+    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? {
+        val cached = lastMove.takeIf { isJump && target != null && target == camera && it?.camera == target }
+        if (cached != null) return cached
+        val move =
+            target?.uncoveredMove(
+                closed = target.takeIf { isJump || it == rested } ?: closed,
+                from = originOf(target),
+                free = free,
+            )
+        return move?.also { lastMove = it }
+    }
+
+    /** Przesunięcie w pionie do [target] w 300 ms × [animationScale] bez przelotu, dla odsłonięcia znaku. */
+    fun reveal(target: MapCamera?, animationScale: Float = 1f): CameraTransition? {
+        if (target != null && target == camera && lastMove?.camera == target) return lastMove
+        val millis = (CONTROL_MILLIS * animationScale).roundToLong()
+        val motion = if (millis == 0L) CameraMotion.NONE else CameraMotion.EASE
+        val move = target?.let { CameraTransition(camera = it, motion = motion, durationMillis = millis) }
+        if (move != null) lastMove = move
+        return move
+    }
 
     /** Mapa stanęła po geście osoby w widoku [view], z dotychczasowym dopełnieniem; nie rusza się do niego. */
     fun rest(view: MapCamera) {
         rested = view
+        lastMove = null
         keep(shown = view, inset = inset)
     }
 
     /** Zapisuje widok [shown] podany mapie z dopełnieniem kamery [inset]. */
     fun keep(shown: MapCamera?, inset: MapInset) {
-        if (shown != camera) origin = camera
+        if (shown != camera) {
+            if (shown != lastMove?.camera) lastMove = null
+            origin = camera
+        }
         camera = shown
         latest.value = shown
         this.inset = inset

@@ -38,7 +38,7 @@ import org.maplibre.spatialk.geojson.Point
 /** Źródło stylu z punktem zaznaczonym pinezką. Wymagania: US3.3, US1.5 */
 internal const val CHOSEN_SOURCE = "wejscie"
 
-private val CAPTION_OFFSET_DP = ENTRANCE_MARK_DP / 2 + 2
+internal val CAPTION_OFFSET_DP: Double = ENTRANCE_MARK_DP / 2.0 + 2
 private const val FEATURES = "features"
 private const val PROPERTIES = "properties"
 private const val IMAGE = "image"
@@ -46,13 +46,17 @@ private const val ICON_OFFSET = "icon-offset"
 private const val LITERAL = "literal"
 internal const val BARRIER_CAPTION_OFFSET = "caption_offset"
 
-private val PLAN_CAPTION_OFFSET_DP = PLAN_SIGN_DP / 2 + 2
-private val REMARK_CAPTION_OFFSET_DP = RAMP_SIGN_DP / 2 + 2
+internal val PLAN_CAPTION_OFFSET_DP: Double = PLAN_SIGN_DP / 2 + 2
+internal val REMARK_CAPTION_OFFSET_DP: Double = RAMP_SIGN_DP / 2 + 2
+
+/** Odstęp podpisu bariery poniżej jej punktu w dp, większy dla znaku ze znakiem „?” na planie. */
+internal fun barrierCaptionGap(isUnknownOnPlan: Boolean): Double =
+    (if (isUnknownOnPlan) BARRIER_NO_FLOOR_DP else BARRIER_SIGN_DP) / 2.0 + 2
 
 internal data class ChosenPoint(
     val data: JsonObject,
     val barrierCaptionOffset: Double? = null,
-    val captionGap: Double = CAPTION_OFFSET_DP.toDouble(),
+    val captionGap: Double = CAPTION_OFFSET_DP,
 )
 
 private fun labelledPoint(location: GeoPoint, label: String): JsonObject {
@@ -106,9 +110,8 @@ private fun JsonObject.withCaption(label: String, plan: ShownPlan?): ChosenPoint
     val building = properties[BARRIER_BUILDING]?.run { jsonPrimitive.content }
     val isOnPlan = plan != null && plan.building == building
     if (isOnPlan && floor != null && floor != plan.floor) return null
-    val height = if (isOnPlan && floor == null) BARRIER_NO_FLOOR_DP else BARRIER_SIGN_DP
+    val gap = barrierCaptionGap(isUnknownOnPlan = isOnPlan && floor == null)
     val offset = properties[BARRIER_OFFSET]?.jsonArray
-    val gap = height / 2.0 + 2
     val x = offset?.run { get(0).jsonPrimitive.double } ?: 0.0
     val y = offset?.run { get(1).jsonPrimitive.double } ?: 0.0
     val caption = numbers(x, y + gap)
