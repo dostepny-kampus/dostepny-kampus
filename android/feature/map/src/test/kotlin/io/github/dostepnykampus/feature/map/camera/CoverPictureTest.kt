@@ -106,7 +106,6 @@ class CoverPictureTest {
      * Wiersz: przy karcie V2 A-1 „Powiększ” i „Pomniejsz” trzymają w miejscu punkt na środku wolnej części mapy
      * nad kartą. Wymagania: NFR-53, NFR-56
      */
-    @Ignore("#4827: przycisk przy karcie zdejmuje dopełnienie karty, więc środek wolnej części jedzie o pół karty")
     @Test
     fun zoomsAroundFreeCentre() {
         showMap()
@@ -119,8 +118,8 @@ class CoverPictureTest {
 
         assertTrue("Ruchy przycisków: ${camera.moves}", camera.moves.size == 2)
         camera.moves.forEach { call ->
-            val before = call.before.shiftedNorth(-Card.value / 2.0).center
-            val after = call.after.shiftedNorth(-Card.value / 2.0).center
+            val before = call.before.shiftedNorth(Card.value / 2.0).center
+            val after = call.after.shiftedNorth(Card.value / 2.0).center
             assertEquals("Szerokość środka wolnej części: $call", before.latitude, after.latitude, SAME_DEGREES)
             assertEquals("Długość środka wolnej części: $call", before.longitude, after.longitude, SAME_DEGREES)
         }
