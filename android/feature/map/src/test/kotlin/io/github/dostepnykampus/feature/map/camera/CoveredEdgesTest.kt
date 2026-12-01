@@ -93,7 +93,7 @@ class CoveredEdgesTest {
         val bar = CoveredEdges(topDp = 56.0)
         val card = CoveredEdges(bottomDp = 280.0)
 
-        assertEquals(168.0, card.focusNorthOf(bar), SAME_DEGREES)
+        assertEquals(168.0, card.focusNorthOf(bar), SAME_DEGREES, "przesunięcie na północ")
         val camera = bar.cameraShowing(view(longitude = 17.06, latitude = 51.107, zoom = 17.0))
         assertSame(expected = bar.focusOf(camera).shiftedNorth(168.0), actual = card.focusOf(camera))
     }
