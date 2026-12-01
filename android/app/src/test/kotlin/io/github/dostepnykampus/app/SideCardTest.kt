@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.WindowSize
 import androidx.compose.ui.test.assert
@@ -145,6 +146,7 @@ class SideCardTest {
 
     /** Wiersz: TalkBack czyta „Szerokość karty, wąska”, akcja „Rozwiń” rozwija kartę na cały ekran. Wymagania: N9 */
     @Test
+    @OptIn(ExperimentalTestApi::class)
     fun handleReadsWidthForTalkBack() {
         open()
         handle().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "wąska"))
