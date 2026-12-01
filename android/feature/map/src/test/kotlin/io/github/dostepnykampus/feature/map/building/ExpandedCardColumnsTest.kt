@@ -6,10 +6,14 @@
 package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -20,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Grupy rozwiniętej karty V2 w kolumnach według szerokości karty. Wymagania: N8, N9, NFR-51 */
 @RunWith(RobolectricTestRunner::class)
@@ -61,29 +66,53 @@ class ExpandedCardColumnsTest {
         assertTrue("ten sam lewy brzeg: $barriers, $entrances", barriers.left == entrances.left)
     }
 
+    /** Zrzut rozwiniętej karty w oknie 914 × 411 dp z grupami w dwóch kolumnach. Wymagania: N9, NFR-22 */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun matchesColumnsMockup() {
+        show()
+
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut tej samej karty w motywie ciemnym. Wymagania: N9, NFR-22 */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "+night")
+    fun matchesColumnsDarkMockup() {
+        show()
+
+        compose.onRoot().captureRoboImage()
+    }
+
     private fun show() {
         compose.setContent {
             DostepnyKampusTheme {
-                BuildingCardContent(
-                    symbol = "A-1",
-                    mode = CardMode.Expanded,
-                    card =
-                        BuildingCardUiState.Ready(
-                            symbol = "A-1",
-                            name = "Gmach Główny",
-                            entrances = orderedEntrances(listOf(ENTRANCE)),
-                            barriers = emptyList(),
-                        ),
-                    isOnline = true,
-                    onShowOnMap = {},
-                    onBack = {},
-                    onClose = {},
-                    onReport = {},
-                    onRetry = {},
-                )
+                Surface { CardOnSurface() }
             }
         }
         compose.waitForIdle()
+    }
+
+    @Composable
+    private fun CardOnSurface() {
+        BuildingCardContent(
+            symbol = "A-1",
+            mode = CardMode.Expanded,
+            card =
+                BuildingCardUiState.Ready(
+                    symbol = "A-1",
+                    name = "Gmach Główny",
+                    entrances = orderedEntrances(listOf(ENTRANCE)),
+                    barriers = emptyList(),
+                ),
+            isOnline = true,
+            onShowOnMap = {},
+            onBack = {},
+            onClose = {},
+            onReport = {},
+            onRetry = {},
+        )
     }
 
     private companion object {
