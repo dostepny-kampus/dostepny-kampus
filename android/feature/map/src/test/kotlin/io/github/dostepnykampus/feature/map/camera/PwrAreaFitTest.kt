@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
-import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.campus.campusMapData
@@ -20,9 +19,6 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.math.PI
 import kotlin.math.pow
 
@@ -34,18 +30,11 @@ private const val STEPS = 100
 private const val DP_DELTA = 0.5
 private val BOUNDARY_WORDS = listOf("teren", "granic", "wyblak", "mask", "fade")
 
-private fun pwrBuildings(): Path =
-    generateSequence(Path.of("").toAbsolutePath(), Path::getParent)
-        .map { it.resolve("data/buildings/pwr-buildings.geojson") }
-        .first(Files::exists)
-
 /** Najmniejsze powiększenie mapy V1 na terenie „Wittigowo” z prawdziwych danych PWr na telefonie 360 × 696 dp. */
 class PwrAreaFitTest {
     private val data =
         campusMapData(
-            runBlocking {
-                BuildingCatalogRepository(EmptyCoroutineContext) { Files.readString(pwrBuildings()) }.catalog()
-            },
+            runBlocking { pwrBuildings().catalog() },
         )
     private val area = data.areas.single { it.name == "Wittigowo" }.bounds
     private val limits = MapLimits(area, widthDp = VIEW_WIDTH, heightDp = VIEW_HEIGHT)
