@@ -21,7 +21,8 @@ import io.github.dostepnykampus.feature.map.overlay.asSentence
 /**
  * Arkusz uwagi odcinka ścieżki dostosowanej na mapie V1: nagłówek „Uwaga na ścieżce” z „Zamknij”, treść uwagi
  * [remarks] jako zdanie, np. „Na ścieżkę wystaje krzak.”, i pod nią źródło danych. Arkusz nie ma czynności
- * zgłoszenia. Systemowe „Wstecz” wywołuje [SheetExits.onBack]. TODO(#4710): otwiera go dotknięcie znaku na mapie.
+ * zgłoszenia. Systemowe „Wstecz” wywołuje [SheetExits.onBack]. Otwiera go dotknięcie znaku „Uwaga na ścieżce”
+ * albo czynność jego węzła TalkBack.
  *
  * Wymagania: US1.4, NFR-40, NFR-53
  *

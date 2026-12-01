@@ -688,7 +688,10 @@ internal fun Style.addMapImages(images: MapImages) {
  */
 internal fun selectionImages(selection: MapSelection, images: MapImages): Map<String, Bitmap> =
     pointCaption(
-        label = selection.entrance?.label ?: selection.planSign?.label ?: selection.barrierCaption,
+        label = selection.pointLabel(),
         colors = images.colors,
         labelSize = images.labelSize,
     )
+
+private fun MapSelection.pointLabel(): String? =
+    entrance?.label ?: planSign?.label ?: pathRemark?.label ?: barrierCaption

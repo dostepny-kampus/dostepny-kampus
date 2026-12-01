@@ -349,8 +349,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy wnętrze tego odcinka ma poprzeczne kreski, a sąsiednie odcinki nie
     Oraz po dotknięciu znaku bariery arkusz mówi „Na ścieżce dostosowanej.”
 
-  # @do-zrobienia #3496: znaku uwagi na ścieżce nie ma jeszcze na mapie.
-  @US1.4 @NFR-17 @aplikacja @do-zrobienia
+  @US1.4 @NFR-17 @aplikacja
   Scenariusz: Dotknięcie znaku uwagi na ścieżce pokazuje uwagę z danych PWr
     Zakładając, że odcinek ścieżki dostosowanej ma w danych PWr uwagę „Na ścieżkę wystaje krzak”
     Jeżeli Gość niezalogowany dotknie znaku „Uwaga na ścieżce” w połowie tego odcinka

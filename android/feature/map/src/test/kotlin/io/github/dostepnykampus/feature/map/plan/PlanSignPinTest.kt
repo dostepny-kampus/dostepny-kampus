@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.campus.SelectedPlanSign
+import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -32,7 +32,7 @@ class PlanSignPinTest {
      */
     @Test
     fun pinsSignOnShownFloor() {
-        val chosen = mutableMapOf<String, SelectedPlanSign?>()
+        val chosen = mutableMapOf<String, SelectedSign?>()
         compose.setContent {
             chosen["toaleta"] = SIGN_PLAN.chosenSign("wc")
             chosen["schody na parterze"] = SIGN_PLAN.chosenSign("schody")
@@ -41,9 +41,9 @@ class PlanSignPinTest {
             chosen["bez planu"] = null.chosenSign("wc")
         }
         compose.waitForIdle()
-        assertEquals("toaleta", SelectedPlanSign("wc", center, "Toaleta dostosowana"), chosen["toaleta"])
+        assertEquals("toaleta", SelectedSign("wc", center, "Toaleta dostosowana"), chosen["toaleta"])
         assertNull("zmiana piętra zdejmuje pinezkę", chosen["schody na parterze"])
-        assertEquals("schody", SelectedPlanSign("schody", center, "Schody"), chosen["schody na 1 piętrze"])
+        assertEquals("schody", SelectedSign("schody", center, "Schody"), chosen["schody na 1 piętrze"])
         assertNull("zamknięcie arkusza zdejmuje pinezkę", chosen["arkusz zamknięty"])
         assertNull("bez planu nie ma pinezki", chosen["bez planu"])
     }
@@ -53,8 +53,8 @@ class PlanSignPinTest {
     fun describesChosenSign() {
         compose.setContent {
             Box {
-                PlanSignDescription(SIGN_PLAN, SelectedPlanSign("winda", center, "Winda"))
-                PlanSignDescription(SIGN_PLAN.copy(floor = "f1"), SelectedPlanSign("schody", center, "Schody"))
+                PlanSignDescription(SIGN_PLAN, SelectedSign("winda", center, "Winda"))
+                PlanSignDescription(SIGN_PLAN.copy(floor = "f1"), SelectedSign("schody", center, "Schody"))
             }
         }
         compose.onNodeWithContentDescription("Zaznaczona winda: parter, budynek A-1").assertExists()

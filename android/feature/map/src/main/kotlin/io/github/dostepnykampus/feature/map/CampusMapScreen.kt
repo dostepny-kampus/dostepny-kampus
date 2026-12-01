@@ -393,9 +393,7 @@ private fun CampusMap(
                     state = state,
                     scene = state.scene,
                     move = move,
-                    sheet = sheet,
-                    catalog = ui.catalog,
-                    barriers = barriers,
+                    open = open,
                     plan = plan,
                     room = room,
                     rooms = rooms,
@@ -420,6 +418,7 @@ private fun CampusMap(
                 )
             }
             BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
+            RemarkNodes(remarks = ui.pathRemarks, signs = sheet.signs)
         }
         sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     }

@@ -14,6 +14,8 @@
     <string name="mapa_pochylnia">Pochylnia</string>
     <string name="mapa_uwaga_na_sciezce">Uwaga na ścieżce</string>
     <string name="mapa_uwaga_zrodlo">Źródło: Politechnika Wrocławska</string>
+    <string name="mapa_uwaga_z_trescia">Uwaga na ścieżce: %1$s</string>
+    <string name="mapa_zaznaczona_uwaga">Zaznaczona uwaga na ścieżce: %1$s</string>
     <string name="mapa_legenda_wejscie_niedostepne">Wejście niedostępne</string>
     <string name="mapa_legenda_wejscie_bez_danych">Wejście bez danych</string>
     <string name="mapa_legenda_plan">Plan piętra</string>
@@ -85,7 +87,6 @@
     <string name="mapa_wejscie_zalecane">Zalecane.</string>
     <string name="mapa_wejscie_dojscie">Dojście</string>
     <string name="mapa_wejscie_sciezka">Prowadzi tu ścieżka dostosowana.</string>
-    <string name="mapa_wejscie_sciezka_uwaga">Uwaga na ścieżce: %1$s</string>
     <string name="mapa_wejscie_drzwi">Drzwi</string>
     <string name="mapa_wejscie_bariery">Bariery przy tym wejściu</string>
     <string name="mapa_plan_schody">Schody</string>

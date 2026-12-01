@@ -40,13 +40,14 @@ import io.github.dostepnykampus.feature.map.plan.FloorColumn
 import io.github.dostepnykampus.feature.map.plan.hasBasicBuildingInCenter
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 
-/** Arkusz znaku z [sheet] z barierami [barriers], planem [plan] i salą [room], z katalogiem tego stanu. */
+/** Arkusz znaku z [sheet] z barierami [barriers], planem [plan] i salą [room], z katalogiem i uwagami tego stanu. */
 internal fun CampusMapUiState.openSign(
     sheet: ScreenSheet,
     barriers: ShownBarriers,
     plan: ShownPlan?,
     room: OpenRoom?,
-): OpenSign = OpenSign(sheet = sheet, barriers = barriers, catalog = catalog, plan = plan, room = room)
+): OpenSign =
+    OpenSign(sheet = sheet, barriers = barriers, catalog = catalog, plan = plan, room = room, remarks = pathRemarks)
 
 /**
  * Sterowanie, kolumna pięter i arkusze nad widokiem mapy. Mapa ukryta pod listą budynków (`plan.isHidden`) nie ma

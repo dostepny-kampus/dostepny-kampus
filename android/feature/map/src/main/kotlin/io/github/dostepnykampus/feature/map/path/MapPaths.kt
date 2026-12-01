@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.map.path
 
-import io.github.dostepnykampus.core.geo.halfwayAlong
 import io.github.dostepnykampus.core.geo.toPosition
 import io.github.dostepnykampus.core.map.style.PATH_BLOCKED
 import io.github.dostepnykampus.core.map.style.PATH_ID
@@ -22,9 +21,8 @@ import org.maplibre.spatialk.geojson.Point
 
 /**
  * Dane mapy z siecią [network] zamiast poprzedniej: odcinki ścieżek dostosowanych jako linie GeoJSON, pochylnie
- * jako punkty GeoJSON i uwagi odcinków jako punkty w połowie długości odcinka, każde z właściwością [PATH_ID].
- * Uwaga z samych spacji to brak uwagi. Odcinki o identyfikatorach z [blocked] mają właściwość [PATH_BLOCKED] równą
- * prawdzie.
+ * jako punkty GeoJSON i uwagi odcinków z [remarks] jako punkty znaków, każde z właściwością [PATH_ID]. Odcinki
+ * o identyfikatorach z [blocked] mają właściwość [PATH_BLOCKED] równą prawdzie.
  *
  * Wymagania: US1.4, US1.3
  */
@@ -35,10 +33,7 @@ fun CampusMapData.withPaths(network: PathNetwork, blocked: Set<String> = emptySe
             Feature(LineString(path.line.map { point -> point.toPosition() }), properties)
         }
     val ramps = network.ramps.map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
-    val remarks =
-        network.paths
-            .filterNot { it.remarks.isNullOrBlank() }
-            .map { Feature(Point(halfwayAlong(it.line).toPosition()), idOf(it.id)) }
+    val remarks = network.remarks().map { Feature(Point(it.location.toPosition()), idOf(it.id)) }
     return copy(
         paths = featureCollection(paths),
         ramps = featureCollection(ramps),

@@ -75,7 +75,7 @@ internal fun pathText(entrance: Entrance): String? {
         path.remarks
             .trim()
             .takeIf { it.isNotEmpty() }
-            ?.let { stringResource(R.string.mapa_wejscie_sciezka_uwaga, it.asSentence()) }
+            ?.let { stringResource(R.string.mapa_uwaga_z_trescia, it.asSentence()) }
     return listOfNotNull(stringResource(R.string.mapa_wejscie_sciezka), remark).joinToString(separator = " ")
 }
 
