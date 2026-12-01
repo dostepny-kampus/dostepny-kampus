@@ -17,7 +17,7 @@ $ramka()
 <b>$obejrzane()</b>
 Znacznik: Zbierający, Autor <i>[nr]</i>
 $tekst("Cofnąć znacznik piętra <i>[2]</i>? Postęp budynku się zmniejszy, a znacznik postawi ponownie tylko Zbierający.", "b")
-$przycisk_glowny("Cofnij znacznik")
+$przycisk("Cofnij znacznik")
 $przycisk("Zostaw znacznik")
 }
 $ramka()

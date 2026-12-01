@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
+import io.github.dostepnykampus.core.designsystem.card.ConfirmChoices
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
-import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.layout.CardGrid
 import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
@@ -137,12 +135,12 @@ private fun MarkerCard(marker: ProgressMarker, floorLabel: String?, isAsking: Bo
         Text(stringResource(R.string.znaczniki_autor, marker.authorPseudonym))
         if (isAsking) {
             Text(questionText(marker.marker.place, floorLabel))
-            PrimaryAction(onClick = actions.onConfirm, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.znaczniki_cofnij))
-            }
-            OutlinedAction(onClick = actions.onKeep, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.znaczniki_zostaw))
-            }
+            ConfirmChoices(
+                confirm = stringResource(R.string.znaczniki_cofnij),
+                keep = stringResource(R.string.znaczniki_zostaw),
+                onConfirm = actions.onConfirm,
+                onKeep = actions.onKeep,
+            )
         } else {
             CardAction(
                 text = stringResource(R.string.znaczniki_cofnij),
