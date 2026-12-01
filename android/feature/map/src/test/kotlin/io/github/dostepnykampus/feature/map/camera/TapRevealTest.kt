@@ -120,6 +120,22 @@ class TapRevealTest {
         assertEquals(expected, move.camera.center.latitude, DEGREES, "środek wyżej o 100 dp")
     }
 
+    /**
+     * Wiersz: V1, karta z boku zasłoniłaby kontur widziany przed nią → przesunięcie w lewo, prawy brzeg 16 dp
+     * przed kartą, bez ruchu w pionie.
+     */
+    @Test
+    fun shovesOutlineFromSideCard() {
+        val beside = FreeMap(widthDp = 500.0, heightDp = 360.0, endDp = 0.0, marginDp = 24.0)
+        val sight = TapSight(belowDp = 0.0, topDp = 0.0, bottomDp = 360.0, besideDp = 150.0)
+        val from = MapCamera(center = middle, zoom = ZOOM).east(dp = -250.0)
+        val move = tapTransition(from = from, outline = square, free = beside, sight = sight, animationScale = 1f)
+        assertEquals(CameraMotion.EASE, move.motion, "kontur pod kartą z boku: przesunięcie")
+        assertEquals(from.center.latitude, move.camera.center.latitude, DEGREES, "bez ruchu w pionie")
+        val right = beside.widthDp / 2 + (square.east - move.camera.center.longitude) * perDegree(ZOOM)
+        assertEquals(beside.widthDp - MARGIN_DP, right, DP, "prawy brzeg 16 dp przed kartą")
+    }
+
     /** Wiersz: „Usuń animacje” → zasłonięty kontur odsłonięty od razu, bez czasu. */
     @Test
     fun jumpsWithoutAnimations() {
@@ -142,6 +158,11 @@ class TapRevealTest {
         free.heightDp / 2 + (mercatorY(camera.center.latitude) - mercatorY(latitude)) * perRadian(camera.zoom)
 
     private fun perRadian(zoom: Double): Double = 512.0 * 2.0.pow(zoom) / (2 * PI)
+
+    private fun perDegree(zoom: Double): Double = 512.0 * 2.0.pow(zoom) / 360.0
+
+    private fun MapCamera.east(dp: Double): MapCamera =
+        copy(center = center.copy(longitude = center.longitude + dp / perDegree(zoom)))
 
     private fun MapCamera.north(dp: Double): MapCamera =
         copy(center = center.copy(latitude = latitudeOf(mercatorY(center.latitude) + dp / perRadian(zoom))))
