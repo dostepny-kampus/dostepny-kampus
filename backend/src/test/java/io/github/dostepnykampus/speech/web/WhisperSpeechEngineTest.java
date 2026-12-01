@@ -34,7 +34,7 @@ final class WhisperSpeechEngineTest {
             Assertions.assertEquals(
                 List.of(Map.of("speechDetected", true, "text", "winda"), true, true),
                 List.of(
-                    WhisperSpeechEngineTest.ctrl(srv).transcribe(WhisperSpeechEngineTest.wav()),
+                    WhisperSpeechEngineTest.call(srv),
                     seen.get().contains("name=\"language\""),
                     seen.get().contains("name=\"prompt\"")
                 ),
@@ -52,8 +52,7 @@ final class WhisperSpeechEngineTest {
         );
         try {
             Assertions.assertEquals(
-                Map.of("speechDetected", false),
-                WhisperSpeechEngineTest.ctrl(blank).transcribe(WhisperSpeechEngineTest.wav()),
+                Map.of("speechDetected", false), WhisperSpeechEngineTest.call(blank),
                 "Pusty tekst nie dał speechDetected=false"
             );
         } finally {
@@ -66,8 +65,7 @@ final class WhisperSpeechEngineTest {
         final HttpServer fail = WhisperSpeechEngineTest.stub(500, "err", new AtomicReference<>());
         try {
             Assertions.assertThrows(
-                ServiceUnavailable.class,
-                () -> WhisperSpeechEngineTest.ctrl(fail).transcribe(WhisperSpeechEngineTest.wav()),
+                ServiceUnavailable.class, () -> WhisperSpeechEngineTest.call(fail),
                 "Błąd 500 nie rzucił ServiceUnavailable"
             );
         } finally {
@@ -75,21 +73,15 @@ final class WhisperSpeechEngineTest {
         }
     }
 
-    private static SpeechController ctrl(final HttpServer srv) {
-        return new SpeechController(
-            new WhisperSpeechEngine(
-                new WhisperSpeechEngine.Settings(
-                    String.format("http://127.0.0.1:%d", srv.getAddress().getPort()),
-                    Duration.ofSeconds(5), "winda"
-                )
-            )
-        );
-    }
-
-    private static MockHttpServletRequest wav() {
+    private static Map<String, Object> call(final HttpServer srv) throws IOException {
         final MockHttpServletRequest req = new MockHttpServletRequest();
         req.setContent(new byte[] {1});
-        return req;
+        final String url = String.format("http://127.0.0.1:%d", srv.getAddress().getPort());
+        return new SpeechController(
+            new WhisperSpeechEngine(
+                new WhisperSpeechEngine.Settings(url, Duration.ofSeconds(5), "winda")
+            )
+        ).transcribe(req);
     }
 
     private static HttpServer stub(
