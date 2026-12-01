@@ -14,7 +14,7 @@ c0da47e0b4e498ee6a12a3d14ac75ae775e5035e5d4c429fede3d8636ab078c0  ux/makiety/m-c
 0eda2af788eff777eab433397f0f0ad93dffa80ee7ee38301c17da6395b5b9ce  ux/makiety/m-c1-pomiar-pozycji-podpowiedz.puml
 b2bcd45324685a36937337c080b5995ec7f5694d51a8b9606b85e77fce920e28  ux/makiety/m-c1-pomiar-pozycji-poza-budynkiem.puml
 3c014d6ea7675c51a192833538554ee4cefe9e101aad08dc909a2d3c35045bce  ux/makiety/m-c1-pomiar-pozycji-szukanie.puml
-9048f70fa2ecf0f1b6e463577d9df5ef01daeeeaa09df04c310998707292d572  ux/makiety/m-c1-pomiar-pozycji-wybor-budynku.puml
+03f27d1766ae1df0dfcf80bb78f0801bbb7fe8f77e346845263e8d92cd53f7a5  ux/makiety/m-c1-pomiar-pozycji-wybor-budynku.puml
 2df3044c3b6f0d80d2d1387865a521061dadab488d9c5027a50cc770aa1577d6  ux/makiety/m-c1-pomiar-pozycji.puml
 29a313044367253f84b8029054a2473b02f7e72c33d2baa9c01b49fca9513507  ux/makiety/m-c2-formularz-zgloszenia-blad.puml
 0e45d41fa568de9644f8aa3ecc53d2918599479d2026686415b43cfced9d4ac4  ux/makiety/m-c2-formularz-zgloszenia-edycja.puml
@@ -31,7 +31,7 @@ cb142e3af303b60870a436f6f9a611d01196a0fde4def25409f8cbafd7a320cf  ux/makiety/m-c
 78ee3cf2eb0409d0405b0f2f9c5c8a26630bc770fdc8929c6aa69a3e4c08b81a  ux/makiety/m-c6-zmien-oznaczenie-wejscia-obecna.puml
 8aae345d6938241aa0e5301c8bd707ad951561313645009b65b37571a013123a  ux/makiety/m-c6-zmien-oznaczenie-wejscia.puml
 1efaeacc0934d5c879f879267edbfd74610eed3aca3843d687d57b16660f2e0b  ux/makiety/m-c7-bariery-nie-ma.puml
-dfeb81b32d7ff85898d5179712d120910b2c5623a2868aba1bd280013e5c34af  ux/makiety/m-k1-postep-inwentaryzacji.puml
+8d8c3d55eb3d876760b71ae02e570560d2e3bc7a227f380c459803998d993449  ux/makiety/m-k1-postep-inwentaryzacji.puml
 6f9ee2a4212ad128ba70a75ec2cf4954ced7607c7b9fd4b39f86a5de7a4a0ea0  ux/makiety/m-k2-zaproszenie-sukces.puml
 a02dc9a758a8149e01e10b35e3eee52e51da5b14f2bec4871a5de032a3769f32  ux/makiety/m-k2-zaproszenie.puml
 d515c36e263f8d5481e2ba314d13bb07979ecd745b9f9b072225037f0ae20061  ux/makiety/m-k3-eksport-blad.puml
