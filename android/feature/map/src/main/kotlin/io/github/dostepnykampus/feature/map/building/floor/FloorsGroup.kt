@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,6 +34,8 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
+import io.github.dostepnykampus.core.designsystem.card.GroupFrame
+import io.github.dostepnykampus.core.designsystem.card.GroupItemDivider
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
@@ -138,31 +141,24 @@ private fun FloorDetails(described: FloorDescription, onShowSign: (String) -> Un
 
 @Composable
 private fun FloorSigns(described: FloorDescription, onShowSign: (String) -> Unit) {
-    Column(modifier = Modifier.padding(top = Odstepy.s)) {
+    Column(modifier = Modifier.padding(top = Odstepy.s + Odstepy.xs)) {
         Text(
             text = stringResource(R.string.karta_na_tym_pietrze),
             modifier = Modifier.semantics { heading() },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge,
         )
-        described.signs.forEachIndexed { index, sign ->
-            if (index > 0) HorizontalDivider()
-            FloorSignRow(sign = sign, onClick = { onShowSign(sign.room) })
+        GroupFrame(modifier = Modifier.padding(top = Odstepy.s)) {
+            described.signs.forEachIndexed { index, sign ->
+                if (index > 0) GroupItemDivider()
+                FloorSignRow(sign = sign, onClick = { onShowSign(sign.room) })
+            }
         }
     }
 }
 
 @Composable
 private fun FloorSignRow(sign: FloorSign, onClick: () -> Unit) {
-    val title = stringResource(sign.title)
-    val name = sign.number?.let { stringResource(R.string.karta_znak_numer, title, it) } ?: title
-    val floors = sign.liftFloors
-    val stops =
-        if (floors.size > 1) {
-            stringResource(R.string.karta_pietra_od_do, floors.first(), floors.last())
-        } else {
-            floors.firstOrNull()
-        }
     val action = stringResource(R.string.karta_pokaz_na_planie)
     Row(
         modifier =
@@ -174,10 +170,14 @@ private fun FloorSignRow(sign: FloorSign, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = name, fontWeight = Typografia.wyroznienieWaga, style = MaterialTheme.typography.titleMedium)
-            stops?.let { range ->
+            Text(
+                text = stringResource(sign.title),
+                fontWeight = Typografia.wyroznienieWaga,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            listOfNotNull(landmarkText(sign.landmark), liftText(sign.lift)).forEach { line ->
                 Text(
-                    text = stringResource(R.string.mapa_winda_jedzie, range),
+                    text = line,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -185,4 +185,30 @@ private fun FloorSignRow(sign: FloorSign, onClick: () -> Unit) {
         }
         Icon(imageVector = ChevronIcons.Right, contentDescription = null)
     }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun landmarkText(landmark: SignLandmark?): String? =
+    when (landmark) {
+        is SignLandmark.NumberedRoom -> stringResource(R.string.karta_znak_przy_sali, landmark.number)
+        is SignLandmark.NamedEntrance -> stringResource(R.string.karta_znak_najblizej, landmark.name)
+        null -> null
+    }
+
+@Composable
+@ReadOnlyComposable
+private fun liftText(lift: LiftStops?): String? {
+    val floors = lift?.floors.orEmpty()
+    if (floors.isEmpty()) return null
+    val isRange = lift?.isEveryFloor == true && floors.size > 1
+    val stops =
+        if (isRange) {
+            stringResource(R.string.karta_pietra_od_do, floors.first(), floors.last())
+        } else {
+            floors
+                .mapIndexed { index, floor -> if (index == 0) floor else floor.replaceFirstChar { it.lowercase() } }
+                .joinToString()
+        }
+    return stringResource(R.string.mapa_winda_jedzie, stops)
 }

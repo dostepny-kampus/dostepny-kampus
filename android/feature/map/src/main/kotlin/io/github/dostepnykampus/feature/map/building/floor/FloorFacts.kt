@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.building.floor
 
 import io.github.dostepnykampus.core.data.room.RoomSummary
 import io.github.dostepnykampus.core.data.room.toSummary
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
@@ -51,15 +52,40 @@ data class Counted(val name: String, val count: Int)
  */
 data class FloorPresence(val floors: List<Counted>, val missing: List<String>)
 
+/** Punkt orientacyjny znaku planu na piętrze. Wymagania: US16.1, NFR-19 */
+sealed interface SignLandmark {
+    /** Sala z numerem [number] z danych PWr. */
+    data class NumberedRoom(val number: String) : SignLandmark
+
+    /** Wejście z nazwą [name] z danych wejść. */
+    data class NamedEntrance(val name: String) : SignLandmark
+}
+
+/**
+ * Piętra windy od najniższego.
+ *
+ * @property floors etykiety pięter z danych PWr
+ * @property isEveryFloor czy winda staje na każdym piętrze budynku od pierwszego do ostatniego z [floors]
+ */
+data class LiftStops(val floors: List<String>, val isEveryFloor: Boolean)
+
 /**
  * Znak planu na piętrze.
  *
  * @property room identyfikator pomieszczenia znaku z danych planu
  * @property title nazwa znaku planu
- * @property number numer wśród znaków tego rodzaju na piętrze, od 1; `null`, gdy znak jest jedynym tego rodzaju
- * @property liftFloors etykiety pięter windy od najniższego; pusta lista poza windą
+ * @property point punkt podpisu pomieszczenia znaku
+ * @property landmark punkt orientacyjny: najbliższa sala z numerem na piętrze, a sala bliższa innemu znakowi zostaje
+ *   przy nim i dalszy znak bierze następną; `null`, gdy na piętrze nie ma go z czego wziąć
+ * @property lift piętra windy; `null` poza windą
  */
-data class FloorSign(val room: String, val title: Int, val number: Int?, val liftFloors: List<String>)
+data class FloorSign(
+    val room: String,
+    val title: Int,
+    val point: GeoPoint,
+    val landmark: SignLandmark? = null,
+    val lift: LiftStops? = null,
+)
 
 /**
  * Sala z numerem na piętrze.
@@ -110,8 +136,8 @@ fun floorFacts(floors: List<Floor>, rooms: Map<String, RoomList>): FloorFacts =
  * Fakty o piętrach [floors] z pomieszczeniami [rooms] (identyfikator piętra → lista). Opis piętra bierze
  * funkcje poza korytarzem, klatką schodową, windą i toaletami, najwyżej cztery, od najczęstszej; przy równej
  * liczbie w kolejności pierwszego wystąpienia. Znaki piętra to pomieszczenia grup z rodzajów znaków planu,
- * w kolejności tych rodzajów, a w rodzaju w kolejności [rooms]. Sale piętra jak w [FloorDescription.rooms].
- * Piętro bez wpisu nie ma windy, toalety, opisu, znaków ani sal.
+ * w kolejności tych rodzajów, a w rodzaju w kolejności [rooms], z punktem orientacyjnym jak w [FloorSign.landmark].
+ * Sale piętra jak w [FloorDescription.rooms]. Piętro bez wpisu nie ma windy, toalety, opisu, znaków ani sal.
  *
  * Wymagania: US16.3, US2.3, US2.4, US16.1, US18.1, NFR-19, NFR-56
  */
@@ -136,18 +162,32 @@ internal fun floorFactsOf(floors: List<Floor>, rooms: Map<String, List<RoomSumma
     )
 }
 
-private fun signsOf(rooms: List<RoomSummary>, floors: List<Floor>): List<FloorSign> =
-    PLAN_SIGN_TITLES.flatMap { (category, title) ->
-        val kind = rooms.filter { it.category == category }
-        kind.mapIndexed { index, room ->
-            FloorSign(
-                room = room.id,
-                title = title,
-                number = (index + 1).takeIf { kind.size > 1 },
-                liftFloors = floors.filter { it.id in room.liftFloors }.map { it.label },
-            )
+private fun signsOf(rooms: List<RoomSummary>, floors: List<Floor>): List<FloorSign> {
+    val signs =
+        PLAN_SIGN_TITLES.flatMap { (category, title) ->
+            rooms.filter { it.category == category }.map { room -> room to title }
         }
+    val numbered = rooms.filter { !it.number.isNullOrBlank() && it.category !in PLAN_SIGN_TITLES }
+    val near = nearestRooms(signs = signs.map { it.first }, numbered = numbered)
+    return signs.map { (room, title) ->
+        FloorSign(
+            room = room.id,
+            title = title,
+            point = room.labelPoint,
+            landmark = near[room.id]?.let(SignLandmark::NumberedRoom),
+            lift = liftStops(room.liftFloors, floors),
+        )
     }
+}
+
+private fun liftStops(stops: List<String>, floors: List<Floor>): LiftStops? {
+    val indices = floors.indices.filter { floors[it].id in stops }
+    if (indices.isEmpty()) return null
+    return LiftStops(
+        floors = indices.map { floors[it].label },
+        isEveryFloor = indices.last() - indices.first() + 1 == indices.size,
+    )
+}
 
 private fun numbered(rooms: List<RoomSummary>): List<FloorRoom> =
     rooms

@@ -8,6 +8,7 @@ package io.github.dostepnykampus.core.designsystem.card
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -30,6 +31,16 @@ public fun GroupContainer(title: String, modifier: Modifier = Modifier, content:
         )
         GroupFrame(content = content)
     }
+}
+
+/**
+ * Linia między pozycjami listy w [GroupFrame], np. wejściami; [modifier] dla położenia linii.
+ *
+ * Tokeny: odstęp [Odstepy.s] nad i pod linią, kolor `outlineVariant`.
+ */
+@Composable
+public fun GroupItemDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier.padding(vertical = Odstepy.s), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /**

@@ -86,6 +86,7 @@ internal fun List<FloorRoomFact>.toRoomSummaries(): List<RoomSummary>? =
                 number = row.number,
                 function = row.function,
                 category = RoomCategory.valueOf(row.category),
+                labelPoint = GeoPoint(longitude = row.labelLongitude, latitude = row.labelLatitude),
                 liftFloors = row.liftFloorsJson?.let { decodeCache(LIFT_FLOORS, it) }.orEmpty(),
             )
         }

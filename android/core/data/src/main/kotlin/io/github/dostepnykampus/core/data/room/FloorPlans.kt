@@ -7,6 +7,7 @@ package io.github.dostepnykampus.core.data.room
 
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.database.room.FloorPlanDao
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.room.FloorPlan
@@ -31,6 +32,7 @@ import kotlin.coroutines.CoroutineContext
  * @property number numer z danych PWr; `null`, gdy plan go nie podaje
  * @property function funkcja z danych PWr
  * @property category grupa funkcji pomieszczenia
+ * @property labelPoint punkt podpisu pomieszczenia
  * @property liftFloors identyfikatory pięter windy; pusta lista poza windą
  */
 public data class RoomSummary(
@@ -38,12 +40,20 @@ public data class RoomSummary(
     val number: String?,
     val function: String,
     val category: RoomCategory,
+    val labelPoint: GeoPoint,
     val liftFloors: List<String> = emptyList(),
 )
 
 /** Pomieszczenie [Room] bez geometrii. Wymagania: US2.4, US16.3, NFR-56 */
 public fun Room.toSummary(): RoomSummary =
-    RoomSummary(id = id, number = number, function = function, category = category, liftFloors = liftFloors)
+    RoomSummary(
+        id = id,
+        number = number,
+        function = function,
+        category = category,
+        labelPoint = labelPoint,
+        liftFloors = liftFloors,
+    )
 
 /**
  * Raport importu planów pięter.

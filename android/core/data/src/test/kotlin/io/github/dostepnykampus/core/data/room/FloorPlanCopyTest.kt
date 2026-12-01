@@ -248,6 +248,7 @@ class FloorPlanCopyTest {
             number = number,
             function = category.name.lowercase(),
             category = category,
+            labelPoint = point(17.05 to 51.05),
             liftFloors = liftFloors,
         )
 
@@ -358,6 +359,8 @@ private class FakeFloorPlanDao : FloorPlanDao {
             number = number,
             category = category,
             function = function,
+            labelLongitude = labelLongitude,
+            labelLatitude = labelLatitude,
             liftFloorsJson = liftFloorsJson,
         )
 
