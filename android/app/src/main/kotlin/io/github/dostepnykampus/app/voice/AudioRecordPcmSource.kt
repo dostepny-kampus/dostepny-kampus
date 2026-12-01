@@ -16,8 +16,6 @@ import io.github.dostepnykampus.feature.voice.SPEECH_SAMPLE_RATE
 /**
  * [PcmSource] nad [AudioRecord]: źródło do rozpoznawania mowy, 16 kHz, mono, 16 bitów. Próbki trafiają tylko
  * do bufora w pamięci wywołującego. [start] wymaga uprawnienia `RECORD_AUDIO` z prośby dialogu.
- *
- * TODO(#1536): wiązanie w grafie Hilt modułu głosu.
  */
 internal class AudioRecordPcmSource : PcmSource {
     private var record: AudioRecord? = null
