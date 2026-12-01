@@ -288,6 +288,7 @@ private fun ColumnScope.BuildingFacts(
         onReplaceBarrier = onReplaceBarrier,
     )
     card.floors?.let { LiftToiletGroup(facts = it, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
+    // TODO(#4465): numer sali w „Sale piętra” otwiera kartę sali.
     FloorsGroup(facts = card.floors, isBasic = card.isBasic, onShowPlan = onShowPlan, onShowSign = onShowSign)
     onMarkFloors?.let { onMark ->
         OutlinedAction(onClick = onMark, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)) {

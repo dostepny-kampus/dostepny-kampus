@@ -1,0 +1,163 @@
+/*
+ * Dostępny Kampus
+ * Author: Vladyslav Yevkov
+ * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
+ */
+package io.github.dostepnykampus.feature.map.building.floor
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Constraints
+import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
+import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
+import io.github.dostepnykampus.feature.map.R
+
+private const val SHORT_ROWS = 2
+
+private const val MAX_FULL_ROWS = 3
+
+/**
+ * „Sale piętra”: nagłówek i numery sal piętra [described] jako przyciski obrysowane w rzędach; numer daje [onShowRoom]
+ * swoją salę. Gdy numery zajęłyby więcej niż trzy rzędy, widać dwa pierwsze, a pod nimi przycisk tekstowy ze strzałką w
+ * dół i liczbą sal. Dotknięcie pokazuje resztę numerów i stawia fokus na pierwszym nowym, a pod ostatnim numerem staje
+ * przycisk ze strzałką w górę, który wraca do dwóch rzędów. Napis przycisku mówi, co zrobi dotknięcie, a TalkBack czyta
+ * też stan. Lista znika ze zwiniętym opisem piętra, więc po ponownym rozwinięciu ma dwa rzędy.
+ *
+ * Wymagania: US18.1, NFR-17, NFR-18, NFR-19, NFR-20
+ */
+@Composable
+internal fun FloorRooms(described: FloorDescription, onShowRoom: (FloorRoom) -> Unit) {
+    val rooms = described.rooms
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    var firstNew by remember { mutableIntStateOf(-1) }
+    val shown = remember { ShownCount() }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(firstNew) { if (firstNew >= 0) withFrameMillis { focus.requestFocus() } }
+    Column(modifier = Modifier.padding(top = Odstepy.s)) {
+        Text(
+            text = stringResource(R.string.karta_sale_pietra),
+            modifier = Modifier.padding(bottom = Odstepy.s).semantics { heading() },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+        )
+        RowsWithToggle(
+            isShort = !isExpanded,
+            shown = shown,
+            numbers = {
+                rooms.forEachIndexed { index, room ->
+                    OutlinedAction(
+                        onClick = { onShowRoom(room) },
+                        modifier = if (index == firstNew) Modifier.firstNew(focus) else Modifier,
+                        contentPadding = PaddingValues(horizontal = Odstepy.m),
+                    ) {
+                        Text(room.number)
+                    }
+                }
+            },
+            toggle = {
+                RoomsToggle(isExpanded = isExpanded, count = rooms.size) {
+                    firstNew = if (isExpanded) -1 else shown.count
+                    isExpanded = !isExpanded
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun RoomsToggle(isExpanded: Boolean, count: Int, onToggle: () -> Unit) {
+    val state = expandStateDescription(isExpanded)
+    TextAction(onClick = onToggle, modifier = Modifier.semantics { stateDescription = state }) {
+        val label =
+            if (isExpanded) {
+                stringResource(R.string.karta_sale_mniej)
+            } else {
+                stringResource(R.string.karta_sale_wszystkie, count)
+            }
+        Text(text = label, modifier = Modifier.padding(end = Odstepy.s))
+        Icon(if (isExpanded) ChevronIcons.Up else ChevronIcons.Down, contentDescription = null)
+    }
+}
+
+private fun Modifier.firstNew(focus: FocusRequester): Modifier =
+    focusRequester(focus).focusProperties { canFocus = true }
+
+/** Liczba numerów w pokazanych rzędach z ostatniego ułożenia. */
+private class ShownCount {
+    var count = 0
+}
+
+@Composable
+private fun RowsWithToggle(
+    isShort: Boolean,
+    shown: ShownCount,
+    numbers: @Composable () -> Unit,
+    toggle: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(numbers, toggle)) { (numberItems, toggleItems), constraints ->
+        val gap = Odstepy.s.roundToPx()
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+        val loose = Constraints(maxWidth = width)
+        val placeables = numberItems.map { it.measure(loose) }
+        val rows = rowsOf(placeables, maxWidth = width, gap = gap)
+        val isLong = rows.size > MAX_FULL_ROWS
+        val shownRows = if (isLong && isShort) rows.take(SHORT_ROWS) else rows
+        shown.count = shownRows.sumOf { it.size }
+        val button = if (isLong) toggleItems.single().measure(loose) else null
+        val tops = shownRows.runningFold(0) { top, row -> top + row.maxOf(Placeable::height) + gap }
+        val numbersHeight = (tops.last() - gap).coerceAtLeast(0)
+        val buttonTop = if (button == null || shownRows.isEmpty()) numbersHeight else numbersHeight + gap
+        layout(width = width, height = buttonTop + (button?.height ?: 0)) {
+            shownRows.forEachIndexed { index, row ->
+                var left = 0
+                row.forEach { placeable ->
+                    placeable.place(x = left, y = tops[index])
+                    left += placeable.width + gap
+                }
+            }
+            button?.place(x = 0, y = buttonTop)
+        }
+    }
+}
+
+private fun rowsOf(placeables: List<Placeable>, maxWidth: Int, gap: Int): List<List<Placeable>> {
+    val rows = mutableListOf<MutableList<Placeable>>()
+    var width = 0
+    placeables.forEach { placeable ->
+        val row = rows.lastOrNull()
+        if (row == null || width + gap + placeable.width > maxWidth) {
+            rows += mutableListOf(placeable)
+            width = placeable.width
+        } else {
+            row += placeable
+            width += gap + placeable.width
+        }
+    }
+    return rows
+}

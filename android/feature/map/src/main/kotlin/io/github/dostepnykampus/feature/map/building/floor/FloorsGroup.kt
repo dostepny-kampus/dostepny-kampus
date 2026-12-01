@@ -53,12 +53,13 @@ internal fun floorDescriptionText(functions: List<Counted>): String =
 
 /**
  * Grupa „Piętra” z faktów [facts]: piętra od najniższego, opis piętra rozwijany etykietą, na start zwinięty;
- * piętro bez opisu i bez znaków planu ma samą etykietę. Rozwinięte piętro ma pod opisem część „Na tym piętrze”
- * z wierszem każdego znaku planu; wiersz daje [onShowSign] identyfikator piętra i pomieszczenia znaku. Pod
+ * piętro bez opisu, bez znaków planu i bez sal z numerem ma samą etykietę. Rozwinięte piętro ma pod opisem część
+ * „Na tym piętrze” z wierszem każdego znaku planu; wiersz daje [onShowSign] identyfikator piętra i pomieszczenia
+ * znaku. Pod nią stoją „Sale piętra” ([FloorRooms]); numer daje [onShowRoom] identyfikator piętra i salę. Pod
  * etykietą „Pokaż na planie” daje [onShowPlan] identyfikator piętra. Bez faktów o piętrach grupa ma napis o braku
  * planu, gdy budynek jest podstawowy ([isBasic]), a inaczej napis, że plan sprawdzimy po połączeniu z internetem.
  *
- * Wymagania: US16.3, US16.2, US16.1, US4.6, NFR-10, NFR-17, NFR-18, NFR-19
+ * Wymagania: US16.3, US16.2, US16.1, US4.6, US18.1, NFR-10, NFR-17, NFR-18, NFR-19
  */
 @Composable
 internal fun FloorsGroup(
@@ -66,6 +67,7 @@ internal fun FloorsGroup(
     isBasic: Boolean,
     onShowPlan: (String) -> Unit = {},
     onShowSign: (String, String) -> Unit = { _, _ -> },
+    onShowRoom: (String, FloorRoom) -> Unit = { _, _ -> },
 ) {
     GroupContainer(title = stringResource(R.string.karta_pietra)) {
         if (facts == null) {
@@ -78,6 +80,7 @@ internal fun FloorsGroup(
                     described = described,
                     onShowPlan = { onShowPlan(described.floor.id) },
                     onShowSign = { onShowSign(described.floor.id, it) },
+                    onShowRoom = { onShowRoom(described.floor.id, it) },
                 )
             }
         }
@@ -85,13 +88,18 @@ internal fun FloorsGroup(
 }
 
 @Composable
-private fun FloorRow(described: FloorDescription, onShowPlan: () -> Unit, onShowSign: (String) -> Unit) {
+private fun FloorRow(
+    described: FloorDescription,
+    onShowPlan: () -> Unit,
+    onShowSign: (String) -> Unit,
+    onShowRoom: (FloorRoom) -> Unit,
+) {
     val label = described.floor.label
     var isExpanded by rememberSaveable(described.floor.id) { mutableStateOf(false) }
-    val isExpandable = described.functions.isNotEmpty() || described.signs.isNotEmpty()
+    val isExpandable = described.functions.isNotEmpty() || described.signs.isNotEmpty() || described.rooms.isNotEmpty()
     Column {
         FloorHeader(label = label, isExpanded = isExpanded.takeIf { isExpandable }) { isExpanded = !isExpanded }
-        if (isExpanded) FloorDetails(described = described, onShowSign = onShowSign)
+        if (isExpanded) FloorDetails(described = described, onShowSign = onShowSign, onShowRoom = onShowRoom)
         val action = stringResource(R.string.karta_pokaz_na_planie_czytaj, label)
         TextAction(onClick = onShowPlan, modifier = Modifier.semantics { contentDescription = action }) {
             Text(stringResource(R.string.karta_pokaz_na_planie))
@@ -120,11 +128,12 @@ private fun FloorHeader(label: String, isExpanded: Boolean?, onToggle: () -> Uni
 }
 
 @Composable
-private fun FloorDetails(described: FloorDescription, onShowSign: (String) -> Unit) {
+private fun FloorDetails(described: FloorDescription, onShowSign: (String) -> Unit, onShowRoom: (FloorRoom) -> Unit) {
     if (described.functions.isNotEmpty()) {
         Text(text = floorDescriptionText(described.functions), style = MaterialTheme.typography.bodyLarge)
     }
     if (described.signs.isNotEmpty()) FloorSigns(described = described, onShowSign = onShowSign)
+    if (described.rooms.isNotEmpty()) FloorRooms(described = described, onShowRoom = onShowRoom)
 }
 
 @Composable

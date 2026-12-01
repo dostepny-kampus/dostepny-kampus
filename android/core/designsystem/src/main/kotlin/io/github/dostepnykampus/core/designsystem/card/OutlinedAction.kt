@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.core.designsystem.card
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,7 @@ import io.github.dostepnykampus.core.designsystem.focus.focusRing
  * Przycisk obrysowany w treści ekranu z treścią [content] w wierszu: ramka [Obramowania.ramka] w kolorze `outline`,
  * napis i ikony w kolorze `primary`, kształt [Zaokraglenia.kapsula], wysokość co najmniej [CeleDotyku.minimum]
  * i rośnie z tekstem. Szerokość i większą wysokość nadaje [modifier]; przy [enabled] fałszywym przycisk nie reaguje.
+ * [contentPadding] to odstęp treści od ramki, domyślnie jak w przycisku Material.
  *
  * Wymagania: NFR-16, NFR-17, NFR-20
  */
@@ -31,6 +33,7 @@ public fun OutlinedAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(Zaokraglenia.kapsula)
@@ -41,6 +44,7 @@ public fun OutlinedAction(
         shape = shape,
         border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        contentPadding = contentPadding,
         content = content,
     )
 }
