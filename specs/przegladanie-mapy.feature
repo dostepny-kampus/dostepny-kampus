@@ -475,6 +475,22 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Wtedy pinezka wejścia zalecanego stoi na środku części mapy nad arkuszem tego wejścia
     Oraz arkusz zajmuje najwyżej połowę ekranu, a jego treść się przewija
 
+  @US1.4 @US1.5 @US2.1 @US16.1 @NFR-56 @aplikacja
+  Szablon scenariusza: Znak z pinezką zasłonięty przez arkusz od dołu przesuwa się nad arkusz
+    Zakładając, że Gość niezalogowany ma otwartą mapę kampusu przy zwykłej czcionce
+    Oraz <znak> leży w dolnej części mapy, którą zasłoni jego arkusz
+    Jeżeli dotknie tego znaku na mapie
+    Wtedy mapa przesuwa się w górę bez zmiany powiększenia, aż podpis znaku stanie nad arkuszem
+    Oraz zamknięcie arkusza zostawia mapę w tym widoku bez ruchu
+
+    Przykłady:
+      | znak                   |
+      | znak bariery           |
+      | znak wejścia           |
+      | znak toalety na planie |
+      | znak uwagi na ścieżce  |
+      | znak pochylni          |
+
   @US3.3 @NFR-18 @NFR-53 @aplikacja
   Szablon scenariusza: Pinezka i podpis wejścia są na mapie tylko przy otwartym arkuszu wejścia
     Zakładając, że Gość niezalogowany ma otwartą mapę kampusu przy zwykłej czcionce

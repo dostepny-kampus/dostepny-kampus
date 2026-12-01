@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.roundToLong
 
 /**
  * Ostatni widok podany mapie i zasłonięty wtedy dół mapy: początek ruchu do następnego wybranego budynku, a dla
@@ -35,6 +36,7 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
     private var now = MapInset()
     private var origin: MapCamera? = null
     private var rested: MapCamera? = null
+    private var lastMove: CameraTransition? = null
     private val latest = mutableStateOf<MapCamera?>(null)
 
     /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
@@ -56,18 +58,31 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
     /**
      * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] albo gdy mapa
      * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed].
-     * `null` bez celu.
+     * Przy [isReveal] przesunięcie w 300 ms × [animationScale] bez przelotu. `null` bez celu.
      */
-    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? =
-        target?.uncoveredMove(
-            closed = target.takeIf { isJump || it == rested } ?: closed,
-            from = originOf(target),
-            free = free,
-        )
+    fun moveTo(
+        target: MapCamera?,
+        closed: MapCamera?,
+        free: FreeMap,
+        isJump: Boolean = false,
+        isReveal: Boolean = false,
+        animationScale: Float = 1f,
+    ): CameraTransition? {
+        if (target == null) return null
+        lastMove.takeIf { (isJump || isReveal) && target == camera && it?.camera == target }?.let { return it }
+        val millis = (CONTROL_MILLIS * animationScale).roundToLong()
+        val motion = if (millis == 0L) CameraMotion.NONE else CameraMotion.EASE
+        val jump = target.takeIf { isJump || it == rested } ?: closed
+        val move =
+            if (isReveal) CameraTransition(target, motion, millis)
+            else target.uncoveredMove(jump, originOf(target), free)
+        return move.also { lastMove = it }
+    }
 
     /** Mapa stanęła po geście osoby w punkcie [view] przy obecnych krawędziach; nie rusza się do niego. */
     fun rest(view: MapCamera) {
         rested = view
+        lastMove = null
         if (view != camera) origin = camera
         camera = view
         latest.value = view
@@ -80,6 +95,7 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
      */
     fun keep(shown: MapCamera?, inset: MapInset) {
         if (shown != camera) {
+            if (shown != lastMove?.camera) lastMove = null
             origin = camera
             this.inset = inset
         }

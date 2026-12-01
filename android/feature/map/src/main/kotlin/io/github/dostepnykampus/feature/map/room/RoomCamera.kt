@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.geo.allRings
 import io.github.dostepnykampus.core.model.GeoArea
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
@@ -20,6 +21,7 @@ import io.github.dostepnykampus.feature.map.camera.dpPerDegree
 import io.github.dostepnykampus.feature.map.camera.mercatorY
 import io.github.dostepnykampus.feature.map.camera.shiftedNorth
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
+import io.github.dostepnykampus.feature.map.entrance.PIN_HEIGHT_DP
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.plan.MapPanel
 import kotlin.math.PI
@@ -71,9 +73,10 @@ internal class RoomCameraModel {
         held = held.heldWith(cover = cover)
     }
 
-    /** Scena [scene] pokazuje dotknięte na planie: arkusz znaku planu albo kartę dotkniętej sali bez kroku. */
+    /** Scena [scene] pokazuje dotknięte na mapie: arkusz znaku albo kartę dotkniętej sali bez kroku. */
     fun isTouched(scene: RoomScene): Boolean =
-        scene.sign != null || scene.room?.run { card.step == null && card.found.room.id == tapped } == true
+        scene.signPoint != null || scene.sign != null ||
+            scene.room?.run { card.step == null && card.found.room.id == tapped } == true
 
     /** Karta otwarta ([isOpenNow]) albo nie: zamknięcie otwartej karty kasuje dotknięcie. */
     fun follow(isOpenNow: Boolean) {
@@ -103,13 +106,16 @@ internal class RoomCameraModel {
 }
 
 /**
- * Dotknięcie na planie w jednej czynności osoby: sala albo znak planu ([isSign]), którego karta albo arkusz leży
- * nad mapą z dopełnieniem kamery [held] sprzed dotknięcia; [isJump], gdy kamera nie rusza się wcale. Bez dotknięcia
- * [held] jest `null`.
+ * Dotknięcie sali lub znaku ([isSign]): skok [isJump], odsłonięcie [isReveal], dopełnienie [held].
  *
  * Wymagania: US18.1, US16.1, US2.8, NFR-56
  */
-internal data class PlanTouch(val isJump: Boolean = false, val held: MapInset? = null, val isSign: Boolean = false)
+internal data class PlanTouch(
+    val isJump: Boolean = false,
+    val held: MapInset? = null,
+    val isSign: Boolean = false,
+    val isReveal: Boolean = false,
+)
 
 /**
  * Kamera karty sali albo arkusza znaku planu na mapie dla jednej czynności osoby (otwarcie sali, wybór kroku,
@@ -129,8 +135,11 @@ internal class RoomView(
     /** Dół mapy zasłonięty kartą albo arkuszem dla dopełnienia kamery w pikselach. */
     val cover: Int get() = kept
 
-    /** Kamera nie rusza się po dotknięciu na planie. */
+    /** Kamera nie rusza się po dotknięciu na mapie. */
     val isJump: Boolean get() = touch.isJump
+
+    /** Kamera przesuwa się w górę, żeby odsłonić dotknięty obiekt nad arkuszem. */
+    val isReveal: Boolean get() = touch.isReveal
 
     /** Dopełnienie kamery sprzed dotknięcia na planie, które zostaje przy dotkniętym; `null` poza dotknięciem. */
     val heldInset: MapInset? get() = touch.held
@@ -159,30 +168,47 @@ internal class RoomView(
         }
 }
 
+/** Znak [key] w [point] (pinezka [aboveDp], podpis [belowDp]), z odsunięciem [besideOffset] od [besideMinZoom]. */
+internal data class SignReveal(
+    val key: Any,
+    val point: GeoPoint,
+    val aboveDp: Double = PIN_HEIGHT_DP,
+    val belowDp: Double,
+    val besideOffset: Pair<Double, Double>? = null,
+    val besideMinZoom: Double = Double.POSITIVE_INFINITY,
+)
+
 /**
- * Karta sali [room] przy mapie: na mapie ([isOnMap]) albo na cały ekran, plan piętra [plan] pokazany na mapie
- * i pomieszczenie [sign] znaku planu z arkuszem nad mapą; `null` bez takiego arkusza.
+ * Karta sali [room] przy mapie: na mapie ([isOnMap]) albo na cały ekran, plan piętra [plan] pokazany na mapie,
+ * pomieszczenie [sign] znaku planu albo znak [signPoint] z arkuszem nad mapą o szerokości [width] px.
  *
  * Wymagania: US18.1, US18.2, US16.1
  */
-internal data class RoomScene(val room: OpenRoom?, val isOnMap: Boolean, val plan: ShownPlan?, val sign: String? = null)
+internal data class RoomScene(
+    val room: OpenRoom?,
+    val isOnMap: Boolean,
+    val plan: ShownPlan?,
+    val sign: String? = null,
+    val signPoint: SignReveal? = null,
+    val width: Int = 0,
+)
 
 /**
  * Widok karty [scene] przy zaznaczeniu [focus] i dole mapy zasłoniętym według [panel]. Czynność to polecenie
- * [MapFocus.Building.command] albo dotknięcie znaku planu: widzi widok, dopełnienie kamery i plan z chwili przed
- * nią, a wysokość karty z pierwszego pomiaru z drogą, a arkusza znaku z pierwszego pomiaru ([heldWith]), więc
+ * [MapFocus.Building.command] albo dotknięcie znaku z pinezką: widzi widok, dopełnienie kamery i plan z chwili
+ * przed nią, a wysokość karty z pierwszego pomiaru z drogą, a arkusza znaku z pierwszego pomiaru ([heldWith]), więc
  * późniejsza zmiana wysokości nie rusza mapy. Dotknięta sala i dotknięty znak nie zmieniają ani widoku, ani
- * dopełnienia kamery; tylko gdy karta albo arkusz je zasłoni, mapa wysoka na [height] pikseli przesuwa się w górę
- * ([revealing]).
+ * dopełnienia kamery; tylko gdy karta albo arkusz je zasłoni, mapa wysoka na [height] pikseli przesuwa się w górę.
  *
  * Wymagania: US18.1, US18.2, US16.1, US2.8, NFR-56
  */
 @Composable
 internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPanel, height: Int): RoomView {
     val (room, isOnMap, plan) = scene
-    val isSign = scene.sign != null
+    val isSign = scene.signPoint != null || scene.sign != null
     val model = remember { RoomCameraModel() }
-    model.begin(next = (focus as? MapFocus.Building)?.command to scene.sign, plan = plan?.building)
+    val signKey = scene.signPoint?.key ?: scene.sign
+    model.begin(next = (focus as? MapFocus.Building)?.command to signKey, plan = plan?.building)
     model.measure(cover = panel.cover.takeIf { isSign } ?: panel.wayCover)
     model.follow(isOpenNow = room != null)
     val seen = model.seen
@@ -192,10 +218,24 @@ internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPane
     val density = LocalDensity.current
     val keptDp = with(density) { kept.toDp() }
     val screen = density.tapScreen(map = with(density) { height.toDp() }, inset = seenInset, card = keptDp)
-    val tap = seen?.takeIf { isTouched }?.tapped(area = scene.touchedArea(), screen = screen)
+    val widthDp = with(density) { scene.width.toDp().value.toDouble() }
+    val tap = seen?.takeIf { isTouched }?.let { current ->
+        when {
+            isSign && kept == 0 -> TappedView(camera = current.camera, isJump = true)
+            scene.signPoint != null ->
+                current.camera.revealing(scene.signPoint, screen, widthDp).let { TappedView(it, it == current.camera) }
+            else -> current.tapped(area = scene.touchedArea(), screen = screen)
+        }
+    }
     val searched = room?.cameraForRoom(isRoomOnMap = isOnMap, cover = keptDp, seen = seen, isTapped = isTouched)
     val mapCover = with(density) { panel.cover.toDp() }.takeIf { isOnMap } ?: 0.dp
-    val touch = PlanTouch(isJump = tap?.isJump == true, held = seenInset.takeIf { isTouched }, isSign = isSign)
+    val touch =
+        PlanTouch(
+            isJump = tap?.isJump == true,
+            held = seenInset.takeIf { isTouched },
+            isSign = isSign,
+            isReveal = tap?.isJump == false,
+        )
     return RoomView(camera = tap?.camera ?: searched, kept = kept, mapCover = mapCover, touch = touch, model = model)
 }
 
@@ -247,14 +287,36 @@ internal fun MapCamera.revealing(area: GeoArea?, screen: TapScreen): MapCamera {
     val middle = mercatorY(center.latitude)
     val map = screen.map.value.toDouble()
     val upper = screen.top.value.toDouble()
-    val card = screen.card.value.toDouble()
     val centerDp = upper + (map - upper - screen.bottom.value) / 2
     val bottom = centerDp + (middle - mercatorY(south)) * perRadian
     val top = centerDp + (middle - mercatorY(latitudes.max())) * perRadian
     val isSeen = top >= upper && bottom <= map
-    val covered = bottom - (map - card - REVEAL_MARGIN_DP)
-    val lift = minOf(a = covered, b = (top - upper - REVEAL_MARGIN_DP).coerceAtLeast(minimumValue = 0.0))
-    return if (isSeen && covered > 0) shiftedNorth(-lift) else this
+    return if (isSeen) liftVertical(top, bottom, screen) else this
+}
+
+/**
+ * Widok, w którym znak [sign] pod arkuszem [screen] (szerokość [widthDp]) staje 16 dp nad arkuszem i >= 16 dp od góry.
+ *
+ * Wymagania: US1.5, US2.1, US16.1, US1.4, NFR-56
+ */
+internal fun MapCamera.revealing(sign: SignReveal?, screen: TapScreen, widthDp: Double = 0.0): MapCamera {
+    val map = screen.map.value.toDouble()
+    val upper = screen.top.value.toDouble()
+    if (sign == null || screen.card <= 0.dp || map <= upper) return this
+    val perDegree = dpPerDegree(zoom)
+    val centerDp = upper + (map - upper - screen.bottom.value) / 2
+    val (dx, dy) = (sign.besideOffset?.takeIf { zoom >= sign.besideMinZoom }) ?: (0.0 to 0.0)
+    val pointX = widthDp / 2 + (sign.point.longitude - center.longitude) * perDegree + dx
+    val dyLat = (mercatorY(center.latitude) - mercatorY(sign.point.latitude)) * perDegree * HALF_TURN_DEGREES / PI
+    val pointY = centerDp + dyLat + dy
+    val isSeen = pointY in upper..(map - screen.bottom.value) && (widthDp <= 0.0 || pointX in 0.0..widthDp)
+    return if (isSeen) liftVertical(pointY - sign.aboveDp, pointY + sign.belowDp, screen) else this
+}
+
+private fun MapCamera.liftVertical(topDp: Double, bottomDp: Double, screen: TapScreen): MapCamera {
+    val covered = bottomDp - (screen.map.value.toDouble() - screen.card.value.toDouble() - REVEAL_MARGIN_DP)
+    val room = (topDp - screen.top.value.toDouble() - REVEAL_MARGIN_DP).coerceAtLeast(minimumValue = 0.0)
+    return if (covered > 0) shiftedNorth(-minOf(a = covered, b = room)) else this
 }
 
 /**

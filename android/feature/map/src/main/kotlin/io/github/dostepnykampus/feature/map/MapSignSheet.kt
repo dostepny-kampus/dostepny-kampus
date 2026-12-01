@@ -22,9 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.layout.SheetKind
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
@@ -37,6 +39,9 @@ import io.github.dostepnykampus.feature.map.building.BuildingChoiceSheet
 import io.github.dostepnykampus.feature.map.building.ChoiceLink
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
+import io.github.dostepnykampus.feature.map.campus.barrierOffsetDp
+import io.github.dostepnykampus.feature.map.campus.isUnknownOnPlan
+import io.github.dostepnykampus.feature.map.campus.outlineOf
 import io.github.dostepnykampus.feature.map.entrance.ChosenEntranceSheet
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.entrance.isFullEntranceSheet
@@ -44,7 +49,6 @@ import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.SheetExits
 import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.path.PathRemarkSheet
-import io.github.dostepnykampus.feature.map.path.PathSigns
 import io.github.dostepnykampus.feature.map.path.RampSheet
 import io.github.dostepnykampus.feature.map.path.ramp
 import io.github.dostepnykampus.feature.map.path.remark
@@ -54,6 +58,15 @@ import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomCard
 import io.github.dostepnykampus.feature.map.room.RoomCardLayer
 import io.github.dostepnykampus.feature.map.room.RoomSheetSources
+import io.github.dostepnykampus.feature.map.room.SignReveal
+import io.github.dostepnykampus.feature.map.style.CAPTION_OFFSET_DP
+import io.github.dostepnykampus.feature.map.style.MARKS_MIN_ZOOM
+import io.github.dostepnykampus.feature.map.style.PLAN_CAPTION_OFFSET_DP
+import io.github.dostepnykampus.feature.map.style.REMARK_CAPTION_OFFSET_DP
+import io.github.dostepnykampus.feature.map.style.barrierCaptionGap
+
+private const val CAPTION_MAX_FONT_SCALE = 1.4f
+private const val CAPTION_HEIGHT_FACTOR = 1.8
 
 /**
  * Znak [sign] obiektu o identyfikatorze [id] dotknięty na mapie V1, z otwartym arkuszem; [card] to symbol budynku,
@@ -140,6 +153,10 @@ internal class SignSheetState(initial: ChosenSign?) {
 
     /** Wysokość w pikselach otwartego arkusza znaku planu, który zasłania dół mapy; 0 bez takiego arkusza. */
     fun planCover(): Int = height.takeIf { planSignId != null } ?: 0
+
+    /** Wysokość w pikselach otwartego arkusza znaku od dołu mapy; 0 bez arkusza albo przy pełnym arkuszu planu. */
+    fun sheetCover(isBelowMap: Boolean): Int =
+        if (chosen == null || (planSignId != null && !isBelowMap)) 0 else height
 
     /**
      * Otwiera arkusz znaku [sign] obiektu [id] w miejsce karty budynku [card], zamykając ją, albo w miejsce
@@ -394,7 +411,7 @@ internal fun ChosenSignSheet(
                 barriers = barriers,
                 catalog = catalog,
                 exits = signs.exits(onTap = onBuildingTap),
-                modifier = modifier,
+                modifier = measured,
                 placement = placement,
             )
         }
@@ -547,6 +564,53 @@ private fun BuildingChoices(
 
 private fun BuildingCatalog.buildingsOf(symbols: List<String>): List<Building> =
     symbols.mapNotNull { symbol -> buildings.firstOrNull { it.symbol == symbol } }
+
+/**
+ * Znak z pinezką z [SignSheetState.chosen] przy danych [ui], barierach [barriers] i planie [plan] do odsłonięcia
+ * nad arkuszem od dołu; `null` bez arkusza, dla karty sali lub przy zaznaczonym wejściu z karty V2.
+ *
+ * Wymagania: US1.5, US2.1, US16.1, US1.4, NFR-56
+ */
+@Composable
+internal fun ScreenSheet.rememberSignReveal(
+    ui: CampusMapUiState,
+    barriers: ShownBarriers,
+    plan: ShownPlan?,
+): SignReveal? {
+    val active = signs.chosen ?: return null
+    if (active.sign == TouchSign.ENTRANCE && (layout.focus as? MapFocus.Entrance)?.id == active.id) return null
+    val fontScale = LocalDensity.current.fontScale.coerceAtMost(CAPTION_MAX_FONT_SCALE)
+    val captionDp = Typografia.napisyMapy.value * fontScale * CAPTION_HEIGHT_FACTOR
+    if (active.sign == TouchSign.BARRIER) {
+        val barrier = barriers.barriers.firstOrNull { it.id == active.id } ?: return null
+        val isUnknown = plan != null && plan.building == barrier.buildingSymbol && barrier.floor.isUnknownOnPlan
+        val beside = barrier.entranceId?.let { ui.mapData?.barrierOffsetDp(it, barrier.buildingSymbol) }
+        val alone = ui.mapData?.outlineOf((layout.focus as? MapFocus.Building)?.takeIf { it.floor == null }?.symbol)
+        val minZoom =
+            if (alone == null) MARKS_MIN_ZOOM else if (barrier.buildingSymbol in alone) 0.0 else Double.MAX_VALUE
+        return SignReveal(
+            key = active,
+            point = barrier.location,
+            belowDp = barrierCaptionGap(isUnknownOnPlan = isUnknown) + captionDp,
+            besideOffset = beside,
+            besideMinZoom = minZoom,
+        )
+    }
+    val located =
+        when (active.sign) {
+            TouchSign.ENTRANCE ->
+                ui.catalog?.entrances?.firstOrNull { it.id == active.id }?.location?.to(CAPTION_OFFSET_DP)
+            TouchSign.PLAN ->
+                plan?.run { rooms[floor]?.rooms }
+                    ?.firstOrNull { it.id == active.id }
+                    ?.labelPoint
+                    ?.to(PLAN_CAPTION_OFFSET_DP)
+            TouchSign.REMARK -> ui.pathSigns.remark(active.id)?.location?.to(REMARK_CAPTION_OFFSET_DP)
+            TouchSign.RAMP -> ui.pathSigns.ramp(active.id)?.location?.to(REMARK_CAPTION_OFFSET_DP)
+            TouchSign.BARRIER, TouchSign.ROOM_STEP, TouchSign.ROOM -> null
+        } ?: return null
+    return SignReveal(key = active, point = located.first, belowDp = located.second + captionDp)
+}
 
 /**
  * Miejsce z boku mapy: karta [card] z zewnątrz, gdy nie ma wybranego znaku ani wyboru budynku ([isChoosing]), inaczej

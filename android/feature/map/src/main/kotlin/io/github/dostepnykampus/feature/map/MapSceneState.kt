@@ -168,6 +168,7 @@ internal fun rememberMapSceneState(
     roomCamera: MapCamera? = null,
     signCamera: MapCamera? = null,
     isRoomJump: Boolean = false,
+    isRoomReveal: Boolean = false,
     heldInset: MapInset? = null,
     isHidden: Boolean = false,
 ): MapSceneState {
@@ -213,7 +214,14 @@ internal fun rememberMapSceneState(
     val toArea = last.landingMove(target = uncovered, view = view, closed = closed, free = fit, scale = scale)
     val move =
         rememberAction(
-            above ?: toArea ?: last.moveTo(target = uncovered, closed = closed, free = fit, isJump = isRoomJump),
+            above ?: toArea ?: last.moveTo(
+                target = uncovered,
+                closed = closed,
+                free = fit,
+                isJump = isRoomJump,
+                isReveal = isRoomReveal,
+                animationScale = scale,
+            ),
         )
     val inset =
         cameraInset(held = heldInset, isAbove = above != null, top = topInset, bottom = bottomInset, side = side)

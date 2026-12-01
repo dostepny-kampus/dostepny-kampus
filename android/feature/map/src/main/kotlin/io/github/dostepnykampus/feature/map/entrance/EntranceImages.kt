@@ -29,6 +29,9 @@ import kotlin.math.ceil
 private const val PIN_UNIT_DP = 2f
 private const val PIN_WIDTH = 14f
 private const val PIN_HEIGHT = 20f
+
+/** Wysokość obrazu pinezki w dp nad punktem znaku. Wymagania: US3.3 */
+internal const val PIN_HEIGHT_DP: Double = (PIN_UNIT_DP * PIN_HEIGHT).toDouble()
 private const val PIN_LEFT = 5f
 private const val PIN_TOP = 2f
 private const val PIN_BODY = "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"

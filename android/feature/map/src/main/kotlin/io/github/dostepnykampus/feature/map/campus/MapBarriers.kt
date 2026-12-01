@@ -92,9 +92,8 @@ fun CampusMapData.withBarriers(barriers: List<AcceptedBarrier>): CampusMapData {
                     barrier.buildingSymbol?.let { put(key = BARRIER_BUILDING, value = it) }
                     barrier.floor?.floorId?.let { put(key = BARRIER_FLOOR, value = it) }
                     barrier.floor?.planNumber?.let { put(key = BARRIER_FLOOR_NUMBER, value = it) }
-                    outwardDirection(barrier)?.let { (x, y) ->
-                        val offset = dpOffset(x = x * ENTRANCE_BARRIER_DP, y = y * ENTRANCE_BARRIER_DP)
-                        put(key = BARRIER_OFFSET, element = offset)
+                    barrierOffsetDp(barrier.entranceId, barrier.buildingSymbol)?.let { (x, y) ->
+                        put(key = BARRIER_OFFSET, element = dpOffset(x = x, y = y))
                     }
                 }
             Feature(Point(barrier.location.toPosition()), properties)
@@ -102,12 +101,13 @@ fun CampusMapData.withBarriers(barriers: List<AcceptedBarrier>): CampusMapData {
     return copy(barriers = featureCollection(features))
 }
 
-private fun CampusMapData.outwardDirection(barrier: AcceptedBarrier): Pair<Double, Double>? {
-    val entrance = barrier.entranceId?.let(entrancePoints::get)
-    val outline = barrier.buildingSymbol?.let(buildingOutlines::get)
+/** Przesunięcie w dp znaku bariery przy wejściu [entranceId] budynku [buildingSymbol]; `null` bez danych położenia. */
+internal fun CampusMapData.barrierOffsetDp(entranceId: String?, buildingSymbol: String?): Pair<Double, Double>? {
+    val entrance = entranceId?.let(entrancePoints::get)
+    val outline = buildingSymbol?.let(buildingOutlines::get)
     if (entrance == null || outline == null) return null
     val bearing = Math.toRadians(outline.outwardBearing(entrance) ?: 0.0)
-    return sin(bearing) to -cos(bearing)
+    return sin(bearing) * ENTRANCE_BARRIER_DP to -cos(bearing) * ENTRANCE_BARRIER_DP
 }
 
 private fun dpOffset(x: Double, y: Double): JsonArray = JsonArray(listOf(JsonPrimitive(x), JsonPrimitive(y)))

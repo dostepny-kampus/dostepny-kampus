@@ -272,7 +272,7 @@ private fun ScreenSheet.withPanel(
     val building = marked?.buildingSymbol ?: entered?.buildingSymbol ?: sign
     val roomCover = signs.roomHeight.takeIf { room != null && isBelowMap } ?: 0
     val roomWay = signs.roomWay?.takeIf { (id) -> isBelowMap && id == room?.run { card.found.room.id } }?.second ?: 0
-    val cover = signs.markedCover(layout.focus).takeIf { it > 0 } ?: signs.planCover().takeIf { isBelowMap } ?: 0
+    val cover = signs.markedCover(layout.focus).takeIf { it > 0 } ?: signs.sheetCover(isBelowMap)
     val panel =
         mapPanel(
             focus = focus,
@@ -369,6 +369,10 @@ private fun CampusMap(
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     val frame = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     var free by remember { mutableStateOf(UncoveredMap()) }
+    val signPoint = sheet.rememberSignReveal(ui, barriers, plan.shown)
+    val roomScene =
+        hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId)
+            .copy(signPoint = signPoint, width = free.size.width)
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
@@ -376,7 +380,7 @@ private fun CampusMap(
             sheet = sheet,
             free = free,
             top = cameraTop,
-            room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
+            room = roomScene,
             isHidden = hidden.isUnderList,
         )
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
@@ -484,6 +488,7 @@ private fun rememberCampusScene(
             roomCamera = view.roomCamera,
             signCamera = view.signCamera,
             isRoomJump = view.isJump,
+            isRoomReveal = view.isReveal,
             heldInset = view.heldInset,
             isHidden = isHidden,
         )

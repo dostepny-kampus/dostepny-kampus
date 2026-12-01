@@ -107,7 +107,17 @@ internal fun rememberCameraView(
     if (isPending && show?.room != null) {
         SideEffect { kept.keep(target) }
     }
-    val visible = signCamera ?: target.takeIf { isPending } ?: camera
+    val appliedSign = rememberSaveable(saver = KeptSaver) { KeptView() }
+    val isSignPending = signCamera != null && signCamera != appliedSign.camera
+    SideEffect {
+        if (signCamera == null) {
+            appliedSign.keep(null)
+        } else if (isSignPending) {
+            kept.keep(signCamera)
+            appliedSign.keep(signCamera)
+        }
+    }
+    val visible = signCamera.takeIf { isSignPending } ?: target.takeIf { isPending } ?: camera
     val sync: () -> Unit = { show?.command?.let { applied = it } }
     return CameraView(
         camera = visible,
@@ -120,7 +130,7 @@ internal fun rememberCameraView(
             sync()
         },
         shown = show?.symbol.takeIf { isPending && show?.room == null },
-        hasTarget = signCamera != null || isPending || (entranceId != null && camera == null),
+        hasTarget = isSignPending || isPending || (entranceId != null && camera == null),
         land = { next ->
             landed = next
             kept.show(next)
