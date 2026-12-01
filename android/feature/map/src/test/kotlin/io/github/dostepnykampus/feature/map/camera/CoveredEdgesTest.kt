@@ -33,19 +33,16 @@ class CoveredEdgesTest {
     }
 
     /**
-     * Wiersz: karta od dołu, pasek i arkusz z boku: kamera bez dopełnienia ma ten sam obraz co kamera MapLibre
-     * z celem w punkcie i dopełnieniem z tych krawędzi. Wymagania: US2.8, NFR-51, NFR-56
+     * Wiersz: arkusz z boku 360 dp przy prawej krawędzi: kamera leży 180 dp na wschód od punktu na środku części
+     * obok arkusza. Wymagania: NFR-51
      */
     @Test
-    fun matchesCameraWithPadding() {
-        repeat(CASES) {
-            val inset = MapInset(top = randomPx(), bottom = randomPx(), end = randomPx())
-            val focus = randomView()
+    fun shiftsCameraBesideSheet() {
+        val focus = view(longitude = 17.06, latitude = 51.107, zoom = 17.0)
 
-            val padded = focus.under(from = inset, to = MapInset(), pxPerDp = PX_PER_DP)
+        val camera = MapInset(end = 360.0 * PX_PER_DP).edges(PX_PER_DP).cameraShowing(focus)
 
-            assertSame(expected = padded, actual = inset.edges(PX_PER_DP).cameraShowing(focus))
-        }
+        assertSame(expected = focus.shiftedEast(180.0), actual = camera)
     }
 
     /** Wiersz: punkt odczytany z kamery to punkt, który kamera pokazuje. Wymagania: NFR-56 */
@@ -87,13 +84,25 @@ class CoveredEdgesTest {
         assertEquals(focus.west, bounds.west, SAME_DEGREES, "zachód")
     }
 
+    /**
+     * Wiersz: dotknięcie konturu pod paskiem 56 dp otwiera kartę 280 dp: przy tej samej kamerze środek części
+     * odkrytej idzie 168 dp na północ. Wymagania: US2.8
+     */
+    @Test
+    fun movesFocusForCardOverBar() {
+        val bar = CoveredEdges(topDp = 56.0)
+        val card = CoveredEdges(bottomDp = 280.0)
+
+        assertEquals(168.0, card.focusNorthOf(bar), SAME_DEGREES)
+        val camera = bar.cameraShowing(view(longitude = 17.06, latitude = 51.107, zoom = 17.0))
+        assertSame(expected = bar.focusOf(camera).shiftedNorth(168.0), actual = card.focusOf(camera))
+    }
+
     private fun assertSame(expected: MapCamera, actual: MapCamera) {
         assertEquals(expected.center.longitude, actual.center.longitude, SAME_DEGREES, "długość $actual")
         assertEquals(expected.center.latitude, actual.center.latitude, SAME_DEGREES, "szerokość $actual")
         assertEquals(expected.zoom, actual.zoom, SAME_DEGREES, "powiększenie $actual")
     }
-
-    private fun randomPx(): Double = random.nextDouble(from = 0.0, until = 1200.0)
 
     private fun randomDp(): Double = random.nextDouble(from = 0.0, until = 500.0)
 
