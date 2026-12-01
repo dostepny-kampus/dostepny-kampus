@@ -202,6 +202,34 @@ class BuildingListTest {
         }
     }
 
+    /**
+     * Wiersz: V1, reguła 14 dużej czcionki: na karcie znak budynku stoi nad nazwą, a wiersza „Budynek T-15” pod nazwą
+     * nie ma; TalkBack czyta go dalej.
+     *
+     * Wymagania: NFR-19, NFR-20
+     */
+    @Test
+    @Config(fontScale = 2f)
+    fun putsSymbolAboveNameAtLargeFont() {
+        compose.setContent { List(query = "") }
+        val card = hasContentDescription("Budynek testowy, Budynek T-15, Brak wejścia dostępnego")
+        val badge = compose.onNode(hasText("T-15") and hasAnyAncestor(card), useUnmergedTree = true)
+        val name = compose.onNode(hasText("Budynek testowy") and hasAnyAncestor(card), useUnmergedTree = true)
+        val badgeBounds = badge.getUnclippedBoundsInRoot()
+        val nameBounds = name.getUnclippedBoundsInRoot()
+        assertTrue("znak nad nazwą", badgeBounds.bottom <= nameBounds.top)
+        assertTrue("nazwa pod znakiem, nie obok niego", nameBounds.left < badgeBounds.right)
+        compose.onNode(hasText("Budynek T-15") and hasAnyAncestor(card), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /** Wiersz: V1, przy zwykłej czcionce pod nazwą stoi „Budynek T-15”. Wymagania: NFR-19 */
+    @Test
+    fun showsBuildingLineAtRegularFont() {
+        compose.setContent { List(query = "") }
+        val card = hasContentDescription("Budynek testowy, Budynek T-15, Brak wejścia dostępnego")
+        compose.onNode(hasText("Budynek T-15") and hasAnyAncestor(card), useUnmergedTree = true).assertIsDisplayed()
+    }
+
     @Test
     fun matchesLightThemeMockup() {
         compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
@@ -211,6 +239,13 @@ class BuildingListTest {
     @Test
     @Config(qualifiers = "w800dp-h360dp-xhdpi")
     fun matchesLandscapeMockup() {
+        compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
+        compose.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun matchesLargeFontMockup() {
         compose.setContent { List(query = "", barriers = KnownBarriers(listOf(STAIRS))) }
         compose.onRoot().captureRoboImage()
     }

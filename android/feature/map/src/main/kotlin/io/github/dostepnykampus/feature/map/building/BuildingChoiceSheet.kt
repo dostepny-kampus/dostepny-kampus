@@ -39,6 +39,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.barrier.ListedBarrierLines
@@ -88,9 +89,10 @@ private fun SheetHeader(onClose: () -> Unit) {
 }
 
 /**
- * Karta budynku [building] w wynikach pola symbolu i na liście: symbol na plakietce, nazwa z danych i „Budynek C-3”,
- * na liście pod nimi wiersz o wejściach z [EntranceSummaryLine] i bariery z [ListedBarrierLines]. Cała karta to
- * jeden cel dotyku; TalkBack czyta nazwę, symbol, teren spoza mapy, wejścia i bariery, potem „otwiera opis budynku”.
+ * Karta budynku [building] w wynikach pola symbolu i na liście: symbol na plakietce, nazwa z danych i „Budynek C-3”
+ * (przy dużej czcionce bez tego wiersza, bo symbol jest na plakietce), na liście pod nimi wiersz o wejściach
+ * z [EntranceSummaryLine] i bariery z [ListedBarrierLines]. Cała karta to jeden cel dotyku; TalkBack czyta nazwę,
+ * symbol, teren spoza mapy, wejścia i bariery, potem „otwiera opis budynku”.
  *
  * @param building budynek z katalogu: symbol i nazwa z danych, gdy jest
  * @param otherArea nazwa terenu budynku, gdy to inny teren niż pokazany na mapie
@@ -98,7 +100,7 @@ private fun SheetHeader(onClose: () -> Unit) {
  * @param entrances stan dostępności wejść; `null`, gdy karta nie podaje tego stanu
  * @param onClick otwiera V2 tego budynku
  *
- * Wymagania: US2, US1.1, US1.8, US3.1, NFR-18, NFR-19, NFR-21
+ * Wymagania: US2, US1.1, US1.8, US3.1, NFR-18, NFR-19, NFR-20, NFR-21
  */
 @Composable
 internal fun BuildingChoice(
@@ -124,7 +126,7 @@ internal fun BuildingChoice(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = Typografia.wyroznienieWaga,
         )
-        if (building.name != null) {
+        if (building.name != null && !currentLayoutFit().isLargeText) {
             val color = MaterialTheme.colorScheme.onSurfaceVariant
             Text(text = generic, style = MaterialTheme.typography.bodyLarge, color = color)
         }
@@ -135,10 +137,11 @@ internal fun BuildingChoice(
 }
 
 /**
- * Karta wyniku w ramce: znak budynku [symbol] i obok [content]. Cała karta to jeden cel dotyku [onClick],
- * a TalkBack czyta [description] i czynność [action], gdy jest.
+ * Karta wyniku w ramce: znak budynku [symbol] i obok [content], a przy dużej czcionce znak nad [content] na całą
+ * szerokość karty. Cała karta to jeden cel dotyku [onClick], a TalkBack czyta [description] i czynność [action],
+ * gdy jest.
  *
- * Wymagania: NFR-17, NFR-18
+ * Wymagania: NFR-17, NFR-18, NFR-20
  */
 @Composable
 internal fun ResultCard(
@@ -169,13 +172,21 @@ internal fun ResultCard(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = CeleDotyku.minimum).padding(Odstepy.m),
-            horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
-            verticalAlignment = Alignment.Top,
-        ) {
-            SymbolBadge(symbol)
-            Column(content = content)
+        val inner = Modifier.heightIn(min = CeleDotyku.minimum).padding(Odstepy.m)
+        if (currentLayoutFit().isLargeText) {
+            Column(modifier = inner, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+                SymbolBadge(symbol)
+                content()
+            }
+        } else {
+            Row(
+                modifier = inner,
+                horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
+                verticalAlignment = Alignment.Top,
+            ) {
+                SymbolBadge(symbol)
+                Column(content = content)
+            }
         }
     }
 }
