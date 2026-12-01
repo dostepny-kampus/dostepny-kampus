@@ -38,6 +38,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
+import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.PanDirection
@@ -46,6 +47,10 @@ import io.github.dostepnykampus.feature.map.camera.zoomedIn
 import io.github.dostepnykampus.feature.map.camera.zoomedOut
 
 internal val ControlCircleSize = 44.dp
+
+@Composable
+@ReadOnlyComposable
+private fun fieldBorder(): BorderStroke = BorderStroke(SearchFieldLook.borderWidth, SearchFieldLook.outline)
 
 /**
  * Obwódka pływającej kontrolki mapy: tylko w ciemnym motywie, gdzie cień słabo widać (tokeny wizualne,
@@ -63,6 +68,7 @@ internal fun mapControlBorder(): BorderStroke? =
  * @param isOpen czy panel przycisku jest otwarty
  * @param modifier zachowanie i opis przycisku
  * @param rowModifier wcięcia i semantyka wiersza treści
+ * @param isRaised czy pigułka stoi nad mapą z cieniem; bez tego jest obrysowana jak pole nagłówka, bez cienia
  * @param content ikona i napis przycisku
  */
 @Composable
@@ -70,6 +76,7 @@ internal fun MapTogglePill(
     isOpen: Boolean,
     modifier: Modifier = Modifier,
     rowModifier: Modifier = Modifier,
+    isRaised: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -77,8 +84,8 @@ internal fun MapTogglePill(
         modifier = Modifier.heightIn(min = CeleDotyku.minimum).then(modifier),
         shape = CircleShape,
         color = if (isOpen) scheme.primaryContainer else scheme.surfaceContainerLowest,
-        shadowElevation = Wysokosci.kontrolkiMapy,
-        border = mapControlBorder(),
+        shadowElevation = if (isRaised) Wysokosci.kontrolkiMapy else 0.dp,
+        border = if (isRaised) mapControlBorder() else fieldBorder(),
     ) {
         Row(
             modifier = Modifier.heightIn(min = CeleDotyku.minimum).then(rowModifier),
