@@ -8,12 +8,13 @@ package io.github.dostepnykampus.speech.application;
 import io.github.dostepnykampus.speech.api.AsrOutcome;
 import io.github.dostepnykampus.speech.api.SpeechRecognition;
 import io.github.dostepnykampus.speech.domain.SpeechEngine;
+import io.github.dostepnykampus.speech.domain.ValidatedWav;
 import org.springframework.stereotype.Service;
 
 /**
- * Przypadek użycia rozpoznawania mowy: przekazuje nagranie WAV w pamięci do silnika.
+ * Przypadek użycia rozpoznawania mowy: sprawdza nagranie WAV w pamięci i przekazuje je do silnika.
  *
- * <p>Wymagania: US4, BR-8, NFR-57</p>
+ * <p>Wymagania: US4, BR-8, NFR-34, NFR-57</p>
  *
  * @since 0.1.0
  */
@@ -34,6 +35,6 @@ public final class SpeechService implements SpeechRecognition {
 
     @Override
     public AsrOutcome recognize(final byte[] wav) {
-        return this.engine.transcribe(wav);
+        return this.engine.transcribe(new ValidatedWav(wav).bytes());
     }
 }

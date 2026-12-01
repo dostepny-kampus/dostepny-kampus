@@ -7,6 +7,7 @@ package io.github.dostepnykampus.speech.web;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
+import io.github.dostepnykampus.speech.WavSample;
 import io.github.dostepnykampus.speech.api.AsrOutcome;
 import io.github.dostepnykampus.speech.application.SpeechService;
 import io.github.dostepnykampus.speech.storage.WhisperSpeechEngine;
@@ -90,7 +91,7 @@ final class WhisperSpeechEngineTest {
         srv.start();
         try {
             final MockHttpServletRequest req = new MockHttpServletRequest();
-            req.setContent(new byte[] {1});
+            req.setContent(new WavSample(32_000, 64).bytes());
             return new SpeechController(
                 new SpeechService(
                     new WhisperSpeechEngine(
