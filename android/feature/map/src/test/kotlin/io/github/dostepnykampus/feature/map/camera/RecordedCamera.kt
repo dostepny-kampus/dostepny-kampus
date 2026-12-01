@@ -19,8 +19,8 @@ import io.github.dostepnykampus.feature.map.campus.CampusMapData
 
 /**
  * Ruch kamery wykonany przez udawaną mapę: rodzaj [motion], czas [millis] oraz obraz mapy przed ruchem [before]
- * i po nim [after]. Obraz to punkt w środku całego widoku mapy z powiększeniem, więc samo dopełnienie kamery,
- * które zostawia obraz, nie jest ruchem obrazu.
+ * i po nim [after]. Obraz to punkt w środku całego widoku mapy z powiększeniem, więc samo dopełnienie kamery na
+ * dowolnej krawędzi, które zostawia obraz, nie jest ruchem obrazu.
  */
 internal data class CameraCall(
     val motion: CameraMotion,
@@ -65,7 +65,7 @@ internal class RecordedCamera {
     ) {
         val density = LocalDensity.current
         val port = remember { Port(move.camera, inset, density.density) }
-        val controller = remember { CameraController(port = port, motion = motion) }
+        val controller = remember { CameraController(port = port, motion = motion, pxPerDp = density.density) }
         val currentMove by rememberUpdatedState(move)
         val currentInset by rememberUpdatedState(inset)
         DisposableEffect(controller, move.action) {
@@ -108,6 +108,7 @@ internal class RecordedCamera {
             main.post(block)
         }
 
-        private fun picture(): MapCamera = camera.shiftedNorth(-(inset.bottom - inset.top) / 2.0 / pxPerDp)
+        private fun picture(): MapCamera =
+            camera.shiftedNorth(-(inset.bottom - inset.top) / 2.0 / pxPerDp).shiftedEast(inset.end / 2.0 / pxPerDp)
     }
 }
