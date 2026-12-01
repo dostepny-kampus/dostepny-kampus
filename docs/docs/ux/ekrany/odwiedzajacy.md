@@ -86,7 +86,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Arkusz wejścia po dotknięciu zalecanego znaku A-1: na mapie pinezka i podpis Wejście dostosowane, w arkuszu znak wejścia, tytuł Wejście z przyciskiem Zamknij, wiersz Budynek A-1, Dostępne, Zalecane. Z map i opisów, stan z 18.12.2023, Drzwi, Za drzwiami z windą i przycisk Zgłoś barierę przy wejściu](obrazy/m-v1-mapa-wejscie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wejscie-jasny.webp) | [![Ten sam arkusz wejścia w motywie ciemnym](obrazy/m-v1-mapa-wejscie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wejscie-ciemny.webp) | [![Ten sam arkusz wejścia przy czcionce 200% na cały ekran bez mapy: przycisk Zamknij nad tytułem Wejście, wiersz Budynek A-1 bez ikony budynku, pełna treść i przycisk Zgłoś barierę przy wejściu nad paskiem dolnym](obrazy/m-v1-mapa-wejscie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wejscie-jasny-200.webp) |
+| [![Arkusz wejścia po dotknięciu zalecanego znaku A-1: na mapie pinezka i podpis Wejście dostosowane, w arkuszu na pół ekranu znak wejścia, tytuł Wejście z przyciskiem Zamknij, wiersz Budynek A-1, Dostępne, Zalecane. Z planów Politechniki Wrocławskiej, stan z 18.12.2023, Dojście, Drzwi i Za drzwiami z windą; dalej treść się przewija do przycisku Zgłoś barierę przy wejściu](obrazy/m-v1-mapa-wejscie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wejscie-jasny.webp) | [![Ten sam arkusz wejścia w motywie ciemnym](obrazy/m-v1-mapa-wejscie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wejscie-ciemny.webp) | [![Ten sam arkusz wejścia przy czcionce 200% na cały ekran bez mapy: przycisk Zamknij nad tytułem Wejście, wiersz Budynek A-1 bez ikony budynku, pełna treść i przycisk Zgłoś barierę przy wejściu nad paskiem dolnym](obrazy/m-v1-mapa-wejscie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wejscie-jasny-200.webp) |
 
 ### V1: znaleziona sala A-1 329
 
@@ -102,7 +102,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny |
 | --- | --- |
-| [![Po Pokaż po kolei: plan parteru A-1 z wypełnionym kółkiem 1 przy wejściu zalecanym i kółkiem 2 przy windzie, kolumna Piętro z zaznaczonym parterem, a w niskiej karcie Sala 329, Krok 1 z 3 z odsyłaczem Wszystkie kroki, pasek postępu, sam krok Wejście dostosowane z odsyłaczem Szczegóły wejścia oraz Wstecz i Dalej](obrazy/m-v1-mapa-sala-kroki-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-jasny.webp) | [![Ten sam krok 1 w motywie ciemnym](obrazy/m-v1-mapa-sala-kroki-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-ciemny.webp) |
+| [![Po Pokaż po kolei: plan parteru A-1 z wypełnionym kółkiem 1 przy wejściu zalecanym i kółkiem 2 przy windzie, kolumna Piętro z zaznaczonym parterem, a w niskiej karcie Sala 329, Krok 1 z 3 z odsyłaczem Wszystkie kroki, pasek postępu, sam krok Wejście dostosowane z odsyłaczem Szczegóły wejścia oraz Dalej i Wstecz](obrazy/m-v1-mapa-sala-kroki-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-jasny.webp) | [![Ten sam krok 1 w motywie ciemnym](obrazy/m-v1-mapa-sala-kroki-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-ciemny.webp) |
 
 ### V1: plan piętra
 
