@@ -1095,7 +1095,8 @@ Stanu pustego nie ma: lista budynków pochodzi z importu, a 0% to zwykła warto�
 | Ładowanie | „Przygotowujemy plik…” |
 | Pusty | „Nie ma jeszcze przyjętych barier. Pobrany plik będzie pusty.” Pobranie działa (UC17 2a) |
 | Sukces | „Plik zapisany w pobranych plikach.” Na Androidzie 8–9: „Plik zapisany w wybranym miejscu.” (NFR-41) |
-| Brak sieci, błąd serwera, brak uprawnień | stany wspólne (UC17 1a) |
+| Brak sieci, błąd serwera | wybrany format i opis zawartości zostają, komunikat błędu stoi pod nimi, a przypięte „Pobierz plik” ponawia pobranie bez osobnego „Spróbuj ponownie” (UC17 1a, NFR-50) |
+| Brak uprawnień | stan wspólny (UC17 1a) |
 
 ## Decyzje fazy B
 

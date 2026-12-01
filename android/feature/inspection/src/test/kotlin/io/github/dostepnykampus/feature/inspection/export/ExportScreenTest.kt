@@ -91,14 +91,29 @@ class ExportScreenTest {
         compose.onNodeWithText("Przygotowujemy plik…").assertIsDisplayed()
     }
 
-    /** Brak sieci ponawia pobranie, a brak uprawnień wraca do mapy. */
+    /** Brak sieci i błąd serwera zostawiają formularz oraz „Pobierz plik”; brak uprawnień wraca do mapy. */
     @Test
     fun handlesFailures() {
-        show(ExportUiState(stage = ExportStage.OFFLINE))
-        compose.onNodeWithText("Spróbuj ponownie").performClick()
+        show(ExportUiState(format = ExportFormat.CSV, stage = ExportStage.OFFLINE))
+        compose.onNodeWithText("CSV (PUWG 1992, EPSG:2180)").assertIsDisplayed()
+        compose.onNodeWithText("Bez internetu").assertIsDisplayed()
+        compose.onNodeWithText("Spróbuj ponownie").assertDoesNotExist()
+        compose.onNodeWithText("Pobierz plik").performClick()
+        show(ExportUiState(format = ExportFormat.CSV, stage = ExportStage.SERVER_ERROR))
+        compose.onNodeWithText("CSV (PUWG 1992, EPSG:2180)").assertIsDisplayed()
+        compose.onNodeWithText("Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut.").assertIsDisplayed()
+        compose.onNodeWithText("Pobierz plik").performClick()
         show(ExportUiState(stage = ExportStage.FORBIDDEN))
         compose.onNodeWithText("Wróć do mapy").performClick()
-        assertEquals("ponowienie i mapa", listOf("download", "leave"), events)
+        assertEquals("ponowienie i mapa", listOf("download", "download", "leave"), events)
+    }
+
+    /** Zrzut stanu błędu serwera: wybrany format zostaje, komunikat pod opisem, „Pobierz plik” w pasie. */
+    @Test
+    fun drawsServerErrorWithForm() {
+        show(ExportUiState(format = ExportFormat.CSV, stage = ExportStage.SERVER_ERROR))
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage()
     }
 
     private fun show(next: ExportUiState) {

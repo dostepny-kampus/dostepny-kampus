@@ -33,6 +33,7 @@ import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.export.ExportFormat
 import io.github.dostepnykampus.feature.inspection.R
+import io.github.dostepnykampus.core.designsystem.R as DesignR
 
 /**
  * K3 „Eksport” ze stanem z modelu widoku.
@@ -80,16 +81,15 @@ fun ExportContent(
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val problem = problemOf(state.stage)
+    val isForbidden = state.stage == ExportStage.FORBIDDEN
     ActionScreenFrame(
         title = stringResource(R.string.eksport_naglowek),
         onBack = actions.onBack,
         modifier = modifier,
-        actions = { if (problem == null) PinnedActionBar { DownloadButton(onDownload) } },
+        actions = { if (!isForbidden) PinnedActionBar { DownloadButton(onDownload) } },
     ) {
-        if (problem != null) {
-            val onAction = if (problem == StaffProblem.FORBIDDEN) actions.onLeave else onDownload
-            StaffProblemMessage(problem = problem, onAction = onAction)
+        if (isForbidden) {
+            StaffProblemMessage(problem = StaffProblem.FORBIDDEN, onAction = actions.onLeave)
         } else {
             ExportBody(state = state, onChoose = onChoose)
         }
@@ -105,16 +105,20 @@ private fun ExportBody(state: ExportUiState, onChoose: (ExportFormat) -> Unit) {
         Message(state.stage)
         Formats(chosen = state.format, onChoose = onChoose)
         Text(text = stringResource(R.string.eksport_zawartosc), style = MaterialTheme.typography.bodyLarge)
+        ErrorMessage(state.stage)
     }
 }
 
-private fun problemOf(stage: ExportStage): StaffProblem? =
-    when (stage) {
-        ExportStage.OFFLINE -> StaffProblem.OFFLINE
-        ExportStage.SERVER_ERROR -> StaffProblem.SERVER
-        ExportStage.FORBIDDEN -> StaffProblem.FORBIDDEN
-        ExportStage.IDLE, ExportStage.LOADING, ExportStage.SAVED, ExportStage.SAVED_CHOSEN, ExportStage.EMPTY -> null
-    }
+@Composable
+private fun ErrorMessage(stage: ExportStage) {
+    val (title, message) =
+        when (stage) {
+            ExportStage.OFFLINE -> DesignR.string.bez_internetu to DesignR.string.praca_wymaga_internetu
+            ExportStage.SERVER_ERROR -> DesignR.string.praca_blad_serwera to null
+            else -> return
+        }
+    StaffResultMessage(title = stringResource(title), message = message?.let { stringResource(it) })
+}
 
 @Composable
 private fun PinnedActionScope.DownloadButton(onDownload: () -> Unit) {
