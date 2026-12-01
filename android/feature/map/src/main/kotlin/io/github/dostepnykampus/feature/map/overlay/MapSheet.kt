@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,15 +92,15 @@ internal fun MapSheet(
 }
 
 /**
- * Karta [content] z zewnątrz w miejscu arkusza z boku mapy: ta sama szerokość, kształt i cień co [MapSheet] z boku,
- * bez przewijania, które karta ma własne.
+ * Karta [content] z zewnątrz w miejscu arkusza z boku mapy: kształt i cień co [MapSheet] z boku, co najmniej jego
+ * szerokość, a szerzej, gdy treść jest szersza; bez przewijania, które karta ma własne.
  *
  * Wymagania: NFR-51, NFR-22
  */
 @Composable
 internal fun SideCard(content: @Composable () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxHeight().width(SideSheetWidth),
+        modifier = Modifier.fillMaxHeight().widthIn(min = SideSheetWidth),
         shape = SideSheetShape,
         shadowElevation = Odstepy.s,
     ) {
