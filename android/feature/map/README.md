@@ -25,6 +25,8 @@ Węzły dostępności barier są umieszczone w odsłoniętej części mapy.
 - `feature.map.path` — ścieżki dostosowane w danych mapy.
 - `feature.map.plan` — plan piętra budynku po przybliżeniu mapy i arkusz znaku planu.
 - `feature.map.room` — znaleziona sala: wynik pod polem szukaj, karta sali i droga z czynnościami zmiany kroku.
+- `feature.map.scene` — scena mapy: zaznaczenie z trasy, wybór budynku dotknięciem i ruch kamery do pokazania
+  przy zasłonięciu kartą, arkuszem albo paskiem.
 - `feature.map.search` — wyniki pod polem szukaj: budynki i sale, prośba o budynek i karta „brak wyniku”; wiersz
   pola z przyciskiem terenu w niskim oknie.
 - `feature.map.style` — styl mapy: warstwy i obrazy, w tym pinezka i podpis wybranego punktu.

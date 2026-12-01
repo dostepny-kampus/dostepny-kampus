@@ -27,6 +27,7 @@ import io.github.dostepnykampus.feature.map.plan.roomAt
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomView
 import io.github.dostepnykampus.feature.map.room.markersOn
+import io.github.dostepnykampus.feature.map.scene.MapSceneState
 
 /**
  * Widok mapy V1 sceny [MapSceneState.scene] po ruchu [MapSceneState.move] z zaznaczeniem znaku z arkusza [open]

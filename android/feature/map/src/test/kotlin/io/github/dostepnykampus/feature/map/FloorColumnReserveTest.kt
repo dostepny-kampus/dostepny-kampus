@@ -26,6 +26,8 @@ import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.plan.FloorColumn
+import io.github.dostepnykampus.feature.map.scene.MapWithColumn
+import io.github.dostepnykampus.feature.map.scene.besideFloorColumn
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Rule
