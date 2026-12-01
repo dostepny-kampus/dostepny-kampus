@@ -131,7 +131,8 @@ class MapStylePlanTest {
         val ground = shapes.getValue("floor").items("coordinates")
         val outline = shapes.getValue("outline")
         val outerStart = outline.items("coordinates").first().jsonArray
-        val holeStart = shapes.getValue("hole").items("coordinates").first().jsonArray
+        val holeGeometry = shapes.getValue("hole")
+        val holeStart = holeGeometry.items("coordinates").first().jsonArray
 
         assertEquals(2, ground.single().jsonArray.size, "Tło zachowuje otwór")
         assertEquals("LineString", outline.text("type"), "Obrys to tylko zewnętrzny pierścień")
