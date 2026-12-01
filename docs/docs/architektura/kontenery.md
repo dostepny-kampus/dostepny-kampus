@@ -1,15 +1,16 @@
 # Kontenery
 
-![Diagram C4 kontenerów: aplikacja mobilna z bazą lokalną, pośrednik HTTPS, serwer aplikacji, baza danych przestrzennych, magazyn zdjęć i Usługa logowania oraz systemy zewnętrzne](../_generated/c4-kontenery.svg)
+![Diagram C4 kontenerów: aplikacja mobilna z bazą lokalną, pośrednik HTTPS, serwer aplikacji, baza danych przestrzennych, magazyn zdjęć, usługa rozpoznawania mowy i Usługa logowania oraz systemy zewnętrzne](../_generated/c4-kontenery.svg)
 
 | Kontener | Technologia | Odpowiada za |
 | --- | --- | --- |
-| Aplikacja mobilna | Android 8.0+, Kotlin, Jetpack Compose, MapLibre, WorkManager | ekrany według roli, pomiar pozycji, mapa także bez sieci; wysyłka kolejki po powrocie sieci (NFR-6) |
+| Aplikacja mobilna | Android 8.0+, Kotlin, Jetpack Compose, MapLibre, WorkManager | ekrany według roli, pomiar pozycji, mapa także bez sieci, nagrywanie i dialog głosowy; wysyłka kolejki po powrocie sieci (NFR-6) |
 | Baza lokalna | Room | budynki, bariery i zgłoszenia czekające na synchronizację, także po restarcie telefonu (NFR-5) |
 | Pośrednik HTTPS | Caddy | certyfikat TLS i jedna nazwa hosta dla serwera i usługi logowania na serwerze docelowym (NFR-36) |
 | Serwer aplikacji | Spring Boot, Java 25, Spring Modulith | REST API z kontraktu `api/openapi.yaml`, sprawdzanie roli przy każdym żądaniu (NFR-33) |
 | Baza danych przestrzennych | PostgreSQL, PostGIS, Flyway | budynek dla punktu, podobne zgłoszenia w promieniu, przeliczenie na PUWG 1992 |
 | Magazyn zdjęć | RustFS, zgodny z S3 ([ADR-0009](decyzje/0009-magazyn-zdjec.md)) | zdjęcia zgłoszeń bez metadanych (NFR-26) |
+| Usługa rozpoznawania mowy | whisper.cpp ([ADR-0018](decyzje/0018-silnik-dialogu-na-serwerze.md)) | rozpoznawanie mowy po polsku w pamięci, bez zapisu nagrań na dysk (NFR-57) |
 | Usługa logowania | Keycloak | hasła i e-maile; serwer zna tylko identyfikator konta, nazwę i rolę (NFR-28) |
 
 Wersja release bierze adres serwera i realmu usługi logowania z konfiguracji budowania. Podaje się je we właściwościach Gradle `dk.apiUrl` i `dk.loginRealmUrl` albo w zmiennych środowiska `DK_API_URL` i `DK_LOGIN_REALM_URL`. Budowa pliku APK albo pakietu release kończy się błędem, gdy adresu brak, nie zaczyna się od `https://` albo nie kończy się ukośnikiem. W repozytorium nie ma więc adresu serwera docelowego.
