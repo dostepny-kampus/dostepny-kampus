@@ -27,7 +27,6 @@ import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.testMapViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -105,7 +104,6 @@ class CameraActionTest {
      *
      * Wymagania: US2.8, NFR-56
      */
-    @Ignore("#2823: dopełnienie rosnącej karty dosuwa się drugim ruchem po końcu pierwszego")
     @Test
     fun cardGrowthMovesOnce() {
         showMap()
