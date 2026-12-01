@@ -205,7 +205,9 @@ private data class SheetScene(
             val silentUnderSheet = Modifier.semantics { if (isBelow) hideFromAccessibility() }
             val mapLayout =
                 if (sideCard != null) {
-                    SheetLayout(side = { SideCardContent(card = sideCard) })
+                    SheetLayout(
+                        side = { SideCardContent(sideCard, state.isExpanded) { state = state.copy(isExpanded = it) } },
+                    )
                 } else {
                     SheetLayout(cover = cover, isPending = isPending, shownCover = edge::shown)
                 }
@@ -270,11 +272,16 @@ private data class SheetScene(
     }
 }
 
-/** Karta V2 [card] rozwinięta w [SheetLayout.side] z boku mapy. Wymagania: NFR-51, NFR-22 */
+/**
+ * Karta V2 [card] rozwinięta w [SheetLayout.side] z boku mapy, z uchwytem szerokości: na całą mapę, gdy
+ * [isExpanded]; zmianę szerokości zgłasza [onExpandedChange]. Wymagania: NFR-51, NFR-22, N9
+ */
 @Composable
-internal fun SideCardContent(card: NavEntry<NavKey>) {
-    CompositionLocalProvider(LocalSheetPadding provides SheetLayout(isExpanded = true, isFull = true)) {
-        card.Content()
+internal fun SideCardContent(card: NavEntry<NavKey>, isExpanded: Boolean, onExpandedChange: (Boolean) -> Unit) {
+    ResizableSideCard(isExpanded = isExpanded, onExpandedChange = onExpandedChange) {
+        CompositionLocalProvider(LocalSheetPadding provides SheetLayout(isExpanded = true, isFull = true)) {
+            card.Content()
+        }
     }
 }
 

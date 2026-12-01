@@ -20,6 +20,7 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
+    maxHeapSize = "2g"
     inputs.files(fileTree(rootDir) { include("**/src/**/*.kt").exclude("**/build/**") })
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("konsistSources")
