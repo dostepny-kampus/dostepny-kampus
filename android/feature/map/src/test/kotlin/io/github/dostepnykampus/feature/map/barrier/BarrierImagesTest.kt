@@ -7,14 +7,12 @@ package io.github.dostepnykampus.feature.map.barrier
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.style.BARRIER_NO_FLOOR_DP
 import io.github.dostepnykampus.feature.map.style.BARRIER_SIGN_DP
-import io.github.dostepnykampus.feature.map.style.MapImages
 import io.github.dostepnykampus.feature.map.style.barrierNoFloorImage
 import io.github.dostepnykampus.feature.map.style.barrierSignImage
+import io.github.dostepnykampus.feature.map.style.mapImages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -33,7 +31,7 @@ class BarrierImagesTest {
     /** Wiersz: V1, bariera jako znak uciążliwości bez słowa obok. Wymagania: US1.3, NFR-21 */
     @Test
     fun drawsOnlySigns() {
-        val images = barrierImages(images())
+        val images = barrierImages(compose.mapImages())
 
         assertEquals("same znaki, bez obrazów słów", signNames().toSet(), images.keys)
         val signs = Severity.entries.map { images.getValue(barrierSignImage(it)) }
@@ -48,7 +46,7 @@ class BarrierImagesTest {
      */
     @Test
     fun marksUnknownFloorSign() {
-        val images = barrierImages(images())
+        val images = barrierImages(compose.mapImages())
 
         Severity.entries.forEach { severity ->
             val unknown = images.getValue(barrierNoFloorImage(severity))
@@ -65,16 +63,7 @@ class BarrierImagesTest {
             listOf(barrierSignImage(it), barrierNoFloorImage(it))
         }
 
-    private fun images(): MapImages {
-        var colors: MapColors? = null
-        compose.setContent { DostepnyKampusTheme { colors = DostepnyKampusTheme.mapColors } }
-        compose.waitForIdle()
-        return MapImages(colors = checkNotNull(colors), density = DENSITY, labelSize = LABEL_PX)
-    }
-
     private companion object {
-        const val DENSITY = 2f
-        const val LABEL_PX = 28f
         const val SIGN_PX = BARRIER_SIGN_DP * 2
     }
 }

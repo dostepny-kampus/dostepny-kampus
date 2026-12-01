@@ -7,8 +7,6 @@ package io.github.dostepnykampus.feature.map.style
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.model.GeoMultiPolygon
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.GeoPolygon
@@ -66,7 +64,7 @@ class MapSelectionImagesTest {
     @Test
     fun addsCaptionOnly() {
         val entrance = SelectedEntrance(id = "w1", location = a, label = "Główne", buildingSymbol = "C-13")
-        val images = images()
+        val images = compose.mapImages()
         val target = RecordingStyleTarget()
 
         val selection = data.selection(entrance = entrance)
@@ -78,7 +76,7 @@ class MapSelectionImagesTest {
     /** Zmiana zaznaczonego budynku nie dodaje żadnego obrazu. */
     @Test
     fun addsNoImagesForBuilding() {
-        val images = images()
+        val images = compose.mapImages()
         val target = RecordingStyleTarget()
 
         val selection = data.selection(building = "C-13")
@@ -93,7 +91,7 @@ class MapSelectionImagesTest {
      */
     @Test
     fun addsNumbersOfAllFloorsOnce() {
-        val images = images()
+        val images = compose.mapImages()
         val target = RecordingStyleTarget()
         val numbered = mutableSetOf<String>()
 
@@ -116,7 +114,7 @@ class MapSelectionImagesTest {
     /** Dane planu trafiają do stylu przed obrazami numerów sal. Wymagania: US16.1, NFR-10 */
     @Test
     fun givesPlanDataBeforeNumbers() {
-        val images = images()
+        val images = compose.mapImages()
         val target = RecordingStyleTarget()
 
         runBlocking {
@@ -134,7 +132,7 @@ class MapSelectionImagesTest {
     /** Zmiana piętra planu zmienia filtry, bez nowych danych planu i bez obrazów. Wymagania: US16.1, NFR-10 */
     @Test
     fun keepsPlanDataOnFloor() {
-        val images = images()
+        val images = compose.mapImages()
         val target = RecordingStyleTarget()
 
         listOf("P0", "P1").forEach { floor ->
@@ -160,16 +158,4 @@ class MapSelectionImagesTest {
             labelPoint = a,
             isLabelled = isLabelled,
         )
-
-    private fun images(): MapImages {
-        var palette: MapColors? = null
-        compose.setContent { DostepnyKampusTheme { palette = DostepnyKampusTheme.mapColors } }
-        compose.waitForIdle()
-        return MapImages(colors = checkNotNull(palette), density = DENSITY, labelSize = LABEL_PX)
-    }
-
-    private companion object {
-        const val DENSITY = 2f
-        const val LABEL_PX = 28f
-    }
 }
