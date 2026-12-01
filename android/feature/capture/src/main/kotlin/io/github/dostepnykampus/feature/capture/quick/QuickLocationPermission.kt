@@ -64,7 +64,5 @@ internal fun QuickLocationOff(slot: QuickPinnedSlot, onBackToMap: () -> Unit) {
 
 @Composable
 private fun BackToMapButton(onBackToMap: () -> Unit) {
-    OutlinedAction(onClick = onBackToMap, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.szybkie_wroc_do_mapy))
-    }
+    OutlinedAction(onClick = onBackToMap) { Text(stringResource(R.string.szybkie_wroc_do_mapy)) }
 }
