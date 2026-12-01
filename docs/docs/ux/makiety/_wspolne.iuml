@@ -342,7 +342,7 @@ $tekst($opis)
 }
 !endprocedure
 
-' Przełącznik dwóch widoków, np. „Mapa” i „Lista budynków” (NFR-19). Wybraną
+' Przełącznik dwóch widoków w treści, np. „Plan piętra” i „Mapa” na C1 (NFR-19). Wybraną
 ' pozycję widać po kształcie pola, a nie po kolorze (NFR-21). $wybrana: 1 albo 2.
 !procedure $przelacznik($p1, $p2, $wybrana=1)
 !if $wybrana == 2
