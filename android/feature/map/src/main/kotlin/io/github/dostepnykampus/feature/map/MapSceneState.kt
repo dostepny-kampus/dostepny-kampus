@@ -31,7 +31,6 @@ import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.camera.BuildingPick
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CameraView
-import io.github.dostepnykampus.feature.map.camera.CoveredEdges
 import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
@@ -107,12 +106,6 @@ internal class MapSceneState(
     /** Mapa ma miejsce na przyciski powiększania i przesuwania. Wymagania: NFR-53 */
     val hasControls: Boolean get() = cover != MapCover.SHEET_WITHOUT_CONTROLS
 
-    /**
-     * Punkt na środku części odkrytej przy obecnych krawędziach i obrazie mapy z [latest], np. dla przycisków
-     * mapy; `null`, gdy mapa jeszcze nic nie pokazała. Wymagania: NFR-51, NFR-53, NFR-56
-     */
-    fun focus(): MapCamera? = onCamera.focus()
-
     /** Zapisuje zmierzoną szerokość kolumny pięter [width] w pikselach. Wymagania: US16.1, NFR-20 */
     fun measureFloorColumn(width: Int) {
         onCamera.floorColumn.intValue = width
@@ -177,7 +170,7 @@ internal fun rememberMapSceneState(
     val choices = rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf(emptyList<String>()) }
     val isCovered = cover > 0.dp
     val density = LocalDensity.current
-    val last = remember { ShownCamera(pxPerDp = density.density) }
+    val last = remember { ShownCamera() }
     val floorColumn = remember { mutableIntStateOf(0) }
     val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to top)
     val topInset = with(density) { top.toPx() }.toDouble()
@@ -244,7 +237,7 @@ private fun keeperOf(
         onCard = picks::keep,
         onLand = view.land,
         onMove = view.move,
-    ).copy(latest = last.view, floorColumn = column, focus = { last.focus })
+    ).copy(latest = last.view, floorColumn = column)
 
 /**
  * Ruch mapy V1 do pokazania.
@@ -286,8 +279,8 @@ internal fun mapCover(isCovered: Boolean, hasControls: Boolean): MapCover =
 
 /**
  * Zapis widoku kamery: [keep] po geście osoby, [move] po przycisku mapy, [land] po wyborze terenu. [latest] to
- * widok, w którym stoi mapa, [focus] ten sam obraz jako punkt na środku części odkrytej przy obecnych krawędziach,
- * a [floorColumn] zmierzona szerokość kolumny pięter w pikselach, od której kamera odsuwa pokazany budynek.
+ * widok, w którym stoi mapa, a [floorColumn] zmierzona szerokość kolumny pięter w pikselach, od której kamera
+ * odsuwa pokazany budynek.
  *
  * Wymagania: US1.7, US2.8
  */
@@ -297,7 +290,6 @@ internal data class CameraKeeper(
     val move: (MapCamera) -> Unit = keep,
     val latest: State<MapCamera?> = mutableStateOf(null),
     val floorColumn: MutableIntState = mutableIntStateOf(0),
-    val focus: () -> MapCamera? = { latest.value },
 )
 
 /**
@@ -347,9 +339,7 @@ private fun tapSight(wasCovered: Boolean, bar: Dp, under: Dp, free: FreeMap): Ta
     return if (wasCovered) {
         TapSight(belowDp = 0.0, topDp = 0.0, bottomDp = bottom)
     } else {
-        val seen = CoveredEdges(topDp = bar.value.toDouble())
-        val above = CoveredEdges(bottomDp = under.value.toDouble())
-        TapSight(belowDp = above.focusNorthOf(seen), topDp = bar.value.toDouble(), bottomDp = bottom)
+        TapSight(belowDp = (bar + under).value / 2.0, topDp = bar.value.toDouble(), bottomDp = bottom)
     }
 }
 
