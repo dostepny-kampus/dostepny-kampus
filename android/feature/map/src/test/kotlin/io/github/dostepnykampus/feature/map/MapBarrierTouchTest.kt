@@ -184,16 +184,16 @@ class MapBarrierTouchTest {
     fun revealsCoveredSignsAndKeeps() {
         val zero = GeoPoint(longitude = 0.0, latitude = 0.0)
         val entrance = entranceFeature(symbol = "C-13", id = "node/1", tags = """"entrance":"yes","wheelchair":"yes"""")
-        val path = AccessiblePath(id = "s-1", line = listOf(zero, zero), remarks = "K")
-        val net = PathNetwork(paths = listOf(path), ramps = listOf(Ramp(id = "p-1", location = zero)))
-        start(plan = SIGN_PLAN, paths = net, entrances = listOf(entrance))
         val half = GeoPoint(longitude = 0.5, latitude = 0.5)
+        val path = AccessiblePath(id = "s-1", line = listOf(zero, zero), remarks = "K")
+        val net = PathNetwork(paths = listOf(path), ramps = listOf(Ramp(id = "p-1", location = half)))
+        start(plan = SIGN_PLAN, paths = net, entrances = listOf(entrance))
         for ((sign, id, point) in listOf(
             Triple(TouchSign.BARRIER, "z1", half),
             Triple(TouchSign.ENTRANCE, "node/1", zero),
             Triple(TouchSign.PLAN, "wc", half),
             Triple(TouchSign.REMARK, "s-1", zero),
-            Triple(TouchSign.RAMP, "p-1", zero),
+            Triple(TouchSign.RAMP, "p-1", half),
         )) {
             val startCam = MapCamera(center = point, zoom = 19.0).shiftedNorth(260.0)
             compose.runOnIdle { idle(startCam) }
@@ -242,8 +242,9 @@ class MapBarrierTouchTest {
                 )
             }
         }
-        compose.waitUntil { viewModel.uiState.value.barriers.isNotEmpty() }
-        if (paths.paths.isNotEmpty()) compose.waitUntil { viewModel.uiState.value.pathSigns != PathSigns() }
+        val state = viewModel.uiState
+        compose.waitUntil { state.value.barriers.isNotEmpty() }
+        if (paths.paths.isNotEmpty()) compose.waitUntil { state.value.pathSigns != PathSigns() }
         compose.waitForIdle()
     }
 
