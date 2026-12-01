@@ -202,7 +202,9 @@ private data class SheetScene(
         Box(modifier = Modifier.fillMaxSize()) {
             val sideCard = sheet?.takeIf { isSide }
             val isBelow = sheet != null && sideCard == null
-            val silentUnderSheet = Modifier.semantics { if (isBelow) hideFromAccessibility() }
+            val isFullOnly = isFullOnlySheet(currentLayoutFit())
+            val isMapHidden = isBelow && (state.isExpanded || isFullOnly)
+            val silentUnderSheet = Modifier.semantics { if (isMapHidden) hideFromAccessibility() }
             val mapLayout =
                 if (sideCard != null) {
                     SheetLayout(
@@ -235,7 +237,7 @@ private data class SheetScene(
                     onExpandedChange = { state = state.copy(isExpanded = it) },
                     onClose = onBack,
                     onLowHeight = { height = with(density) { it.toDp() } },
-                    isFullOnly = isFullOnlySheet(currentLayoutFit()),
+                    isFullOnly = isFullOnly,
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)

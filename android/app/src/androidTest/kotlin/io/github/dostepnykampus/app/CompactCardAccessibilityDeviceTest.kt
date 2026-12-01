@@ -63,7 +63,8 @@ class CompactCardAccessibilityDeviceTest {
     }
 
     private fun AccessibilityNodeInfo.findVisible(label: String): AccessibilityNodeInfo? {
-        if (isVisibleToUser && (text?.startsWith(label) == true || contentDescription?.startsWith(label) == true)) return this
+        val matches = text?.startsWith(label) == true || contentDescription?.startsWith(label) == true
+        if (isVisibleToUser && matches) return this
         return (0 until childCount).firstNotNullOfOrNull { getChild(it)?.findVisible(label) }
     }
 
