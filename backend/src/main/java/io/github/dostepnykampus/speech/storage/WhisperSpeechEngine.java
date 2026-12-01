@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.speech.storage;
 
+import io.github.dostepnykampus.shared.error.ServiceUnavailable;
 import io.github.dostepnykampus.speech.domain.SpeechEngine;
 import java.time.Duration;
 import java.util.Optional;
@@ -22,25 +23,33 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 
-/** Adapter {@link SpeechEngine} nad {@code whisper-server} ({@code POST /inference}). @since 0.1.0 */
+/**
+ * Adapter {@link SpeechEngine} nad {@code whisper-server} ({@code POST /inference}).
+ *
+ * @since 0.1.0
+ */
 @Component
 @EnableConfigurationProperties(WhisperSpeechEngine.Settings.class)
 public final class WhisperSpeechEngine implements SpeechEngine {
 
     /** Ustawienia połączenia z usługą mowy. */
     private final Settings settings;
+
     /** Klient HTTP z limitem czasu odpowiedzi. */
     private final RestClient client;
+
     /**
-     * Tworzy adapter z limitem czasu.
+     * Tworzy adapter z klientem HTTP skonfigurowanym limitem czasu.
+     *
      * @param settings Ustawienia usługi mowy
      */
     public WhisperSpeechEngine(final Settings settings) {
+        this(settings, WhisperSpeechEngine.http(settings));
+    }
+
+    private WhisperSpeechEngine(final Settings settings, final RestClient client) {
         this.settings = settings;
-        final SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(settings.timeout());
-        factory.setReadTimeout(settings.timeout());
-        this.client = RestClient.builder().requestFactory(factory).build();
+        this.client = client;
     }
 
     @Override
@@ -60,14 +69,33 @@ public final class WhisperSpeechEngine implements SpeechEngine {
                 .uri(this.settings.url().concat("/inference"))
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(body).retrieve().body(JsonNode.class);
-            final String text = reply == null ? "" : reply.path("text").asString("").trim();
-            return text.isEmpty() ? Optional.empty() : Optional.of(text);
+            final Optional<String> result;
+            if (reply == null || reply.path("text").asString("").isBlank()) {
+                result = Optional.empty();
+            } else {
+                result = Optional.of(reply.path("text").asString("").trim());
+            }
+            return result;
         } catch (final RestClientException ex) {
-            throw new SpeechEngine.Unavailable("Usługa rozpoznawania mowy jest niedostępna", ex);
+            throw new ServiceUnavailable("Usługa rozpoznawania mowy jest niedostępna", ex);
         }
     }
 
-    /** Ustawienia połączenia {@code dk.speech}. @since 0.1.0 */
+    private static RestClient http(final Settings settings) {
+        final SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(settings.timeout());
+        factory.setReadTimeout(settings.timeout());
+        return RestClient.builder().requestFactory(factory).build();
+    }
+
+    /**
+     * Ustawienia połączenia {@code dk.speech}.
+     *
+     * @param url Bazowy adres usługi mowy
+     * @param timeout Limit czasu połączenia i odczytu
+     * @param prompt Podpowiedź słownictwa dla Whispera
+     * @since 0.1.0
+     */
     @ConfigurationProperties("dk.speech")
     public record Settings(String url, Duration timeout, String prompt) {
     }
