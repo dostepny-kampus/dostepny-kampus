@@ -105,11 +105,55 @@ class FloorFactsTest {
         )
     }
 
+    /** Sale piętra idą po liczbie, literze i liczbie po ukośniku, numer bez liczby na końcu. Wymagania: US18.1 */
+    @Test
+    fun ordersRoomNumbers() {
+        val numbers = listOf("38a", "37/10", "Hol", "38", "37/2", "014", "37/1", "38/1", "2")
+        val rooms = numbers.mapIndexed { index, number -> numbered(id = "r$index", number = number) }
+        val facts = floorFacts(FLOORS, mapOf("P0" to plan(*rooms.toTypedArray())))
+        assertEquals(
+            listOf("2", "014", "37/1", "37/2", "37/10", "38", "38/1", "38a", "Hol"),
+            facts.floors
+                .single { it.floor.id == "P0" }
+                .rooms
+                .map { it.number },
+            "Numery sal nie idą w kolejności liczby, litery i liczby po ukośniku",
+        )
+    }
+
+    /** Ten sam numer kilku pomieszczeń to jedna sala z pierwszym z nich, bez pomieszczeń bez numeru. */
+    @Test
+    fun keepsOneRoomPerNumber() {
+        val rooms =
+            plan(
+                numbered(id = "a", number = "105"),
+                CORRIDOR,
+                numbered(id = "b", number = "105"),
+                numbered(id = "c", number = " "),
+                numbered(id = "d", number = "104"),
+            )
+        assertEquals(
+            listOf(FloorRoom(room = "d", number = "104"), FloorRoom(room = "a", number = "105")),
+            floorFacts(FLOORS, mapOf("P1" to rooms)).floors.single { it.floor.id == "P1" }.rooms,
+            "Numer kilku pomieszczeń nie jest jedną salą albo lista ma pomieszczenie bez numeru",
+        )
+    }
+
+    @Test
+    fun skipsFloorWithoutNumbers() {
+        val facts = floorFacts(FLOORS, mapOf("P0" to plan(LIFT, room("Sala"), CORRIDOR)))
+        assertEquals(
+            listOf(emptyList<FloorRoom>(), emptyList(), emptyList()),
+            facts.floors.map { it.rooms },
+            "Piętro bez numerów sal albo bez planu dostało listę sal",
+        )
+    }
+
     @Test
     fun matchesFactsFromSummaries() {
         val rooms =
             mapOf(
-                "P-1" to plan(TOILET, room("Sala")),
+                "P-1" to plan(TOILET, room("Sala"), numbered(id = "s1", number = "12")),
                 "P0" to plan(LIFT, room("Portiernia"), room("Sala"), room("Sala"), CORRIDOR),
                 "P1" to plan(TOILET, TOILET),
             )
@@ -146,6 +190,8 @@ class FloorFactsTest {
 
         fun floorSign(room: String, title: Int, number: Int? = null, liftFloors: List<String> = emptyList()) =
             FloorSign(room = room, title = title, number = number, liftFloors = liftFloors)
+
+        fun numbered(id: String, number: String) = room("Sala").copy(id = id, number = number)
 
         fun sign(id: String, category: RoomCategory) = room(function = category.name, category = category).copy(id = id)
 

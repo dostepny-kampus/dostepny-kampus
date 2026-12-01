@@ -16,6 +16,16 @@ import java.util.Locale
 
 private const val MAX_FUNCTIONS = 4
 
+private val ROOM_NUMBER = Regex("""(\d+)([^\d/]*)(?:/(\d+))?.*""")
+
+private val ROOM_NUMBER_ORDER =
+    compareBy<FloorRoom>(
+        { it.parts()?.first ?: Long.MAX_VALUE },
+        { it.parts()?.second.orEmpty() },
+        { it.parts()?.third ?: -1L },
+        { it.number },
+    )
+
 private val UNDESCRIBED =
     setOf(
         RoomCategory.CORRIDOR,
@@ -52,13 +62,29 @@ data class FloorPresence(val floors: List<Counted>, val missing: List<String>)
 data class FloorSign(val room: String, val title: Int, val number: Int?, val liftFloors: List<String>)
 
 /**
- * Opis piętra z funkcji pomieszczeń i znaków planu.
+ * Sala z numerem na piętrze.
+ *
+ * @property room identyfikator pomieszczenia z danych planu
+ * @property number numer sali z danych PWr
+ */
+data class FloorRoom(val room: String, val number: String)
+
+/**
+ * Opis piętra z funkcji pomieszczeń, znaków planu i numerów sal.
  *
  * @property floor piętro z danych PWr
  * @property functions funkcje pomieszczeń od najczęstszej; pusta lista znaczy piętro bez opisu
  * @property signs znaki planu piętra w kolejności rodzajów znaków planu; pusta lista znaczy piętro bez znaków
+ * @property rooms sale z numerem: najpierw liczba, potem litera, potem liczba po ukośniku („37/1, 37/2, 37/10, 38,
+ *   38a”), numer bez liczby na końcu; ten sam numer kilku pomieszczeń to jedna sala z pierwszym z nich; pusta lista
+ *   znaczy piętro bez numerów
  */
-data class FloorDescription(val floor: Floor, val functions: List<Counted>, val signs: List<FloorSign> = emptyList())
+data class FloorDescription(
+    val floor: Floor,
+    val functions: List<Counted>,
+    val signs: List<FloorSign> = emptyList(),
+    val rooms: List<FloorRoom> = emptyList(),
+)
 
 /**
  * Fakty o piętrach budynku szczegółowego z planów PWr.
@@ -84,10 +110,10 @@ fun floorFacts(floors: List<Floor>, rooms: Map<String, RoomList>): FloorFacts =
  * Fakty o piętrach [floors] z pomieszczeniami [rooms] (identyfikator piętra → lista). Opis piętra bierze
  * funkcje poza korytarzem, klatką schodową, windą i toaletami, najwyżej cztery, od najczęstszej; przy równej
  * liczbie w kolejności pierwszego wystąpienia. Znaki piętra to pomieszczenia grup z rodzajów znaków planu,
- * w kolejności tych rodzajów, a w rodzaju w kolejności [rooms]. Piętro bez wpisu nie ma windy, toalety, opisu
- * ani znaków.
+ * w kolejności tych rodzajów, a w rodzaju w kolejności [rooms]. Sale piętra jak w [FloorDescription.rooms].
+ * Piętro bez wpisu nie ma windy, toalety, opisu, znaków ani sal.
  *
- * Wymagania: US16.3, US2.3, US2.4, US16.1, NFR-19, NFR-56
+ * Wymagania: US16.3, US2.3, US2.4, US16.1, US18.1, NFR-19, NFR-56
  */
 internal fun floorFactsOf(floors: List<Floor>, rooms: Map<String, List<RoomSummary>>): FloorFacts {
     val ordered = floors.sortedBy { it.order }
@@ -100,6 +126,7 @@ internal fun floorFactsOf(floors: List<Floor>, rooms: Map<String, List<RoomSumma
                 floor = floor,
                 functions = top.map { Counted(name = it.key, count = it.value) },
                 signs = signsOf(rooms = rooms[floor.id].orEmpty(), floors = ordered),
+                rooms = numbered(rooms[floor.id].orEmpty()),
             )
         }
     return FloorFacts(
@@ -121,6 +148,20 @@ private fun signsOf(rooms: List<RoomSummary>, floors: List<Floor>): List<FloorSi
             )
         }
     }
+
+private fun numbered(rooms: List<RoomSummary>): List<FloorRoom> =
+    rooms
+        .asSequence()
+        .map { room -> FloorRoom(room = room.id, number = room.number.orEmpty().trim()) }
+        .filter { it.number.isNotEmpty() }
+        .distinctBy { it.number }
+        .sortedWith(ROOM_NUMBER_ORDER)
+        .toList()
+
+private fun FloorRoom.parts(): Triple<Long, String, Long?>? {
+    val (whole, letter, part) = ROOM_NUMBER.matchEntire(number)?.destructured ?: return null
+    return Triple(whole.toLongOrNull() ?: Long.MAX_VALUE, letter.trim().lowercase(Locale.ROOT), part.toLongOrNull())
+}
 
 private fun presence(
     floors: List<Floor>,
