@@ -192,7 +192,8 @@ class CoverViewModel
 
 private const val FORBIDDEN = 403
 
-private fun ServerReply<*>.toCoverFailure(): CoverUiState =
+/** Zamienia błąd odpowiedzi serwera na stan ekranu zasłaniania. */
+internal fun ServerReply<*>.toCoverFailure(): CoverUiState =
     when (this) {
         ServerReply.Offline -> CoverUiState.Offline
         is ServerReply.Fault -> if (code == FORBIDDEN) CoverUiState.Forbidden else CoverUiState.ServerError

@@ -138,12 +138,14 @@ class CoverScreenTest {
 
     private fun activateWithTab(target: SemanticsMatcher) {
         val focused = target and isFocused()
-        val reachable =
-            (1..TAB_LIMIT).any {
-                compose.onRoot().performKeyInput { pressKey(Key.Tab) }
-                compose.onAllNodes(focused).fetchSemanticsNodes().isNotEmpty()
-            }
-        assertEquals("Tab ustawia fokus na przycisku", true, reachable)
+        var isReached = false
+        var step = 0
+        while (step < TAB_LIMIT && !isReached) {
+            step++
+            compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+            isReached = compose.onAllNodes(focused).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals("Tab ustawia fokus na przycisku", true, isReached)
         compose.onRoot().performKeyInput { pressKey(Key.Enter) }
     }
 
