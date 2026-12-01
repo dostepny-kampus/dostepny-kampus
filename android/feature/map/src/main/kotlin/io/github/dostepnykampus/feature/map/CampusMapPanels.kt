@@ -29,13 +29,24 @@ import androidx.compose.ui.unit.offset
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.area.AreaEdgeAnnouncement
 import io.github.dostepnykampus.feature.map.area.MapAreas
+import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.overlay.MapStatusBar
 import io.github.dostepnykampus.feature.map.overlay.dataDay
 import io.github.dostepnykampus.feature.map.plan.FloorColumn
 import io.github.dostepnykampus.feature.map.plan.hasBasicBuildingInCenter
+import io.github.dostepnykampus.feature.map.room.OpenRoom
+
+/** Arkusz znaku z [sheet] z barierami [barriers], planem [plan] i salą [room], z katalogiem tego stanu. */
+internal fun CampusMapUiState.openSign(
+    sheet: ScreenSheet,
+    barriers: ShownBarriers,
+    plan: ShownPlan?,
+    room: OpenRoom?,
+): OpenSign = OpenSign(sheet = sheet, barriers = barriers, catalog = catalog, plan = plan, room = room)
 
 /**
  * Sterowanie, kolumna pięter i arkusze nad widokiem mapy. Mapa ukryta pod listą budynków (`plan.isHidden`) nie ma

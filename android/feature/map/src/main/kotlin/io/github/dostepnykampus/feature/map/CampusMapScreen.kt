@@ -380,7 +380,7 @@ private fun CampusMap(
             isHidden = hidden.isUnderList,
         )
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
-    val open = OpenSign(sheet = sheet, barriers = barriers, catalog = ui.catalog, plan = plan.shown, room = shownRoom)
+    val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
     val sheets = signSheets(open = open, state = state, onBuilding = onBuildingClick, entrance = entrance)
     val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
