@@ -44,11 +44,11 @@ e36e62eaf3930c341e8d1d55483634fc343bc2193be825f7bfeab8d5627ca78f  ux/makiety/m-k
 4b09ed2cd3424c6442df9e0087522b0336538cdf65afd7985eb288ed4a6a49a1  ux/makiety/m-l2-konto-wycofanie.puml
 b688beac68e07216439497392f5b218b0123372bb148796d637f0f9838b5f87d  ux/makiety/m-l2-konto.puml
 60be99ca05c3ed140653764499580dc9700dea4aa41bdd5c53a33a7e7e41bb0a  ux/makiety/m-r1-kolejka-weryfikacji-brak-sieci.puml
-1ec69ef38ae5cc46f4846f013c6a224661b64fb291f0741d552a3a5f406cf2b8  ux/makiety/m-r1-kolejka-weryfikacji-mapa.puml
-173069c05c3871f11b27f528e03ee3e4c270c53ca6a06e9dec5fb7db8f07bf88  ux/makiety/m-r1-kolejka-weryfikacji-po-decyzji.puml
+2da57d82b5f1bae0b66252a59ece4db4f1c532a5745c731ed24ba845737e842b  ux/makiety/m-r1-kolejka-weryfikacji-mapa.puml
+cb0527d85000c85e51eee719f52bd44b7b42b15586059b0cf151c04761d709d3  ux/makiety/m-r1-kolejka-weryfikacji-po-decyzji.puml
 2487fa42cc5def836082885dab2699da114ca9907e7c135bb3b77deb0aa7a14e  ux/makiety/m-r1-kolejka-weryfikacji-pusty.puml
-45e07ffed844b93e0357240998b112bb62dd6de12b9e995ff237db72885d8601  ux/makiety/m-r1-kolejka-weryfikacji-zajete.puml
-9aa490dd2be98e95a055ff8bef16b2a409972f648e3ed22ddf4be90305c29fb7  ux/makiety/m-r1-kolejka-weryfikacji.puml
+2eb4a14b7a72802b16bd90f3620b1ee04c814050f69292c621ee3856925d3c1b  ux/makiety/m-r1-kolejka-weryfikacji-zajete.puml
+1c8b8977535ca10fb6f10744c12196aeb4520b982067e6df0a40fac0c482c039  ux/makiety/m-r1-kolejka-weryfikacji.puml
 20b163f67790aea1ac7962c5942af3b3387385f52fbd79e57c94869791b823b1  ux/makiety/m-r2-sprawdzenie-zgloszenia-duplikat.puml
 ac671f8032daa4f2d6f1532d5d4d7c4943cae5bb178365a0653bd05d502015a8  ux/makiety/m-r2-sprawdzenie-zgloszenia-nowa-wersja.puml
 32f4304563a42cd06c4c04544e6984fb198d669e834a971e7c5f09bee5e35b26  ux/makiety/m-r2-sprawdzenie-zgloszenia-szybkie.puml
