@@ -30,7 +30,7 @@ class QuickReportMissesTest {
 
     /**
      * Dwie nierozpoznane odpowiedzi przy potwierdzeniu prowadzą do V4 z grupą i zdjęciem.
-     * Scenariusz (częściowo): glos-zgloszenie-szybkie.feature: Po dwóch nierozpoznanych odpowiedziach aplikacja przechodzi do kroków V4
+     * Scenariusz (częściowo): glos-zgloszenie-szybkie.feature: Dwie nierozpoznane odpowiedzi prowadzą do kroków V4
      *
      * Wymagania: US19.5
      */

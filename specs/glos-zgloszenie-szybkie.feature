@@ -40,7 +40,7 @@ Funkcja: Zgłoszenie szybkie głosem
 
   # @do-zrobienia #1494: dialog działa w modelu widoku; pełny test przyjdzie z przyciskiem mikrofonu na V4.
   @US19.5 @aplikacja @do-zrobienia
-  Scenariusz: Po dwóch nierozpoznanych odpowiedziach aplikacja przechodzi do kroków V4
+  Scenariusz: Dwie nierozpoznane odpowiedzi prowadzą do kroków V4
     Zakładając, że dialog ma grupę barier i zdjęcie i pyta o wysłanie
     Jeżeli Odwiedzający dwa razy odpowie czymś, czego aplikacja nie rozpozna
     Wtedy aplikacja przechodzi do kroków V4 z grupą barier i zdjęciem z dialogu
