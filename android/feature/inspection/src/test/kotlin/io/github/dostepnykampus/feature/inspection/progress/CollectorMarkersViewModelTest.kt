@@ -186,7 +186,7 @@ class CollectorMarkersViewModelTest {
     /** Gdy logowanie wygasło, oznaczenie piętra ustawia stan wygasłego logowania zamiast błędu zapisu. */
     @Test
     fun reportsExpiredLoginOnMark() =
-        viewModelTest(plans = FakePlans(stored = A1_FLOORS), markers = FakeMarkers(notSignedIn = true)) { vm, _ ->
+        viewModelTest(plans = FakePlans(stored = A1_FLOORS), markers = FakeMarkers(isSignedOut = true)) { vm, _ ->
             vm.mark(MarkerPlace.Floor("p0"))
             runCurrent()
             val expected = CollectorMarkersUiState.Ready(listOf(GROUND, FIRST), isLoginExpired = true)
@@ -198,7 +198,7 @@ class CollectorMarkersViewModelTest {
     fun reportsExpiredLoginOnRevoke() =
         viewModelTest(
             plans = FakePlans(stored = A1_FLOORS),
-            markers = FakeMarkers(notSignedIn = true),
+            markers = FakeMarkers(isSignedOut = true),
             server = FakeServerMarkers(listOf(SYNCED_OWN)),
         ) { vm, _ ->
             vm.askRevoke("s-1")
@@ -299,7 +299,7 @@ private data class RevokedCall(val markerId: String, val symbol: String, val flo
 private class FakeMarkers(
     private var failures: Int = 0,
     private var revokeFailures: Int = 0,
-    private val notSignedIn: Boolean = false,
+    private val isSignedOut: Boolean = false,
 ) : FloorMarkers {
     private val queue = MutableStateFlow(emptyList<PendingMarkerChange>())
     val saved = mutableListOf<Pair<String, String?>>()
@@ -308,7 +308,7 @@ private class FakeMarkers(
     override fun pending(): Flow<List<PendingMarkerChange>> = queue
 
     override suspend fun mark(buildingSymbol: String, floorId: String?): String {
-        if (notSignedIn) throw NotSignedInException()
+        if (isSignedOut) throw NotSignedInException()
         if (failures-- > 0) throw IOException("brak miejsca")
         val markerId = "m-${saved.size + 1}"
         saved += buildingSymbol to floorId
@@ -323,7 +323,7 @@ private class FakeMarkers(
     }
 
     override suspend fun revoke(markerId: String, buildingSymbol: String, floorId: String?) {
-        if (notSignedIn) throw NotSignedInException()
+        if (isSignedOut) throw NotSignedInException()
         if (revokeFailures-- > 0) throw IOException("brak miejsca")
         revoked += RevokedCall(markerId = markerId, symbol = buildingSymbol, floorId = floorId)
         queue.value +=
