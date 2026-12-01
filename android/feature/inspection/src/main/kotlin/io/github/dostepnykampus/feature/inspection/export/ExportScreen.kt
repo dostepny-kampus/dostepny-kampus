@@ -115,7 +115,8 @@ private fun ErrorMessage(stage: ExportStage) {
         when (stage) {
             ExportStage.OFFLINE -> DesignR.string.bez_internetu to DesignR.string.praca_wymaga_internetu
             ExportStage.SERVER_ERROR -> DesignR.string.praca_blad_serwera to null
-            else -> return
+            ExportStage.IDLE, ExportStage.LOADING, ExportStage.SAVED, ExportStage.SAVED_CHOSEN -> return
+            ExportStage.EMPTY, ExportStage.FORBIDDEN -> return
         }
     StaffResultMessage(title = stringResource(title), message = message?.let { stringResource(it) })
 }
