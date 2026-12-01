@@ -300,11 +300,41 @@ Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiet
 
 ### V2 w poziomie: karta z boku mapy
 
-`p-v2-karta-z-boku` · [wymagania](../wymagania-ekranow.md#niskie-okno): US2.8, NFR-22, NFR-51
+`p-v2-karta-z-boku` · [wymagania](../wymagania-ekranow.md#niskie-okno): N2, N9, US2.8, NFR-22, NFR-51
+
+Przy otwartej karcie wiersza nagłówka V1 nie ma, a mapa i karta sięgają od górnej krawędzi okna. Pionowy uchwyt na lewej krawędzi karty rozwija ją na cały ekran.
 
 | Jasny | Ciemny |
 | --- | --- |
-| [![Karta budynku A-1 z boku mapy pod nagłówkiem V1, jednej wysokości: symbol A-1 z przyciskiem Zamknij, nazwa Gmach Główny, wiersz Wejście dostępne ze zdaniem o zalecanym wejściu, przycisk Pokaż wejście na mapie i nagłówek Wejścia; obok karty mapa z obrysowanym budynkiem A-1 i przyciskami mapy](obrazy/p-v2-karta-z-boku-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-z-boku-jasny.webp) | [![Ta sama karta z boku w motywie ciemnym](obrazy/p-v2-karta-z-boku-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-z-boku-ciemny.webp) |
+| [![Telefon w poziomie: mapa od górnej krawędzi okna bez wiersza pola wyszukiwania, z obrysowanym budynkiem A-1 w wolnej części obok karty; karta z boku przy prawej krawędzi na całą wysokość: symbol A-1 z przyciskiem Zamknij, nazwa Gmach Główny, wiersz Wejście dostępne ze zdaniem o zalecanym wejściu, przycisk Pokaż wejście na mapie i nagłówek Wejścia; na lewej krawędzi karty pionowa kreska uchwytu](obrazy/p-v2-karta-z-boku-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-z-boku-jasny.webp) | [![Ta sama karta z boku z uchwytem w motywie ciemnym](obrazy/p-v2-karta-z-boku-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-z-boku-ciemny.webp) |
+
+### V2 w poziomie: karta rozwinięta
+
+`p-v2-karta-rozwinieta` · [wymagania](../wymagania-ekranow.md#niskie-okno): N8, N9, US2.8, NFR-22, NFR-51
+
+Cała przewinięta treść. W pierwszej kolumnie stoją nagłówek, wiersz o wejściach, czynności i „Wejścia”, a każda kolejna grupa staje w krótszej kolumnie.
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Karta A-1 na całym ekranie obok paska nawigacji z boku, w dwóch kolumnach: z lewej symbol A-1 z Zamknij, Gmach Główny, Wejście dostępne, Pokaż wejście na mapie, lista Wejścia z czterema wejściami, Pokaż wyjścia ewakuacyjne (2) i Piętra; z prawej Bariery w budynku z trzema barierami i rysunkami oraz Winda i toaleta; na lewej krawędzi karty pionowa kreska uchwytu](obrazy/p-v2-karta-rozwinieta-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-rozwinieta-jasny.webp) | [![Ta sama rozwinięta karta A-1 w dwóch kolumnach w motywie ciemnym](obrazy/p-v2-karta-rozwinieta-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-rozwinieta-ciemny.webp) |
+
+### V2 w poziomie: karta rozwinięta z małą ilością danych `C-7`
+
+`p-v2-karta-rozwinieta-c7` · [wymagania](../wymagania-ekranow.md#niskie-okno): N9, US3.1, US17.1
+
+| Jasny | Ciemny |
+| --- | --- |
+| [![Rozwinięta karta C-7 w dwóch kolumnach: z lewej C-7 z Zamknij, Brak danych o wejściach i lista Wejścia z trzema wejściami, z prawej Bariery w budynku z napisem Brak zgłoszonych barier i Piętra z napisem Nie mamy planu pięter tego budynku](obrazy/p-v2-karta-rozwinieta-c7-jasny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-rozwinieta-c7-jasny.webp) | [![Ta sama rozwinięta karta C-7 w motywie ciemnym](obrazy/p-v2-karta-rozwinieta-c7-ciemny.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-rozwinieta-c7-ciemny.webp) |
+
+### V2 w poziomie: czcionka 200%
+
+`p-v2-karta-rozwinieta` · [wymagania](../wymagania-ekranow.md#niskie-okno): N9, reguła 5, NFR-20, NFR-22
+
+Karta otwiera się od razu na cały ekran, w jednej kolumnie i bez uchwytu. Symbol budynku stoi raz, w nagłówku karty.
+
+| Czcionka 200% |
+| --- |
+| [![Karta A-1 przy czcionce 200% w poziomie: pasek nawigacji z boku, karta w jednej kolumnie na całą szerokość: A-1 raz w nagłówku z Zamknij, Gmach Główny, Wejście dostępne ze zdaniem, Pokaż wejście na mapie i Pokaż budynek na mapie, dalej Wejścia, bariery, winda i toaleta oraz piętra jedna pod drugą](obrazy/p-v2-karta-rozwinieta-jasny-200.webp){: width="400" loading="lazy" }](obrazy/p-v2-karta-rozwinieta-jasny-200.webp) |
 
 ## V4 Zgłoszenie szybkie
 
