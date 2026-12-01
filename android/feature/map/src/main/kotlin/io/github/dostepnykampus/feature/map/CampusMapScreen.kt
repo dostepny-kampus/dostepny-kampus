@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -217,7 +216,7 @@ fun CampusMapScreen(
                     barriers = shown,
                     areas = areas,
                     top = mapTop(isCovered = isCovered, bar = barHeight),
-                    cameraTop = mapTop(isCovered = isCovered, bar = headerHeight) ?: 0.dp,
+                    cameraTop = cameraTop(isCovered = isCovered, bar = headerHeight),
                     sheet = placed.copy(cover = sheetCover),
                     mapView = remember(mapView, search) { mapView.closingSearchFirst(search) },
                     motion = motion,
@@ -350,7 +349,7 @@ private fun CampusMap(
     barriers: ShownBarriers,
     areas: MapAreas,
     top: Dp?,
-    cameraTop: Dp,
+    cameraTop: Dp?,
     sheet: ScreenSheet,
     mapView: CampusMapView,
     motion: MapMotion?,
@@ -458,7 +457,7 @@ private fun rememberCampusScene(
     areas: MapAreas,
     open: OpenSign,
     free: UncoveredMap,
-    top: Dp,
+    top: Dp?,
     room: RoomScene,
     isHidden: Boolean,
 ): Pair<MapSceneState, RoomView> {
