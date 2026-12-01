@@ -162,15 +162,8 @@ fun BuildingCardContent(
                     if (!isHeaderFixed) top()
                     FactsOrMissing(
                         card = card,
-                        actions = {
-                            ReadyActions(
-                                card = card,
-                                mode = mode,
-                                onShowEntrance = onShowEntrance,
-                                onShowOnMap = onShowOnMap,
-                            )
-                        },
-                        isFullScreen = isFullScreen,
+                        mode = mode,
+                        onShowOnMap = onShowOnMap,
                         onReport = onReport,
                         onShowEntrance = onShowEntrance,
                         onReportRemoval = onReportRemoval,
@@ -220,8 +213,8 @@ private fun Modifier.fixedTopPadding(): Modifier =
 @Composable
 private fun FactsOrMissing(
     card: BuildingCardUiState,
-    actions: @Composable () -> Unit,
-    isFullScreen: Boolean,
+    mode: CardMode,
+    onShowOnMap: () -> Unit,
     onReport: () -> Unit,
     onShowEntrance: (String) -> Unit,
     onReportRemoval: ((String) -> Unit)?,
@@ -234,10 +227,12 @@ private fun FactsOrMissing(
     onChangeMarking: ((String) -> Unit)?,
     onExpand: () -> Unit,
 ) {
+    val isFullScreen = mode != CardMode.Compact
     if (card is BuildingCardUiState.Ready && isFullScreen) {
         BuildingFacts(
             card = card,
-            actions = actions,
+            mode = mode,
+            onShowOnMap = onShowOnMap,
             onReport = onReport,
             onShowEntrance = onShowEntrance,
             onReportRemoval = onReportRemoval,
@@ -250,7 +245,7 @@ private fun FactsOrMissing(
         )
         return
     }
-    actions()
+    ReadyActions(card = card, mode = mode, onShowEntrance = onShowEntrance, onShowOnMap = onShowOnMap)
     if (card.hasEntrancesPeek(isFullScreen)) {
         Column {
             DescriptionLine()
@@ -267,7 +262,8 @@ private fun DescriptionLine() =
 @Composable
 private fun BuildingFacts(
     card: BuildingCardUiState.Ready,
-    actions: @Composable () -> Unit,
+    mode: CardMode,
+    onShowOnMap: () -> Unit,
     onReport: () -> Unit,
     onShowEntrance: (String) -> Unit,
     onReportRemoval: ((String) -> Unit)?,
@@ -283,7 +279,7 @@ private fun BuildingFacts(
     val entrances =
         @Composable {
             Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-                actions()
+                ReadyActions(card = card, mode = mode, onShowEntrance = onShowEntrance, onShowOnMap = onShowOnMap)
                 Column {
                     DescriptionLine()
                     FactsShortcut(facts = card.floors, target = liftToilet)
