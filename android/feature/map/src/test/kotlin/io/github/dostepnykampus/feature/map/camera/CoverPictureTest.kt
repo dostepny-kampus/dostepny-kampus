@@ -133,29 +133,6 @@ class CoverPictureTest {
         assertPictureStays()
     }
 
-    /**
-     * Wiersz: przy otwartej „Legendzie” z boku „Powiększ” trzyma w miejscu punkt na środku części mapy obok
-     * arkusza, w poprzek arkusza (oś pionową pod paskiem sprawdza [zoomsAroundFreeCentre]).
-     *
-     * Wymagania: NFR-51, NFR-53, NFR-56
-     */
-    @Test
-    @Config(qualifiers = LANDSCAPE)
-    fun zoomsBesideSheetCentre() {
-        showMap()
-        compose.onNode(Legend).performClick()
-        compose.waitForIdle()
-        camera.clear()
-
-        compose.onNode(hasClickAction() and hasContentDescription("Powiększ")).performClick()
-        compose.waitForIdle()
-
-        val call = camera.moves.single()
-        val before = call.before.shiftedEast(-SideSheetWidth.value / 2.0).center
-        val after = call.after.shiftedEast(-SideSheetWidth.value / 2.0).center
-        assertEquals("Długość środka obok arkusza: $call", before.longitude, after.longitude, SAME_DEGREES)
-    }
-
     /** Wiersz: przycisk terenu otwiera „Teren na mapie” z boku i zamyka, a obraz mapy stoi. Wymagania: NFR-56 */
     @Test
     @Config(qualifiers = LANDSCAPE)

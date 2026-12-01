@@ -70,7 +70,7 @@ internal fun CampusMapPanels(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val moved = state.move?.camera ?: return
-    val camera: () -> MapCamera = { state.focus() ?: moved }
+    val camera: () -> MapCamera = { state.latest.value ?: moved }
     val topInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     val limits = state.limits ?: return
     val hasPanels = !state.isCovered && !isKeyboardOpen

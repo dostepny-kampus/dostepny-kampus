@@ -22,12 +22,6 @@ internal class CoveredEdges(val topDp: Double = 0.0, val bottomDp: Double = 0.0,
     /** Punkt na środku części odkrytej przy kamerze bez dopełnienia [camera]; odwrotność [cameraShowing]. */
     fun focusOf(camera: MapCamera): MapCamera = camera.shiftedEast(-endDp / 2).shiftedNorth(-(topDp - bottomDp) / 2)
 
-    /**
-     * O ile dp na północ idzie punkt na środku części odkrytej, gdy te krawędzie zastąpią [before] przy tej samej
-     * kamerze.
-     */
-    fun focusNorthOf(before: CoveredEdges): Double = (before.topDp - before.bottomDp - topDp + bottomDp) / 2
-
     /** Prostokąt kamer bez dopełnienia przy powiększeniu [zoom], które pokazują punkty prostokąta [focus]. */
     fun cameraBounds(focus: CampusBounds, zoom: Double): CampusBounds {
         val southWest = cameraShowing(MapCamera(GeoPoint(longitude = focus.west, latitude = focus.south), zoom)).center
@@ -44,13 +38,3 @@ internal class CoveredEdges(val topDp: Double = 0.0, val bottomDp: Double = 0.0,
 /** Te same krawędzie w dp przy [pxPerDp] pikselach na dp. */
 internal fun MapInset.edges(pxPerDp: Float): CoveredEdges =
     CoveredEdges(topDp = top / pxPerDp, bottomDp = bottom / pxPerDp, endDp = end / pxPerDp)
-
-/**
- * Ten sam obraz mapy dla punktu na środku części odkrytej spod krawędzi [from] po zmianie krawędzi na [to]
- * (piksele, [pxPerDp] pikseli na dp): punkt na środku części odkrytej spod [to]; te same krawędzie zostawiają
- * punkt bez przeliczenia.
- *
- * Wymagania: US2.8, US18.1, NFR-51, NFR-56
- */
-internal fun MapCamera.reframed(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
-    if (from == to) this else to.edges(pxPerDp).focusOf(from.edges(pxPerDp).cameraShowing(this))
