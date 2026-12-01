@@ -54,8 +54,8 @@ import kotlin.coroutines.EmptyCoroutineContext
  * Zrzuty oboczki z ekranami: V1 z przyciskami mapy i podpisem OSM, V2 jako arkusz nad V1 i pasek nawigacji.
  * Natywnej mapy MapLibre w testach JVM nie ma: zamiast niej jest tło lądu z palety mapy, bez konturów i ulic.
  * Klawiatury Robolectric nie rysuje, więc zrzut z klawiaturą ma w jej miejscu ciemny prostokąt jej wysokości.
- * Katalog to „Budynek testowy” C-13, nie dane PWr. Zrzut robi akcja zamiast dotyku, więc na przełączniku nie ma
- * śladu dotknięcia. Przy dużej czcionce V1 startuje na liście, więc V2 otwiera budynek z listy.
+ * Katalog to „Budynek testowy” C-13, nie dane PWr. Zrzut robi akcja zamiast dotyku, więc na przycisku widoku
+ * nie ma śladu dotknięcia. Przy dużej czcionce V1 startuje na liście, więc V2 otwiera budynek z listy.
  *
  * Wymagania: NFR-19, NFR-51
  */
@@ -187,7 +187,11 @@ class AppShellScreenshotTest {
         capture(isSheetOpen = false, isList = true)
     }
 
-    /** Przy czcionce 200 % V1 startuje na liście budynków, a przełącznik ma napis „Lista”. Wymagania: NFR-19, NFR-20 */
+    /**
+     * Przy czcionce 200 % V1 startuje na liście budynków, a przycisk widoku ma napis „Pokaż mapę”.
+     *
+     * Wymagania: NFR-19, NFR-20
+     */
     @Test
     @Config(fontScale = 2f)
     fun drawsListAtLargeFont() {

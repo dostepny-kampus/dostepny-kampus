@@ -23,7 +23,7 @@ Przy otwarciu R1, R2 i K1 komunikat zastępuje treść ekranu. Po czynności na 
 
 Czynność główna: „Weź do sprawdzenia” przy wybranym zgłoszeniu. Przycisk powtarza się w każdej pozycji, więc nie jest pogrubiony: wyróżnia go położenie na dole ramki i pełna szerokość. Cztery pogrubione przyciski nie wskazywałyby jednej czynności, a pogrubiony zostaje typ bariery, po którym Weryfikator wybiera zgłoszenie.
 
-![Makieta R1 w stanie zwykłym: sekcja Wzięte przeze mnie z jednym zgłoszeniem i przyciskiem Otwórz, nagłówek Do sprawdzenia, przełącznik Mapa i Lista z wybraną listą, cztery zgłoszenia różnych rodzajów z przyciskiem Weź do sprawdzenia](../../_generated/m-r1-kolejka-weryfikacji.svg)
+![Makieta R1 w stanie zwykłym: sekcja Wzięte przeze mnie z jednym zgłoszeniem i przyciskiem Otwórz, nagłówek Do sprawdzenia z przyciskiem Pokaż mapę, cztery zgłoszenia różnych rodzajów z przyciskiem Weź do sprawdzenia](../../_generated/m-r1-kolejka-weryfikacji.svg)
 
 | Element | AC/BR/NFR |
 | --- | --- |
@@ -65,7 +65,7 @@ Czynność główna: „Weź do sprawdzenia” przy wybranym zgłoszeniu. Przyci
 
 | Element | AC/BR/NFR |
 | --- | --- |
-| Komunikat „Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.” bez przycisku; przełącznik znika, bo nie ma czego pokazać | PW-10 |
+| Komunikat „Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.” bez przycisku; „Pokaż mapę” znika, bo nie ma czego pokazać | PW-10 |
 
 | Stan bez osobnej makiety | Co widać |
 | --- | --- |

@@ -65,6 +65,26 @@ class MapSignOverCardTest {
     @Test
     fun planSignKeepsCamera() = assertCameraStays(TouchSign.PLAN, "wc")
 
+    /**
+     * Wiersz: V1 bez karty, dotknięcie wejścia otwiera arkusz znaku, ale nie zaznacza budynku i nie daje ruchu
+     * kamery. Wymagania: US2.1, NFR-17
+     */
+    @Test
+    fun entranceWithoutCardKeepsCamera() {
+        focus = null
+        cover = 0.dp
+        start()
+        val move = compose.runOnIdle { map.camera?.first }
+
+        compose.runOnIdle { map.touchSign(TouchSign.ENTRANCE, "node/1") }
+        compose.waitForIdle()
+
+        compose.runOnIdle {
+            assertEquals("budynek zaznaczony", null, map.selected)
+            assertEquals("ruch kamery", move, map.camera?.first)
+        }
+    }
+
     private fun assertCameraStays(sign: TouchSign, id: String) {
         start()
         val card = compose.runOnIdle { map.selected to map.camera }

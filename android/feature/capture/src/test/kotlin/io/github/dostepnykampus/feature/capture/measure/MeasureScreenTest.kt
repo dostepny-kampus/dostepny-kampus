@@ -15,25 +15,31 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.PositionAverage
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.capture.navigation.ReportFormRoute
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Napisy C1 z makiety „zespół w terenie” dla każdego stanu pomiaru. Wymagania: US6.1, NFR-2, NFR-18, NFR-23 */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h800dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h800dp-xhdpi")
 class MeasureScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -170,5 +176,33 @@ class MeasureScreenTest {
         }
         compose.onNodeWithText("Pomiar był przerwany, więc zaczęliśmy go od nowa.").assertIsDisplayed()
         compose.onNodeWithText("Szukamy satelitów", substring = true).assertIsDisplayed()
+    }
+
+    /** Po pomiarze „Powtórz pomiar” stoi w treści pod wynikiem, a w pasie samo „Dalej”. Wymagania: NFR-18, NFR-52 */
+    @Test
+    fun placesRepeatInResultAboveNext() {
+        var repeats = 0
+        show(
+            state = MeasureUiState.Finished(average = average, satellites = satellites, place = PlaceChoice.Outside),
+            onRepeat = { repeats++ },
+        )
+        val resultBottom =
+            compose
+                .onNodeWithText("Satelity: GPS 7, Galileo 5, GLONASS 4")
+                .getUnclippedBoundsInRoot()
+                .bottom
+        val repeatBounds = compose.onNodeWithText("Powtórz pomiar").getUnclippedBoundsInRoot()
+        val nextBounds = compose.onNodeWithText("Dalej").getUnclippedBoundsInRoot()
+        assertTrue("Powtórz pomiar stoi pod wynikiem", repeatBounds.top >= resultBottom)
+        assertTrue("Powtórz pomiar stoi nad przypiętym Dalej", repeatBounds.bottom < nextBounds.top)
+        compose.onNodeWithText("Powtórz pomiar").performClick()
+        assertEquals("wywołanie Powtórz pomiar", 1, repeats)
+    }
+
+    /** Zrzut C1 po pomiarze: „Powtórz pomiar” pod wynikiem, „Dalej” samo w przypiętym pasie. */
+    @Test
+    fun drawsFinishedWithOutside() {
+        show(MeasureUiState.Finished(average = average, satellites = satellites, place = PlaceChoice.Outside))
+        compose.onRoot().captureRoboImage()
     }
 }

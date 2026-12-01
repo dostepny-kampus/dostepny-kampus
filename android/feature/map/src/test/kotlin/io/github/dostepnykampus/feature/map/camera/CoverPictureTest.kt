@@ -33,7 +33,6 @@ import io.github.dostepnykampus.feature.map.room.RoomCardFixtures
 import io.github.dostepnykampus.feature.map.testMapViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,7 +76,6 @@ class CoverPictureTest {
     private val sideCard: @Composable () -> Unit = { Box(Modifier.fillMaxHeight().width(SideSheetWidth)) }
 
     /** Wiersz: karta V2 A-1 po ustaleniu widoku rośnie z 280 do 420 dp, a obraz mapy stoi. Wymagania: US2.8, NFR-56 */
-    @Ignore("#4823: dopełnienie rosnącej karty dosuwa się z celem w miejscu, więc obraz jedzie o połowę przyrostu")
     @Test
     fun keepsPictureWhenCardGrows() {
         showMap()
@@ -89,7 +87,6 @@ class CoverPictureTest {
     }
 
     /** Wiersz: karta sali 329 w A-1 po ustaleniu widoku się zamyka, a obraz mapy stoi. Wymagania: US18.1, NFR-56 */
-    @Ignore("#4823: dopełnienie po zamknięciu karty sali dosuwa się z celem w miejscu, więc obraz jedzie w pionie")
     @Test
     fun keepsPictureWhenRoomCardCloses() {
         showMap()
@@ -106,7 +103,6 @@ class CoverPictureTest {
      * Wiersz: przy karcie V2 A-1 „Powiększ” i „Pomniejsz” trzymają w miejscu punkt na środku wolnej części mapy
      * nad kartą. Wymagania: NFR-53, NFR-56
      */
-    @Ignore("#4827: przycisk przy karcie zdejmuje dopełnienie karty, więc środek wolnej części jedzie o pół karty")
     @Test
     fun zoomsAroundFreeCentre() {
         showMap()
@@ -119,8 +115,8 @@ class CoverPictureTest {
 
         assertTrue("Ruchy przycisków: ${camera.moves}", camera.moves.size == 2)
         camera.moves.forEach { call ->
-            val before = call.before.shiftedNorth(-Card.value / 2.0).center
-            val after = call.after.shiftedNorth(-Card.value / 2.0).center
+            val before = call.before.shiftedNorth(Card.value / 2.0).center
+            val after = call.after.shiftedNorth(Card.value / 2.0).center
             assertEquals("Szerokość środka wolnej części: $call", before.latitude, after.latitude, SAME_DEGREES)
             assertEquals("Długość środka wolnej części: $call", before.longitude, after.longitude, SAME_DEGREES)
         }

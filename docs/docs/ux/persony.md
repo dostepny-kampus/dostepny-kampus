@@ -54,6 +54,7 @@ Persona łączy wywiady z 6 osobami w wieku 61–75 lat (etap 2 kursu PDU) z wcz
 | obsługa przy słabym wzroku i niepewnych dłoniach (N4) | US5, US4.3; NFR-17, NFR-19, NFR-20, NFR-23 | V5, wszystkie |
 | orientacja w budynku: sala, winda, toaleta (nowa potrzeba z wywiadów) | US16, US18 | V1, V2 |
 | zgłoszenie bariery bez trudnego formularza (N3), potrzeba poboczna: w wywiadach nikt nie zgłaszał barier | US4, US14.2 | V4 |
+| zgłoszenie bariery głosem bez pisania (N11), hipoteza do testu z osobami starszymi | US19 | V4 |
 
 **Scenariusz dnia:** W niedzielę córka Ania sprawdza z panią Haliną budynek A-1 przed czwartkowym wykładem. Szukają wejścia bez schodów, windy i sali 329 i patrzą na datę sprawdzenia wejścia. W czwartek pani Halina jedzie prosto do wskazanego wejścia, a w budynku sprawdza w aplikacji toaletę. Gdy winda nie działa, pyta portiera, a barierę zgłosi tylko wtedy, gdy wystarczy jedno zdjęcie.
 

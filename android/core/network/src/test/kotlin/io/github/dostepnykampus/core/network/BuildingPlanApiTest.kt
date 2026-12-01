@@ -46,7 +46,12 @@ class BuildingPlanApiTest {
                             listOf(
                                 FloorPlan(
                                     floor = Floor(id = "P0", label = "Parter", order = 0),
-                                    rooms = RoomList(source = SOURCE, floorOutline = SQUARE_AREA, rooms = listOf(ROOM)),
+                                    rooms =
+                                        RoomList(
+                                            source = SOURCE,
+                                            floorOutline = SQUARE_AREA,
+                                            rooms = listOf(ROOM, CORRIDOR),
+                                        ),
                                 ),
                                 FloorPlan(
                                     floor = Floor(id = "P1", label = "1 piętro", order = 1),
@@ -63,7 +68,7 @@ class BuildingPlanApiTest {
             )
         val response = json(HTTP_OK, PLAN).setHeader(name = "ETag", value = TAG)
         val (result, request) = served(response) { plan(symbol = "C-13", tag = null) }
-        assertEquals(ApiResult.Success(expected), result, "plan z piętrami, pomieszczeniami i ETag")
+        assertEquals(ApiResult.Success(expected), result, "plan z piętrami, pomieszczeniami bez numeru i ETag")
         assertEquals("/buildings/C-13/plan", request.path, "adres planu budynku")
         assertNull(request.getHeader("If-None-Match"), "pierwsze pobranie bez zapytania warunkowego")
     }
@@ -138,7 +143,9 @@ class BuildingPlanApiTest {
                 """{"id":"P0","label":"Parter","order":0,"floorOutline":$SQUARE,"rooms":[""" +
                 """{"id":"1","number":"101","function":"Winda","category":"ELEVATOR",""" +
                 """"geometry":$SQUARE,"labelPoint":$POINT,"labelled":true,""" +
-                """"liftId":"w1","liftFloors":["P0","P1"]}]},""" +
+                """"liftId":"w1","liftFloors":["P0","P1"]},""" +
+                """{"id":"2","function":"Korytarz","category":"CORRIDOR",""" +
+                """"geometry":$SQUARE,"labelPoint":$POINT,"labelled":false}]},""" +
                 """{"id":"P1","label":"1 piętro","order":1,"floorOutline":$EMPTY,"rooms":[]}]}"""
         val SQUARE_AREA =
             GeoMultiPolygon(
@@ -163,6 +170,16 @@ class BuildingPlanApiTest {
                 isLabelled = true,
                 liftId = "w1",
                 liftFloors = listOf("P0", "P1"),
+            )
+        val CORRIDOR =
+            Room(
+                id = "2",
+                number = null,
+                function = "Korytarz",
+                category = RoomCategory.CORRIDOR,
+                geometry = SQUARE_AREA,
+                labelPoint = GeoPoint(longitude = 0.5, latitude = 0.25),
+                isLabelled = false,
             )
     }
 }

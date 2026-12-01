@@ -6,8 +6,7 @@ $ekran_poczatek()
 $naglowek("Zgłoszenia do sprawdzenia")
 $komunikat("Zgłoszenie przyjęte.")
 ..
-<b>Do sprawdzenia</b>
-$przelacznik("Mapa", "Lista", 2)
+{ <b>Do sprawdzenia</b>$dk_spacje(4) | [Pokaż mapę] }
 $ramka()
 <b>Schody i windy</b>
 Budynek D-2
