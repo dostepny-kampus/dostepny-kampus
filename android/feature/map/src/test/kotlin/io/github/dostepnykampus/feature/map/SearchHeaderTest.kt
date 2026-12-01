@@ -8,17 +8,24 @@ package io.github.dostepnykampus.feature.map
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.area.AreaOrder
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
+import io.github.dostepnykampus.feature.map.campus.MapArea
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -32,6 +39,8 @@ private const val TITLE = "Mapa kampusu"
 private const val SHOW_LIST = "Pokaż listę"
 
 private val EDGE = 40.dp
+
+private const val LONG_LIST = 20
 
 private val ScreenName = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, TITLE)
 
@@ -92,6 +101,36 @@ class SearchHeaderTest {
         assertFullWidth("Pokaż mapę")
     }
 
+    /**
+     * Wiersz: okno 800 × 360 dp, widok listy → wiersz pola chowa się przy przewijaniu listy w dół i wraca przy
+     * przewijaniu w górę. Wymagania: US1.1, NFR-52, NFR-22
+     */
+    @Test
+    fun hidesFieldRowWhileListScrolls() {
+        val symbols = (1..LONG_LIST).map { "A-$it" }
+        val catalog = BuildingCatalog(symbols.map(::unitSquareBuilding), entrances = emptyList(), attribution = "")
+        val area = MapArea("Kampus główny", symbols, CampusBounds(west = 0.0, south = 0.0, east = 1.0, north = 1.0))
+        show(isList = true, catalog = catalog, areas = AreaOrder(listOf(area)))
+        compose.onNodeWithText("Pokaż mapę").assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Pokaż mapę").assertIsNotDisplayed()
+        compose.onRoot().performTouchInput { swipeDown(startY = centerY, endY = bottom) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Pokaż mapę").assertIsDisplayed()
+    }
+
+    /** Wiersz: okno 800 × 360 dp, widok mapy → przesunięcie palcem nie chowa wiersza pola. Wymagania: US1.1, NFR-22 */
+    @Test
+    fun keepsFieldRowOverMap() {
+        show(isList = false)
+        compose.onRoot().performTouchInput { swipeUp(startY = centerY, endY = top) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Pokaż listę").assertIsDisplayed()
+    }
+
     private fun assertFullWidth(toggleText: String) {
         val root = compose.onRoot().getBoundsInRoot()
         val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
@@ -120,18 +159,18 @@ class SearchHeaderTest {
         assertTrue("w jednym wierszu: $field, $toggle", toggle.top < field.bottom && toggle.bottom > field.top)
     }
 
-    private fun show(isList: Boolean = false) {
+    private fun show(
+        isList: Boolean = false,
+        catalog: BuildingCatalog = BuildingCatalog(emptyList(), entrances = emptyList(), attribution = ""),
+        areas: AreaOrder = AreaOrder(emptyList()),
+    ) {
         compose.setContent {
             DostepnyKampusTheme {
                 CampusSearch(
-                    ui =
-                        CampusMapUiState(
-                            catalog = BuildingCatalog(emptyList(), entrances = emptyList(), attribution = ""),
-                            search = BuildingSearch(),
-                        ),
+                    ui = CampusMapUiState(catalog = catalog, search = BuildingSearch()),
                     onSearch = {},
                     isList = isList,
-                    areas = AreaOrder(emptyList()),
+                    areas = areas,
                     onListChange = {},
                     onBuildingClick = {},
                 )
