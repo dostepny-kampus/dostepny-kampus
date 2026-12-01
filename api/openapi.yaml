@@ -639,7 +639,7 @@ paths:
                 type: string
                 description: >-
                   Wiersz nagłówka i jeden wiersz na zgłoszenie. Kolumny: `submissionId`, `x` (wschód), `y` (północ) w metrach EPSG:2180, jak pola X i Y warstwy punktów w QGIS,
-                  `barrierType`, `barrierGroup`, `severity`, `buildingSymbol`, `floor`, `description`, `verifiedAt`.
+                  `barrierType`, `barrierGroup`, `severity`, `buildingSymbol`, `floor`, `description`, `verifiedAt`, `attribution` (NFR-37).
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
   /me:
@@ -1456,6 +1456,7 @@ components:
       required: [type, features]
       properties:
         type: {const: FeatureCollection, description: "Typ obiektu GeoJSON."}
+        attribution: {type: string, description: "Atrybucja OpenStreetMap (NFR-37)."}
         features:
           type: array
           description: Jedno zgłoszenie przyjęte na element.

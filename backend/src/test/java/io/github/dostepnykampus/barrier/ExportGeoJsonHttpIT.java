@@ -92,8 +92,8 @@ final class ExportGeoJsonHttpIT {
         } finally {
             samples.remove(created);
         }
-        final JsonNode features =
-            context.getBean(ObjectMapper.class).readTree(json).path("features");
+        final JsonNode root = context.getBean(ObjectMapper.class).readTree(json);
+        final JsonNode features = root.path("features");
         final JsonNode one = ExportGeoJsonHttpIT.byId(features, accepted);
         final JsonNode props = one.path("properties");
         final String low = json.toLowerCase(Locale.ROOT);
@@ -102,8 +102,10 @@ final class ExportGeoJsonHttpIT {
             List.of(
                 new OpenApiContract().violations(
                     "ExportFeatureCollection",
-                    "{\"type\":\"FeatureCollection\",\"features\":[%s]}".formatted(one)
+                    "{\"type\":\"FeatureCollection\",\"attribution\":%s,\"features\":[%s]}"
+                        .formatted(root.path("attribution"), one)
                 ),
+                root.path("attribution").asString(),
                 ExportGeoJsonHttpIT.owned(features, created),
                 one.path("geometry").path("coordinates").toString(),
                 props.path("barrierGroup").asString(), props.path("buildingSymbol").asString(),
@@ -113,8 +115,9 @@ final class ExportGeoJsonHttpIT {
             ),
             Matchers.is(
                 List.of(
-                    List.of(), 1L, "[17.05989,51.10916]", "ENTRANCE_AND_DOORS",
-                    "A-1", "0 półpiętro", "=Schody, \"próg\" i żółta poręcz", false
+                    List.of(), "© OpenStreetMap contributors (ODbL)", 1L, "[17.05989,51.10916]",
+                    "ENTRANCE_AND_DOORS", "A-1", "0 półpiętro",
+                    "=Schody, \"próg\" i żółta poręcz", false
                 )
             )
         );

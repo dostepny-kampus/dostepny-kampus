@@ -20,11 +20,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * Wspólne stronicowanie i formatowanie pól przy eksporcie przyjętych zgłoszeń.
  *
- * <p>Wymagania: US13.1, US13.2, US13.3</p>
+ * <p>Wymagania: US13.1, US13.2, US13.3, NFR-37</p>
  *
  * @since 0.1.0
  */
 final class BarrierExport {
+
+    /** Atrybucja danych mapowych OpenStreetMap w plikach eksportu. */
+    static final String ATTRIBUTION = "© OpenStreetMap contributors (ODbL)";
 
     /** Przyjęte zgłoszenia. */
     private final SubmissionReading submissions;

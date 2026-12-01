@@ -35,7 +35,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
  * {@code =}, {@code +}, {@code -}, {@code @}, tabulatora albo powrotu karetki dostaje na
  * początku apostrof, więc arkusz kalkulacyjny pokazuje go jako tekst, nie formułę.
  *
- * <p>Wymagania: US13.2, US13.3</p>
+ * <p>Wymagania: US13.2, US13.3, NFR-37</p>
  *
  * @since 0.1.0
  */
@@ -50,7 +50,7 @@ public final class ExportCsvController {
     /** Format i nagłówek eksportu. */
     private static final CSVFormat FORMAT = CSVFormat.RFC4180.builder().setHeader(
         "submissionId", "x", "y", "barrierType", "barrierGroup", "severity",
-        "buildingSymbol", "floor", "description", "verifiedAt"
+        "buildingSymbol", "floor", "description", "verifiedAt", "attribution"
     ).get();
 
     /** Wspólne stronicowanie i formatowanie eksportu. */
@@ -95,7 +95,8 @@ public final class ExportCsvController {
             ),
             Optional.ofNullable(barrier.description()).map(ExportCsvController::text).orElse(""),
             Optional.ofNullable(BarrierExport.verifiedAt(submission))
-                .map(Instant::toString).orElse("")
+                .map(Instant::toString).orElse(""),
+            BarrierExport.ATTRIBUTION
         );
     }
 
