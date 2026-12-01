@@ -198,10 +198,9 @@ private fun AppNavigator.HiltBuildingCard(
 /**
  * V2 ze stanem [state] i czynnościami podpiętymi do nawigatora; „Zgłoś barierę przy wejściu” prowadzi do V4
  * bez wybranego wejścia, a Gościa najpierw do L1. „Pokaż wejście na mapie” i wiersz wejścia prowadzą do V1
- * z zaznaczonym wejściem tego budynku, a „Pokaż na planie” do V1 z planem tego piętra. Wiersz znaku planu
- * w „Na tym piętrze” prowadzi do V1 z planem jego piętra i arkuszem tego znaku. „Zgłoś, że bariery nie ma”
- * widzi tylko Zbierający i prowadzi do C7, „Oznacz obejrzane piętra” do C5, a „Zmień oznaczenie” do C6.
- * [onRetry] to „Spróbuj ponownie”.
+ * z zaznaczonym wejściem, „Pokaż na planie” do V1 z planem piętra, wiersz znaku planu do V1 z arkuszem znaku,
+ * a numer w „Sale piętra” do V1 z kartą sali. „Zgłoś, że bariery nie ma” widzi tylko Zbierający i prowadzi do C7,
+ * „Oznacz obejrzane piętra” do C5, a „Zmień oznaczenie” do C6. [onRetry] to „Spróbuj ponownie”.
  *
  * Wymagania: US4.6, US14.2, US3.3, US2.1, US8.4, US15.1, US17.2, US16.1
  */
@@ -234,6 +233,17 @@ internal fun AppNavigator.BuildingCard(
         onShowPlan = { showOnMap(MapFocus.Building(symbol, command = System.nanoTime(), floor = it)) },
         onShowSign = { floor, sign ->
             showOnMap(MapFocus.Building(symbol = symbol, command = System.nanoTime(), floor = floor, sign = sign))
+        },
+        onShowRoom = { floor, room ->
+            showOnMap(
+                MapFocus.Building(
+                    symbol = symbol,
+                    command = System.nanoTime(),
+                    floor = floor,
+                    room = room,
+                    isRoomCard = true,
+                ),
+            )
         },
         onMarkFloors = { openFloorMarking(symbol) }.takeIf { isCollector },
         onChangeMarking = { id: String -> openMarking(markingRoute(id)) }.takeIf { isCollector },

@@ -9,7 +9,10 @@ import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,6 +73,7 @@ internal fun AppNavigator.HiltMapScreen(
         planViewModel.show(selected)
         entrancesViewModel.show(focusedBuilding(selected))
     }
+    OpenRoomCard(focus = focus, onOpen = roomViewModel::open)
     MapScreen(
         focus = selected,
         state = shown,
@@ -97,6 +101,26 @@ internal fun AppNavigator.HiltMapScreen(
             ),
         onPlanSelect = planViewModel::select,
     )
+}
+
+/**
+ * Karta sali z zaznaczenia [focus] z [MapFocus.Building.isRoomCard]: [onOpen] dostaje budynek, piętro i salę raz na
+ * zaznaczenie, także po obrocie.
+ *
+ * Wymagania: US18.1
+ */
+@Composable
+internal fun OpenRoomCard(focus: MapFocus?, onOpen: (String, String, String) -> Unit) {
+    val target = (focus as? MapFocus.Building)?.takeIf { it.isRoomCard }
+    var isOpened by rememberSaveable(target) { mutableStateOf(false) }
+    SideEffect {
+        val floor = target?.floor
+        val room = target?.room
+        if (floor != null && room != null && !isOpened) {
+            onOpen(target.symbol, floor, room)
+            isOpened = true
+        }
+    }
 }
 
 /**

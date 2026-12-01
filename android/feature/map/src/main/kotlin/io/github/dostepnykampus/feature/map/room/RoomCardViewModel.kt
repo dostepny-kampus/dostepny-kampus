@@ -15,6 +15,7 @@ import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.building.orderedEntrances
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,19 +52,44 @@ class RoomCardViewModel
 
         /** Otwiera kartę sali [found] bez wybranego kroku, od razu z drogą, gdy ta wczyta się szybko. */
         fun show(found: FoundRoom) {
-            loading?.cancel()
-            loading =
-                viewModelScope.launch {
-                    val way = async { loadWay(found) }
-                    val quick = withTimeoutOrNull(QUICK_WAY_MILLIS) { way.await() }
-                    if (quick != null) {
-                        card.value = RoomCard(found = found, way = quick)
-                    } else {
-                        card.value = RoomCard(found = found, way = null)
-                        val late = way.await()
-                        card.update { shown -> shown?.takeIf { it.found == found }?.copy(way = late) ?: shown }
-                    }
+            load { found }
+        }
+
+        /**
+         * Otwiera kartę sali [room] z piętra [floor] budynku [building] z planów pięter, jak [show]; bez tej sali
+         * w planach karta zostaje bez zmian.
+         */
+        fun open(building: String, floor: String, room: String) {
+            load {
+                val levels = plans.floors(building)?.floors.orEmpty()
+                val rooms = plans.rooms(building, floor)?.rooms.orEmpty()
+                val level = levels.firstOrNull { it.id == floor }
+                val found = rooms.firstOrNull { it.id == room }
+                if (level != null && found != null) {
+                    FoundRoom(building = building, floor = level, room = found)
+                } else {
+                    null
                 }
+            }
+        }
+
+        private fun load(find: suspend () -> FoundRoom?) {
+            loading?.cancel()
+            loading = viewModelScope.launch { find()?.let { found -> present(found) } }
+        }
+
+        private suspend fun present(found: FoundRoom) {
+            coroutineScope {
+                val way = async { loadWay(found) }
+                val quick = withTimeoutOrNull(QUICK_WAY_MILLIS) { way.await() }
+                if (quick != null) {
+                    card.value = RoomCard(found = found, way = quick)
+                } else {
+                    card.value = RoomCard(found = found, way = null)
+                    val late = way.await()
+                    card.update { shown -> shown?.takeIf { it.found == found }?.copy(way = late) ?: shown }
+                }
+            }
         }
 
         /** Zamyka kartę i kończy pokaz drogi. */
