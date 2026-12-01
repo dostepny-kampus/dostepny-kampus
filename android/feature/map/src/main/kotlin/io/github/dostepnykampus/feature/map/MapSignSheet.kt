@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.layout.SheetKind
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
+import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.layout.placement
 import io.github.dostepnykampus.core.model.building.Building
@@ -560,5 +562,5 @@ internal fun OpenSign.beside(
     signs: @Composable BoxScope.() -> Unit,
 ): (@Composable BoxScope.() -> Unit)? {
     val shown = card?.takeIf { sheet.signs.chosen == null && !isChoosing } ?: return signs.takeIf { isSide }
-    return { SideCard(content = shown) }
+    return { SideCard(widthModifier = Modifier.widthIn(min = SideSheetWidth), content = shown) }
 }
