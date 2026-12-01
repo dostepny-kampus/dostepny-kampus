@@ -42,17 +42,19 @@ class ProgressScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     /**
-     * Nazwa z katalogu stoi pod symbolem; budynek bez nazwy pokazuje sam symbol.
+     * Jak na karcie V1: znak budynku na plakietce, obok nazwa z katalogu i „Budynek A-1”; budynek bez nazwy
+     * pokazuje „Budynek A-6”.
      *
-     * Wymagania: US11.1
+     * Wymagania: US11.1, NFR-19
      */
     @Test
-    fun showsNameUnderSymbol() {
+    fun showsNameBesideSymbol() {
         show(ready(DETAILED, BASIC_SEEN).copy(names = mapOf("A-1" to "Gmach A")))
         val symbol = compose.onNodeWithText("A-1", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val name = compose.onNodeWithText("Gmach A", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertTrue("nazwa pod symbolem", name.top >= symbol.bottom)
-        compose.onNodeWithText("A-6").assertIsDisplayed()
+        assertTrue("nazwa obok znaku", name.left >= symbol.right)
+        compose.onNodeWithText("Budynek A-1", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Budynek A-6", useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodesWithText("Gmach", substring = true).assertCountEquals(1)
     }
 

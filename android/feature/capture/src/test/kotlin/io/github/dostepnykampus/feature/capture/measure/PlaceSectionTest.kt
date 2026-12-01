@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -84,7 +85,7 @@ class PlaceSectionTest {
         show(PlaceChoice.Suggested(BuildingHint(a1, distanceMeters = 0.0, isInside = true)))
         compose.onNodeWithText("Punkt leży w obrysie budynku").assertIsDisplayed()
         compose.onNodeWithText("Wybierz inny").performClick()
-        compose.onNodeWithText("Budynek B-1 Budynek B-1, 31 m").performClick()
+        compose.onNodeWithContentDescription(FAR).performClick()
         assertEquals("Wybór z listy wysyła wybrany budynek", listOf("B-1"), actions)
         compose.onNodeWithText("Wybierz inny").assertIsDisplayed()
     }
@@ -101,7 +102,7 @@ class PlaceSectionTest {
     fun choosesOutsideFromList() {
         show(PlaceChoice.Outside)
         compose.onNodeWithText("Wybierz budynek").performClick()
-        compose.onNodeWithText("Budynek B-1 Budynek B-1, 31 m").assertIsDisplayed()
+        compose.onNodeWithContentDescription(FAR).assertIsDisplayed()
         compose.onNodeWithText("Poza budynkiem").performClick()
         assertEquals("„Poza budynkiem” z listy wysyła wybór poza budynkiem", listOf("outside"), actions)
         compose.onNodeWithText("Anuluj").assertDoesNotExist()
@@ -118,8 +119,8 @@ class PlaceSectionTest {
             .assertIsDisplayed()
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         compose.onNodeWithText("Najbliżej punktu, od najbliższego:").assertIsDisplayed()
-        val first = compose.onNodeWithText("Budynek A-1 Gmach Główny, 5 m").getUnclippedBoundsInRoot().top
-        val second = compose.onNodeWithText("Budynek B-1 Budynek B-1, 31 m").getUnclippedBoundsInRoot().top
+        val first = compose.onNodeWithContentDescription(NEAR).getUnclippedBoundsInRoot().top
+        val second = compose.onNodeWithContentDescription(FAR).getUnclippedBoundsInRoot().top
         assertTrue("Bliższy budynek stoi na liście wyżej", first < second)
         compose.onNodeWithText("Anuluj").performClick()
         compose.onNodeWithText("Budynek: B-1 Budynek B-1").assertIsDisplayed()
@@ -145,4 +146,9 @@ class PlaceSectionTest {
             name = name,
             outline = GeoPolygon(listOf(List(4) { GeoPoint(longitude = 17.06, latitude = 51.11) })),
         )
+
+    private companion object {
+        const val NEAR = "Budynek A-1 Gmach Główny, 5 m"
+        const val FAR = "Budynek B-1 Budynek B-1, 31 m"
+    }
 }

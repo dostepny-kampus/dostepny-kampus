@@ -7,37 +7,24 @@ package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.card.BuildingNameLines
+import io.github.dostepnykampus.core.designsystem.card.SymbolCard
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
-import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.barrier.ListedBarrierLines
@@ -106,79 +93,16 @@ internal fun BuildingChoice(
     val spokenEntrances = entrances?.let { stringResource(it.labelRes) }
     val spokenBarriers = barriers?.let { listedBarriersText(it) }
     val spoken = listOfNotNull(building.name, generic, spokenArea, spokenEntrances, spokenBarriers)
-    ResultCard(
+    SymbolCard(
         symbol = building.symbol,
         description = spoken.joinToString(separator = ", "),
         action = stringResource(R.string.mapa_otwiera_opis_budynku),
         onClick = onClick,
     ) {
-        Text(
-            text = building.name ?: generic,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = Typografia.wyroznienieWaga,
-        )
-        if (building.name != null && !currentLayoutFit().isLargeText) {
-            val color = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(text = generic, style = MaterialTheme.typography.bodyLarge, color = color)
-        }
+        BuildingNameLines(symbol = building.symbol, name = building.name)
         otherArea?.let { OtherAreaNote(it) }
         entrances?.let { EntranceSummaryLine(it) }
         barriers?.let { ListedBarrierLines(it) }
-    }
-}
-
-/**
- * Karta wyniku w ramce: znak budynku [symbol] i obok [content], a przy dużej czcionce znak nad [content] na całą
- * szerokość karty. Cała karta to jeden cel dotyku [onClick], a TalkBack czyta [description] i czynność [action],
- * gdy jest.
- *
- * Wymagania: NFR-17, NFR-18, NFR-20
- */
-@Composable
-internal fun ResultCard(
-    symbol: String,
-    description: String,
-    action: String?,
-    onClick: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val shape = RoundedCornerShape(Zaokraglenia.duze)
-    val choiceSemantics =
-        Modifier.clearAndSetSemantics {
-            contentDescription = description
-            role = Role.Button
-            onClick(label = action) {
-                onClick()
-                true
-            }
-        }
-    Surface(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .then(choiceSemantics)
-                .clickable(onClick = onClick),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(Obramowania.ramka, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        val inner = Modifier.heightIn(min = CeleDotyku.minimum).padding(Odstepy.m)
-        if (currentLayoutFit().isLargeText) {
-            Column(modifier = inner, verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-                SymbolBadge(symbol)
-                content()
-            }
-        } else {
-            Row(
-                modifier = inner,
-                horizontalArrangement = Arrangement.spacedBy(Odstepy.m),
-                verticalAlignment = Alignment.Top,
-            ) {
-                SymbolBadge(symbol)
-                Column(content = content)
-            }
-        }
     }
 }
 
@@ -203,23 +127,6 @@ internal fun ChoiceLink(building: Building, onClick: () -> Unit) {
             name = building.name,
             onClick = onClick,
         )
-    }
-}
-
-@Composable
-private fun SymbolBadge(symbol: String) {
-    Surface(shape = RoundedCornerShape(Zaokraglenia.srednie), color = MaterialTheme.colorScheme.primaryContainer) {
-        Box(
-            modifier = Modifier.defaultMinSize(minWidth = CeleDotyku.przycisk, minHeight = CeleDotyku.minimum),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = symbol,
-                modifier = Modifier.padding(horizontal = Odstepy.s),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = Typografia.wyroznienieWaga,
-            )
-        }
     }
 }
 

@@ -2,7 +2,7 @@
 ' K1 Postęp inwentaryzacji, stan zwykły, Koordynator (RO-KOO).
 ' A-1: 4 z 5 pięter, 80% jak w scenariuszu demo, US11.2 i BR-21. Liczby zgłoszeń i wejść
 ' to zastępniki: scenariusze nie podają ich dla tego stanu, a 6 wejść z @US11.4 to dane testowe.
-' "Otwórz" przy budynku otwiera C5 "Obejrzane piętra" (US11.3).
+' "Otwórz" przy budynku otwiera C5 "Obejrzane piętra" (US11.3). Symbol i nazwa mają układ karty V1.
 !include _wspolne.iuml
 $ekran_poczatek()
 $naglowek("Postęp inwentaryzacji")
@@ -11,6 +11,7 @@ Stan z <i>[godzina]</i>
 ..
 $ramka()
 <b>Budynek A-1</b>
+<i>[nazwa budynku z danych]</i>
 4 z 5 pięter, 80%
 Czeka na sprawdzenie: <i>[liczba]</i>
 Przyjęte: <i>[liczba]</i>
@@ -20,6 +21,7 @@ $czynnosc_karty("Otwórz", "arrow-right")
 }
 $ramka()
 <b>Budynek B-4</b>
+<i>[nazwa budynku z danych]</i>
 <b>$obejrzany()</b>
 Czeka na sprawdzenie: <i>[liczba]</i>
 Przyjęte: <i>[liczba]</i>
@@ -27,6 +29,7 @@ $czynnosc_karty("Otwórz", "arrow-right")
 }
 $ramka()
 <b>Budynek <i>[symbol]</i></b>
+<i>[nazwa budynku z danych]</i>
 $nieobejrzany()
 Czeka na sprawdzenie: <i>[liczba]</i>
 Przyjęte: <i>[liczba]</i>

@@ -23,8 +23,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.card.BuildingNameLines
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.SymbolCard
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.geo.building.BuildingHint
 import io.github.dostepnykampus.core.model.building.Building
@@ -60,7 +62,8 @@ data class PlaceActions(val onConfirm: () -> Unit, val onChoose: (String) -> Uni
 /**
  * Budynek zgłoszenia po pomiarze: „Czy to budynek C-13?” z nazwą i odległością, „Potwierdź”, „Wybierz inny”,
  * „Poza budynkiem”. Daleko od budynków od razu „poza budynkiem”, bez komunikatu o błędzie.
- * Lista budynków do wyboru ma „Poza budynkiem” na końcu, jak w makiecie wyboru budynku C1.
+ * Lista budynków do wyboru ma „Poza budynkiem” na końcu, jak w makiecie wyboru budynku C1, a budynek na niej
+ * wygląda jak karta budynku V1.
  *
  * Wymagania: US6.2, BR-G2, BR-G4
  *
@@ -167,16 +170,33 @@ private fun NearestSection(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(stringResource(R.string.budynek_najblizej))
-        buildings.items.forEach { hint ->
-            val meters = hint.distanceMeters.roundToInt()
-            OutlinedAction(onClick = { onPick(hint.building.symbol) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.budynek_na_liscie, hint.building.label(), meters))
-            }
-        }
+        buildings.items.forEach { hint -> NearestBuilding(hint = hint, onPick = onPick) }
         OutlinedAction(onClick = onOutside, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.budynek_poza))
         }
         TextAction(onClick = onCancel) { Text(stringResource(R.string.budynek_anuluj)) }
+    }
+}
+
+/**
+ * Budynek na liście „Wybierz budynek” w układzie karty V1: znak, nazwa, „Budynek C-3” i odległość od punktu.
+ * Lista wyboru to wybór jednej pozycji, więc cała karta to jeden przycisk jak na V1; TalkBack czyta
+ * „Budynek C-3 Nazwa, 31 m”.
+ *
+ * Wymagania: US6.2, NFR-19
+ */
+@Composable
+private fun NearestBuilding(hint: BuildingHint, onPick: (String) -> Unit) {
+    val meters = hint.distanceMeters.roundToInt()
+    val building = hint.building
+    SymbolCard(
+        symbol = building.symbol,
+        description = stringResource(R.string.budynek_na_liscie, building.label(), meters),
+        action = null,
+        onClick = { onPick(building.symbol) },
+    ) {
+        BuildingNameLines(symbol = building.symbol, name = building.name)
+        Text(stringResource(R.string.budynek_odleglosc, meters))
     }
 }
 
