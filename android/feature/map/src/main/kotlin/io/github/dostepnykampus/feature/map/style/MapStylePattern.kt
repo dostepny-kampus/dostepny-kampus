@@ -19,7 +19,6 @@ import io.github.dostepnykampus.core.model.room.RoomCategory
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.put
 import kotlin.math.ceil
 
 private const val PATTERN_TILE_DP = 8f

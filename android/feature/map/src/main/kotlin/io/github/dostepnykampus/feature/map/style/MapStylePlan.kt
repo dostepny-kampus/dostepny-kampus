@@ -256,6 +256,9 @@ internal fun planSignImage(category: RoomCategory): String = "znak planu: ${cate
  */
 internal fun MapStyleTarget.showPlanFloor(floor: String?) {
     PLAN_LAYER_KINDS.forEach { (layer, kind) -> filter(layer = layer, filter = planFilter(floor = floor, kind = kind)) }
+    PLAN_PATTERN_CATEGORIES.forEach { category ->
+        filter(layer = planPatternLayer(category), filter = planPatternFilter(floor = floor, category = category))
+    }
 }
 
 /**
