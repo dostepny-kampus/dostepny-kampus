@@ -61,7 +61,7 @@ private val Landscape = DpSize(width = 800.dp, height = 360.dp)
 
 /**
  * Karta V2 z boku mapy w szerokim oknie, gdy obok zostaje co najmniej 320 dp mapy, np. w telefonie w poziomie: jedna
- * wysokość, treść karty rozwiniętej bez „Pokaż budynek na mapie”, mapa obok z nagłówkiem V1 i przyciskami.
+ * wysokość, treść karty rozwiniętej bez „Pokaż budynek na mapie”, mapa obok z przyciskami, bez wiersza nagłówka V1.
  * Natywnej mapy MapLibre w testach JVM nie ma: zamiast niej jest tło lądu z palety mapy.
  *
  * Wymagania: NFR-51, NFR-22, US2.8
@@ -85,7 +85,7 @@ class SideCardTest {
             Box(modifier = modifier.fillMaxSize().background(DostepnyKampusTheme.mapColors.lad))
         }
 
-    /** Wiersz: okno 800 × 360 dp, wybór budynku → V2 z boku mapy, mapa z nagłówkiem i przyciskami obok. */
+    /** Wiersz: okno 800 × 360 dp, wybór budynku → V2 z boku mapy, mapa z przyciskami obok, bez nagłówka V1. */
     @Test
     fun opensCardBesideMap() {
         open()
@@ -95,7 +95,7 @@ class SideCardTest {
         val zoom = compose.onNode(ZoomIn).getBoundsInRoot()
         assertTrue("„$CLOSE” karty z boku: $close", close.left >= sheetStart)
         assertTrue("przyciski mapy obok karty: $zoom", zoom.right <= sheetStart)
-        compose.onNode(hasText("Pokaż listę")).assertExists()
+        compose.onNode(hasText("Pokaż listę")).assertDoesNotExist()
         compose.onNodeWithText(SHOW_ON_MAP).assertDoesNotExist()
         compose.onNodeWithContentDescription(EXPAND_HANDLE).assertDoesNotExist()
     }

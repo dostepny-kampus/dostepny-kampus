@@ -70,16 +70,16 @@ internal fun Animatable<Float, AnimationVector1D>.isBarShown(
 }
 
 /**
- * Mapę zasłania arkusz V2 od dołu ([sheet]) albo, przy zwykłej czcionce, karta sali pod mapą
- * ([isRoomOpen]); wtedy górny pasek V1 odjeżdża w górę, a mapa sięga górnej krawędzi. Przy dużej czcionce
+ * Mapę zasłania arkusz V2 od dołu ([sheet]), karta V2 z boku ([isSideCard]) albo, przy zwykłej czcionce, karta sali
+ * pod mapą ([isRoomOpen]); wtedy górny pasek V1 odjeżdża w górę, a mapa sięga górnej krawędzi. Przy dużej czcionce
  * karta sali stoi na cały ekran.
  *
- * Wymagania: US18.1, US18.2, NFR-53
+ * Wymagania: US18.1, US18.2, NFR-53, N9
  */
 @Composable
 @ReadOnlyComposable
-internal fun isMapCovered(sheet: PaddingValues, isRoomOpen: Boolean): Boolean =
-    sheet.calculateBottomPadding() > 0.dp || (isRoomOpen && !currentLayoutFit().isLargeText)
+internal fun isMapCovered(sheet: PaddingValues, isRoomOpen: Boolean, isSideCard: Boolean = false): Boolean =
+    sheet.calculateBottomPadding() > 0.dp || isSideCard || (isRoomOpen && !currentLayoutFit().isLargeText)
 
 /** Góra mapy zasłonięta paskiem wysokim na [bar] px; `null`, gdy mapa zasłonięta ([isCovered]) i pasek odjechał. */
 @Composable
