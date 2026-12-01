@@ -488,8 +488,6 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | znak bariery           |
       | znak wejścia           |
       | znak toalety na planie |
-      | znak uwagi na ścieżce  |
-      | znak pochylni          |
 
   @US3.3 @NFR-18 @NFR-53 @aplikacja
   Szablon scenariusza: Pinezka i podpis wejścia są na mapie tylko przy otwartym arkuszu wejścia

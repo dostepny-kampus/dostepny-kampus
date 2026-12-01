@@ -43,7 +43,6 @@ class RoomRevealTest {
         assertEquals(listOf(true, false), listOf(above.isJump, under.isJump), "Ruch kamery po dotknięciu sali")
     }
 
-    /** Wiersz: zasłonięty znak staje podpisem 16 dp nad arkuszem, z zapasem 16 dp od góry i bez ruchu spoza mapy. */
     @Test
     fun liftsCoveredSignWithClamp() {
         val covered = SignReveal(key = "z1", point = pointAt(downDp = 150.0), belowDp = 30.0)
