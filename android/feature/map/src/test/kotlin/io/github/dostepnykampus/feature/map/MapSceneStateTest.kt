@@ -17,6 +17,13 @@ import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.camera.byControl
 import io.github.dostepnykampus.feature.map.camera.zoomedOut
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
+import io.github.dostepnykampus.feature.map.scene.MapCover
+import io.github.dostepnykampus.feature.map.scene.MapPicking
+import io.github.dostepnykampus.feature.map.scene.MapSceneState
+import io.github.dostepnykampus.feature.map.scene.SceneCamera
+import io.github.dostepnykampus.feature.map.scene.cameraKeeper
+import io.github.dostepnykampus.feature.map.scene.mapCover
+import io.github.dostepnykampus.feature.map.scene.singleTouchedBuilding
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

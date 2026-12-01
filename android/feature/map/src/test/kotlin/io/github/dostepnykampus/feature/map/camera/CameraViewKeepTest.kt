@@ -11,8 +11,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.MapSceneState
-import io.github.dostepnykampus.feature.map.rememberMapSceneState
+import io.github.dostepnykampus.feature.map.scene.MapSceneState
+import io.github.dostepnykampus.feature.map.scene.rememberMapSceneState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

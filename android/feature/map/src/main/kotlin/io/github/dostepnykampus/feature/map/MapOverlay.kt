@@ -67,6 +67,7 @@ import io.github.dostepnykampus.feature.map.overlay.OSM_COPYRIGHT
 import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.overlay.dataDay
 import io.github.dostepnykampus.feature.map.overlay.mapControlBorder
+import io.github.dostepnykampus.feature.map.scene.MapSceneState
 import java.time.LocalDate
 
 @Composable

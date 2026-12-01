@@ -61,6 +61,8 @@ import io.github.dostepnykampus.feature.map.room.RoomScene
 import io.github.dostepnykampus.feature.map.room.RoomSheetSources
 import io.github.dostepnykampus.feature.map.room.RoomView
 import io.github.dostepnykampus.feature.map.room.rememberRoomView
+import io.github.dostepnykampus.feature.map.scene.MapSceneState
+import io.github.dostepnykampus.feature.map.scene.rememberMapSceneState
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.closingSearchFirst
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnTouch
