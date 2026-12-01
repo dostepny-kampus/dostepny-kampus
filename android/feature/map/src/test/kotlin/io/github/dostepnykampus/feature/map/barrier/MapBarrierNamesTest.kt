@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,7 +58,8 @@ class MapBarrierNamesTest {
     fun keepsBarrierNodeBelowMapHeader() {
         compose.setContent { Screen() }
 
-        val header = compose.onNodeWithText("Mapa kampusu").getBoundsInRoot()
+        val search = compose.onNodeWithContentDescription("Szukaj budynku, np. C-13")
+        val header = search.getBoundsInRoot()
         val barrier = compose.onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1")
         val bounds = barrier.getBoundsInRoot()
         assertTrue("Węzeł bariery jest w widocznej części mapy pod nagłówkiem", bounds.top > header.bottom)
