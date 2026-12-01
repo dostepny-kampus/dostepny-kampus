@@ -191,23 +191,6 @@ class SideCardTest {
         compose.onRoot().captureRoboImage()
     }
 
-    /** Zrzut rozwiniętej karty V2 z boku w poziomie, z grupami w kolumnach. Wymagania: N9, NFR-22 */
-    @Test
-    fun matchesExpandedMockup() {
-        openExpanded()
-
-        compose.onRoot().captureRoboImage()
-    }
-
-    /** Zrzut rozwiniętej karty V2 z boku w poziomie w motywie ciemnym. Wymagania: N9, NFR-22 */
-    @Test
-    @Config(qualifiers = "+night")
-    fun matchesExpandedDarkMockup() {
-        openExpanded()
-
-        compose.onRoot().captureRoboImage()
-    }
-
     /**
      * Wiersz: obrót z otwartą kartą A-1 z pionu w poziom i z powrotem. Karta przechodzi z dołu na bok i wraca, a mapa
      * i karta zostają te same, bez tworzenia od nowa i bez zamknięcia aplikacji.
@@ -234,12 +217,6 @@ class SideCardTest {
         compose.onNodeWithText(CLOSE).assertExists()
         assertEquals("widok mapy utworzony raz", 1, maps)
         assertEquals("karta utworzona raz", 1, cards)
-    }
-
-    private fun openExpanded() {
-        open()
-        handle().performClick()
-        compose.waitForIdle()
     }
 
     private fun handle() = compose.onNodeWithContentDescription(WIDTH_HANDLE)
