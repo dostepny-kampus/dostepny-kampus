@@ -27,11 +27,11 @@ Druga strona to uczelnia. Dostaje sprawdzone dane o barierach w formacie GIS, pr
 
 ## Interesariusze
 
-Role w systemie opisuje strona [Role i uprawnienia](role.md). Potrzeby N1…N10 opisuje strona [Potrzeby i historyjki](../wymagania/potrzeby-i-historie.md).
+Role w systemie opisuje strona [Role i uprawnienia](role.md). Potrzeby N1…N11 opisuje strona [Potrzeby i historyjki](../wymagania/potrzeby-i-historie.md).
 
 | Interesariusz | Rola w systemie | Czego potrzebuje | Co zyskuje |
 | --- | --- | --- | --- |
-| Osoby starsze odwiedzające kampus, np. słuchacze Politechniki Trzeciego Wieku (od 2025 r., ok. 200 osób w wieku 60+, biuro w C-13) [6], [7] | Odwiedzający | N1, N2, N3, N4 | przed wyjściem z domu wie, którym wejściem wejdzie do budynku |
+| Osoby starsze odwiedzające kampus, np. słuchacze Politechniki Trzeciego Wieku (od 2025 r., ok. 200 osób w wieku 60+, biuro w C-13) [6], [7] | Odwiedzający | N1, N2, N3, N4, N11 | przed wyjściem z domu wie, którym wejściem wejdzie do budynku |
 | Osoby z ograniczoną mobilnością, osoby odwiedzające uczelnię | Odwiedzający | N1, N2, N3 | informację o wejściach, windach i barierach w jednym miejscu |
 | Student lub pracownik uczelni prowadzący obchód | Zbierający | N5, N6, N7 | dokładne zaznaczenie bariery na miejscu, także bez zasięgu sieci |
 | Pracownik uczelni weryfikujący zgłoszenia | Weryfikator | N7, N8 | kolejkę zgłoszeń z podobnymi zgłoszeniami, czyli możliwymi duplikatami |
@@ -50,6 +50,7 @@ Role w systemie opisuje strona [Role i uprawnienia](role.md). Potrzeby N1…N10 
 | M-6 | Praca bez sieci bez utraty danych | w teście ≥ 20 zgłoszeń zapisanych bez sieci: po jej powrocie 100% trafia na serwer bez działania użytkownika (US9.2) | N6, N7 |
 | M-7 | Publikowane są tylko sprawdzone bariery | 100% barier widocznych dla Odwiedzającego to zgłoszenia przyjęte przez Weryfikatora (US1.3) | N2, N8 |
 | M-8 | Świeże dane o barierach | mediana czasu od statusu „wysłane” do decyzji Weryfikatora ≤ 3 dni robocze w okresie obchodu; mierzymy z dat statusów zgłoszeń | N2, N8 |
+| M-9 | Zgłoszenie szybkie głosem | Odwiedzający składa zgłoszenie szybkie głosem z dialogiem i dopytywaniem (US19). Czas odpowiedzi, rozpoznawanie po polsku, prywatność i dostępność mierzą [wymagania niefunkcjonalne](../wymagania/niefunkcjonalne.md) (NFR dla głosu). | N11 |
 
 ## Zakres
 
@@ -62,6 +63,11 @@ Nie budujemy gotowego systemu dla całego kampusu. Szczegółowe są budynki z p
 | 3. Poza budynkami | teren kampusu (BR-G5) | bariera przypięta do punktu na ulicy, np. krawężnik, pochylnia, chodnik |
 
 Zachowanie na poziomach 2 i 3 opisują reguły BR-G1…BR-G4 na stronie [Reguły biznesowe](reguly.md). Lista budynków szczegółowych to ustawienie, więc kolejny budynek można dodać bez zmian w aplikacji.
+
+### Sterowanie głosem
+
+- Na ekranie zgłoszenia szybkiego działa zgłoszenie szybkie głosem z dialogiem i dopytywaniem o brakujące dane (N11, US19).
+- Rozpoznawanie mowy działa na naszym serwerze. Bez sieci głos jest niedostępny, a zwykłe zgłoszenie szybkie i zapis w telefonie działają bez zmian (BR-9, M-9).
 
 ### Poza zakresem
 

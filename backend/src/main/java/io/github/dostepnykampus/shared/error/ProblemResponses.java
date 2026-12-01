@@ -65,6 +65,12 @@ public final class ProblemResponses {
     }
 
     @ExceptionHandler
+    ProblemDetail unavailable(final ServiceUnavailable error) {
+        this.log.debug("Usługa zewnętrzna niedostępna: {}", error.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, error.getMessage());
+    }
+
+    @ExceptionHandler
     static ProblemDetail unauthorized(final MissingLogin error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, error.getMessage());
     }

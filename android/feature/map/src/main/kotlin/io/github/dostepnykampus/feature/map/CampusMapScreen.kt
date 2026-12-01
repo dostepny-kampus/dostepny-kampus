@@ -372,7 +372,6 @@ private fun CampusMap(
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
-            focus = sheet.layout.focus,
             areas = areas,
             sheet = sheet,
             free = free,
@@ -388,6 +387,7 @@ private fun CampusMap(
     Box(modifier) {
         MapBesideSheet(
             side = beside,
+            motion = motion,
             top = top,
             onMapSize = { free = it },
             modifier = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList),
@@ -457,7 +457,6 @@ private fun rememberKeyboardOpenFlag(): Boolean {
 @Composable
 private fun rememberCampusScene(
     ui: CampusMapUiState,
-    focus: MapFocus?,
     areas: MapAreas,
     sheet: ScreenSheet,
     free: UncoveredMap,
@@ -465,6 +464,7 @@ private fun rememberCampusScene(
     room: RoomScene,
     isHidden: Boolean,
 ): Pair<MapSceneState, RoomView> {
+    val focus = sheet.layout.focus
     val size = free.size
     val width = with(LocalDensity.current) { size.width.toDp() }
     val view =
