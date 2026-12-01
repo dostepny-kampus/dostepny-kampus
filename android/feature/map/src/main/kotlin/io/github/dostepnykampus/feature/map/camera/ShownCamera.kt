@@ -155,6 +155,15 @@ internal fun ShownCamera.closingView(
 internal fun MapCamera.keptUnder(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
     shiftedNorth(-(to.top - from.top - (to.bottom - from.bottom)) / 2.0 / pxPerDp)
 
+/**
+ * Ten sam obraz mapy po zmianie pasa zasłoniętego arkuszem z boku z [from] na [to] (piksele, [pxPerDp] pikseli
+ * na dp): środek widoku idzie na zachód o połowę przyrostu pasa przy prawej krawędzi.
+ *
+ * Wymagania: NFR-51, NFR-56
+ */
+internal fun MapCamera.keptBeside(from: MapInset, to: MapInset, pxPerDp: Float): MapCamera =
+    shiftedEast(-(to.end - from.end) / 2.0 / pxPerDp)
+
 /** Wartość [value] z poprzedniej udanej kompozycji; w pierwszej kompozycji sama [value]. */
 @Composable
 internal fun <T> rememberPrevious(value: T): T {

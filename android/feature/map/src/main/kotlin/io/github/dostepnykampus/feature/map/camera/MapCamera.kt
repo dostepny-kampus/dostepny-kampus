@@ -183,6 +183,13 @@ internal fun mercatorY(latitude: Double): Double = asinh(tan(Math.toRadians(lati
 /** Szerokość geograficzna w stopniach dla współrzędnej pionowej [y] rzutu Merkatora w radianach. */
 internal fun latitudeOf(y: Double): Double = Math.toDegrees(atan(sinh(y)))
 
+/** Ten widok ze środkiem przesuniętym na wschód o [dp] przy jego powiększeniu; ujemne [dp] przesuwa na zachód. */
+internal fun MapCamera.shiftedEast(dp: Double): MapCamera {
+    if (dp == 0.0) return this
+    val perDegree = WORLD_DP_AT_ZOOM_0 * 2.0.pow(zoom) / FULL_TURN_DEGREES
+    return copy(center = center.copy(longitude = center.longitude + dp / perDegree))
+}
+
 /** Ten widok ze środkiem przesuniętym na północ o [dp] przy jego powiększeniu; ujemne [dp] przesuwa na południe. */
 internal fun MapCamera.shiftedNorth(dp: Double): MapCamera {
     if (dp == 0.0) return this

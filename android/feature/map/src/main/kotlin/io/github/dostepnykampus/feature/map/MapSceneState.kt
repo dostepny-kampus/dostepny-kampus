@@ -137,13 +137,14 @@ internal class MapSceneState(
 }
 
 /**
- * Stan sceny mapy z danych [layers], katalogu [catalog], zaznaczenia [focus] z trasy i nazwy terenu [area] dla mapy
- * o rozmiarze [size] zasłoniętej od dołu arkuszem V2 na [cover] albo innym arkuszem na [sheet] pikseli. Nad arkuszem
- * V2 budynek mieści się też nad napisem o zmianie terenu wysokim na [notice]. Widok kamery i lista budynków do wyboru
- * wracają po obrocie ekranu. Zamknięcie każdego arkusza zostawia obraz mapy bez ruchu: zapisany widok to widok
- * z chwili zamknięcia. Wybór budynku na mapie ukrytej przed chwilą pod listą ([isHidden]) staje bez ruchu.
+ * Stan sceny mapy z danych [layers], katalogu [catalog], zaznaczenia [focus] z trasy i nazwy terenu [area] dla
+ * wolnej części mapy [size], zasłoniętej od dołu arkuszem V2 na [cover] albo innym na [sheet] pikseli, a z prawej
+ * arkuszem z boku na [end] pikseli. Nad V2 budynek mieści się też nad napisem o zmianie terenu wysokim na
+ * [notice]. Widok kamery i lista budynków do wyboru wracają po obrocie ekranu. Zamknięcie każdego arkusza zostawia
+ * obraz mapy bez ruchu: zapisany widok to widok z chwili zamknięcia. Wybór budynku na mapie ukrytej przed chwilą
+ * pod listą ([isHidden]) staje bez ruchu.
  *
- * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-56
+ * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-51, NFR-56
  */
 @Composable
 internal fun rememberMapSceneState(
@@ -154,6 +155,7 @@ internal fun rememberMapSceneState(
     cover: Dp,
     size: IntSize,
     top: Dp = 0.dp,
+    end: Int = 0,
     notice: Dp = 0.dp,
     sheet: Int = 0,
     roomCamera: MapCamera? = null,
@@ -172,7 +174,8 @@ internal fun rememberMapSceneState(
     val floorColumn = remember { mutableIntStateOf(0) }
     val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to top)
     val topInset = with(density) { top.toPx() }.toDouble()
-    val next = cameraInset(held = heldInset, isAbove = false, top = topInset, bottom = 0.0, sign = sheet)
+    val side = SheetInset(end = end.toDouble(), sign = sheet)
+    val next = cameraInset(held = heldInset, isAbove = false, top = topInset, bottom = 0.0, side = side)
     val (seen, closed) = last.rememberSeen(isCovered = isCovered, next = next, sheet = sheet, view = view)
     val beside = MapWithColumn(catalog = catalog, layers = layers, size = size, column = floorColumn.intValue)
     val shown = seen?.let { density.besideFloorColumn(camera = it, symbol = view.shown, map = beside) }
@@ -205,7 +208,7 @@ internal fun rememberMapSceneState(
             above ?: toArea ?: last.moveTo(target = uncovered, closed = closed, free = fit, isJump = isRoomJump),
         )
     val inset =
-        cameraInset(held = heldInset, isAbove = above != null, top = topInset, bottom = bottomInset, sign = sheet)
+        cameraInset(held = heldInset, isAbove = above != null, top = topInset, bottom = bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }
     return MapSceneState(
         scene = scene,
@@ -248,11 +251,14 @@ private fun keeperOf(
  */
 internal data class SceneCamera(val move: CameraTransition, val inset: MapInset, val landing: FreeMap)
 
-private fun cameraInset(held: MapInset?, isAbove: Boolean, top: Double, bottom: Double, sign: Int): MapInset =
+/** Pasy mapy zasłonięte arkuszami, w pikselach: [end] arkuszem z boku, [sign] arkuszem znaku od dołu. */
+private data class SheetInset(val end: Double, val sign: Int)
+
+private fun cameraInset(held: MapInset?, isAbove: Boolean, top: Double, bottom: Double, side: SheetInset): MapInset =
     when {
-        held != null -> held
-        isAbove -> MapInset(bottom = bottom)
-        else -> MapInset(top = top, bottom = sign.toDouble())
+        held != null -> held.copy(end = side.end)
+        isAbove -> MapInset(bottom = bottom, end = side.end)
+        else -> MapInset(top = top, bottom = side.sign.toDouble(), end = side.end)
     }
 
 /**

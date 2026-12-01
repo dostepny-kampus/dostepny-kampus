@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +52,7 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.overlay.MapBesideSheet
+import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
 import io.github.dostepnykampus.feature.map.plan.mapPanel
 import io.github.dostepnykampus.feature.map.plan.showsSign
 import io.github.dostepnykampus.feature.map.room.OpenRoom
@@ -366,14 +366,14 @@ private fun CampusMap(
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     val frame = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-    var size by remember { mutableStateOf(IntSize.Zero) }
+    var free by remember { mutableStateOf(UncoveredMap()) }
     val (state, rooms) =
         rememberCampusScene(
             ui = ui,
             focus = sheet.layout.focus,
             areas = areas,
             sheet = sheet,
-            size = size,
+            free = free,
             top = cameraTop,
             room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
             isHidden = hidden.isUnderList,
@@ -384,14 +384,14 @@ private fun CampusMap(
     val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
     val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
     Box(modifier) {
-        val covered = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList)
-        MapBesideSheet(side = beside, top = top, onMapSize = { size = it }, modifier = covered) {
-            val move = state.move
-            if (state.scene != null && move != null && state.limits != null) {
+        MapBesideSheet(
+            side = beside,
+            top = top,
+            onMapSize = { free = it },
+            modifier = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList),
+            scene = {
                 mapView.SceneMap(
                     state = state,
-                    scene = state.scene,
-                    move = move,
                     open = open,
                     plan = plan,
                     room = room,
@@ -402,20 +402,21 @@ private fun CampusMap(
                     onEmptyMap = onEmptyMap,
                     onRoomClick = onRoomClick,
                 )
-                CampusMapPanels(
-                    state = state,
-                    catalog = ui.catalog,
-                    areas = areas,
-                    top = top,
-                    sheet = sheet,
-                    isKeyboardOpen = isKeyboardOpen,
-                    motion = motion,
-                    roomCover = rooms.mapCover,
-                    plan = plan.copy(isHidden = hidden.isUnderList),
-                    panel = sheet.link,
-                    content = sheets.takeUnless { open.isSide } ?: {},
-                )
-            }
+            },
+        ) {
+            CampusMapPanels(
+                state = state,
+                catalog = ui.catalog,
+                areas = areas,
+                top = top,
+                sheet = sheet,
+                isKeyboardOpen = isKeyboardOpen,
+                motion = motion,
+                roomCover = rooms.mapCover,
+                plan = plan.copy(isHidden = hidden.isUnderList),
+                panel = sheet.link,
+                content = sheets.takeUnless { open.isSide } ?: {},
+            )
             BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
             PathSignNodes(paths = ui.pathSigns, signs = sheet.signs)
         }
@@ -457,11 +458,12 @@ private fun rememberCampusScene(
     focus: MapFocus?,
     areas: MapAreas,
     sheet: ScreenSheet,
-    size: IntSize,
+    free: UncoveredMap,
     top: Dp,
     room: RoomScene,
     isHidden: Boolean,
 ): Pair<MapSceneState, RoomView> {
+    val size = free.size
     val width = with(LocalDensity.current) { size.width.toDp() }
     val view =
         rememberRoomView(scene = room, focus = focus, panel = sheet.panel, height = size.height)
@@ -474,6 +476,7 @@ private fun rememberCampusScene(
             cover = sheet.layout.padding.calculateBottomPadding(),
             size = size,
             top = top,
+            end = free.end,
             notice = rememberNoticeHeight(shift = areas.selectionNotice, width = width),
             sheet = view.cover,
             roomCamera = view.roomCamera,

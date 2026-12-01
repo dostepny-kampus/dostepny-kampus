@@ -53,4 +53,7 @@ internal fun paddingLine(inset: MapInset): String = "Kamera: dopełnienie ${inse
 private fun moveLine(move: CameraTransition): String =
     "${move.motion} ${move.durationMillis} ms do ${move.camera.logText()}"
 
-private fun MapInset.logText(): String = "góra ${top.roundToInt()} px, dół ${bottom.roundToInt()} px"
+private fun MapInset.logText(): String {
+    val side = if (end > 0) ", prawo ${end.roundToInt()} px" else ""
+    return "góra ${top.roundToInt()} px, dół ${bottom.roundToInt()} px$side"
+}

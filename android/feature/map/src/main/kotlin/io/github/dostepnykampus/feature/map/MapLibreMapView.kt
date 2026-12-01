@@ -450,10 +450,10 @@ object MapLibreMapView : CampusMapView {
                     mapView.getMapAsync { map ->
                         map.prefetchZoomDelta = 0
                         val port = MapLibreCamera(map = map, view = mapView)
+                        val pxPerDp = mapView.resources.displayMetrics.density
                         val controller =
-                            CameraController(port = port, motion = currentMotion, events = owner).apply {
-                                place(currentMove.camera, currentInset)
-                            }
+                            CameraController(port = port, motion = currentMotion, events = owner, pxPerDp = pxPerDp)
+                        controller.place(currentMove.camera, currentInset)
                         ready = ReadyMap(map, controller)
                     }
                     onDispose { ready = null }
@@ -486,7 +486,8 @@ object MapLibreMapView : CampusMapView {
         override val camera: MapCamera get() = map.cameraPosition.toCamera()
 
         override val inset: MapInset
-            get() = map.cameraPosition.padding?.let { MapInset(top = it[1], bottom = it[3]) } ?: MapInset()
+            get() =
+                map.cameraPosition.padding?.let { MapInset(top = it[1], bottom = it[3], end = it[2]) } ?: MapInset()
 
         override fun lift() = limitTo(null)
 

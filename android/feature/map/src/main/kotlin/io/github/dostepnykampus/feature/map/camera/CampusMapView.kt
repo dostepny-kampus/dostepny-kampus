@@ -144,15 +144,15 @@ internal fun MapColors.styleColors(fontScale: Float = 1f): MapStyleColors =
 internal fun Color.hex(): String = "#%06X".format(Locale.ROOT, toArgb() and RGB_MASK)
 
 /**
- * Krawędzie mapy zasłonięte w pikselach: [top] przez górny pasek, [bottom] przez arkusz V2. Kamera stawia cel
- * w środku części odkrytej.
+ * Krawędzie mapy zasłonięte w pikselach: [top] przez górny pasek, [bottom] przez arkusz V2, [end] przez arkusz
+ * z boku przy prawej krawędzi. Kamera stawia cel w środku części odkrytej.
  *
- * Wymagania: US2.8, NFR-56
+ * Wymagania: US2.8, NFR-51, NFR-56
  */
-data class MapInset(val top: Double = 0.0, val bottom: Double = 0.0)
+data class MapInset(val top: Double = 0.0, val bottom: Double = 0.0, val end: Double = 0.0)
 
 /** Dopełnienie kamery MapLibre: lewo, góra, prawo, dół. */
-internal fun MapInset.padding(): DoubleArray = doubleArrayOf(0.0, top, 0.0, bottom)
+internal fun MapInset.padding(): DoubleArray = doubleArrayOf(0.0, top, end, bottom)
 
 /** Rozmiar części mapy pod zasłoniętą górą [top] w pikselach. */
 internal fun IntSize.belowTop(top: Double): IntSize = IntSize(width, (height - top).toInt().coerceAtLeast(0))
