@@ -92,7 +92,7 @@ class AreaInHeaderTest {
      * w nagłówku, ani na mapie; po zamknięciu karty wraca do nagłówka.
      */
     @Test
-    fun hidesAreaWhileRoomCardOpenInLowWindow() {
+    fun hidesAreaUnderCardInLowWindow() {
         val room = showWithRoom()
         val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
         assertTrue("teren najpierw w nagłówku: ${areaBounds()}, $field", areaBounds().top < field.bottom)
@@ -110,7 +110,7 @@ class AreaInHeaderTest {
     /** Wiersz: okno 360 × 800 dp, karta sali → przycisku terenu nie ma na mapie; po zamknięciu karty wraca. */
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
-    fun hidesAreaWhileRoomCardOpenInTallWindow() {
+    fun hidesAreaUnderCardInTallWindow() {
         val room = showWithRoom()
         areaBounds()
 
