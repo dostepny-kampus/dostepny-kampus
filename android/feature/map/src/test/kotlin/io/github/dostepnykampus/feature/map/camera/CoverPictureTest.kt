@@ -170,7 +170,6 @@ class CoverPictureTest {
      * Wiersz: „Legenda” z boku otwiera się i zamyka, a granice kamery zostają te same, bo mapa nie zmienia
      * rozmiaru. Wymagania: NFR-39, NFR-51
      */
-    @Ignore("#4824: granice kamery liczą się z wolnej części obok arkusza, więc arkusz z boku je zmienia")
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun keepsLimitsUnderLegend() {
