@@ -18,6 +18,8 @@ services:
       KC_DB_URL: jdbc:postgresql://postgis:5432/${DK_AUTH_DB_NAME:-logowanie}
       KC_DB_USERNAME: ${DK_DB_USER:?ustaw DK_DB_USER w infra/.env}
       KC_DB_PASSWORD: ${DK_DB_PASSWORD:?ustaw DK_DB_PASSWORD w infra/.env}
+      DK_AUTH_SERVICE_SECRET: ${DK_AUTH_SERVICE_SECRET:?ustaw DK_AUTH_SERVICE_SECRET w infra/.env}
+      JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
     volumes:
       - ./keycloak/realm-produkcja.json:/opt/keycloak/data/import/realm.json:ro
     depends_on:

@@ -5,6 +5,11 @@
   "sslRequired": "external",
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pl"],
+  "defaultLocale": "pl",
   "registrationAllowed": true,
   "groups": [{ "name": "odwiedzajacy", "realmRoles": ["VISITOR"] }],
   "defaultGroups": ["/odwiedzajacy"],
@@ -57,6 +62,31 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "dostepny-kampus-serwer",
+      "name": "Serwer Dostępny Kampus (konto techniczne zaproszeń)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${DK_AUTH_SERVICE_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-dostepny-kampus-serwer",
+      "enabled": true,
+      "serviceAccountClientId": "dostepny-kampus-serwer",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "view-realm"
+        ]
+      }
     }
   ]
 }
