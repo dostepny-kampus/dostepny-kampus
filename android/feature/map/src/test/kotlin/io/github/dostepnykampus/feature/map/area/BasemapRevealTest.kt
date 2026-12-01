@@ -37,4 +37,17 @@ class BasemapRevealTest {
     fun keepsShownBasemap() {
         assertEquals(false, reveal.frame(isFull = true, zoom = 16.0, minZoom = 14.0), "bez ukrycia nie ma odsłonięcia")
     }
+
+    /**
+     * Wiersz: podkład nowego terenu przenika w 200 ms, a przy systemowym „Usuń animacje” pojawia się od razu; czas
+     *   idzie za systemową skalą animacji.
+     *
+     * Wymagania: US1.8, NFR-56
+     */
+    @Test
+    fun scalesFadeWithAnimatorScale() {
+        assertEquals(200L, basemapFadeMillis(animatorScale = 1f), "zwykła skala animacji")
+        assertEquals(100L, basemapFadeMillis(animatorScale = 0.5f), "skala 0,5")
+        assertEquals(0L, basemapFadeMillis(animatorScale = 0f), "„Usuń animacje”")
+    }
 }
