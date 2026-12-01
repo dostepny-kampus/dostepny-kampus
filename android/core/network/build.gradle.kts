@@ -55,7 +55,11 @@ val generateContractModels =
                 "enumPropertyNaming" to "UPPERCASE",
             )
         typeMappings = mapOf("UUID" to "kotlin.String", "URI" to "kotlin.String", "AnyType" to "kotlin.String")
-        schemaMappings = mapOf("GeoArea" to "kotlinx.serialization.json.JsonObject")
+        schemaMappings =
+            mapOf(
+                "GeoArea" to "kotlinx.serialization.json.JsonObject",
+                "FloorOutline" to "kotlinx.serialization.json.JsonObject",
+            )
     }
 
 androidComponents.onVariants { variant ->
