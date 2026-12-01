@@ -46,6 +46,9 @@ public final class KeycloakAccounts implements Accounts {
     /** Role realmu konta pod adresem Admin REST API. */
     private static final String MAPPINGS = "/users/{id}/role-mappings/realm";
 
+    /** Wymagana akcja ustawienia hasła dla zaproszonego konta. */
+    private static final String PASSWORD_ACTION = "UPDATE_PASSWORD";
+
     /** Ustawienia konta technicznego. */
     private final AccountSettings settings;
 
@@ -113,15 +116,24 @@ public final class KeycloakAccounts implements Accounts {
             .header(HttpHeaders.AUTHORIZATION, bearer)
             .contentType(MediaType.APPLICATION_JSON).body(KeycloakAccounts.invited(email))
             .retrieve().toBodilessEntity();
-        return this.find(bearer, email).orElseThrow(
+        final String account = this.find(bearer, email).orElseThrow(
             () -> new IllegalStateException("Usługa logowania nie pokazała nowego konta")
         );
+        if (this.settings.sendEmail()) {
+            KeycloakAccounts.CLIENT.put()
+                .uri(this.settings.admin().concat("/users/{id}/execute-actions-email"), account)
+                .header(HttpHeaders.AUTHORIZATION, bearer)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(List.of(KeycloakAccounts.PASSWORD_ACTION))
+                .retrieve().toBodilessEntity();
+        }
+        return account;
     }
 
     private static Map<String, Object> invited(final String email) {
         return Map.of(
             "username", email, "email", email, "enabled", true,
-            "requiredActions", List.of("UPDATE_PASSWORD")
+            "requiredActions", List.of(KeycloakAccounts.PASSWORD_ACTION)
         );
     }
 

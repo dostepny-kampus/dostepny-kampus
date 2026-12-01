@@ -26,6 +26,7 @@ services:
   serwer:
     environment:
       DK_AUTH_ISSUER: https://${DK_PUBLIC_HOST:?ustaw DK_PUBLIC_HOST w infra/.env}/realms/dostepny-kampus
+      DK_AUTH_SEND_EMAIL: "true"
       # Adres klienta z X-Forwarded-For od pośrednika, więc limit żądań liczy się dla każdego telefonu osobno.
       SERVER_FORWARD_HEADERS_STRATEGY: native
   posrednik:
