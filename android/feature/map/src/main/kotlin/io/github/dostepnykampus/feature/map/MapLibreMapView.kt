@@ -44,6 +44,7 @@ import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.camera.CameraPort
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
+import io.github.dostepnykampus.feature.map.camera.CoveredEdges
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
@@ -164,8 +165,9 @@ object MapLibreMapView : CampusMapView {
         val signTouch by rememberUpdatedState(onSignTouch)
         val currentLook by rememberUpdatedState(look)
         DisposableEffect(map) {
-            if (map != null) {
-                map.onPersonIdle { cameraIdle(it) }
+            val controller = ready?.controller
+            if (map != null && controller != null) {
+                map.onPersonIdle { cameraIdle(controller.focus) }
                 val onSign = { touch: MapTouch.Sign -> signTouch(touch.sign, touch.id) }
                 map.onTouch(tolerance = tolerance, look = { currentLook }, onSign = onSign) { hit, near ->
                     currentData.touchedSymbols(hit, near).also { buildingsTouch(it) }.isNotEmpty()
@@ -423,11 +425,11 @@ object MapLibreMapView : CampusMapView {
         return SignPoint(id = id, dx = screen.x + offset.x * pxPerDp - at.x, dy = screen.y + offset.y * pxPerDp - at.y)
     }
 
-    private fun MapLibreMap.onPersonIdle(report: (MapCamera) -> Unit) {
+    private fun MapLibreMap.onPersonIdle(report: () -> Unit) {
         var isByPerson = false
         addOnCameraMoveStartedListener { reason -> isByPerson = reason == REASON_API_GESTURE }
         addOnCameraIdleListener {
-            if (isByPerson) report(cameraPosition.toCamera())
+            if (isByPerson) report()
             isByPerson = false
         }
     }
@@ -464,13 +466,14 @@ object MapLibreMapView : CampusMapView {
     }
 
     /**
-     * Kamera MapLibre [map] dla [CameraController]. Granica środka przy bieżącym powiększeniu i dopełnieniu idzie do
-     * mapy przy każdym ruchu gestem, więc odkryta część nie wychodzi poza teren. Styl mapy zmienia tylko
-     * [MapStyleOwner], nie ten port.
+     * Kamera MapLibre [map] dla [CameraController], zawsze bez dopełnienia. Granica środka przy bieżącym powiększeniu
+     * i zasłoniętych krawędziach idzie do mapy przy każdym ruchu gestem, więc część odkryta nie wychodzi poza teren.
+     * Styl mapy zmienia tylko [MapStyleOwner], nie ten port.
      */
     private class MapLibreCamera(private val map: MapLibreMap, private val view: View) : CameraPort {
         private var area: MapLimits? = null
         private var centerBox: CampusBounds? = null
+        private var edges = CoveredEdges()
         private var moves = 0
 
         init {
@@ -485,14 +488,10 @@ object MapLibreMapView : CampusMapView {
 
         override val camera: MapCamera get() = map.cameraPosition.toCamera()
 
-        override val inset: MapInset
-            get() =
-                map.cameraPosition.padding?.let { MapInset(top = it[1], bottom = it[3], end = it[2]) } ?: MapInset()
-
         override fun lift() = limitTo(null)
 
-        override fun move(camera: MapCamera, inset: MapInset, motion: CameraMotion, millis: Long, end: () -> Unit) {
-            val update = CameraUpdateFactory.newCameraPosition(camera.toPosition(inset))
+        override fun move(camera: MapCamera, motion: CameraMotion, millis: Long, end: () -> Unit) {
+            val update = CameraUpdateFactory.newCameraPosition(camera.toPosition())
             val number = ++moves
             MapTrace.startMove(section = motion.traceSection, move = number)
             val callback =
@@ -515,6 +514,11 @@ object MapLibreMapView : CampusMapView {
 
         override fun rest(limits: MapLimits?) = limitTo(limits)
 
+        override fun cover(edges: CoveredEdges) {
+            this.edges = edges
+            limitCenterToArea()
+        }
+
         override fun post(block: () -> Unit) {
             view.post(block)
         }
@@ -533,13 +537,14 @@ object MapLibreMapView : CampusMapView {
 
         private fun limitCenterToArea() {
             val limits = area ?: return
-            val padding = map.cameraPosition.padding ?: DoubleArray(size = 4)
             val density = view.resources.displayMetrics.density
-            val width = (view.width - padding[0] - padding[2]) / density
-            val height = (view.height - padding[1] - padding[3]) / density
+            val width = view.width / density - edges.endDp
+            val height = view.height / density - edges.topDp - edges.bottomDp
+            val zoom = map.cameraPosition.zoom
             val box =
                 limits
-                    .centerBounds(zoom = map.cameraPosition.zoom, viewWidthDp = width, viewHeightDp = height)
+                    .centerBounds(zoom = zoom, viewWidthDp = width, viewHeightDp = height)
+                    .let { edges.cameraBounds(focus = it, zoom = zoom) }
                     .takeIf { width > 0 && height > 0 && it != centerBox }
             if (box != null) {
                 centerBox = box

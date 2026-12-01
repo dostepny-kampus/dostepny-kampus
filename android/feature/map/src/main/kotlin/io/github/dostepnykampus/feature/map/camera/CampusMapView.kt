@@ -28,16 +28,16 @@ import org.maplibre.android.geometry.LatLng
 import java.util.Locale
 
 private const val RGB_MASK = 0xFFFFFF
+private const val MAPLIBRE_PADDING_SIDES = 4
 
 /** Widok mapy za interfejsem: ekran i jego testy nie zależą od natywnej biblioteki mapy. */
 fun interface CampusMapView {
     /**
-     * Mapa [data] z zaznaczeniem [selection] po ruchu [move] (raz na ruch) z dopełnieniem [inset], którego zmiana
-     * nie przerywa ruchu; granice w spoczynku i podkład z [frame]. Start i koniec prawdziwego ruchu kamery zgłasza
-     * do [motion]. Po geście zgłasza widok przez [onCameraIdle].
-     * Dotknięcie wewnątrz konturu zgłasza przez [onBuildingsTouch] symbole tego konturu, dotknięcie obok konturów
-     * symbole konturów w zasięgu dotknięcia, a dotknięcie pustej mapy pustą listę. Dotknięcie znaku zgłasza
-     * przez [onSignTouch] rodzaj znaku i identyfikator jego obiektu i nie zgłasza konturu pod znakiem.
+     * Mapa [data] z zaznaczeniem [selection] po ruchu [move] (raz na ruch) do punktu na środku części odkrytej
+     * spod krawędzi [inset], których zmiana nie rusza obrazu; granice w spoczynku i podkład z [frame]. Start
+     * i koniec ruchu zgłasza do [motion], punkt po geście przez [onCameraIdle]. Przez [onBuildingsTouch] zgłasza
+     * symbole dotkniętego konturu, przy dotknięciu obok konturów symbole w zasięgu, a przy pustej mapie pustą
+     * listę. Przez [onSignTouch] zgłasza rodzaj i identyfikator obiektu dotkniętego znaku, bez konturu pod nim.
      *
      * Wymagania: US1.5, US2.1, NFR-56
      */
@@ -145,24 +145,22 @@ internal fun Color.hex(): String = "#%06X".format(Locale.ROOT, toArgb() and RGB_
 
 /**
  * Krawędzie mapy zasłonięte w pikselach: [top] przez górny pasek, [bottom] przez arkusz V2, [end] przez arkusz
- * z boku przy prawej krawędzi. Kamera stawia cel w środku części odkrytej.
+ * z boku przy prawej krawędzi. Ruch kamery stawia swój punkt w środku części odkrytej
+ * ([CoveredEdges]), a kamera MapLibre nie ma dopełnienia.
  *
  * Wymagania: US2.8, NFR-51, NFR-56
  */
 data class MapInset(val top: Double = 0.0, val bottom: Double = 0.0, val end: Double = 0.0)
 
-/** Dopełnienie kamery MapLibre: lewo, góra, prawo, dół. */
-internal fun MapInset.padding(): DoubleArray = doubleArrayOf(0.0, top, end, bottom)
-
 /** Rozmiar części mapy pod zasłoniętą górą [top] w pikselach. */
 internal fun IntSize.belowTop(top: Double): IntSize = IntSize(width, (height - top).toInt().coerceAtLeast(0))
 
-internal fun MapCamera.toPosition(inset: MapInset = MapInset()): CameraPosition =
+internal fun MapCamera.toPosition(): CameraPosition =
     CameraPosition
         .Builder()
         .target(LatLng(latitude = center.latitude, longitude = center.longitude))
         .zoom(zoom)
-        .padding(inset.padding())
+        .padding(DoubleArray(size = MAPLIBRE_PADDING_SIDES))
         .build()
 
 internal fun CameraPosition.toCamera(): MapCamera =

@@ -122,6 +122,7 @@ nav:
           - ADR-0014 Podkład mapy wektorowy: architektura/decyzje/0014-podklad-wektorowy.md
           - ADR-0015 Jeden sterownik kamery: architektura/decyzje/0015-sterownik-kamery.md
           - ADR-0016 Model zdarzeń kamery: architektura/decyzje/0016-model-zdarzen-kamery.md
+          - ADR-0017 Kamera bez dopełnienia: architektura/decyzje/0017-kamera-bez-dopelnienia.md
   - Raporty:
       - Tydzień 2: raporty/tydzien-2.md
       - Sprint 1: raporty/sprint-1.md

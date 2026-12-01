@@ -26,9 +26,8 @@ const val MOVE_WAIT_MILLIS: Long = 150L
 
 /**
  * Prawdziwy ruch kamery mapy, który zgłasza [CameraController]: liczba ruchów [moves], czas ostatniego
- * [durationMillis] i czy kamera jest w ruchu [isMoving]. Ruch wznowiony albo dosunięcie dopełnienia to kolejny ruch,
- * a kamera stoi dopiero po ostatnim. Karta V2, górny pasek i napis o terenie ruszają się w tym samym czasie i po
- * krzywej [Easing], co mapa.
+ * [durationMillis] i czy kamera jest w ruchu [isMoving]. Ruch wznowiony to kolejny ruch, a kamera stoi dopiero
+ * po ostatnim. Karta V2, górny pasek i napis o terenie ruszają się w tym samym czasie i po krzywej [Easing], co mapa.
  *
  * Wymagania: NFR-56, US2.8
  */

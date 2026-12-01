@@ -51,12 +51,12 @@ class CameraLogTest {
         assertEquals(expected, line, "Teren startowy i brak granicy są nazwane słowami")
     }
 
-    /** Wiersz: V1, start ruchu podaje dopełnienie karty w pikselach. */
+    /** Wiersz: V1, start ruchu podaje krawędzie zasłonięte kartą w pikselach. */
     @Test
-    fun describesStartWithPadding() {
+    fun describesStartWithCover() {
         val line = startLine(move, MapInset(top = 0.0, bottom = 905.6))
-        val expected = "Kamera: start FLIGHT 1300 ms do 51.10900,17.06000 z18.20, dopełnienie góra 0 px, dół 906 px"
-        assertEquals(expected, line, "Start ruchu podaje rodzaj, czas, cel i dopełnienie")
+        val expected = "Kamera: start FLIGHT 1300 ms do 51.10900,17.06000 z18.20, zasłonięte góra 0 px, dół 906 px"
+        assertEquals(expected, line, "Start ruchu podaje rodzaj, czas, cel i zasłonięte krawędzie")
     }
 
     /** Wiersz: V1, przerwanie ruchu zastąpionego nowym różni się od końca bieżącego ruchu. */
