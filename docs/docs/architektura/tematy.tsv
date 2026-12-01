@@ -53,6 +53,7 @@ report	ścieżka	pełne zgłoszenie	Formularz i edycja pełnego zgłoszenia.
 retention	temat	przechowywanie danych	Usuwanie zgłoszeń i zdjęć po terminie przechowywania (NFR-29).
 review	temat	weryfikacja	Kolejka weryfikacji, wzięcie zgłoszenia do sprawdzenia i decyzja Weryfikatora.
 room	temat	pomieszczenie	Pomieszczenie piętra: numer sali, funkcja, kontur.
+scene	temat	scena mapy	Stan sceny mapy: zaznaczenie, wybór budynku dotknięciem i ruch kamery do pokazania.
 search	temat	wyszukiwanie	Pole „Szukaj” i wyniki pod nim.
 server	temat	odpowiedź serwera	Wynik żądania do serwera bez typów klienta HTTP.
 speech	temat	rozpoznawanie mowy	Rozpoznawanie mowy z nagrania przez serwer.

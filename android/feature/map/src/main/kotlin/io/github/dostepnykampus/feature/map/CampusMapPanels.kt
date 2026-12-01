@@ -39,6 +39,7 @@ import io.github.dostepnykampus.feature.map.overlay.dataDay
 import io.github.dostepnykampus.feature.map.plan.FloorColumn
 import io.github.dostepnykampus.feature.map.plan.hasBasicBuildingInCenter
 import io.github.dostepnykampus.feature.map.room.OpenRoom
+import io.github.dostepnykampus.feature.map.scene.MapSceneState
 
 /** Arkusz znaku z [sheet] z barierami [barriers], planem [plan] i salą [room], z katalogiem i uwagami tego stanu. */
 internal fun CampusMapUiState.openSign(

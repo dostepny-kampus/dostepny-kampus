@@ -68,6 +68,7 @@ import io.github.dostepnykampus.feature.map.entrance.entranceImages
 import io.github.dostepnykampus.feature.map.entrance.pointCaption
 import io.github.dostepnykampus.feature.map.path.pathSignImages
 import io.github.dostepnykampus.feature.map.plan.planSignImages
+import io.github.dostepnykampus.feature.map.scene.rememberAnimatorScale
 import io.github.dostepnykampus.feature.map.style.BUILDINGS_LAYER
 import io.github.dostepnykampus.feature.map.style.Basemap
 import io.github.dostepnykampus.feature.map.style.BesideEntrance
