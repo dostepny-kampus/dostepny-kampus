@@ -19,6 +19,7 @@ import io.github.dostepnykampus.core.map.style.REMARKS_SOURCE
 import io.github.dostepnykampus.core.map.style.REMARK_SIGNS_LAYER
 import io.github.dostepnykampus.core.map.style.basemapNameLayers
 import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
 import io.github.dostepnykampus.feature.map.campus.campusMapData
@@ -194,6 +195,8 @@ private val PLAN =
     listOf(
         PLAN_FLOOR_LAYER,
         PLAN_ROOMS_LAYER,
+        planPatternLayer(RoomCategory.STAIRCASE),
+        planPatternLayer(RoomCategory.ACCESSIBLE_TOILET),
         PLAN_WALLS_LAYER,
         PLAN_HOLES_LAYER,
         PLAN_CHOSEN_LAYER,

@@ -79,6 +79,7 @@ import io.github.dostepnykampus.feature.map.style.ROOM_STEP_OFFSET
 import io.github.dostepnykampus.feature.map.style.SelectionLook
 import io.github.dostepnykampus.feature.map.style.asStyleText
 import io.github.dostepnykampus.feature.map.style.campusMapShell
+import io.github.dostepnykampus.feature.map.style.planPatternImages
 import io.github.dostepnykampus.feature.map.style.rememberMapImages
 import io.github.dostepnykampus.feature.map.style.roomStepImages
 import io.github.dostepnykampus.feature.map.style.selectionLook
@@ -684,6 +685,7 @@ internal fun Style.addMapImages(images: MapImages) {
     barrierImages(images).forEach { (name, image) -> addImage(name, image) }
     val signs = planSignImages(colors = images.colors, density = images.density)
     signs.forEach { (name, image) -> addImage(name, image) }
+    planPatternImages(images).forEach { (name, image) -> addImage(name, image) }
     roomStepImages(images).forEach { (name, image) -> addImage(name, image) }
     pathSignImages(images).forEach { (name, image) -> addImage(name, image) }
 }

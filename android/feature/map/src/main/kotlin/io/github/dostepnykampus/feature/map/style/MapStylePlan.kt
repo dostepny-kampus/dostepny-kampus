@@ -75,8 +75,8 @@ internal val PLAN_SIGN_CATEGORIES: Set<RoomCategory> = PLAN_SIGN_TITLES.keys
 
 private const val FLOOR = "floor"
 private const val KIND = "kind"
-private const val CATEGORY = "category"
-private const val ROOM = "room"
+internal const val CATEGORY = "category"
+internal const val ROOM = "room"
 private const val OUTLINE = "outline"
 private const val GROUND = "floor"
 private const val HOLE = "hole"
@@ -233,7 +233,7 @@ internal fun planLayers(colors: PlanColors, floor: String? = null, room: String?
                     ("minzoom" to JsonPrimitive(PLAN_ROOM_NUMBER_ZOOM)),
             ),
         )
-    return listOf(ground, fill) + walls + chosen + above
+    return listOf(ground, fill) + planPatternLayers(floor) + walls + chosen + above
 }
 
 private fun signOrder(): JsonElement =
@@ -256,6 +256,9 @@ internal fun planSignImage(category: RoomCategory): String = "znak planu: ${cate
  */
 internal fun MapStyleTarget.showPlanFloor(floor: String?) {
     PLAN_LAYER_KINDS.forEach { (layer, kind) -> filter(layer = layer, filter = planFilter(floor = floor, kind = kind)) }
+    PLAN_PATTERN_CATEGORIES.forEach { category ->
+        filter(layer = planPatternLayer(category), filter = planPatternFilter(floor = floor, category = category))
+    }
 }
 
 /**
