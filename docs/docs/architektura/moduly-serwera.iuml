@@ -22,6 +22,7 @@ System_Boundary("DostepnyKampusApplication_boundary", "DostepnyKampusApplication
     Component(DostepnyKampusApplication.DostepnyKampusApplication.Barrier, "Barrier", $techn="Module", $descr="", $tags="", $link="")
     Component(DostepnyKampusApplication.DostepnyKampusApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
     Component(DostepnyKampusApplication.DostepnyKampusApplication.Inspection, "Inspection", $techn="Module", $descr="", $tags="", $link="")
+    Component(DostepnyKampusApplication.DostepnyKampusApplication.Dialogue, "Dialogue", $techn="Module", $descr="", $tags="", $link="")
     Component(DostepnyKampusApplication.DostepnyKampusApplication.Speech, "Speech", $techn="Module", $descr="", $tags="", $link="")
     Component(DostepnyKampusApplication.DostepnyKampusApplication.Sync, "Sync", $techn="Module", $descr="", $tags="", $link="")
   }

@@ -175,6 +175,8 @@ final class NullabilityArchitectureIT {
                 "record A(@Nullable String v) { }",
                 "class A { List<@Nullable String> v; }",
                 "class A { private void f(@Nullable String v) { } }"
+            ), NullabilityArchitectureIT.rejected(
+                nullable, "dialogue/nlu/A", "class A { @Nullable String v; }"
             ), Stream.of(
                 new Sample(
                     optional, "a/A", "class A { Optional<String> f() { return null; } }", false
@@ -251,7 +253,8 @@ final class NullabilityArchitectureIT {
 
     private static ArchRule nullables(final Map<String, Set<String>> listed) {
         return ArchRuleDefinition.classes().that().resideInAnyPackage(
-            "..domain..", "..barrier.submission", "..barrier.submission.content"
+            "..domain..", "..barrier.submission", "..barrier.submission.content",
+            "..dialogue.nlu..", "..dialogue.policy..", "..dialogue.emotion..", "..dialogue.nlg.."
         ).should(
             NullabilityArchitectureIT.problems(
                 "use @Nullable only on listed components",
