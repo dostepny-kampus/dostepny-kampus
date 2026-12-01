@@ -1,11 +1,11 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Vladyslav Yevkov, Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 
 /**
- * Warstwa HTTP i integracji z usługą rozpoznawania mowy {@code whisper-server}.
+ * Warstwa HTTP modułu rozpoznawania mowy.
  *
  * @since 0.1.0
  */

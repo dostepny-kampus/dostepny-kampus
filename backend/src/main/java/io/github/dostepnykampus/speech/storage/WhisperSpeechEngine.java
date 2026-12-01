@@ -1,11 +1,12 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Vladyslav Yevkov, Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.speech.web;
+package io.github.dostepnykampus.speech.storage;
 
-import io.github.dostepnykampus.shared.error.ServiceUnavailable;
+import io.github.dostepnykampus.speech.api.AsrOutcome;
+import io.github.dostepnykampus.speech.domain.SpeechEngine;
 import java.time.Duration;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -54,7 +55,7 @@ public final class WhisperSpeechEngine implements SpeechEngine {
     }
 
     @Override
-    public Optional<String> transcribe(final byte[] wav) {
+    public AsrOutcome transcribe(final byte[] wav) {
         final MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         final HttpHeaders part = new HttpHeaders();
         part.setContentType(MediaType.parseMediaType("audio/wav"));
@@ -65,16 +66,20 @@ public final class WhisperSpeechEngine implements SpeechEngine {
         if (!this.settings.prompt().isBlank()) {
             body.add("prompt", this.settings.prompt());
         }
+        AsrOutcome result;
         try {
-            return Optional.ofNullable(
+            result = Optional.ofNullable(
                 this.client.post()
                     .uri(this.settings.url().concat("/inference"))
                     .contentType(MediaType.MULTIPART_FORM_DATA).body(body)
                     .retrieve().body(Reply.class)
-            ).map(Reply::text).map(String::trim).filter(text -> !text.isEmpty());
+            ).map(Reply::text).map(String::trim).filter(text -> !text.isEmpty())
+                .<AsrOutcome>map(text -> new AsrOutcome.Transcribed(text, 1.0d, 0.0d))
+                .orElseGet(AsrOutcome.Silence::new);
         } catch (final RestClientException ex) {
-            throw new ServiceUnavailable("Usługa rozpoznawania mowy jest niedostępna", ex);
+            result = new AsrOutcome.Unavailable("Usługa rozpoznawania mowy jest niedostępna");
         }
+        return result;
     }
 
     private static RestClient http(final Settings settings) {

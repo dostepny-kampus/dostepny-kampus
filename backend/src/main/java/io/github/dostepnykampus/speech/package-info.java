@@ -1,13 +1,14 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Vladyslav Yevkov, Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 
 /**
  * Zadanie: przekazanie nagrania głosu w pamięci do usługi rozpoznawania mowy.
  *
- * <p>API: brak; HTTP POST /speech/transcriptions.</p>
+ * <p>API: {@link io.github.dostepnykampus.speech.api.SpeechRecognition};
+ * HTTP POST /speech/transcriptions.</p>
  *
  * <p>Zależności: {@code shared}.</p>
  *

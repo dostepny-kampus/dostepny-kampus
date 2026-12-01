@@ -1,26 +1,29 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Vladyslav Yevkov, Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.speech.web;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
+import io.github.dostepnykampus.speech.api.AsrOutcome;
+import io.github.dostepnykampus.speech.application.SpeechService;
+import io.github.dostepnykampus.speech.storage.WhisperSpeechEngine;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
- * Testy {@link SpeechController} i {@link WhisperSpeechEngine} z atrapą {@code whisper-server}.
+ * Testy {@link SpeechController}, {@link SpeechService} i {@link WhisperSpeechEngine}
+ * z atrapą {@code whisper-server}.
  *
  * @since 0.1.0
  */
@@ -30,7 +33,7 @@ final class WhisperSpeechEngineTest {
     void forwardsPolishWavWithPromptAndReadsText() throws IOException {
         final AtomicReference<String> seen = new AtomicReference<>("");
         Assertions.assertEquals(
-            List.of(Map.of("speechDetected", true, "text", "winda"), true, true),
+            List.of(TranscriptionResponse.Recognized.of("winda"), true, true),
             List.of(
                 WhisperSpeechEngineTest.call(200, "{\"text\":\" winda \"}", seen),
                 seen.get().contains("name=\"language\""),
@@ -43,7 +46,7 @@ final class WhisperSpeechEngineTest {
     @Test
     void returnsNoSpeechOnBlankReply() throws IOException {
         Assertions.assertEquals(
-            Map.of("speechDetected", false),
+            TranscriptionResponse.Silent.of(),
             WhisperSpeechEngineTest.call(200, "{\"text\":\" \"}", new AtomicReference<>()),
             "Pusty tekst nie dał speechDetected=false"
         );
@@ -58,7 +61,16 @@ final class WhisperSpeechEngineTest {
         );
     }
 
-    private static Map<String, Object> call(
+    @Test
+    void rejectsBlankTranscribedOutcome() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new AsrOutcome.Transcribed("   ", 0.9d, 0.1d),
+            "Pusty tekst w AsrOutcome.Transcribed powinien rzucić błąd"
+        );
+    }
+
+    private static TranscriptionResponse call(
         final int status, final String reply, final AtomicReference<String> seen
     ) throws IOException {
         final HttpServer srv = HttpServer.create(
@@ -80,10 +92,12 @@ final class WhisperSpeechEngineTest {
             final MockHttpServletRequest req = new MockHttpServletRequest();
             req.setContent(new byte[] {1});
             return new SpeechController(
-                new WhisperSpeechEngine(
-                    new WhisperSpeechEngine.Settings(
-                        String.format("http://127.0.0.1:%d", srv.getAddress().getPort()),
-                        Duration.ofSeconds(5), "winda"
+                new SpeechService(
+                    new WhisperSpeechEngine(
+                        new WhisperSpeechEngine.Settings(
+                            String.format("http://127.0.0.1:%d", srv.getAddress().getPort()),
+                            Duration.ofSeconds(5), "winda"
+                        )
                     )
                 )
             ).transcribe(req);
