@@ -16,6 +16,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.barrier.BarrierDescriptions
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.TouchSign
+import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.barrierOffsetDp
 import io.github.dostepnykampus.feature.map.campus.isUnknownOnPlan
@@ -37,14 +38,6 @@ import io.github.dostepnykampus.feature.map.style.barrierCaptionGap
 
 private const val CAPTION_MAX_FONT_SCALE = 1.4f
 private const val CAPTION_HEIGHT_FACTOR = 1.8
-
-private val SIGN_GAPS =
-    mapOf(
-        TouchSign.ENTRANCE to CAPTION_OFFSET_DP,
-        TouchSign.PLAN to PLAN_CAPTION_OFFSET_DP,
-        TouchSign.REMARK to REMARK_CAPTION_OFFSET_DP,
-        TouchSign.RAMP to REMARK_CAPTION_OFFSET_DP,
-    )
 
 /**
  * Co zasłania mapę V1 w całości: karta sali na całym ekranie ([isRoomFull]) albo lista budynków ([isUnderList]).
@@ -133,7 +126,13 @@ internal fun ScreenSheet.rememberSignReveal(
 }
 
 private fun signWithGap(chosen: ChosenSign, ui: CampusMapUiState, plan: ShownPlan?): SignReveal? {
-    val gap = SIGN_GAPS[chosen.sign]
+    val gap =
+        when (chosen.sign) {
+            TouchSign.ENTRANCE -> CAPTION_OFFSET_DP
+            TouchSign.PLAN -> PLAN_CAPTION_OFFSET_DP
+            TouchSign.REMARK, TouchSign.RAMP -> REMARK_CAPTION_OFFSET_DP
+            TouchSign.BARRIER, TouchSign.ROOM_STEP, TouchSign.ROOM -> null
+        }
     val point = signPoint(chosen = chosen, ui = ui, plan = plan)
     return if (gap != null && point != null) SignReveal(key = chosen, point = point, belowDp = gap) else null
 }
@@ -150,7 +149,12 @@ private fun barrierReveal(
     val isUnknown = plan != null && plan.building == sym && barrier.floor.isUnknownOnPlan
     val beside = barrier.entranceId?.let { data?.barrierOffsetDp(entranceId = it, buildingSymbol = sym) }
     val alone = data?.outlineOf((focus as? MapFocus.Building)?.takeIf { it.floor == null }?.symbol)
-    val minZoom = if (alone == null) MARKS_MIN_ZOOM else if (sym in alone) 0.0 else Double.POSITIVE_INFINITY
+    val minZoom =
+        when {
+            alone == null -> MARKS_MIN_ZOOM
+            sym in alone -> 0.0
+            else -> Double.POSITIVE_INFINITY
+        }
     return SignReveal(
         key = id,
         point = barrier.location,

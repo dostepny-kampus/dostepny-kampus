@@ -221,7 +221,7 @@ internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPane
     val density = LocalDensity.current
     val keptDp = with(density) { kept.toDp() }
     val screen = density.tapScreen(map = with(density) { height.toDp() }, inset = seenInset, card = keptDp)
-    val widthDp = with(density) { scene.width.toDp().value.toDouble() }
+    val widthDp = scene.width / density.density.toDouble()
     val seenTap = seen?.takeIf { isTouched }
     val tap = seenTap?.tappedMove(scene = scene, screen = screen, widthDp = widthDp, isWait = scene.isSign && kept == 0)
     val searched = room?.cameraForRoom(isRoomOnMap = isOnMap, cover = keptDp, seen = seen, isTapped = isTouched)
