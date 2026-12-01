@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,6 +36,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.layout.CardColumns
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
@@ -143,7 +143,7 @@ fun BuildingCardContent(
     val isFullScreen = mode != CardMode.Compact
     val isHeaderFixed = mode == CardMode.Expanded
     val top = @Composable { CardTop(symbol = symbol, card = card, mode = mode, isOnline = isOnline, onClose = onClose) }
-    val column = modifier.readableWidth()
+    val column = if (mode == CardMode.Expanded) modifier else modifier.readableWidth()
     Column(if (isFullScreen) column.fillMaxSize() else column) {
         val header =
             @Composable {
@@ -160,15 +160,10 @@ fun BuildingCardContent(
                     verticalArrangement = Arrangement.spacedBy(Odstepy.s),
                 ) {
                     if (!isHeaderFixed) top()
-                    ReadyActions(
-                        card = card,
-                        mode = mode,
-                        onShowEntrance = onShowEntrance,
-                        onShowOnMap = onShowOnMap,
-                    )
                     FactsOrMissing(
                         card = card,
-                        isFullScreen = isFullScreen,
+                        mode = mode,
+                        onShowOnMap = onShowOnMap,
                         onReport = onReport,
                         onShowEntrance = onShowEntrance,
                         onReportRemoval = onReportRemoval,
@@ -216,9 +211,10 @@ private fun Modifier.fixedTopPadding(): Modifier =
     padding(start = Odstepy.m, top = Odstepy.m, end = Odstepy.m, bottom = Odstepy.s)
 
 @Composable
-private fun ColumnScope.FactsOrMissing(
+private fun FactsOrMissing(
     card: BuildingCardUiState,
-    isFullScreen: Boolean,
+    mode: CardMode,
+    onShowOnMap: () -> Unit,
     onReport: () -> Unit,
     onShowEntrance: (String) -> Unit,
     onReportRemoval: ((String) -> Unit)?,
@@ -231,15 +227,12 @@ private fun ColumnScope.FactsOrMissing(
     onChangeMarking: ((String) -> Unit)?,
     onExpand: () -> Unit,
 ) {
-    if (card.hasEntrancesPeek(isFullScreen)) {
-        Column {
-            DescriptionLine()
-            EntrancesPeek(card = card, onExpand = onExpand)
-        }
-    }
+    val isFullScreen = mode != CardMode.Compact
     if (card is BuildingCardUiState.Ready && isFullScreen) {
         BuildingFacts(
             card = card,
+            mode = mode,
+            onShowOnMap = onShowOnMap,
             onReport = onReport,
             onShowEntrance = onShowEntrance,
             onReportRemoval = onReportRemoval,
@@ -250,6 +243,14 @@ private fun ColumnScope.FactsOrMissing(
             onMarkFloors = onMarkFloors,
             onChangeMarking = onChangeMarking,
         )
+        return
+    }
+    ReadyActions(card = card, mode = mode, onShowEntrance = onShowEntrance, onShowOnMap = onShowOnMap)
+    if (card.hasEntrancesPeek(isFullScreen)) {
+        Column {
+            DescriptionLine()
+            EntrancesPeek(card = card, onExpand = onExpand)
+        }
     }
     if (card == BuildingCardUiState.Missing) MissingBuilding(onRetry = onRetry)
 }
@@ -259,8 +260,10 @@ private fun DescriptionLine() =
     HorizontalDivider(Modifier.testTag(DESCRIPTION_LINE_TAG), color = MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
-private fun ColumnScope.BuildingFacts(
+private fun BuildingFacts(
     card: BuildingCardUiState.Ready,
+    mode: CardMode,
+    onShowOnMap: () -> Unit,
     onReport: () -> Unit,
     onShowEntrance: (String) -> Unit,
     onReportRemoval: ((String) -> Unit)?,
@@ -273,37 +276,59 @@ private fun ColumnScope.BuildingFacts(
 ) {
     val common = commonAssessment(card.entrances)
     val liftToilet = remember { BringIntoViewRequester() }
-    Column {
-        DescriptionLine()
-        FactsShortcut(facts = card.floors, target = liftToilet)
-        EntrancesGroup(
-            card = card,
-            withAssessment = common == null,
-            onShowEntrance = onShowEntrance,
-            onReport = onReport,
-            onChangeMarking = onChangeMarking,
-        )
-    }
-    common?.let { AssessmentLine(it) }
-    EvacuationExits(card)
-    BarriersGroup(
-        card = card,
-        onReport = onReport,
-        onReportRemoval = onReportRemoval,
-        onReplaceBarrier = onReplaceBarrier,
-    )
-    card.floors?.let { LiftToiletGroup(facts = it, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
-    FloorsGroup(
-        facts = card.floors,
-        isBasic = card.isBasic,
-        onShowPlan = onShowPlan,
-        onShowSign = onShowSign,
-        onShowRoom = { floor, room -> onShowRoom(floor, room.room) },
-    )
-    onMarkFloors?.let { onMark ->
-        OutlinedAction(onClick = onMark, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)) {
-            Text(stringResource(R.string.karta_oznacz_pietra))
+    val entrances =
+        @Composable {
+            Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+                ReadyActions(card = card, mode = mode, onShowEntrance = onShowEntrance, onShowOnMap = onShowOnMap)
+                Column {
+                    DescriptionLine()
+                    FactsShortcut(facts = card.floors, target = liftToilet)
+                    EntrancesGroup(
+                        card = card,
+                        withAssessment = common == null,
+                        onShowEntrance = onShowEntrance,
+                        onReport = onReport,
+                        onChangeMarking = onChangeMarking,
+                    )
+                }
+                common?.let { AssessmentLine(it) }
+            }
         }
+    val barriers =
+        @Composable {
+            BarriersGroup(
+                card = card,
+                onReport = onReport,
+                onReportRemoval = onReportRemoval,
+                onReplaceBarrier = onReplaceBarrier,
+            )
+        }
+    val floors =
+        @Composable {
+            FloorsGroup(
+                facts = card.floors,
+                isBasic = card.isBasic,
+                onShowPlan = onShowPlan,
+                onShowSign = onShowSign,
+                onShowRoom = { floor, room -> onShowRoom(floor, room.room) },
+            )
+        }
+    CardColumns {
+        group(entrances)
+        group { EvacuationExits(card) }
+        group(barriers)
+        card.floors?.let { facts ->
+            group { LiftToiletGroup(facts = facts, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
+        }
+        group(floors)
+        onMarkFloors?.let { onMark -> group { MarkFloorsAction(onMark) } }
+    }
+}
+
+@Composable
+private fun MarkFloorsAction(onMark: () -> Unit) {
+    OutlinedAction(onClick = onMark, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)) {
+        Text(stringResource(R.string.karta_oznacz_pietra))
     }
 }
 
