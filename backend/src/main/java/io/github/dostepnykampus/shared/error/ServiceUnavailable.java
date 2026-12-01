@@ -6,15 +6,13 @@
 package io.github.dostepnykampus.shared.error;
 
 /**
- * Zewnętrzna usługa nie odpowiada albo przekroczyła limit czasu; daje 503 z opisem w {@code detail}.
+ * Zewnętrzna usługa nie odpowiada lub przekroczyła limit czasu (503 z opisem w {@code detail}).
  *
  * @since 0.1.0
  */
 public final class ServiceUnavailable extends RuntimeException {
 
-    /**
-     * Wersja postaci serializowanej.
-     */
+    /** Wersja postaci serializowanej. */
     private static final long serialVersionUID = 1L;
 
     /**

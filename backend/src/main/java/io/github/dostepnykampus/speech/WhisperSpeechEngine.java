@@ -8,6 +8,7 @@ package io.github.dostepnykampus.speech;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
 import java.time.Duration;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.io.ByteArrayResource;
@@ -42,6 +43,7 @@ public final class WhisperSpeechEngine implements SpeechEngine {
      *
      * @param settings Ustawienia usługi mowy
      */
+    @Autowired
     public WhisperSpeechEngine(final Settings settings) {
         this(settings, WhisperSpeechEngine.http(settings));
     }
