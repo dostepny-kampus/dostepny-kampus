@@ -87,6 +87,15 @@ internal fun isMapCovered(sheet: PaddingValues, isRoomOpen: Boolean, isSideCard:
 internal fun mapTop(isCovered: Boolean, bar: Int): Dp? =
     if (isCovered) null else with(LocalDensity.current) { bar.toDp() }
 
+/**
+ * Góra mapy zasłonięta paskiem wysokim na [bar] px dla kamery: 0, gdy mapa zasłonięta ([isCovered]) i pasek odjechał;
+ * `null`, dopóki pasek nad mapą nie ma zmierzonej wysokości, bo bez niej kamera nie zna środka części odkrytej.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun cameraTop(isCovered: Boolean, bar: Int): Dp? =
+    if (!isCovered && bar == 0) null else mapTop(isCovered = isCovered, bar = bar) ?: 0.dp
+
 /** Przesuwa element w górę o część [hidden] jego wysokości; odczyt w fazie układu, bez ponownej kompozycji. */
 internal fun Modifier.slideUp(hidden: Animatable<Float, AnimationVector1D>): Modifier =
     layout { measurable, constraints ->

@@ -31,6 +31,7 @@ import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.camera.BuildingPick
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CameraView
+import io.github.dostepnykampus.feature.map.camera.CoveredEdges
 import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapFrame
@@ -106,6 +107,12 @@ internal class MapSceneState(
     /** Mapa ma miejsce na przyciski powiększania i przesuwania. Wymagania: NFR-53 */
     val hasControls: Boolean get() = cover != MapCover.SHEET_WITHOUT_CONTROLS
 
+    /**
+     * Punkt na środku części odkrytej przy obecnych krawędziach i obrazie mapy z [latest], np. dla przycisków
+     * mapy; `null`, gdy mapa jeszcze nic nie pokazała. Wymagania: NFR-51, NFR-53, NFR-56
+     */
+    fun focus(): MapCamera? = onCamera.focus()
+
     /** Zapisuje zmierzoną szerokość kolumny pięter [width] w pikselach. Wymagania: US16.1, NFR-20 */
     fun measureFloorColumn(width: Int) {
         onCamera.floorColumn.intValue = width
@@ -139,10 +146,10 @@ internal class MapSceneState(
 /**
  * Stan sceny mapy z danych [layers], katalogu [catalog], zaznaczenia [focus] z trasy i nazwy terenu [area] dla
  * wolnej części mapy [size], zasłoniętej od dołu arkuszem V2 na [cover] albo innym na [sheet] pikseli, a z prawej
- * arkuszem z boku na [end] pikseli. Nad V2 budynek mieści się też nad napisem o zmianie terenu wysokim na
- * [notice]. Widok kamery i lista budynków do wyboru wracają po obrocie ekranu. Zamknięcie każdego arkusza zostawia
- * obraz mapy bez ruchu: zapisany widok to widok z chwili zamknięcia. Wybór budynku na mapie ukrytej przed chwilą
- * pod listą ([isHidden]) staje bez ruchu.
+ * arkuszem z boku na [end] pikseli i z góry paskiem na [top] (`null`: pasek niezmierzony, kamera czeka). Nad V2
+ * budynek mieści się też nad napisem o zmianie terenu wysokim na [notice]. Widok kamery i lista budynków do wyboru
+ * wracają po obrocie ekranu. Zamknięcie arkusza zostawia obraz mapy z chwili zamknięcia, a wybór budynku na mapie
+ * ukrytej przed chwilą pod listą ([isHidden]) staje bez ruchu.
  *
  * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-51, NFR-56
  */
@@ -154,7 +161,7 @@ internal fun rememberMapSceneState(
     area: String?,
     cover: Dp,
     size: IntSize,
-    top: Dp = 0.dp,
+    top: Dp? = 0.dp,
     end: Int = 0,
     notice: Dp = 0.dp,
     sheet: Int = 0,
@@ -171,10 +178,10 @@ internal fun rememberMapSceneState(
     val choices = rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf(emptyList<String>()) }
     val isCovered = cover > 0.dp
     val density = LocalDensity.current
-    val last = remember { ShownCamera() }
+    val last = remember { ShownCamera(pxPerDp = density.density) }
     val floorColumn = remember { mutableIntStateOf(0) }
-    val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to top)
-    val topInset = with(density) { top.toPx() }.toDouble()
+    val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to (top ?: 0.dp))
+    val topInset = with(density) { (top ?: 0.dp).toPx() }.toDouble()
     val side = SheetInset(end = end.toDouble(), sign = sheet)
     val next = cameraInset(held = heldInset, isAbove = false, top = topInset, bottom = 0.0, side = side)
     val (seen, closed) = last.rememberSeen(isCovered = isCovered, next = next, sheet = sheet, view = view)
@@ -207,7 +214,7 @@ internal fun rememberMapSceneState(
     val toArea = last.landingMove(target = uncovered, view = view, closed = closed, free = fit, scale = scale)
     val reveal = last.reveal(target = uncovered, animationScale = scale).takeIf { isRoomReveal }
     val fallback = reveal ?: last.moveTo(target = uncovered, closed = closed, free = fit, isJump = isRoomJump)
-    val move = rememberAction(above ?: toArea ?: fallback)
+    val move = rememberAction(above ?: toArea ?: fallback)?.takeIf { top != null }
     val inset =
         cameraInset(held = heldInset, isAbove = above != null, top = topInset, bottom = bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }
@@ -237,7 +244,7 @@ private fun keeperOf(
         onCard = picks::keep,
         onLand = view.land,
         onMove = view.move,
-    ).copy(latest = last.view, floorColumn = column)
+    ).copy(latest = last.view, floorColumn = column, focus = { last.focus })
 
 /**
  * Ruch mapy V1 do pokazania.
@@ -279,8 +286,8 @@ internal fun mapCover(isCovered: Boolean, hasControls: Boolean): MapCover =
 
 /**
  * Zapis widoku kamery: [keep] po geście osoby, [move] po przycisku mapy, [land] po wyborze terenu. [latest] to
- * widok, w którym stoi mapa, a [floorColumn] zmierzona szerokość kolumny pięter w pikselach, od której kamera
- * odsuwa pokazany budynek.
+ * widok, w którym stoi mapa, [focus] ten sam obraz jako punkt na środku części odkrytej przy obecnych krawędziach,
+ * a [floorColumn] zmierzona szerokość kolumny pięter w pikselach, od której kamera odsuwa pokazany budynek.
  *
  * Wymagania: US1.7, US2.8
  */
@@ -290,6 +297,7 @@ internal data class CameraKeeper(
     val move: (MapCamera) -> Unit = keep,
     val latest: State<MapCamera?> = mutableStateOf(null),
     val floorColumn: MutableIntState = mutableIntStateOf(0),
+    val focus: () -> MapCamera? = { latest.value },
 )
 
 /**
@@ -339,7 +347,9 @@ private fun tapSight(wasCovered: Boolean, bar: Dp, under: Dp, free: FreeMap): Ta
     return if (wasCovered) {
         TapSight(belowDp = 0.0, topDp = 0.0, bottomDp = bottom)
     } else {
-        TapSight(belowDp = (bar + under).value / 2.0, topDp = bar.value.toDouble(), bottomDp = bottom)
+        val seen = CoveredEdges(topDp = bar.value.toDouble())
+        val above = CoveredEdges(bottomDp = under.value.toDouble())
+        TapSight(belowDp = above.focusNorthOf(seen), topDp = bar.value.toDouble(), bottomDp = bottom)
     }
 }
 

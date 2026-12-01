@@ -33,13 +33,22 @@ internal data class CameraCall(
 
 /**
  * Widok zastępczy mapy z prawdziwym [CameraController]: ruch, granice i zasłonięte krawędzie idą do sterownika tak jak
- * w widoku MapLibre, a udawana mapa zapisuje każdy ruch w [moves] i granice w [limits]. Ruch kończy się w celu
- * w następnym obiegu wątku głównego. [touch] dotyka konturów budynków o podanych symbolach.
+ * w widoku MapLibre, a udawana mapa zapisuje każdy ruch w [moves], granice w [limits] i ostatnie zasłonięte krawędzie
+ * w [edges]. Ruch kończy się w celu w następnym obiegu wątku głównego. [touch] dotyka konturów budynków o podanych
+ * symbolach.
  */
 internal class RecordedCamera {
     val moves = mutableListOf<CameraCall>()
     val limits = mutableListOf<MapLimits?>()
     var touch: (List<String>) -> Unit = {}
+        private set
+
+    /** Krawędzie zasłonięte w dp ostatnio podane sterownikowi. */
+    var edges = CoveredEdges()
+        private set
+
+    /** Obraz mapy teraz: punkt w środku całego widoku z powiększeniem; `null` przed pierwszym ruchem. */
+    var picture: MapCamera? = null
         private set
 
     val view =
@@ -82,7 +91,17 @@ internal class RecordedCamera {
         Box(modifier)
     }
 
-    private inner class Port(override var camera: MapCamera) : CameraPort {
+    private inner class Port(start: MapCamera) : CameraPort {
+        override var camera: MapCamera = start
+            set(value) {
+                field = value
+                picture = value
+            }
+
+        init {
+            picture = start
+        }
+
         private val main = Handler(Looper.getMainLooper())
 
         override fun lift() = Unit
@@ -101,6 +120,8 @@ internal class RecordedCamera {
             main.post(block)
         }
 
-        override fun cover(edges: CoveredEdges) = Unit
+        override fun cover(edges: CoveredEdges) {
+            this@RecordedCamera.edges = edges
+        }
     }
 }
