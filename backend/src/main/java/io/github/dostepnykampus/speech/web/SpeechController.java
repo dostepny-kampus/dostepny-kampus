@@ -17,7 +17,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Punkt końcowy {@code POST /speech/transcriptions}. Wymagania: US4, BR-8, NFR-57. @since 0.1.0 */
+/**
+ * Punkt końcowy {@code POST /speech/transcriptions}.
+ * <p>Wymagania: US4, BR-8, NFR-57</p>
+ * @since 0.1.0
+ */
 @RestController
 public final class SpeechController {
 

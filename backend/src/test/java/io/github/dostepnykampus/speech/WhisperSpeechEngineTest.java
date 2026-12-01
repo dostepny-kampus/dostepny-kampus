@@ -12,6 +12,7 @@ import io.github.dostepnykampus.speech.application.SpeechService;
 import io.github.dostepnykampus.speech.domain.SpeechEngine;
 import io.github.dostepnykampus.speech.storage.WhisperSpeechEngine;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -29,7 +30,9 @@ final class WhisperSpeechEngineTest {
         final AtomicInteger code = new AtomicInteger(200);
         final AtomicReference<String> reply = new AtomicReference<>("{\"text\":\" winda \"}");
         final AtomicReference<String> seen = new AtomicReference<>("");
-        final HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        final HttpServer server = HttpServer.create(
+            new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0
+        );
         server.createContext("/inference", ex -> {
             seen.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             final byte[] out = reply.get().getBytes(StandardCharsets.UTF_8);
@@ -57,13 +60,10 @@ final class WhisperSpeechEngineTest {
             Assertions.assertThrows(
                 SpeechEngine.Unavailable.class, () -> service.transcribe(wav()), "500"
             );
-            Assertions.assertThrows(
-                InvalidInput.class, () -> service.transcribe(new byte[2]), "400"
-            );
+            Assertions.assertThrows(InvalidInput.class, () -> service.transcribe(new byte[2]), "4");
             Assertions.assertThrows(
                 TooLargeBody.class,
-                () -> service.transcribe(new byte[SpeechService.MAX_BYTES + 1]),
-                "413"
+                () -> service.transcribe(new byte[SpeechService.MAX_BYTES + 1]), "413"
             );
         } finally {
             server.stop(0);
