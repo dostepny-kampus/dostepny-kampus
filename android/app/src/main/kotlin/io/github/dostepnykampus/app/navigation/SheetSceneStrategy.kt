@@ -127,12 +127,12 @@ internal fun CardWindow.sceneStrategies(sheet: SheetSceneStrategy): List<SceneSt
 
 /**
  * Strategia sceny dla V2: wpis z metadanymi arkusza ([metadata]) nad samym V1 rysuje się nad żywym V1 jako arkusz od
- * dołu albo, gdy okno ma na nią miejsce ([CardWindow.placement]), jako karta rozwinięta w [SheetLayout.side]; V2 na
- * pełnym ekranie omija scenę ([sceneStrategies]). Przewidywany gest „Wstecz” przesuwa arkusz za palcem i raz zamyka V2.
- * Zamknięty arkusz wjeżdża w czasie i po krzywej ruchu mapy z [motion]. Scena, z której NavDisplay przechodzi do innej,
- * nie odbiera „Wstecz”. Inne układy historii zostawia scenie z jednym ekranem.
+ * dołu albo, gdy okno ma miejsce ([CardWindow.placement]), jako karta w [SheetLayout.side]; V2 na pełnym ekranie omija
+ * scenę ([sceneStrategies]). Mapa i karta zostają w tej samej kompozycji przy obrocie. Przewidywany gest „Wstecz”
+ * przesuwa arkusz za palcem i raz zamyka V2; scena, z której NavDisplay przechodzi do innej, go nie odbiera. Zamknięty
+ * arkusz wjeżdża w czasie i po krzywej ruchu mapy z [motion]. Inne układy historii zostawia scenie z jednym ekranem.
  *
- * Wymagania: NFR-15, US3, NFR-56
+ * Wymagania: NFR-15, US3, NFR-56, NFR-51
  */
 internal class SheetSceneStrategy(private val motion: MapMotion) : SceneStrategy<NavKey> {
     override fun SceneStrategyScope<NavKey>.calculateScene(entries: List<NavEntry<NavKey>>): Scene<NavKey>? {
@@ -178,7 +178,7 @@ private data class SheetScene(
     override val entries: List<NavEntry<NavKey>> = listOfNotNull(map, sheet)
     override val previousEntries: List<NavEntry<NavKey>> = if (sheet == null) emptyList() else listOf(map)
 
-    private val bottom: @Composable () -> Unit = {
+    private val sheetOverMap: @Composable (isSide: Boolean) -> Unit = { isSide ->
         var state by rememberSaveable(sheet != null, stateSaver = SheetStateSaver) {
             mutableStateOf(SheetState(isExpanded = sheet?.run { metadata[EXPANDED_KEY] } == true))
         }
@@ -195,16 +195,24 @@ private data class SheetScene(
         val cover = rememberHeldWhile(isHeld = isPending, value = if (sheet == null) 0.dp else height)
         val edge = remember { SheetEdge(exit) }
         SideEffect {
+            if (isSide) exit.keep(height = 0, offset = 1f)
             val part = { shift.value + hidden.value }
             edge.keep(cover = with(density) { cover.roundToPx() }, hidden = part.takeIf { sheet != null })
         }
         Box(modifier = Modifier.fillMaxSize()) {
-            val silentUnderSheet = Modifier.semantics { if (sheet != null) hideFromAccessibility() }
-            val mapLayout = SheetLayout(cover = cover, isPending = isPending, shownCover = edge::shown)
+            val sideCard = sheet?.takeIf { isSide }
+            val isBelow = sheet != null && sideCard == null
+            val silentUnderSheet = Modifier.semantics { if (isBelow) hideFromAccessibility() }
+            val mapLayout =
+                if (sideCard != null) {
+                    SheetLayout(side = { SideCardContent(card = sideCard) })
+                } else {
+                    SheetLayout(cover = cover, isPending = isPending, shownCover = edge::shown)
+                }
             CompositionLocalProvider(LocalSheetPadding provides mapLayout) {
                 Box(modifier = silentUnderSheet) { map.Content() }
             }
-            if (sheet != null) {
+            if (sheet != null && isBelow) {
                 val isTarget = LocalNavAnimatedContentScope.current.transition.targetState == EnterExitState.Visible
                 SheetBackHandler(isEnabled = isTarget) { gesture ->
                     if (!isClosing) {
@@ -251,30 +259,23 @@ private data class SheetScene(
                         )
                     CompositionLocalProvider(LocalSheetPadding provides layout) { sheet.Content() }
                 }
-            } else if (exit.isLeaving || exit.closes(isShown = false)) {
+            } else if (sheet == null && (exit.isLeaving || exit.closes(isShown = false))) {
                 ClosingSheet(exit = exit, picture = picture, modifier = Modifier.align(Alignment.BottomCenter))
             }
         }
     }
 
     override val content: @Composable () -> Unit = {
-        if (sheet != null && currentCardWindow().placement == SheetPlacement.Side) {
-            SideCard(map = map, card = sheet)
-        } else {
-            bottom()
-        }
+        sheetOverMap(sheet != null && currentCardWindow().placement == SheetPlacement.Side)
     }
 }
 
-/** V1 [map] z kartą V2 [card] rozwiniętą w [SheetLayout.side]. Wymagania: NFR-51, NFR-22 */
+/** Karta V2 [card] rozwinięta w [SheetLayout.side] z boku mapy. Wymagania: NFR-51, NFR-22 */
 @Composable
-internal fun SideCard(map: NavEntry<NavKey>, card: NavEntry<NavKey>) {
-    val side: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalSheetPadding provides SheetLayout(isExpanded = true, isFull = true)) {
-            card.Content()
-        }
+internal fun SideCardContent(card: NavEntry<NavKey>) {
+    CompositionLocalProvider(LocalSheetPadding provides SheetLayout(isExpanded = true, isFull = true)) {
+        card.Content()
     }
-    CompositionLocalProvider(LocalSheetPadding provides SheetLayout(side = side)) { map.Content() }
 }
 
 /**
