@@ -14,6 +14,10 @@ dk:
     public-per-minute: ${DK_PUBLIC_RATE_LIMIT:60}
     writes-per-minute: ${DK_WRITES_RATE_LIMIT:120}
     exempt: ${DK_RATE_LIMIT_UNLIMITED:}
+  speech:
+    prompt: ${DK_SPEECH_PROMPT:schody, winda, drzwi, próg, pochylnia, wejście, toaleta, C-13, A-1}
+    timeout: ${DK_SPEECH_TIMEOUT:15s}
+    url: ${DK_SPEECH_URL:http://127.0.0.1:8090}
   sync:
     cursor-margin: 2m
 logging:
