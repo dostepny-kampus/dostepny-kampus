@@ -35,7 +35,7 @@ class CompactCardAccessibilityDeviceTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun exposesControlsAndAreaNoticeAboveCompactCard() {
+    fun exposesMapAboveCompactCard() {
         val help = hasText("Pomiń instrukcję")
         val search = hasSetTextAction()
         compose.waitUntil(MAP_READY_TIMEOUT_MS) { compose.nodeExists(help) || compose.nodeExists(search) }
@@ -63,8 +63,8 @@ class CompactCardAccessibilityDeviceTest {
     }
 
     private fun AccessibilityNodeInfo.findVisible(label: String): AccessibilityNodeInfo? {
-        val matches = text?.startsWith(label) == true || contentDescription?.startsWith(label) == true
-        if (isVisibleToUser && matches) return this
+        val hasLabel = text?.startsWith(label) == true || contentDescription?.startsWith(label) == true
+        if (isVisibleToUser && hasLabel) return this
         return (0 until childCount).firstNotNullOfOrNull { getChild(it)?.findVisible(label) }
     }
 
