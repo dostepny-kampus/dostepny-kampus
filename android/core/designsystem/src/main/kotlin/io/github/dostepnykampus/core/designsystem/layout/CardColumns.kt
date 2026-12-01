@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -60,11 +61,11 @@ public fun CardColumns(modifier: Modifier = Modifier, spacing: Dp = Odstepy.s, c
                 val column = bottoms.indices.minBy { bottoms[it] }
                 val top = bottoms[column]
                 bottoms[column] = top + placeable.height + if (placeable.height > 0) gap else 0
-                Triple(placeable, column * (width + gap), top)
+                Placed(placeable = placeable, x = column * (width + gap), y = top)
             }
         val height = ((bottoms.maxOrNull() ?: 0) - gap).coerceAtLeast(0)
         layout(width = constraints.maxWidth, height = height) {
-            placed.forEach { it.first.place(x = it.second, y = it.third) }
+            placed.forEach { it.placeable.place(x = it.x, y = it.y) }
         }
     }
 }
@@ -76,3 +77,5 @@ public interface CardColumnsScope {
     /** Dodaje grupę [content] na koniec kolejności czytania. */
     public fun group(content: @Composable () -> Unit)
 }
+
+private data class Placed(val placeable: Placeable, val x: Int, val y: Int)
