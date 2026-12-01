@@ -9,7 +9,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -208,8 +207,8 @@ fun CampusMapScreen(
     var barHeight by remember { mutableIntStateOf(0) }
     var headerHeight by remember { mutableIntStateOf(0) }
     val search = rememberSearchFocus()
-    sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge, mapWidth ->
-        val placed = sheet.placed(placement = signPlacement(mapWidth = mapWidth), focus = focus).linked()
+    sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
+        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked()
         val isList = if (room == null) state.isListSaved ?: isLarge else false
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
@@ -309,7 +308,7 @@ private fun ScreenSheet.RoomLayout(
     room: OpenRoom?,
     roomSheets: RoomSheetSources,
     modifier: Modifier = Modifier,
-    content: @Composable (isLarge: Boolean, mapWidth: Dp) -> Unit,
+    content: @Composable (isLarge: Boolean) -> Unit,
 ) {
     val isLarge = currentLayoutFit().isLargeText
     val found = room?.run { card.found }
@@ -324,7 +323,7 @@ private fun ScreenSheet.RoomLayout(
     if (room != null && isLarge && !isPlanShown) {
         RoomCardLayer(room, roomSheets, modifier) { isPlanShown = true }
     } else {
-        BoxWithConstraints(modifier.fillMaxSize()) { content(isLarge, maxWidth) }
+        Box(modifier.fillMaxSize()) { content(isLarge) }
     }
 }
 

@@ -450,14 +450,14 @@ internal fun ChosenSignSheet(
 internal data class SignPlacement(val sheet: SheetPlacement, val entrance: SheetPlacement)
 
 /**
- * Sposób pokazania arkuszy znaków w bieżącym oknie, gdy mapa ma szerokość [mapWidth].
+ * Sposób pokazania arkuszy znaków w bieżącym oknie, z szerokością mapy z [currentWindowLayout].
  *
  * Wymagania: NFR-20, NFR-22, NFR-51, NFR-53
  */
 @Composable
 @ReadOnlyComposable
-internal fun signPlacement(mapWidth: Dp): SignPlacement {
-    val window = currentWindowLayout().copy(mapWidth = mapWidth)
+internal fun signPlacement(): SignPlacement {
+    val window = currentWindowLayout()
     return SignPlacement(sheet = window.placement(SheetKind.Sign), entrance = window.placement(SheetKind.Entrance))
 }
 
