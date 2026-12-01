@@ -98,7 +98,7 @@ import org.robolectric.shadows.ShadowNetworkCapabilities
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
-/** Pozycja „Mapa” paska dolnego; V1 ma też „Mapa” w przełączniku „Mapa” i „Lista budynków”. Wymagania: NFR-19 */
+/** Pozycja „Mapa” paska dolnego; rola zakładki odróżnia ją od „Pokaż mapę” na V1. Wymagania: NFR-19 */
 internal val MapTab = hasText("Mapa") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
 /** Opis uchwytu arkusza V2 dla TalkBack, ten sam na każdej wysokości. Wymagania: US2.8, NFR-18 */

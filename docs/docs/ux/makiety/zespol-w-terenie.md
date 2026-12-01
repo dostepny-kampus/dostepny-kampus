@@ -62,7 +62,7 @@ Czynność główna: „Dalej”. Plan i mapa dzielą jedną powierzchnię, wię
 | --- | --- |
 | „Budynek A-1” po potwierdzeniu i „Wybierz inny” | US6.2 |
 | „Korekta ręczna” po przesunięciu punktu | US6.3, US6.4 |
-| Przełącznik „Plan piętra” i „Mapa”, jak „Mapa / Lista” na R1; w budynku szczegółowym wybrany jest „Plan piętra”, co widać po kształcie pola | US6.3, US6.4, NFR-21 |
+| Przełącznik „Plan piętra” i „Mapa” zmienia widok wewnątrz treści; w budynku szczegółowym wybrany jest „Plan piętra”, co widać po kształcie pola | US6.3, US6.4, NFR-21 |
 | „Piętro:” i 5 etykiet z danych PWr, plan wybranego piętra | US6.3, US16.1 |
 | „Źródło: Politechnika Wrocławska” z „ⓘ” pod planem | NFR-40 |
 | Punkt na środku planu; plan przesuwają przyciski mapy, jedyne na ekranie | US6.3, NFR-3, NFR-15, decyzja 93 |

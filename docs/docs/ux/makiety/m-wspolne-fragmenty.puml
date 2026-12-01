@@ -28,7 +28,7 @@ $sekcja("Pola formularza")
 $pole_tekstowe("Szukaj budynku, np. C-13")
 $pole_tekstowe()
 $blad_pola("Brakuje typu bariery. Uzupełnij to pole, aby zapisać.")
-$przelacznik("Mapa", "Lista budynków", 1)
+$przelacznik("Plan piętra", "Mapa", 1)
 Piętro:
 $pietra(2)
 $opcja("X", $blokada(), "Osoba nie pokona jej wcale albo tylko wtedy, gdy ktoś ją przeniesie.")
