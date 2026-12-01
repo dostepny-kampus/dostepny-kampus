@@ -246,6 +246,17 @@ Wiersz w „Na tym piętrze” otwiera ten sam arkusz co znak na planie piętra,
 | --- | --- | --- |
 | [![Karta budynku A-1 przewinięta do grupy Piętra z rozwiniętym parterem: pod opisem „Portiernia, aula.” część Na tym piętrze: w ramce jak lista Wejścia wiersze Winda (Przy sali 7, Jedzie na: Piwnica – 3 piętro), Schody (Przy sali 2) i Schody (Najbliżej: Wejście od strony północnej), każdy ze strzałką w prawo, niżej Sale piętra z obrysowanymi przyciskami numerów 1, 2, 3 i 7 oraz Pokaż na planie](obrazy/m-v2-karta-budynku-pietro-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-jasny.webp) | [![Ta sama karta z rozwiniętym parterem w motywie ciemnym](obrazy/m-v2-karta-budynku-pietro-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-ciemny.webp) | [![Ta sama karta przy czcionce 200%: punkty orientacyjne i zdanie Jedzie na łamią się po słowach w ramce, przyciski numerów sal mieszczą się w jednym rzędzie](obrazy/m-v2-karta-budynku-pietro-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-pietro-jasny-200.webp) |
 
+### V2: piętro z wieloma salami
+
+`m-v2-karta-budynku-sale`, `m-v2-karta-budynku-sale-wszystkie`
+
+Piwnica A-1 ma w danych PWr 77 sal z numerem. Widać dwa rzędy numerów i „Pokaż wszystkie sale (77)” ze strzałką w dół. Po dotknięciu widać wszystkie numery w kolejności numerów i „Pokaż mniej sal” ze strzałką w górę ([V2](../wymagania-ekranow.md#v2-karta-budynku)).
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Karta budynku A-1 z rozwiniętą piwnicą: opis „Sala dydaktyczna (44), inne (15), pomieszczenie administracyjne (8), pracownia komputerowa (7).”, pod nim Sale piętra z dwoma rzędami obrysowanych przycisków numerów od 16b do 19, pod nimi przycisk tekstowy Pokaż wszystkie sale (77) ze strzałką w dół i Pokaż na planie](obrazy/m-v2-karta-budynku-sale-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-sale-jasny.webp) | [![Ta sama karta z dwoma rzędami numerów w motywie ciemnym](obrazy/m-v2-karta-budynku-sale-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-sale-ciemny.webp) | [![Ta sama karta przy czcionce 200%: dwa rzędy po trzy numery i Pokaż wszystkie sale (77) ze strzałką w dwóch wierszach](obrazy/m-v2-karta-budynku-sale-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-sale-jasny-200.webp) |
+| [![Ta sama karta po dotknięciu Pokaż wszystkie sale: 77 przycisków numerów w kolejności 16b, 17, 17b, 17c, 17d, 18/1, 18/2 do 65, pod nimi Pokaż mniej sal ze strzałką w górę i Pokaż na planie](obrazy/m-v2-karta-budynku-sale-wszystkie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-sale-wszystkie-jasny.webp) | [![Wszystkie numery piwnicy w motywie ciemnym](obrazy/m-v2-karta-budynku-sale-wszystkie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-sale-wszystkie-ciemny.webp) | [![Wszystkie numery piwnicy przy czcionce 200%, po trzy w rzędzie](obrazy/m-v2-karta-budynku-sale-wszystkie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v2-karta-budynku-sale-wszystkie-jasny-200.webp) |
+
 ## V1 i V2 w niskim i szerokim oknie {#niskie-okno}
 
 Wymagania: [Niskie i szerokie okno](../wymagania-ekranow.md#niskie-okno). Makiety mają okno 800 × 360 dp telefonu obróconego poziomo i zwykłą czcionkę. Arkusze nad mapą i karta V2 stoją z boku, bo obok zostaje co najmniej 320 dp mapy.
