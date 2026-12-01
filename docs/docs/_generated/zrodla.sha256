@@ -24,8 +24,8 @@ d86648505c06e982c774fd43c14477b35d9b5214b8e21864ccd32cfe06a1b41f  ux/makiety/m-c
 a22e61790c209d6fda0a7b882414f6b61093e86b12e28ab6ef293b10539447c5  ux/makiety/m-c3-moje-zgloszenia.puml
 e493c202ec5bfecbef11345da5c300f623ccd027a426e464ea3117374c543a0b  ux/makiety/m-c4-synchronizacja-konflikt.puml
 05659e76f28aba5118588db7bc12db10c5af8e0014f163e62b6a805393e134c3  ux/makiety/m-c4-synchronizacja.puml
-6184ed34b8ff792614d4ca5b0d60401c5e87fa5744313bb50dbbae5105391d99  ux/makiety/m-c5-obejrzane-pietra-cofniecie.puml
-76db608025082e1f62882a88a123370a48facd716ab5f82145efeda6f1e65be4  ux/makiety/m-c5-obejrzane-pietra-koordynator.puml
+30a5043d16018d66866f81c63a3118e74de2c460bc2cd71e59386d59ff07c85b  ux/makiety/m-c5-obejrzane-pietra-cofniecie.puml
+44ee11e3102ce37fa9fdf3f42d6d6613c76e81503940a02d23f22c673a445a20  ux/makiety/m-c5-obejrzane-pietra-koordynator.puml
 2cc3adf1dcdf970484345505847cac2cf4fa0b4eb69430468b4d28092d307e75  ux/makiety/m-c5-obejrzane-pietra-podstawowy-brak-sieci.puml
 adf206a37e8a6891423459ccaac6508deb6a62e240d36f3c5504d67c9984ea63  ux/makiety/m-c5-obejrzane-pietra.puml
 dbc88f54e5a921ac4f22c10b4e1a34ef77c405f3956f23350d9115a1cb7ec1aa  ux/makiety/m-c6-zmien-oznaczenie-wejscia-obecna.puml
