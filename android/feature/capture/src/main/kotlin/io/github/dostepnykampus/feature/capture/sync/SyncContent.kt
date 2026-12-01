@@ -28,13 +28,15 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.time.campusMoment
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.photo.PhotoWarning
 
 /**
  * Widok C4 bez konfliktu bez modelu widoku: co czeka na wysłanie, ostatnia synchronizacja, stan wysyłki,
- * ostrzeżenie o miejscu i jedna wypełniona czynność na końcu treści. Poza [SyncUiState.Ready] pokazuje sam
+ * ostrzeżenie o miejscu i jedna wypełniona czynność na końcu treści. Bez internetu nad treścią stoi [OfflineLine]
+ * z ostatnią synchronizacją, której wtedy nie powtarza lista. Poza [SyncUiState.Ready] pokazuje sam
  * nagłówek.
  *
  * Wymagania: US9.1, US9.2, US9.4, US9.5, NFR-7, NFR-10, NFR-50, NFR-20
@@ -51,11 +53,13 @@ fun SyncContent(state: SyncUiState, actions: SyncActions, modifier: Modifier = M
         modifier = modifier,
     ) {
         if (state is SyncUiState.Ready) {
+            val isOffline = state.phase == SyncPhase.Offline
+            if (isOffline) OfflineLine(syncedAt = null, lastSyncedAt = state.status.lastSyncedAt)
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Odstepy.m),
                 verticalArrangement = Arrangement.spacedBy(Odstepy.m),
             ) {
-                if (state.phase != SyncPhase.Done) Queue(state.status)
+                if (state.phase != SyncPhase.Done) Queue(status = state.status, showsLastSync = !isOffline)
                 PhaseMessage(phase = state.phase, status = state.status)
                 if (state.isLowSpace) PhotoWarning { Text(stringResource(R.string.synchronizacja_miejsce)) }
                 MainAction(phase = state.phase, actions = actions)
@@ -65,7 +69,7 @@ fun SyncContent(state: SyncUiState, actions: SyncActions, modifier: Modifier = M
 }
 
 @Composable
-private fun Queue(status: SyncStatus) {
+private fun Queue(status: SyncStatus, showsLastSync: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         Text(
             text = stringResource(R.string.moje_czeka, status.waiting),
@@ -74,7 +78,7 @@ private fun Queue(status: SyncStatus) {
             style = MaterialTheme.typography.titleLarge,
         )
         splitText(status)?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
-        status.lastSyncedAt?.let { synced ->
+        status.lastSyncedAt?.takeIf { showsLastSync }?.let { synced ->
             Text(
                 text = stringResource(R.string.synchronizacja_ostatnia, campusMoment(synced)),
                 style = MaterialTheme.typography.bodyMedium,

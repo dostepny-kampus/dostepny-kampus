@@ -733,7 +733,7 @@ Dostępność i osoby starsze: klauzula jest najwyżej 2 dotknięcia od mapy: �
 | Zgoda tylko na przybliżoną lokalizację | „Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę. Pozwól na dokładną lokalizację.” Przycisk „Pozwól na dokładną lokalizację” (BR-8, US6.1) |
 | Lokalizacja wyłączona w telefonie | „Lokalizacja w telefonie jest wyłączona. Włącz ją, aby zapisać miejsce bariery.” Przycisk „Otwórz ustawienia” |
 | Stany zgody, wspólnie | ten sam układ co w V4, z jednym nagłówkiem „Zmierz i zgłoś barierę”. Bez przycisku „Wróć do mapy”: rezygnacja przez „Wstecz” do ekranu, z którego otwarto C1, czyli L2, C2 albo C3 (NFR-15) |
-| Brak sieci | pomiar i podpowiedź działają; mapa bez nowego podkładu, a fragmenty obejrzane wcześniej mogą się pokazać z pamięci telefonu (NFR-4, NFR-39) |
+| Brak sieci | pod nagłówkiem linia „Bez internetu · Ostatnia synchronizacja: 12.11.2026, 10:42” jak na C3, a przed pierwszą pełną wysyłką samo „Bez internetu”. Pomiar i podpowiedź działają; mapa bez nowego podkładu, a fragmenty obejrzane wcześniej mogą się pokazać z pamięci telefonu (NFR-4, NFR-39, US9.1, NFR-10) |
 
 Dostępność: liczby dokładności i satelitów są tekstem, a nie tylko wykresem (NFR-18). Uśrednianie można przerwać i powtórzyć bez limitu (NFR-23). TalkBack ogłasza szukanie satelitów, „Pomiar zakończony”, podpowiedź budynku i błędy, a odliczanie co sekundę nie jest ogłaszane (NFR-18).
 
@@ -835,7 +835,7 @@ Dostępność: status jest słowem, a ikona go tylko wzmacnia (NFR-21). TalkBack
 | Zwykły — kolejka | liczba czekających i data ostatniej synchronizacji |
 | Pusty | „Wszystko wysłane. Ostatnia synchronizacja: 12.11.2026, 10:42.” (US9.1) |
 | Ładowanie | „Wysyłamy 2 z 5…” |
-| Brak sieci | „Bez internetu. Wyślemy wszystko sami, gdy internet wróci.” (US9.1, US9.2, decyzja 54) |
+| Brak sieci | pod nagłówkiem linia „Bez internetu · Ostatnia synchronizacja: 12.11.2026, 10:42” jak na C3, więc lista nie powtarza ostatniej synchronizacji. Pod liczbą czekających komunikat „Wyślemy wszystko sami, gdy internet wróci.” (US9.1, US9.2, NFR-10, decyzja 54) |
 | Błąd serwera | „Serwer chwilowo nie odpowiada. Zgłoszenia czekają w telefonie i wyślą się później.” (NFR-50, US9.4) |
 | Wygasłe zalogowanie | „Logowanie wygasło. Zaloguj się, a wyślemy zgłoszenia same.” Zgłoszenia czekają (US9.4) |
 | Konflikt | napis o skutku, obie wersje i trzy przyciski wyboru (US9.3) |
@@ -870,7 +870,7 @@ C5 otwiera Zbierający z karty budynku (V2), a Koordynator z postępu (K1). Koor
 | --- | --- |
 | Zwykły | lista pięter albo wiersz „Cały budynek” |
 | Potwierdzenie cofnięcia | pod znacznikiem, u Zbierającego: „Cofnąć znacznik: 2 piętro? Postęp budynku się zmniejszy.”; u Koordynatora: „Cofnąć znacznik: 2 piętro? Postęp budynku się zmniejszy, a znacznik postawi ponownie tylko Zbierający.” Przyciski „Cofnij znacznik” i „Zostaw znacznik” (US15.2, US11.3, BR-20, PW-12) |
-| Brak sieci | „Znacznik zapisany w telefonie. Wyślemy go, gdy wróci internet.” Cofnięcie działa tak samo (US15.3, BR-20) |
+| Brak sieci | pod nagłówkiem linia „Bez internetu · Ostatnia synchronizacja: 12.11.2026, 10:42” jak na C3. Przy znaczniku „Znacznik zapisany w telefonie. Wyślemy go, gdy wróci internet.” Cofnięcie działa tak samo (US15.3, BR-20, US9.1, NFR-10) |
 | Błąd zapisu | „Nie udało się zapisać znacznika w telefonie. Spróbuj ponownie, a jeśli to nie pomoże, zwolnij miejsce.” Przycisk „Spróbuj ponownie” (NFR-7) |
 
 Ekran nie ma stanu pustego: budynek szczegółowy ma piętra z danych PWr, a budynek bez nich działa jak podstawowy (BR-G3).

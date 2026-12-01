@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.PositionAverage
@@ -54,6 +55,7 @@ private val POLISH = Locale.forLanguageTag("pl-PL")
  * @param onNext „Dalej” z trasą C2 i miejscem z pomiaru
  * @param modifier wymiary nadane przez aplikację
  * @param viewModel pomiar; w aplikacji z grafu Hilt, w testach ze źródłami testowymi
+ * @param offlineModel połączenie do linii „Bez internetu”; w aplikacji z grafu Hilt
  */
 @Composable
 fun MeasureScreen(
@@ -61,9 +63,11 @@ fun MeasureScreen(
     onNext: (ReportFormRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MeasureViewModel = hiltViewModel(),
+    offlineModel: MeasureOfflineViewModel = hiltViewModel(),
 ) {
     WithLocationPermission(onBack = onBack) {
         val state by viewModel.uiState.collectAsStateWithLifecycle()
+        val connection by offlineModel.connection.collectAsStateWithLifecycle()
         val buildings by viewModel.buildings.collectAsStateWithLifecycle()
         val isRestarted by viewModel.restarted.collectAsStateWithLifecycle()
         MeasureContent(
@@ -75,6 +79,7 @@ fun MeasureScreen(
             onNext = onNext,
             buildings = Buildings(buildings),
             placeActions = PlaceActions(viewModel::confirm, viewModel::choose, viewModel::outside),
+            connection = connection,
         )
     }
 }
@@ -82,7 +87,7 @@ fun MeasureScreen(
 /**
  * Treść C1 dla stanu [state], bez ViewModelu.
  *
- * Wymagania: US6.2, NFR-23, NFR-27
+ * Wymagania: US6.2, NFR-23, NFR-27, US9.1, NFR-10
  *
  * @param state stan pomiaru
  * @param onRepeat „Powtórz pomiar”
@@ -92,6 +97,7 @@ fun MeasureScreen(
  * @param buildings budynki do „Wybierz inny”
  * @param placeActions czynności wyboru budynku po pomiarze
  * @param isRestarted pomiar przerwano i zaczął się od nowa
+ * @param connection połączenie; bez internetu nad treścią stoi [OfflineLine] z ostatnią synchronizacją
  */
 @Composable
 fun MeasureContent(
@@ -103,11 +109,13 @@ fun MeasureContent(
     buildings: Buildings = Buildings(emptyList()),
     placeActions: PlaceActions = PlaceActions.None,
     isRestarted: Boolean = false,
+    connection: MeasureConnection = MeasureConnection(),
 ) {
     MeasureFrame(
         onBack = onBack,
         modifier = modifier,
         actions = { MeasureActions(state = state, onRepeat = onRepeat, onNext = onNext) },
+        top = { if (!connection.isOnline) OfflineLine(syncedAt = null, lastSyncedAt = connection.lastSyncedAt) },
     ) {
         MeasureBody(
             state = state,

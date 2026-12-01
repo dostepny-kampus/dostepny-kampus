@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.designsystem.layout.CardGrid
 import io.github.dostepnykampus.core.designsystem.layout.cardSection
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.feature.inspection.R
 import io.github.dostepnykampus.core.designsystem.R as DesignR
@@ -73,9 +74,9 @@ fun CollectorMarkersScreen(
 
 /**
  * Widok C5 Zbierającego bez modelu widoku: piętra w osobnych kontenerach ze stanem, „Oznacz jako obejrzane”
- * i „Cofnij znacznik” z potwierdzeniem.
+ * i „Cofnij znacznik” z potwierdzeniem. Bez internetu nad piętrami stoi [OfflineLine] z ostatnią synchronizacją.
  *
- * Wymagania: US15.1, US15.2, US15.3, BR-20, NFR-7
+ * Wymagania: US15.1, US15.2, US15.3, BR-20, NFR-7, US9.1, NFR-10
  *
  * @param symbol symbol budynku
  * @param state stan ekranu
@@ -94,7 +95,10 @@ fun CollectorMarkersContent(
     CardListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
             CollectorMarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
-            is CollectorMarkersUiState.Ready -> FloorRows(symbol, state, actions)
+            is CollectorMarkersUiState.Ready -> {
+                if (!state.isOnline) OfflineLine(syncedAt = null, lastSyncedAt = state.lastSyncedAt)
+                FloorRows(symbol, state, actions)
+            }
         }
     }
 }

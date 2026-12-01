@@ -334,7 +334,7 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 | C3, nieaktualne po usunięciu bariery | „Bariery nie ma już na mapie. Jeśli nadal istnieje, zgłoś ją od nowa.” | „Zmierz i zgłoś barierę” | PW-12 |
 | C4, pusty | „Wszystko wysłane. Ostatnia synchronizacja: 12.11.2026, 10:42.” | — | — |
 | C4, wysyłanie | „Wysyłamy 2 z 5…” | — | PW-9 |
-| C4, brak sieci | „Bez internetu. Wyślemy wszystko sami, gdy internet wróci.” | — | decyzja 54 |
+| C4, brak sieci | „Wyślemy wszystko sami, gdy internet wróci.” pod linią „Bez internetu” | — | decyzja 54 |
 | C4, wygasłe zalogowanie | „Logowanie wygasło. Zaloguj się, a wyślemy zgłoszenia same.” | „Zaloguj się” | US9.4, PW-10 |
 | pasek nad każdym ekranem poza C4, wygasłe zalogowanie | „Logowanie wygasło.” | „Zaloguj się” | US9.4, US14.4, PW-10 |
 | C4, błąd serwera | „Serwer chwilowo nie odpowiada. Zgłoszenia czekają w telefonie i wyślą się później.” | — | — |
