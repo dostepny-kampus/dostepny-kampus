@@ -64,6 +64,28 @@ final class BuildingPlanContractIT {
     }
 
     @Test
+    void includesEmptyFloorInBuildingPlan(final WebApplicationContext context) throws Exception {
+        FloorRoomsContractIT.insertPlan(context);
+        FloorRoomsContractIT.insertEmptyFloor(context);
+        final ObjectMapper mapper = context.getBean(ObjectMapper.class);
+        MatcherAssert.assertThat(
+            "Plan nie zawiera piętra z pustym obrysem i bez pomieszczeń",
+            mapper.readTree(
+                BuildingPlanContractIT.reply(context, "G-960", "")
+                    .getContentAsString(StandardCharsets.UTF_8)
+            ).path("floors").path(2),
+            Matchers.equalTo(
+                mapper.readTree(
+                    """
+                    {"id":"P2","label":"2 piętro","order":2,
+                    "floorOutline":{"type":"MultiPolygon","coordinates":[]},"rooms":[]}
+                    """
+                )
+            )
+        );
+    }
+
+    @Test
     void answersNotModifiedUntilPlanChanges(final WebApplicationContext context)
         throws Exception {
         FloorRoomsContractIT.insertPlan(context);
