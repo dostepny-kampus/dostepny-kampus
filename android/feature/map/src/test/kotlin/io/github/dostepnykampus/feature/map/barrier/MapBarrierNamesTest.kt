@@ -9,8 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -23,6 +25,7 @@ import io.github.dostepnykampus.core.model.submission.SubmissionFloor
 import io.github.dostepnykampus.feature.map.CampusMapScreen
 import io.github.dostepnykampus.feature.map.CampusMapUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +53,16 @@ class MapBarrierNamesTest {
         compose.onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1").assertExists()
         compose.onNodeWithContentDescription("Utrudnienie: krawężnik, poza budynkiem").assertExists()
         compose.onNodeWithContentDescription("Tylko z pomocą, budynek C-13").assertExists()
+    }
+
+    @Test
+    fun keepsBarrierNodeBelowMapHeader() {
+        compose.setContent { Screen() }
+
+        val header = compose.onNodeWithText("Mapa kampusu").getBoundsInRoot()
+        val barrier = compose.onNodeWithContentDescription("Blokada: schody przy wejściu, budynek A-1")
+        val bounds = barrier.getBoundsInRoot()
+        assertTrue("Węzeł bariery jest w widocznej części mapy pod nagłówkiem", bounds.top > header.bottom)
     }
 
     /** Nazwa wybranego znaku bariery zapowiada zaznaczenie. Wymagania: NFR-18 */
