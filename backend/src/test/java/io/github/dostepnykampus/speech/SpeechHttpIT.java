@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.speech;
 
 import io.github.dostepnykampus.IntegrationTest;
-import io.github.dostepnykampus.speech.application.SpeechService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -15,7 +14,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Testy HTTP {@code POST /speech/transcriptions}: 401, 400, 413 i 503.
+ * Testy HTTP {@code POST /speech/transcriptions}: 401 bez tokenu i 503 przy braku usługi.
  *
  * @since 0.1.0
  */
@@ -23,29 +22,23 @@ import org.springframework.web.context.WebApplicationContext;
 final class SpeechHttpIT {
 
     @Test
-    void enforcesAuthAndStatusCodes(final WebApplicationContext context) throws Exception {
+    void requiresAuthAndReportsUnavailable(final WebApplicationContext context) throws Exception {
         final MockMvc mvc = context.getBean(MockMvc.class);
         Assertions.assertEquals(
-            "401, 400, 413, 503",
+            "401, 503",
             String.format(
-                "%d, %d, %d, %d",
+                "%d, %d",
                 mvc.perform(
                     MockMvcRequestBuilders.post("/speech/transcriptions")
-                        .contentType("audio/wav").content(WhisperSpeechEngineTest.wav())
+                        .contentType("audio/wav").content(new byte[] {1})
                 ).andReturn().getResponse().getStatus(),
-                SpeechHttpIT.post(mvc, new byte[2]),
-                SpeechHttpIT.post(mvc, new byte[SpeechService.MAX_BYTES + 1]),
-                SpeechHttpIT.post(mvc, WhisperSpeechEngineTest.wav())
+                mvc.perform(
+                    MockMvcRequestBuilders.post("/speech/transcriptions")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer VISITOR")
+                        .contentType("audio/wav").content(new byte[] {1})
+                ).andReturn().getResponse().getStatus()
             ),
-            "Kody odpowiedzi /speech/transcriptions nie zgadzają się z kontraktem"
+            "Punkt /speech/transcriptions nie zwrócił 401 bez logowania i 503 bez usługi"
         );
-    }
-
-    private static int post(final MockMvc mvc, final byte[] body) throws Exception {
-        return mvc.perform(
-            MockMvcRequestBuilders.post("/speech/transcriptions")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer VISITOR")
-                .contentType("audio/wav").content(body)
-        ).andReturn().getResponse().getStatus();
     }
 }

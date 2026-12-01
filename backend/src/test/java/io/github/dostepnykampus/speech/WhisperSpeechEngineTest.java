@@ -6,9 +6,7 @@
 package io.github.dostepnykampus.speech;
 
 import com.sun.net.httpserver.HttpServer;
-import io.github.dostepnykampus.shared.error.InvalidInput;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
-import io.github.dostepnykampus.shared.error.TooLargeBody;
 import io.github.dostepnykampus.speech.application.SpeechService;
 import io.github.dostepnykampus.speech.storage.WhisperSpeechEngine;
 import java.io.IOException;
@@ -37,7 +35,7 @@ final class WhisperSpeechEngineTest {
                 "Optional[winda], true",
                 String.format(
                     "%s, %b",
-                    WhisperSpeechEngineTest.service(server).transcribe(wav()),
+                    WhisperSpeechEngineTest.service(server).transcribe(new byte[] {1}),
                     seen.get().contains("name=\"language\"")
                         && seen.get().contains("name=\"prompt\"")
                 ),
@@ -49,7 +47,7 @@ final class WhisperSpeechEngineTest {
     }
 
     @Test
-    void returnsEmptyOnBlankAndUnavailableOnError() throws IOException {
+    void returnsEmptyOnBlankAndThrowsOnFailure() throws IOException {
         final HttpServer blank = WhisperSpeechEngineTest.stub(
             200, "{\"text\":\" \"}", new AtomicReference<>()
         );
@@ -58,12 +56,12 @@ final class WhisperSpeechEngineTest {
             Assertions.assertAll(
                 () -> Assertions.assertEquals(
                     Optional.empty(),
-                    WhisperSpeechEngineTest.service(blank).transcribe(wav()),
+                    WhisperSpeechEngineTest.service(blank).transcribe(new byte[] {1}),
                     "Pusty tekst nie dał braku mowy"
                 ),
                 () -> Assertions.assertThrows(
                     ServiceUnavailable.class,
-                    () -> WhisperSpeechEngineTest.service(fail).transcribe(wav()),
+                    () -> WhisperSpeechEngineTest.service(fail).transcribe(new byte[] {1}),
                     "Błąd 500 nie rzucił ServiceUnavailable"
                 )
             );
@@ -71,28 +69,6 @@ final class WhisperSpeechEngineTest {
             blank.stop(0);
             fail.stop(0);
         }
-    }
-
-    @Test
-    void rejectsInvalidAndOversizedWav() {
-        final SpeechService service = new SpeechService(wav -> Optional.empty());
-        Assertions.assertAll(
-            () -> Assertions.assertThrows(
-                InvalidInput.class, () -> service.transcribe(new byte[2]), "Zły WAV"
-            ),
-            () -> Assertions.assertThrows(
-                TooLargeBody.class,
-                () -> service.transcribe(new byte[SpeechService.MAX_BYTES + 1]),
-                "Ponad limit"
-            )
-        );
-    }
-
-    static byte[] wav() {
-        final byte[] wav = new byte[48];
-        System.arraycopy("RIFF".getBytes(StandardCharsets.US_ASCII), 0, wav, 0, 4);
-        System.arraycopy("WAVE".getBytes(StandardCharsets.US_ASCII), 0, wav, 8, 4);
-        return wav;
     }
 
     private static SpeechService service(final HttpServer server) {

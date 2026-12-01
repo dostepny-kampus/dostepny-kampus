@@ -5,11 +5,10 @@
  */
 package io.github.dostepnykampus.speech.web;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.dostepnykampus.speech.application.SpeechService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import org.jspecify.annotations.Nullable;
+import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public final class SpeechController {
 
-    /** Serwis walidujący i rozpoznający mowę. */
+    /** Serwis rozpoznający mowę. */
     private final SpeechService service;
 
     SpeechController(final SpeechService service) {
@@ -36,20 +35,9 @@ public final class SpeechController {
         consumes = "audio/wav",
         produces = MediaType.APPLICATION_JSON_VALUE
     )
-    Reply transcribe(final HttpServletRequest request) throws IOException {
-        return this.service.transcribe(
-            request.getInputStream().readNBytes(SpeechService.MAX_BYTES + 1)
-        ).map(found -> new Reply(true, found)).orElseGet(() -> new Reply(false, null));
-    }
-
-    /**
-     * Odpowiedź JSON {@code SpeechTranscription}.
-     *
-     * @param speechDetected Czy w nagraniu wykryto mowę
-     * @param text Rozpoznany tekst albo {@code null} przy braku mowy
-     * @since 0.1.0
-     */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Reply(boolean speechDetected, @Nullable String text) {
+    Map<String, Object> transcribe(final HttpServletRequest request) throws IOException {
+        return this.service.transcribe(request.getInputStream().readAllBytes())
+            .<Map<String, Object>>map(text -> Map.of("speechDetected", true, "text", text))
+            .orElseGet(() -> Map.of("speechDetected", false));
     }
 }
