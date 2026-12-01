@@ -5,16 +5,15 @@
  */
 
 /**
- * Moduł building: budynki kampusu z konturami i wejściami.
- *
- * <p>Zadanie: budynki z wejściami, wybór zalecanego wejścia, dopasowanie punktu, plany,
- * ścieżki i pochylnie PWr.</p>
+ * Zadanie: dane budynków kampusu, dostęp i dopasowanie budynku do położenia.
  *
  * <p>API: pakiet {@code api}; HTTP {@code /buildings}, {@code /accessible-paths}.</p>
  *
  * <p>Zależności: {@code shared}.</p>
  *
  * <p>Nie robi: nie przyjmuje ani nie weryfikuje zgłoszeń barier.</p>
+ *
+ * <p>Kiedy dodawać tutaj: plany, dostępne ścieżki i wybór zalecanego wejścia.</p>
  *
  * <p>Wymagania: US1, US2, US17, US3, US16, US15, US18, NFR-40, BR-25</p>
  *
