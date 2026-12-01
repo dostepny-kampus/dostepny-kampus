@@ -178,7 +178,7 @@ internal class CameraController(
 
     private fun padNow(next: MapInset) {
         Timber.d(paddingLine(next))
-        val kept = port.camera.keptBeside(from = port.inset, to = next, pxPerDp = pxPerDp)
+        val kept = port.camera.under(from = port.inset, to = next, pxPerDp = pxPerDp)
         start(move = CameraTransition(kept, CameraMotion.EASE, PADDING_MILLIS), inset = next)
     }
 }
