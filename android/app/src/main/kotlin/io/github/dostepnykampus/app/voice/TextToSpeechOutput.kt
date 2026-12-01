@@ -14,8 +14,6 @@ import java.util.Locale
  * [SpeechOutput] nad systemowym [TextToSpeech] z polskim głosem telefonu. Do zakończenia inicjalizacji,
  * po jej błędzie i bez polskiego głosu [speak] zwraca `false`, więc dialog pokazuje tylko tekst.
  *
- * TODO(#1536): wiązanie w grafie Hilt modułu głosu.
- *
  * @param createEngine tworzy silnik z podanym słuchaczem inicjalizacji
  */
 internal class TextToSpeechOutput(createEngine: (TextToSpeech.OnInitListener) -> TextToSpeech) : SpeechOutput {
