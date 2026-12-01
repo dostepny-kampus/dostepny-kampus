@@ -65,13 +65,19 @@ class MapRotationDeviceTest {
         compose.waitUntil(ROTATION_TIMEOUT_MS) { compose.nodeExists(cardHeader) }
 
         try {
-            rotateTo(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
+            rotateTo(
+                requested = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                expected = Configuration.ORIENTATION_LANDSCAPE,
+            )
             assertSame("Obrót w poziom nie odtwarza MainActivity", activityBefore, compose.activity)
             val mapLandscape = compose.runOnUiThread { compose.attachedMapView() }
             assertSame("Obrót w poziom zachowuje ten sam MapView", mapViewBefore, mapLandscape)
             compose.onNode(cardHeader).assertIsDisplayed()
 
-            rotateTo(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
+            rotateTo(
+                requested = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                expected = Configuration.ORIENTATION_PORTRAIT,
+            )
             assertSame("Obrót w pion nie odtwarza MainActivity", activityBefore, compose.activity)
             val mapPortrait = compose.runOnUiThread { compose.attachedMapView() }
             assertSame("Obrót w pion zachowuje ten sam MapView", mapViewBefore, mapPortrait)
