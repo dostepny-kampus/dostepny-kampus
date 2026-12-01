@@ -8,7 +8,6 @@ package io.github.dostepnykampus.core.network.building
 import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.path.AccessiblePathList
 import io.github.dostepnykampus.core.model.room.FoundRoom
-import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.core.network.ApiResult
 import io.github.dostepnykampus.core.network.exchange
 import io.github.dostepnykampus.core.network.exchangeResponse
@@ -61,13 +60,6 @@ public class BuildingsApi(private val http: OkHttpClient, private val json: Json
      */
     public suspend fun floors(symbol: String): ApiResult<FloorList> =
         fetch(endpoint(listOf(BUILDINGS, symbol, FLOORS))) { json.decodeFloorList(it) }
-
-    /**
-     * Pomieszczenia piętra [floorId] budynku [symbol] (`listFloorRooms`); nieznany budynek albo piętro daje
-     * [ApiResult.NotFound]. Wymagania: US16.1
-     */
-    public suspend fun rooms(symbol: String, floorId: String): ApiResult<RoomList> =
-        fetch(endpoint(listOf(BUILDINGS, symbol, FLOORS, floorId, ROOMS))) { json.decodeRoomList(it) }
 
     /**
      * Plan budynku [symbol] (`getBuildingPlan`): wszystkie piętra z pomieszczeniami. Ze znacznikiem [tag] zapytanie
