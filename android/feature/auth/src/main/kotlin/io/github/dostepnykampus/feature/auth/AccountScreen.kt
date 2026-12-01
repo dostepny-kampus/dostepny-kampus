@@ -42,7 +42,6 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.em
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
@@ -50,9 +49,9 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.account.nameRes
 import io.github.dostepnykampus.core.designsystem.bar.ListScreenFrame
+import io.github.dostepnykampus.core.designsystem.card.ConfirmChoices
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
-import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
@@ -188,16 +187,13 @@ private fun AccountWithdrawConsent(onWithdraw: () -> Unit, onKeep: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
         )
         Text(text = stringResource(R.string.konto_wycofanie_opis), style = MaterialTheme.typography.bodyLarge)
-        Column(Modifier.padding(top = Odstepy.s), verticalArrangement = Arrangement.spacedBy(CeleDotyku.odstep)) {
-            val buttonModifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
-            val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = Typografia.wyroznienieWaga)
-            val choices = listOf(R.string.konto_wycofaj_zgode to onWithdraw, R.string.konto_zostaw_zgode to onKeep)
-            for ((label, onClick) in choices) {
-                OutlinedAction(onClick = onClick, modifier = buttonModifier) {
-                    Text(text = stringResource(label), style = labelStyle, textAlign = TextAlign.Center)
-                }
-            }
-        }
+        ConfirmChoices(
+            confirm = stringResource(R.string.konto_wycofaj_zgode),
+            keep = stringResource(R.string.konto_zostaw_zgode),
+            onConfirm = onWithdraw,
+            onKeep = onKeep,
+            modifier = Modifier.padding(top = Odstepy.s),
+        )
     }
 }
 

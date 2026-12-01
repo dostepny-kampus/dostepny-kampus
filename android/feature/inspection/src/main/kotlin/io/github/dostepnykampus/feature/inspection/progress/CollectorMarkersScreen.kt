@@ -7,7 +7,6 @@ package io.github.dostepnykampus.feature.inspection.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -23,9 +22,8 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.CardAction
+import io.github.dostepnykampus.core.designsystem.card.ConfirmChoices
 import io.github.dostepnykampus.core.designsystem.card.ListItemCard
-import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
-import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.layout.CardGrid
 import io.github.dostepnykampus.core.designsystem.layout.cardSection
@@ -181,12 +179,12 @@ private fun Inspected(
         if (isAsking) {
             HorizontalDivider()
             Text(collectorQuestionText(row.label), fontWeight = Typografia.wyroznienieWaga)
-            PrimaryAction(onClick = actions.onConfirm, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.znaczniki_cofnij))
-            }
-            OutlinedAction(onClick = actions.onKeep, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.znaczniki_zostaw))
-            }
+            ConfirmChoices(
+                confirm = stringResource(R.string.znaczniki_cofnij),
+                keep = stringResource(R.string.znaczniki_zostaw),
+                onConfirm = actions.onConfirm,
+                onKeep = actions.onKeep,
+            )
         } else {
             val markerId = row.markerId ?: return
             CardAction(
