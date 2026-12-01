@@ -106,7 +106,7 @@ private fun RoomsToggle(isExpanded: Boolean, count: Int, onToggle: () -> Unit) {
             } else {
                 stringResource(R.string.karta_sale_wszystkie, count)
             }
-        Text(text = label, modifier = Modifier.padding(end = Odstepy.s))
+        Text(text = label, modifier = Modifier.weight(1f, fill = false).padding(end = Odstepy.s))
         Icon(if (isExpanded) ChevronIcons.Up else ChevronIcons.Down, contentDescription = null)
     }
 }
