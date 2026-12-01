@@ -19,8 +19,7 @@ import io.github.dostepnykampus.feature.map.campus.CampusMapData
 
 /**
  * Ruch kamery wykonany przez udawaną mapę: rodzaj [motion], czas [millis] oraz obraz mapy przed ruchem [before]
- * i po nim [after]. Obraz to punkt w środku całego widoku mapy z powiększeniem, więc samo dopełnienie kamery na
- * dowolnej krawędzi, które zostawia obraz, nie jest ruchem obrazu.
+ * i po nim [after]. Obraz to punkt w środku całego widoku mapy z powiększeniem: kamera mapy nie ma dopełnienia.
  */
 internal data class CameraCall(
     val motion: CameraMotion,
@@ -33,7 +32,7 @@ internal data class CameraCall(
 }
 
 /**
- * Widok zastępczy mapy z prawdziwym [CameraController]: ruch, granice i dopełnienie idą do sterownika tak jak
+ * Widok zastępczy mapy z prawdziwym [CameraController]: ruch, granice i zasłonięte krawędzie idą do sterownika tak jak
  * w widoku MapLibre, a udawana mapa zapisuje każdy ruch w [moves] i granice w [limits]. Ruch kończy się w celu
  * w następnym obiegu wątku głównego. [touch] dotyka konturów budynków o podanych symbolach.
  */
@@ -64,7 +63,7 @@ internal class RecordedCamera {
         modifier: Modifier = Modifier,
     ) {
         val density = LocalDensity.current
-        val port = remember { Port(move.camera, inset, density.density) }
+        val port = remember { Port(move.camera) }
         val controller = remember { CameraController(port = port, motion = motion, pxPerDp = density.density) }
         val currentMove by rememberUpdatedState(move)
         val currentInset by rememberUpdatedState(inset)
@@ -83,20 +82,14 @@ internal class RecordedCamera {
         Box(modifier)
     }
 
-    private inner class Port(
-        override var camera: MapCamera,
-        override var inset: MapInset,
-        private val pxPerDp: Float,
-    ) : CameraPort {
+    private inner class Port(override var camera: MapCamera) : CameraPort {
         private val main = Handler(Looper.getMainLooper())
 
         override fun lift() = Unit
 
-        override fun move(camera: MapCamera, inset: MapInset, motion: CameraMotion, millis: Long, end: () -> Unit) {
-            val before = picture()
+        override fun move(camera: MapCamera, motion: CameraMotion, millis: Long, end: () -> Unit) {
+            moves += CameraCall(motion = motion, millis = millis, before = this.camera, after = camera)
             this.camera = camera
-            this.inset = inset
-            moves += CameraCall(motion = motion, millis = millis, before = before, after = picture())
             main.post(end)
         }
 
@@ -108,7 +101,6 @@ internal class RecordedCamera {
             main.post(block)
         }
 
-        private fun picture(): MapCamera =
-            camera.shiftedNorth(-(inset.bottom - inset.top) / 2.0 / pxPerDp).shiftedEast(inset.end / 2.0 / pxPerDp)
+        override fun cover(edges: CoveredEdges) = Unit
     }
 }

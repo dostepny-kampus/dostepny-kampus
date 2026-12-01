@@ -33,9 +33,9 @@ internal fun pickLine(
     return "Kamera: cel ${building ?: "brak"}, $place, wolna mapa $size, ${moveLine(move)}"
 }
 
-/** Linia startu ruchu [move] z dopełnieniem [inset] w pikselach. */
+/** Linia startu ruchu [move] do kamery bez dopełnienia przy krawędziach zasłoniętych [inset] w pikselach. */
 internal fun startLine(move: CameraTransition, inset: MapInset): String =
-    "Kamera: start ${moveLine(move)}, dopełnienie ${inset.logText()}"
+    "Kamera: start ${moveLine(move)}, zasłonięte ${inset.logText()}"
 
 /** Linia bez ruchu: kamera już stoi w widoku celu. */
 internal fun stayLine(at: MapCamera): String = "Kamera: bez ruchu, już w ${at.logText()}"
@@ -46,9 +46,6 @@ internal fun endLine(isDone: Boolean, isCurrent: Boolean, at: MapCamera): String
     val old = if (isCurrent) "" else " (zastąpiony)"
     return "Kamera: $end$old w ${at.logText()}"
 }
-
-/** Linia dosunięcia samego dopełnienia [inset] po ruchu. */
-internal fun paddingLine(inset: MapInset): String = "Kamera: dopełnienie ${inset.logText()}"
 
 private fun moveLine(move: CameraTransition): String =
     "${move.motion} ${move.durationMillis} ms do ${move.camera.logText()}"

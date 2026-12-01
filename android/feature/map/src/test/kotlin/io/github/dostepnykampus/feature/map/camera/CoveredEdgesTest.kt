@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -69,6 +70,21 @@ class CoveredEdgesTest {
         val camera = CoveredEdges(bottomDp = 280.0).cameraShowing(focus)
 
         assertSame(expected = focus.shiftedNorth(-140.0), actual = camera)
+    }
+
+    /**
+     * Wiersz: karta 280 dp od dołu: granica kamer gestu leży 140 dp na południe od granicy punktów nad kartą, więc
+     * budynek przy południowym brzegu terenu da się wyciągnąć nad kartę. Wymagania: US2.8, BR-G5
+     */
+    @Test
+    fun shiftsBoundsBelowCard() {
+        val focus = CampusBounds(west = 17.05, south = 51.10, east = 17.07, north = 51.11)
+
+        val bounds = CoveredEdges(bottomDp = 280.0).cameraBounds(focus = focus, zoom = 17.0)
+
+        val south = view(longitude = 17.05, latitude = 51.10, zoom = 17.0).shiftedNorth(-140.0).center
+        assertEquals(south.latitude, bounds.south, SAME_DEGREES, "południe")
+        assertEquals(focus.west, bounds.west, SAME_DEGREES, "zachód")
     }
 
     private fun assertSame(expected: MapCamera, actual: MapCamera) {

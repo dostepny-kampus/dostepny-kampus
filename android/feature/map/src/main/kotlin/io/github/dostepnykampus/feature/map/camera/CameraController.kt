@@ -9,11 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import timber.log.Timber
-import kotlin.math.abs
 
-private const val PADDING_MILLIS = 300L
 private const val RESUME_MILLIS = 300L
-private const val SAME_INSET_PX = 1.0
 
 /**
  * Kamera mapy, którą zmienia tylko [CameraController]: MapLibre w aplikacji, udawana mapa w teście.
@@ -21,24 +18,24 @@ private const val SAME_INSET_PX = 1.0
  * Wymagania: US2.8, NFR-56
  */
 internal interface CameraPort {
-    /** Bieżący widok kamery. */
+    /** Bieżący widok kamery: środek całego widoku mapy, bez dopełnienia. */
     val camera: MapCamera
-
-    /** Bieżące dopełnienie kamery w pikselach. */
-    val inset: MapInset
 
     /** Zdejmuje granice kamery na czas ruchów. */
     fun lift()
 
     /**
-     * Ruch [motion] do widoku [camera] z dopełnieniem [inset] w [millis] ms; [CameraMotion.NONE] ustawia widok
-     * i dopełnienie synchronicznie. [end] dostaje koniec ruchu, także przerwanego; zgłoszenie końca nie mówi,
-     * czy kamera doszła do celu.
+     * Ruch [motion] do widoku [camera] bez dopełnienia w [millis] ms; [CameraMotion.NONE] ustawia widok
+     * synchronicznie. [end] dostaje koniec ruchu, także przerwanego; zgłoszenie końca nie mówi, czy kamera doszła
+     * do celu.
      */
-    fun move(camera: MapCamera, inset: MapInset, motion: CameraMotion, millis: Long, end: () -> Unit)
+    fun move(camera: MapCamera, motion: CameraMotion, millis: Long, end: () -> Unit)
 
     /** Kamera stoi: granice [limits] wracają do mapy (`null` bez granic). */
     fun rest(limits: MapLimits?)
+
+    /** Zasłonięte krawędzie [edges]: granica gestów trzyma w terenie część mapy odkrytą spod nich. */
+    fun cover(edges: CoveredEdges)
 
     /** Wywołuje [block] w następnym obiegu wątku głównego, poza wywołaniem MapLibre. */
     fun post(block: () -> Unit)
@@ -73,13 +70,14 @@ internal sealed interface CameraMoveState {
 }
 
 /**
- * Jedyne miejsce, które zmienia kamerę mapy [port]. Nowy cel przerywa trwający ruch („ostatni wygrywa”), granice
- * terenu idą do mapy tylko w spoczynku, a dopełnienie zmienione w trakcie ruchu dosuwa się po jego końcu. Koniec
- * ruchu jest obsługiwany w następnym obiegu wątku, nie w wywołaniu MapLibre. Ruch przerwany nie przez osobę ani
- * nowy cel (np. skokiem kamery w MapLibre) kończy się raz jeszcze przesunięciem do celu. Start każdego ruchu
- * i spoczynek kamery idą do [motion] i [events].
+ * Jedyne miejsce, które zmienia kamerę mapy [port]. Ruch przychodzi jako punkt na środku części mapy odkrytej
+ * spod krawędzi [MapInset] (px, [pxPerDp] na dp), a mapa dostaje kamerę bez dopełnienia, która ten punkt tam
+ * pokazuje; zmiana samych krawędzi nie rusza obrazu. Nowy cel przerywa trwający ruch, granice terenu idą do mapy
+ * tylko w spoczynku, a koniec ruchu jest obsługiwany w następnym obiegu wątku, nie w wywołaniu MapLibre. Ruch
+ * przerwany nie przez osobę ani nowy cel kończy się raz jeszcze przesunięciem do celu. Start ruchu i spoczynek
+ * kamery idą do [motion] i [events].
  *
- * Wymagania: US1.8, US2.8, NFR-56, BR-G5
+ * Wymagania: US1.8, US2.8, NFR-51, NFR-56, BR-G5
  */
 internal class CameraController(
     private val port: CameraPort,
@@ -93,39 +91,44 @@ internal class CameraController(
 
     private var moves = 0
     private var goal: MapCamera? = null
-    private var goalInset = MapInset()
+    private var inset = MapInset()
     private var limits: MapLimits? = null
     private var isResumed = false
     private var isByPerson = false
 
-    /** Ustawia pierwszy widok [camera] z dopełnieniem [inset] synchronicznym skokiem, pozostając w spoczynku. */
+    /** Punkt na środku części odkrytej przy bieżącej kamerze i ostatnich krawędziach, np. po geście osoby. */
+    val focus: MapCamera get() = inset.edges(pxPerDp).focusOf(port.camera)
+
+    /** Ustawia pierwszy widok: punkt [camera] pod krawędziami [inset], synchronicznym skokiem, w spoczynku. */
     fun place(camera: MapCamera, inset: MapInset) {
-        goal = camera
-        goalInset = inset
+        cover(inset)
+        val shown = showing(camera)
+        goal = shown
         events?.started(motion = CameraMotion.NONE, zoom = port.camera.zoom)
-        port.move(camera = camera, inset = inset, motion = CameraMotion.NONE, millis = 0L) {}
+        port.move(camera = shown, motion = CameraMotion.NONE, millis = 0L) {}
     }
 
     /**
-     * Ruch [move] z dopełnieniem [inset]; kamera już w celu przy tym samym dopełnieniu stoi, a do [motion] idzie
-     * start i koniec z czasem ruchu, więc karta wjeżdża w czasie czynności także bez ruchu mapy.
+     * Ruch [move] do punktu pod krawędziami [inset]; kamera już w tym widoku stoi, a do [motion] idzie start
+     * i koniec z czasem ruchu, więc karta wjeżdża w czasie czynności także bez ruchu mapy.
      */
     fun move(move: CameraTransition, inset: MapInset) {
         isByPerson = false
         isResumed = false
-        if (state == CameraMoveState.Idle && move.camera.isSameView(port.camera) && inset.isSameInset(port.inset)) {
+        cover(inset)
+        val shown = move.copy(camera = showing(move.camera))
+        if (state == CameraMoveState.Idle && shown.camera.isSameView(port.camera)) {
             Timber.d(stayLine(port.camera))
             motion?.start(move.durationMillis)
             motion?.end()
             return
         }
-        start(move = move, inset = inset)
+        start(move = shown)
     }
 
-    /** Nowe dopełnienie [next]: w spoczynku dosuwa kamerę, w trakcie ruchu czeka na jego koniec. */
+    /** Nowe krawędzie zasłonięte [next] dla następnych ruchów i [focus]; obraz mapy stoi. */
     fun pad(next: MapInset) {
-        goalInset = next
-        if (state == CameraMoveState.Idle && !next.isSameInset(port.inset)) padNow(next)
+        cover(next)
     }
 
     /** Nowe granice terenu [next] (`null` bez granic); w trakcie ruchu czekają na jego koniec. */
@@ -139,16 +142,22 @@ internal class CameraController(
         isByPerson = true
     }
 
-    private fun start(move: CameraTransition, inset: MapInset) {
+    private fun showing(focus: MapCamera): MapCamera = inset.edges(pxPerDp).cameraShowing(focus)
+
+    private fun cover(next: MapInset) {
+        inset = next
+        port.cover(next.edges(pxPerDp))
+    }
+
+    private fun start(move: CameraTransition) {
         val number = ++moves
         goal = move.camera
-        goalInset = inset
         if (state == CameraMoveState.Idle) port.lift()
         state = CameraMoveState.Moving(number = number, motion = move.motion, durationMillis = move.durationMillis)
         motion?.start(move.durationMillis)
         Timber.d(startLine(move, inset))
         events?.started(motion = move.motion, zoom = port.camera.zoom)
-        port.move(camera = move.camera, inset = inset, motion = move.motion, millis = move.durationMillis) {
+        port.move(camera = move.camera, motion = move.motion, millis = move.durationMillis) {
             port.post { settle(number) }
         }
     }
@@ -162,29 +171,16 @@ internal class CameraController(
         val isCut = !isReached && !isByPerson && !isResumed
         if (isCut && target != null) {
             isResumed = true
-            start(move = CameraTransition(target, CameraMotion.EASE, RESUME_MILLIS), inset = goalInset)
+            start(move = CameraTransition(target, CameraMotion.EASE, RESUME_MILLIS))
             return
         }
         state = CameraMoveState.Idle
         motion?.end()
         rest(limits)
-        if (!goalInset.isSameInset(port.inset)) padNow(goalInset)
     }
 
     private fun rest(next: MapLimits?) {
         events?.rested(zoom = port.camera.zoom)
         port.rest(next)
     }
-
-    private fun padNow(next: MapInset) {
-        Timber.d(paddingLine(next))
-        val kept = port.camera.under(from = port.inset, to = next, pxPerDp = pxPerDp)
-        start(move = CameraTransition(kept, CameraMotion.EASE, PADDING_MILLIS), inset = next)
-    }
 }
-
-/** Czy [other] to to samo dopełnienie: krawędzie różnią się o mniej niż piksel. Wymagania: NFR-56 */
-internal fun MapInset.isSameInset(other: MapInset): Boolean =
-    abs(top - other.top) < SAME_INSET_PX &&
-        abs(bottom - other.bottom) < SAME_INSET_PX &&
-        abs(end - other.end) < SAME_INSET_PX

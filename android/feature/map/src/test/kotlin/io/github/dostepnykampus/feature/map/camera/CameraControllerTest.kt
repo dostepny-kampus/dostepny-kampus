@@ -22,6 +22,7 @@ class CameraControllerTest {
     private val other = limitsOf(west = 17.02)
     private val bar = MapInset(top = 506.0)
     private val card = MapInset(bottom = 1160.0)
+    private val clear = MapInset()
     private val map = FakeCamera(start)
     private val motion = MapMotion()
     private val events = mutableListOf<String>()
@@ -31,16 +32,15 @@ class CameraControllerTest {
     @Test
     fun staysAfterPlacement() {
         controller.place(far, card)
-        assertEquals(far, map.camera, "pierwszy widok ustawiony synchronicznie")
-        assertEquals(card, map.inset, "pierwsze dopełnienie ustawione synchronicznie")
+        assertEquals(shown(far, card), map.camera, "pierwszy widok ustawiony synchronicznie nad kartą")
         assertEquals(CameraMoveState.Idle, controller.state, "skok nie rozpoczyna animacji")
         controller.move(flight(far), card)
-        assertEquals(listOf("NONE do $far"), map.calls, "tylko skok startowy")
+        assertEquals(listOf("NONE do ${shown(far, card)}"), map.calls, "tylko skok startowy")
         assertEquals(flight(far).durationMillis, motion.durationMillis, "karta dostaje czas czynności bez ruchu")
         assertFalse(motion.isMoving, "kamera stoi")
         map.runPosted()
         assertEquals(CameraMoveState.Idle, controller.state, "kamera nadal stoi")
-        assertEquals(listOf("NONE do $far"), map.calls, "bez opóźnionego ruchu")
+        assertEquals(listOf("NONE do ${shown(far, card)}"), map.calls, "bez opóźnionego ruchu")
     }
 
     /**
@@ -52,7 +52,7 @@ class CameraControllerTest {
     @Test
     fun keepsLimitsUntilRest() {
         controller.limit(main)
-        controller.move(flight(far), card)
+        controller.move(flight(far), clear)
         controller.limit(other)
         assertEquals(listOf("granice $main", "zdjęte", "FLIGHT do $far"), map.calls, "w przelocie bez granic")
         map.end(reached = true)
@@ -67,8 +67,8 @@ class CameraControllerTest {
      */
     @Test
     fun letsLatestGoalWin() {
-        controller.move(flight(far), card)
-        controller.move(ease(near), card)
+        controller.move(flight(far), clear)
+        controller.move(ease(near), clear)
         map.endFirst(reached = false)
         assertEquals(2, (controller.state as CameraMoveState.Moving).number, "trwa ruch do nowego celu")
         map.end(reached = true)
@@ -84,7 +84,7 @@ class CameraControllerTest {
      */
     @Test
     fun resumesCutMove() {
-        controller.move(flight(far), card)
+        controller.move(flight(far), clear)
         map.end(reached = false)
         assertEquals("EASE do $far", map.calls.last(), "przesunięcie do celu")
         map.end(reached = true)
@@ -100,7 +100,7 @@ class CameraControllerTest {
      */
     @Test
     fun reportsResumedMotion() {
-        controller.move(flight(far), card)
+        controller.move(flight(far), clear)
         assertEquals(1, motion.moves, "start przelotu")
         assertEquals(flight(far).durationMillis, motion.durationMillis, "czas przelotu")
         map.end(reached = false)
@@ -118,7 +118,7 @@ class CameraControllerTest {
      */
     @Test
     fun tellsStyleAboutFlight() {
-        controller.move(flight(far), card)
+        controller.move(flight(far), clear)
         map.end(reached = true)
         controller.limit(other)
         assertEquals(listOf("start FLIGHT", "spoczynek", "spoczynek"), events, "zdarzenia dla stylu")
@@ -127,7 +127,7 @@ class CameraControllerTest {
     /** Wiersz: V1, gest osoby przerywa ruch: kamera stoi od razu, bez wznowienia. Wymagania: NFR-56 */
     @Test
     fun reportsPersonStop() {
-        controller.move(flight(far), card)
+        controller.move(flight(far), clear)
         controller.byPerson()
         map.end(reached = false)
         assertFalse(motion.isMoving, "ruch przerwany gestem")
@@ -137,7 +137,7 @@ class CameraControllerTest {
     /** Wiersz: V1, gest osoby przerywa ruch, a mapa zostaje tam, gdzie osoba ją zatrzymała. Wymagania: NFR-56 */
     @Test
     fun leavesMapToPerson() {
-        controller.move(flight(far), card)
+        controller.move(flight(far), clear)
         controller.byPerson()
         map.end(reached = false)
         assertEquals(middle, map.camera, "mapa stoi w miejscu gestu")
@@ -145,67 +145,57 @@ class CameraControllerTest {
     }
 
     /**
-     * Wiersz: V2, dopełnienie zmienione w trakcie ruchu nie przerywa go; dosuwa się po końcu, poza wywołaniem
-     * MapLibre, i zostawia obraz mapy.
-     *
-     * Wymagania: US2.8, NFR-56
+     * Wiersz: V2, karta wjeżdża w trakcie ruchu pod paskiem: ruch idzie dalej do tego samego obrazu mapy, a po nim
+     * mapa nie rusza się drugi raz. Wymagania: US2.8, NFR-56
      */
     @Test
-    fun padsAfterMove() {
+    fun keepsPictureWhenCoverChanges() {
         controller.move(ease(near), bar)
         controller.pad(card)
-        assertEquals("EASE do $near", map.calls.last(), "bez drugiego ruchu w trakcie")
-        map.endWithoutPost()
-        assertEquals("EASE do $near", map.calls.last(), "nic w wywołaniu końca")
-        map.runPosted()
-        val kept = near.under(from = bar, to = card, pxPerDp = 1f)
-        assertEquals("EASE do $kept", map.calls.last(), "dopełnienie po końcu ruchu, obraz stoi")
+        map.end(reached = true)
+
+        assertEquals(listOf("zdjęte", "EASE do ${shown(near, bar)}", "granice brak"), map.calls, "jeden ruch")
     }
 
-    /** Wiersz: V1, kamera już w celu z tym samym dopełnieniem nie rusza. Wymagania: NFR-56 */
+    /** Wiersz: V2, osoba zatrzymała mapę nad kartą: punkt na środku części nad kartą. Wymagania: US2.8 */
+    @Test
+    fun reportsFocusAboveCard() {
+        controller.move(ease(near), card)
+        map.end(reached = true)
+
+        assertTrue(controller.focus.isSameView(near), "punkt nad kartą: ${controller.focus}")
+    }
+
+    /** Wiersz: V1, kamera już w celu nie rusza. Wymagania: NFR-56 */
     @Test
     fun staysAtGoal() {
-        controller.pad(card)
+        controller.move(ease(near), card)
         map.end(reached = true)
         val calls = map.calls.size
-        controller.move(ease(map.camera), card)
+
+        controller.move(ease(near), card)
+
         assertEquals(calls, map.calls.size, "bez ruchu")
     }
 
     /**
-     * Wiersz: V1, mapa oddaje dopełnienie po przeliczeniu z błędem zaokrąglenia, a kamera w spoczynku nie rusza
-     * ponownie.
-     *
-     * Wymagania: NFR-56
-     */
-    @Test
-    fun restsWithRoundedPadding() {
-        val rounding = FakeCamera(start, drift = 1e-9)
-        val rounded = CameraController(rounding)
-        rounded.pad(bar)
-        rounding.end(reached = true)
-        assertEquals(1, rounding.calls.count { it.startsWith("EASE") }, "jedno dosunięcie")
-        assertEquals(CameraMoveState.Idle, rounded.state, "kamera stoi")
-    }
-
-    /**
-     * Wiersz: V1 w poziomie, arkusz z boku zasłania pas 360 dp przy prawej krawędzi. Dopełnienie dochodzi bez ruchu
-     * obrazu mapy: środek widoku idzie na zachód o połowę pasa, 180 dp, czyli 180 · 360° / (512 · 2^17) długości.
+     * Wiersz: V1 w poziomie, arkusz z boku zasłania pas 360 dp przy prawej krawędzi. Obraz mapy stoi, a środek
+     * części odkrytej leży na zachód o połowę pasa, 180 dp, czyli 180 · 360° / (512 · 2^17) długości.
      *
      * Wymagania: NFR-51, NFR-56
      */
     @Test
     fun keepsPictureUnderSideSheet() {
-        val side = MapInset(end = 720.0)
         val wide = CameraController(port = map, pxPerDp = 2f)
-        wide.pad(side)
+        wide.pad(MapInset(end = 720.0))
 
         val west = 180.0 * 360.0 / (512.0 * 131_072.0)
-        val camera = map.running.last().first
-        assertEquals(start.center.longitude - west, camera.center.longitude, 1e-12, "obraz mapy przesunięty")
-        assertEquals(start.center.latitude, camera.center.latitude, 1e-12, "obraz mapy przesunięty w pionie")
-        assertEquals(side, map.inset, "dopełnienie arkusza z boku")
+        assertTrue(map.calls.isEmpty(), "obraz mapy stoi: ${map.calls}")
+        assertEquals(start.center.longitude - west, wide.focus.center.longitude, 1e-12, "środek części odkrytej")
+        assertEquals(start.center.latitude, wide.focus.center.latitude, 1e-12, "środek części odkrytej w pionie")
     }
+
+    private fun shown(focus: MapCamera, inset: MapInset) = inset.edges(pxPerDp = 1f).cameraShowing(focus)
 
     private fun view(longitude: Double) =
         MapCamera(center = GeoPoint(longitude = longitude, latitude = 51.005), zoom = 17.0)
@@ -232,8 +222,7 @@ class CameraControllerTest {
         }
     }
 
-    private inner class FakeCamera(override var camera: MapCamera, private val drift: Double = 0.0) : CameraPort {
-        override var inset = MapInset()
+    private inner class FakeCamera(override var camera: MapCamera) : CameraPort {
         val calls = mutableListOf<String>()
         val running = mutableListOf<Pair<MapCamera, () -> Unit>>()
         private val posted = mutableListOf<() -> Unit>()
@@ -242,10 +231,8 @@ class CameraControllerTest {
             calls += "zdjęte"
         }
 
-        override fun move(camera: MapCamera, inset: MapInset, motion: CameraMotion, millis: Long, end: () -> Unit) {
-            val padding = if (camera == this.camera) " z $inset" else ""
-            calls += "$motion do $camera$padding"
-            this.inset = inset.copy(top = inset.top + drift)
+        override fun move(camera: MapCamera, motion: CameraMotion, millis: Long, end: () -> Unit) {
+            calls += "$motion do $camera"
             if (motion == CameraMotion.NONE) this.camera = camera
             running += camera to end
         }
@@ -257,6 +244,8 @@ class CameraControllerTest {
         override fun post(block: () -> Unit) {
             posted += block
         }
+
+        override fun cover(edges: CoveredEdges) = Unit
 
         fun end(reached: Boolean) {
             endLast(reached)
