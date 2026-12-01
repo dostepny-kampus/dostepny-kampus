@@ -37,8 +37,9 @@ class CompactCardAccessibilityDeviceTest {
 
     @Test
     fun exposesMapAboveCompactCard() {
-        val originalSize = DeviceEvidence.shell("wm size").lineSequence().firstOrNull { it.startsWith("Override size:") }
-        val restore = originalSize?.substringAfter(':')?.trim() ?: "reset"
+        val sizeInfo = DeviceEvidence.shell("wm size")
+        val originalSize = sizeInfo.lineSequence().firstOrNull { it.startsWith("Override size:") }
+        val restore = originalSize?.run { substringAfter(':').trim() } ?: "reset"
         val density = compose.activity.resources.displayMetrics.density
         val width = (PORTRAIT_WIDTH_DP * density).roundToInt()
         val height = (PORTRAIT_HEIGHT_DP * density).roundToInt()
