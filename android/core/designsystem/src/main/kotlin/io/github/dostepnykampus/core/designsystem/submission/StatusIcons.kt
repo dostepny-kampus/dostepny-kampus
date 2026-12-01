@@ -55,6 +55,11 @@ public object StatusIcons {
                 "M12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z",
         )
 
-    /** „Otwórz”: strzałka w prawo jak w R1 i K1. */
-    public val Open: ImageVector = pathIcon("M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z")
+    /** „Otwórz”: strzałka w prawo jak w R1 i K1, odbijana w układzie od prawej do lewej. */
+    public val Open: ImageVector =
+        pathIcon(
+            path = "M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z",
+            name = "ArrowForward",
+            autoMirror = true,
+        )
 }

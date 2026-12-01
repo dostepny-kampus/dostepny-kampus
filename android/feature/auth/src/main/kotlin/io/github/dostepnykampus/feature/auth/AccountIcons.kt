@@ -10,10 +10,6 @@ import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 
 /** Ikony wierszy L2: ścieżki z Material Icons na siatce 24 × 24. Wymagania: NFR-21 */
 internal object AccountIcons {
-    /** Przejście dalej, do kolejnego widoku albo kroku. */
-    val Forward: ImageVector =
-        pathIcon(path = "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z", name = "ChevronRight", autoMirror = true)
-
     /** Informacja o danych osobowych. */
     val PrivacyNotice: ImageVector =
         pathIcon(
