@@ -143,6 +143,9 @@ internal class SignSheetState(initial: ChosenSign?) {
     /** Wysokość w pikselach otwartego arkusza znaku planu, który zasłania dół mapy; 0 bez takiego arkusza. */
     fun planCover(): Int = height.takeIf { planSignId != null } ?: 0
 
+    /** Wysokość w pikselach otwartego arkusza znaku od dołu mapy; 0 bez arkusza albo przy pełnym arkuszu planu. */
+    fun sheetCover(isBelowMap: Boolean): Int = if (chosen == null || (planSignId != null && !isBelowMap)) 0 else height
+
     /**
      * Otwiera arkusz znaku [sign] obiektu [id] w miejsce karty budynku [card], zamykając ją, albo w miejsce
      * poprzedniego arkusza; arkusz po arkuszu, który zastąpił kartę, wraca do tej samej karty. [from] to symbol
@@ -396,7 +399,7 @@ internal fun ChosenSignSheet(
                 barriers = barriers,
                 catalog = catalog,
                 exits = signs.exits(onTap = onBuildingTap),
-                modifier = modifier,
+                modifier = measured,
                 placement = placement,
             )
         }

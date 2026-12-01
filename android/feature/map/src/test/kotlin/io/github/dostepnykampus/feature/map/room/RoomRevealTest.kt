@@ -43,9 +43,26 @@ class RoomRevealTest {
         assertEquals(listOf(true, false), listOf(above.isJump, under.isJump), "Ruch kamery po dotknięciu sali")
     }
 
+    @Test
+    fun liftsCoveredSignWithClamp() {
+        val covered = SignReveal(key = "z1", point = pointAt(downDp = 150.0), belowDp = 30.0)
+        assertEquals(northLat(-146.0), VIEW.revealing(covered, SCREEN, 360.0).center.latitude, 1e-9, "Zły ruch")
+        val high = SignReveal(key = "z2", point = pointAt(downDp = 100.0), aboveDp = 400.0, belowDp = 30.0)
+        assertEquals(northLat(-14.0), VIEW.revealing(high, SCREEN.copy(top = 40.dp)).center.latitude, 1e-9, "Zapas")
+        val beside = covered.copy(besideOffset = 0.0 to 120.0, besideMinZoom = 18.0)
+        val hidden = VIEW.revealing(covered.copy(point = pointAt(-300.0)), SCREEN)
+        val out = SignReveal("z3", GeoPoint(longitude = 17.07, latitude = 51.11), belowDp = 30.0)
+        assertEquals(listOf(VIEW, VIEW), listOf(hidden, VIEW.revealing(out, SCREEN, 100.0)), "Ruch poza mapą")
+        assertEquals(northLat(-266.0), VIEW.revealing(beside, SCREEN).center.latitude, 1e-9, "Brak odsunięcia")
+    }
+
     private companion object {
         val SCREEN = TapScreen(map = 700.dp, top = 0.dp, bottom = 0.dp, card = 300.dp)
         val VIEW = MapCamera(center = GeoPoint(longitude = 17.06, latitude = 51.11), zoom = 19.0)
+
+        fun northLat(dp: Double): Double = VIEW.shiftedNorth(dp).center.latitude
+
+        fun pointAt(downDp: Double): GeoPoint = GeoPoint(longitude = 17.06, latitude = northLat(-downDp))
 
         /** Sala od [topDp] do [bottomDp] poniżej środka wolnej części mapy. */
         fun room(topDp: Double, bottomDp: Double): GeoPolygon {

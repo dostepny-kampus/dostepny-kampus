@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -16,19 +18,29 @@ import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
+import io.github.dostepnykampus.core.model.path.AccessiblePath
+import io.github.dostepnykampus.core.model.path.PathNetwork
+import io.github.dostepnykampus.core.model.path.Ramp
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
+import io.github.dostepnykampus.feature.map.camera.CameraMotion
+import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
+import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.TouchSign
+import io.github.dostepnykampus.feature.map.camera.shiftedNorth
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
+import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.campus.campusMapData
-import io.github.dostepnykampus.feature.map.campus.selection
+import io.github.dostepnykampus.feature.map.path.PathSigns
+import io.github.dostepnykampus.feature.map.plan.SIGN_PLAN
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,13 +58,19 @@ class MapBarrierTouchTest {
 
     private val opened = mutableListOf<String>()
     private var touchBarrier: (String) -> Unit = {}
+    private var touchSign: (TouchSign, String) -> Unit = { _, _ -> }
     private var touchBuildings: (List<String>) -> Unit = {}
     private var marked: String? = null
+    private lateinit var move: CameraTransition
+    private var idle: (MapCamera) -> Unit = {}
     private val fakeMap =
-        CampusMapView { _: CampusMapData, selection, _, _, _, _, _, onBuildingsTouch, onSignTouch, _: Modifier ->
-            marked = selection.barrier
-            touchBuildings = onBuildingsTouch
-            touchBarrier = { onSignTouch(TouchSign.BARRIER, it) }
+        CampusMapView { _: CampusMapData, sel, transition, _, _, _, onIdle, onBuildings, onSign, _: Modifier ->
+            marked = sel.barrier
+            move = transition
+            idle = onIdle
+            touchBuildings = onBuildings
+            touchSign = onSign
+            touchBarrier = { onSign(TouchSign.BARRIER, it) }
         }
     private val repository =
         BuildingCatalogRepository(ioContext = EmptyCoroutineContext) {
@@ -156,23 +174,76 @@ class MapBarrierTouchTest {
         compose.runOnIdle { assertFalse(compose.activity.isFinishing) }
     }
 
-    private fun start() {
+    /**
+     * Wiersz: arkusz znaku podnosi zasłonięty znak nad arkusz bez zmiany powiększenia i zostawia widok po zamknięciu.
+     * Scenariusz: przegladanie-mapy.feature: Znak z pinezką zasłonięty przez arkusz od dołu przesuwa się nad arkusz
+     *
+     * Wymagania: US1.4, US1.5, US2.1, US16.1, NFR-56
+     */
+    @Test
+    fun revealsCoveredSignsAndKeeps() {
+        val zero = GeoPoint(longitude = 0.0, latitude = 0.0)
+        val entrance = entranceFeature(symbol = "C-13", id = "node/1", tags = """"entrance":"yes","wheelchair":"yes"""")
+        val path = AccessiblePath(id = "s-1", line = listOf(zero, zero), remarks = "K")
+        val net = PathNetwork(paths = listOf(path), ramps = listOf(Ramp(id = "p-1", location = zero)))
+        start(plan = SIGN_PLAN, paths = net, entrances = listOf(entrance))
+        val half = GeoPoint(longitude = 0.5, latitude = 0.5)
+        for ((sign, id, point) in listOf(
+            Triple(TouchSign.BARRIER, "z1", half),
+            Triple(TouchSign.ENTRANCE, "node/1", zero),
+            Triple(TouchSign.PLAN, "wc", half),
+            Triple(TouchSign.REMARK, "s-1", zero),
+            Triple(TouchSign.RAMP, "p-1", zero),
+        )) {
+            val startCam = MapCamera(center = point, zoom = 19.0).shiftedNorth(260.0)
+            compose.runOnIdle { idle(startCam) }
+            compose.runOnIdle { touchSign(sign, id) }
+            compose.waitForIdle()
+            val moved = move.camera
+            assertEquals("EASE $sign", CameraMotion.EASE, move.motion)
+            assertEquals("Zoom $sign", startCam.zoom to startCam.center.longitude, moved.zoom to moved.center.longitude)
+            assertTrue("W górę $sign", moved.center.latitude < startCam.center.latitude)
+            compose.runOnIdle { idle(moved) }
+            compose.onNodeWithText("Zamknij").performClick()
+            compose.waitForIdle()
+            assertEquals("Koniec $sign", moved to CameraMotion.NONE, move.camera to move.motion)
+        }
+        val topCam = MapCamera(center = half, zoom = 19.0).shiftedNorth(-120.0)
+        compose.runOnIdle { idle(topCam) }
+        compose.runOnIdle { touchBarrier("z1") }
+        compose.runOnIdle { assertEquals("Widoczny znak ruszył kamerę", topCam, move.camera) }
+    }
+
+    private fun start(
+        plan: ShownPlan? = null,
+        paths: PathNetwork = PathNetwork(paths = emptyList(), ramps = emptyList()),
+        entrances: List<String> = emptyList(),
+    ) {
+        val catalog = if (entrances.isEmpty()) repository else unitSquareCatalog(symbol = "C-13", entrances = entrances)
         val viewModel =
             CampusMapViewModel(
-                repository = repository,
+                repository = catalog,
                 networkStatus = { flowOf(true) },
                 mapListChoice = TestMapListChoice(),
                 computeContext = UnconfinedTestDispatcher(),
                 geometry = ::campusMapData,
-                server = NO_SERVER.copy(barriers = { listOf(THRESHOLD) }),
+                server = NO_SERVER.copy(barriers = { listOf(THRESHOLD) }, paths = { paths }),
             )
         compose.setContent {
+            val state by viewModel.uiState.collectAsState()
             DostepnyKampusTheme {
-                CampusMapScreen(onBuildingClick = { opened += it }, mapView = fakeMap, viewModel = viewModel)
+                CampusMapScreen(
+                    state = state,
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = { opened += it },
+                    mapView = fakeMap,
+                    plan = plan,
+                )
             }
         }
-        val state = viewModel.uiState
-        compose.waitUntil { state.value.barriers.isNotEmpty() }
+        compose.waitUntil { viewModel.uiState.value.barriers.isNotEmpty() }
+        if (paths.paths.isNotEmpty()) compose.waitUntil { viewModel.uiState.value.pathSigns != PathSigns() }
         compose.waitForIdle()
     }
 
