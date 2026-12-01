@@ -11,9 +11,14 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,8 +65,10 @@ private val SideSlide =
  * widok mapy nie zmienia rozmiaru przy otwarciu ani zamknięciu arkusza. Otwarty arkusz wjeżdża od prawej krawędzi
  * z najbliższym ruchem mapy z [motion], zamknięty zjeżdża za nią jako ostatni obraz treści; zmiana treści nie wjeżdża.
  * Nakładka [overlay] stoi na wolnej części obok arkusza. Nad arkuszem pas wysokości nagłówka ma jego tło i linię.
+ * Mapa i nakładka dostają górny odstęp okna zużyty, a arkusz tylko pod nagłówkiem: bez nagłówka arkusz sięga górnej
+ * krawędzi okna i sam odsuwa treść od paska stanu.
  *
- * Wymagania: N4, NFR-22, NFR-51, NFR-53, NFR-56
+ * Wymagania: N2, N4, NFR-22, NFR-51, NFR-53, NFR-56
  *
  * @param side arkusze z boku mapy; `null`, gdy arkusze stoją od dołu i rysuje je sama mapa
  * @param top dół nagłówka nad mapą; `null`, gdy nagłówka nie ma
@@ -88,14 +95,20 @@ internal fun MapBesideSheet(
     val hidden = rememberHiddenSidePart(isShown = side != null, motion = motion)
     val isLeaving by remember { derivedStateOf { hidden.value < 1f } }
     val picture = rememberGraphicsLayer()
-    val sheet = Modifier.recorded(picture).fillMaxHeight().padding(top = bandHeight)
+    val underTop = Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+    val sheet =
+        Modifier
+            .recorded(picture)
+            .fillMaxHeight()
+            .padding(top = bandHeight)
+            .then(if (top != null) underTop else Modifier)
     val bandPx = with(LocalDensity.current) { bandHeight.roundToPx() }
     val policy = remember(bandPx) { BesideLayout(bandHeight = bandPx) { hidden.value } }
     Layout(
         contents =
             listOf(
-                { Box(Modifier.fillMaxSize(), content = scene) },
-                { Box(modifier = free, content = overlay) },
+                { Box(Modifier.fillMaxSize().then(underTop), content = scene) },
+                { Box(modifier = free.then(underTop), content = overlay) },
                 { if (side != null && top != null) Box(modifier = band) },
                 { side?.let { Box(modifier = sheet, content = it) } },
                 { if (side == null && isLeaving) ClosingSide(picture) },

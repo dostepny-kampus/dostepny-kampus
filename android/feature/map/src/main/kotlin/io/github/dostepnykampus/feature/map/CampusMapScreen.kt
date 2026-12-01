@@ -11,12 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -369,7 +365,7 @@ private fun CampusMap(
     content: (@Composable () -> Unit)? = null,
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
-    val frame = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+    val frame = Modifier.fillMaxSize()
     var free by remember { mutableStateOf(UncoveredMap()) }
     val (state, rooms) =
         rememberCampusScene(

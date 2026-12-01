@@ -64,6 +64,8 @@ private const val WIDTH_HANDLE = "Szerokość karty"
 
 private val ExpandedLeftMax = 200.dp
 
+private val StatusBar = 48.dp
+
 private const val DRAG_PX = 400f
 
 private val ZoomIn = hasContentDescription("Powiększ")
@@ -111,6 +113,20 @@ class SideCardTest {
         compose.onNode(hasText("Pokaż listę")).assertDoesNotExist()
         compose.onNodeWithText(SHOW_ON_MAP).assertDoesNotExist()
         compose.onNodeWithContentDescription(EXPAND_HANDLE).assertDoesNotExist()
+    }
+
+    /**
+     * Wiersz: okno 800 × 360 dp z paskiem stanu 48 dp, karta z boku → „Zamknij” zaczyna się pod paskiem stanu, a nie
+     * pod jego ikonami. Wymagania: N2, NFR-22
+     */
+    @Test
+    fun keepsHeaderUnderStatusBar() {
+        open()
+        dispatchStatusBar(compose.activity)
+        compose.waitForIdle()
+
+        val close = compose.onNodeWithText(CLOSE).getBoundsInRoot()
+        assertTrue("„$CLOSE” pod paskiem stanu 48 dp: $close", close.top >= StatusBar)
     }
 
     /** Wiersz: „Zamknij” karty z boku → mapa wraca na całą szerokość, bez karty. */
