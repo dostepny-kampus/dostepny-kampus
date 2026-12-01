@@ -47,7 +47,7 @@ class RampsStyleTest {
         val layers = style.array("layers").map { it.jsonObject }
         val ramps = layers.filter { "source" in it && it.text("source") == RAMPS_SOURCE }.map { it.text("id") }
         assertEquals(listOf(RAMP_SIGNS_LAYER), ramps, "sam znak pochylni, bez warstwy słowa")
-        val above = listOf(ENTRANCES_LAYER, BARRIER_WORDS_LAYER, BARRIERS_LAYER, LABELS_LAYER)
+        val above = listOf(ENTRANCES_LAYER, BARRIERS_LAYER, LABELS_LAYER)
         above.forEach { assertTrue(signs < ids.indexOf(it), "znak pochylni pod warstwą $it: $ids") }
     }
 

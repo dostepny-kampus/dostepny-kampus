@@ -61,17 +61,11 @@ internal val SubmissionFloor?.isUnknownOnPlan: Boolean
  */
 const val BARRIER_OFFSET = "offset"
 
-/** Właściwość punktu bariery przy wejściu z przesunięciem słowa uciążliwości w dp, `[x, y]`. Wymagania: NFR-20 */
-const val BARRIER_WORD_OFFSET = "word_offset"
-
 /**
  * Odległość środka znaku bariery przy wejściu od punktu wejścia w dp: połowa znaku wejścia i połowa znaku bariery,
  * więc znaki się stykają. Wymagania: US2.2, NFR-17
  */
 const val ENTRANCE_BARRIER_DP = 30.0
-
-/** Odstęp słowa uciążliwości od środka znaku bariery w dp. */
-const val BARRIER_WORD_DP = 20.0
 
 /**
  * Te same dane mapy z barierami [barriers] jako punktami warstwy barier, z budynkiem i piętrem zgłoszenia.
@@ -99,10 +93,8 @@ fun CampusMapData.withBarriers(barriers: List<AcceptedBarrier>): CampusMapData {
                     barrier.floor?.floorId?.let { put(key = BARRIER_FLOOR, value = it) }
                     barrier.floor?.planNumber?.let { put(key = BARRIER_FLOOR_NUMBER, value = it) }
                     outwardDirection(barrier)?.let { (x, y) ->
-                        val signX = x * ENTRANCE_BARRIER_DP
-                        val signY = y * ENTRANCE_BARRIER_DP
-                        put(key = BARRIER_OFFSET, element = dpOffset(x = signX, y = signY))
-                        put(key = BARRIER_WORD_OFFSET, element = dpOffset(x = signX + BARRIER_WORD_DP, y = signY))
+                        val offset = dpOffset(x = x * ENTRANCE_BARRIER_DP, y = y * ENTRANCE_BARRIER_DP)
+                        put(key = BARRIER_OFFSET, element = offset)
                     }
                 }
             Feature(Point(barrier.location.toPosition()), properties)

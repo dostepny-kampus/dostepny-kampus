@@ -14,17 +14,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Odstęp w dp między krawędzią znaku na mapie a słowem obok niego. Wymagania: NFR-21 */
-public const val SIGN_WORD_GAP_DP: Double = 4.0
-
 /** Układ znaku, który rysuje się także wtedy, gdy nachodzi na inny znak. */
 public val OVERLAP: Pair<String, JsonElement> = "icon-allow-overlap" to JsonPrimitive(true)
-
-/**
- * Układ słowa obok znaku: słowo nie ma własnego marginesu kolizji, więc mieści się w odstępie od znaku z jego
- * `icon-offset` także wtedy, gdy znak ma domyślny margines kolizji MapLibre (2 dp).
- */
-public val BESIDE_SIGN: Pair<String, JsonElement> = "icon-padding" to JsonPrimitive(0)
 
 /** Warstwa stylu MapLibre o nazwie [id] i rodzaju [type] ze źródła [source]; [content] dopisuje resztę pól. */
 public fun styleLayer(

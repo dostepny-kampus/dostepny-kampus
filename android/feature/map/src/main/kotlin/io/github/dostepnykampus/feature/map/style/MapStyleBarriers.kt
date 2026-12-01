@@ -5,9 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map.style
 
-import io.github.dostepnykampus.core.map.style.BESIDE_SIGN
 import io.github.dostepnykampus.core.map.style.OVERLAP
-import io.github.dostepnykampus.core.map.style.SIGN_WORD_GAP_DP
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
 import io.github.dostepnykampus.core.map.style.property
@@ -20,7 +18,6 @@ import io.github.dostepnykampus.feature.map.campus.BARRIER_FLOOR_NUMBER
 import io.github.dostepnykampus.feature.map.campus.BARRIER_ID
 import io.github.dostepnykampus.feature.map.campus.BARRIER_OFFSET
 import io.github.dostepnykampus.feature.map.campus.BARRIER_SEVERITY
-import io.github.dostepnykampus.feature.map.campus.BARRIER_WORD_OFFSET
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -28,9 +25,6 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Warstwa stylu ze znakami uciążliwości barier. Wymagania: US1.3, NFR-21 */
 internal const val BARRIERS_LAYER = "bariery"
-
-/** Warstwa stylu ze słowami uciążliwości obok znaków barier. Wymagania: US1.3, NFR-20 */
-internal const val BARRIER_WORDS_LAYER = "bariery_slowa"
 
 /** Źródło stylu z punktami barier. */
 internal const val BARRIERS_SOURCE = BARRIERS_LAYER
@@ -44,13 +38,9 @@ internal const val BARRIER_SIGN_DP = 32
 /** Bok obrazu znaku bariery bez piętra na planie w dp: mieści dopisek „?” w rogu znaku. */
 internal const val BARRIER_NO_FLOOR_DP = 40
 
-/** Powiększenie, od którego obok znaku bariery stoi słowo uciążliwości. */
-internal const val BARRIER_WORD_ZOOM = 17
-
 /** Powiększenie, od którego widać „Utrudnienie” i „Tylko z pomocą”; „Blokadę” widać przy każdym. */
 internal const val MINOR_BARRIER_ZOOM = 16
 
-private const val WORD_OFFSET_DP = BARRIER_SIGN_DP / 2 + SIGN_WORD_GAP_DP
 private const val PINNED_BARRIER_DP = 48.0
 
 private const val ICON_OFFSET = "icon-offset"
@@ -73,16 +63,13 @@ internal class BesideEntrance(val minZoom: Double, val buildings: List<String>?,
         PINNED_BARRIER_DP.takeIf { entrance != null && entrance == pinnedEntrance }
 
     /** Pole `icon-offset` znaku bariery. */
-    fun signOffset(): JsonElement = shifted(key = BARRIER_OFFSET, atAnchor = 0.0)
-
-    /** Pole `icon-offset` słowa uciążliwości: obok znaku bariery tam, gdzie stoi znak. */
-    fun wordOffset(): JsonElement = shifted(key = BARRIER_WORD_OFFSET, atAnchor = WORD_OFFSET_DP)
+    fun signOffset(): JsonElement = shifted(key = BARRIER_OFFSET)
 
     /** Przesunięcie podpisu o [gap] dp poniżej środka znaku. */
-    fun captionOffset(gap: Double): JsonElement = shifted(key = BARRIER_CAPTION_OFFSET, atAnchor = 0.0, below = gap)
+    fun captionOffset(gap: Double): JsonElement = shifted(key = BARRIER_CAPTION_OFFSET, below = gap)
 
-    private fun shifted(key: String, atAnchor: Double, below: Double = 0.0): JsonElement {
-        val still = numbers(atAnchor, below)
+    private fun shifted(key: String, below: Double = 0.0): JsonElement {
+        val still = numbers(0.0, below)
         val stays = expression(LITERAL, still)
         val moves = offsetOr(key, still)
         val symbols = buildings?.map(::JsonPrimitive)
@@ -93,7 +80,7 @@ internal class BesideEntrance(val minZoom: Double, val buildings: List<String>?,
                 symbols.isEmpty() -> stays
                 else -> expression("match", building, JsonArray(symbols), moves, stays)
             }
-        val atPin = expression(LITERAL, numbers(PINNED_BARRIER_DP + atAnchor, below))
+        val atPin = expression(LITERAL, numbers(PINNED_BARRIER_DP, below))
         return expression(
             "step",
             expression("zoom"),
@@ -110,29 +97,17 @@ internal class BesideEntrance(val minZoom: Double, val buildings: List<String>?,
 }
 
 /**
- * Warstwy barier: słowo uciążliwości obok znaku i sam znak. Znak rysuje się zawsze, a jego kształt zależy
- * od uciążliwości, więc znaczenie niesie kształt, a barwa je powtarza. Słowo jest obrazem, bo napisy z czcionek
- * stylu wymagają sieci. Pojawia się od powiększenia [BARRIER_WORD_ZOOM], nie przy krawędzi mapy i tylko wtedy,
- * gdy mieści się bez nakładania. Znak i słowo przy wejściu przesuwa [beside], filtr [filter] zostawia widoczne
- * bariery, a przy widocznym planie budynku [planBuilding] bariera bez piętra ma znak z „?”.
+ * Warstwy barier: sam znak, bez słowa obok. Znak rysuje się zawsze, a jego kształt zależy od uciążliwości, więc
+ * znaczenie niesie kształt, a barwa je powtarza. Znak przy wejściu przesuwa [beside], filtr [filter] zostawia
+ * widoczne bariery, a przy widocznym planie budynku [planBuilding] bariera bez piętra ma znak z „?”.
  *
- * Wymagania: US1.3, NFR-21, NFR-20, US2.2, US16.1, BR-14
+ * Wymagania: US1.3, NFR-21, US2.2, US16.1, BR-14
  */
 internal fun barrierLayers(
     filter: JsonElement,
     beside: BesideEntrance,
     planBuilding: String? = null,
 ): List<JsonObject> {
-    val words =
-        symbolLayer(
-            id = BARRIER_WORDS_LAYER,
-            source = BARRIERS_SOURCE,
-            image = bySeverity(::barrierWordImage),
-            "icon-anchor" to JsonPrimitive("left"),
-            ICON_OFFSET to beside.wordOffset(),
-            "symbol-avoid-edges" to JsonPrimitive(true),
-            BESIDE_SIGN,
-        )
     val signs =
         symbolLayer(
             id = BARRIERS_LAYER,
@@ -141,10 +116,7 @@ internal fun barrierLayers(
             OVERLAP,
             ICON_OFFSET to beside.signOffset(),
         )
-    return listOf(
-        JsonObject(words + ("minzoom" to JsonPrimitive(BARRIER_WORD_ZOOM)) + (FILTER to filter)),
-        JsonObject(signs + (FILTER to filter)),
-    )
+    return listOf(JsonObject(signs + (FILTER to filter)))
 }
 
 /**
@@ -186,14 +158,13 @@ internal fun barriersByZoom(buildings: List<String>?, barrier: String?): JsonEle
 }
 
 /**
- * Ustawia w stylu położenie znaków i słów barier przy wejściach według [beside]; po wywołaniu warstwy barier są
+ * Ustawia w stylu położenie znaków barier przy wejściach według [beside]; po wywołaniu warstwy barier są
  * takie, jak z [barrierLayers] z tym samym [beside].
  *
  * Wymagania: US2.2, NFR-17
  */
 internal fun MapStyleTarget.showBesideEntrance(beside: BesideEntrance) {
     layout(layer = BARRIERS_LAYER, property = ICON_OFFSET, value = beside.signOffset())
-    layout(layer = BARRIER_WORDS_LAYER, property = ICON_OFFSET, value = beside.wordOffset())
 }
 
 /**

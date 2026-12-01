@@ -98,7 +98,7 @@ internal fun selectedLayer(filter: JsonElement, colors: MapStyleColors): JsonObj
  * @property planFloor piętro planu w warstwach planu; `null` bez planu
  * @property planRoom sala wyróżniona w warstwach z [chosenRoomLayers]; `null` bez wyróżnienia
  * @property roomSteps dane GeoJSON numerów kroków na planie
- * @property barriersFilter filtr warstw [BARRIERS_LAYER] i [BARRIER_WORDS_LAYER]
+ * @property barriersFilter filtr warstwy [BARRIERS_LAYER]
  * @property besideEntrance położenie bariery przy pinezce albo przy znaku wejścia, gdy ten jest widoczny
  */
 internal data class SelectionLook(
@@ -232,7 +232,6 @@ internal fun MapStyleTarget.showSelection(
     showChosenRoom(floor = look.planFloor, room = look.planRoom)
     data(source = ROOM_STEPS_SOURCE, geoJson = geoJsonText(ROOM_STEPS_SOURCE) { look.roomSteps })
     filter(layer = BARRIERS_LAYER, filter = look.barriersFilter)
-    filter(layer = BARRIER_WORDS_LAYER, filter = look.barriersFilter)
     showPlanBarriers(look.planBuilding)
     showBesideEntrance(look.besideEntrance)
 }

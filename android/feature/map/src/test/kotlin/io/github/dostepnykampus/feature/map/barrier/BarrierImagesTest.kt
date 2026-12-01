@@ -15,7 +15,6 @@ import io.github.dostepnykampus.feature.map.style.BARRIER_SIGN_DP
 import io.github.dostepnykampus.feature.map.style.MapImages
 import io.github.dostepnykampus.feature.map.style.barrierNoFloorImage
 import io.github.dostepnykampus.feature.map.style.barrierSignImage
-import io.github.dostepnykampus.feature.map.style.barrierWordImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -24,30 +23,22 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
-/** Obrazy barier dla mapy V1: znak i słowo każdej uciążliwości. Wymagania: US1.3, NFR-21 */
+/** Obrazy barier dla mapy V1: znak każdej uciążliwości, bez słowa obok. Wymagania: US1.3, NFR-21 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BarrierImagesTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** Wiersz: V1, bariery jako znak uciążliwości i słowo obok znaku. Wymagania: US1.3, NFR-21 */
+    /** Wiersz: V1, bariera jako znak uciążliwości bez słowa obok. Wymagania: US1.3, NFR-21 */
     @Test
-    fun drawsSignAndWord() {
-        val images = barrierImages(images(words = listOf("Utrudnienie", "Tylko z pomocą", "Blokada")))
+    fun drawsOnlySigns() {
+        val images = barrierImages(images())
 
-        val names = signNames() + Severity.entries.map(::barrierWordImage)
-        assertEquals("obrazy znaków i słów", names.toSet(), images.keys)
+        assertEquals("same znaki, bez obrazów słów", signNames().toSet(), images.keys)
         val signs = Severity.entries.map { images.getValue(barrierSignImage(it)) }
         assertEquals(listOf(SIGN_PX), signs.map { it.width }.distinct())
         assertFalse(signs.first().sameAs(signs.last()))
-    }
-
-    @Test
-    fun drawsSignsWithoutWords() {
-        val images = barrierImages(images(words = emptyList()))
-
-        assertEquals("bez słów same znaki", signNames().toSet(), images.keys)
     }
 
     /**
@@ -57,7 +48,7 @@ class BarrierImagesTest {
      */
     @Test
     fun marksUnknownFloorSign() {
-        val images = barrierImages(images(words = emptyList()))
+        val images = barrierImages(images())
 
         Severity.entries.forEach { severity ->
             val unknown = images.getValue(barrierNoFloorImage(severity))
@@ -74,11 +65,11 @@ class BarrierImagesTest {
             listOf(barrierSignImage(it), barrierNoFloorImage(it))
         }
 
-    private fun images(words: List<String>): MapImages {
+    private fun images(): MapImages {
         var colors: MapColors? = null
         compose.setContent { DostepnyKampusTheme { colors = DostepnyKampusTheme.mapColors } }
         compose.waitForIdle()
-        return MapImages(colors = checkNotNull(colors), density = DENSITY, labelSize = LABEL_PX, words = words)
+        return MapImages(colors = checkNotNull(colors), density = DENSITY, labelSize = LABEL_PX)
     }
 
     private companion object {
