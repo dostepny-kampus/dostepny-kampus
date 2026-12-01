@@ -76,10 +76,12 @@ final class WhisperSpeechEngineTest {
     private static Map<String, Object> call(final HttpServer srv) throws IOException {
         final MockHttpServletRequest req = new MockHttpServletRequest();
         req.setContent(new byte[] {1});
-        final String url = String.format("http://127.0.0.1:%d", srv.getAddress().getPort());
         return new SpeechController(
             new WhisperSpeechEngine(
-                new WhisperSpeechEngine.Settings(url, Duration.ofSeconds(5), "winda")
+                new WhisperSpeechEngine.Settings(
+                    String.format("http://127.0.0.1:%d", srv.getAddress().getPort()),
+                    Duration.ofSeconds(5), "winda"
+                )
             )
         ).transcribe(req);
     }

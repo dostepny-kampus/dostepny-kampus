@@ -8,6 +8,7 @@ package io.github.dostepnykampus.speech.web;
 import io.github.dostepnykampus.shared.error.ServiceUnavailable;
 import java.time.Duration;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,7 +22,6 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import tools.jackson.databind.JsonNode;
 
 /**
  * Adapter {@link SpeechEngine} nad {@code whisper-server} ({@code POST /inference}).
@@ -66,15 +66,15 @@ public final class WhisperSpeechEngine implements SpeechEngine {
             body.add("prompt", this.settings.prompt());
         }
         try {
-            final JsonNode reply = this.client.post()
+            final Reply reply = this.client.post()
                 .uri(this.settings.url().concat("/inference"))
                 .contentType(MediaType.MULTIPART_FORM_DATA).body(body)
-                .retrieve().body(JsonNode.class);
+                .retrieve().body(Reply.class);
             final Optional<String> result;
-            if (reply == null || reply.path("text").asString("").isBlank()) {
+            if (reply == null || reply.text() == null || reply.text().isBlank()) {
                 result = Optional.empty();
             } else {
-                result = Optional.of(reply.path("text").asString("").trim());
+                result = Optional.of(reply.text().trim());
             }
             return result;
         } catch (final RestClientException ex) {
@@ -87,6 +87,15 @@ public final class WhisperSpeechEngine implements SpeechEngine {
         factory.setConnectTimeout(settings.timeout());
         factory.setReadTimeout(settings.timeout());
         return RestClient.builder().requestFactory(factory).build();
+    }
+
+    /**
+     * Odpowiedź JSON z {@code whisper-server}.
+     *
+     * @param text Rozpoznany tekst
+     * @since 0.1.0
+     */
+    private record Reply(@Nullable String text) {
     }
 
     /**

@@ -6,14 +6,8 @@
 
 /**
  * Zadanie: przekazanie nagrania głosu w pamięci do usługi rozpoznawania mowy.
- *
- * <p>API: brak; HTTP POST /speech/transcriptions.</p>
- *
- * <p>Zależności: {@code shared}.</p>
- *
- * <p>Nie robi: nie zapisuje nagrań na dysk i nie loguje treści nagrania ani transkrypcji.</p>
- *
- * <p>Kiedy dodawać tutaj: obsługa rozpoznawania mowy i komunikacja z usługą {@code mowa}.</p>
+ * API: brak; HTTP POST /speech/transcriptions. Zależności: {@code shared}.
+ * Nie zapisuje nagrań na dysk i nie loguje treści nagrania ani transkrypcji.
  *
  * @since 0.1.0
  */
