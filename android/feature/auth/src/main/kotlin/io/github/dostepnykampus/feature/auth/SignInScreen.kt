@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.data.account.SignInEntry
@@ -31,7 +30,7 @@ import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButtonKind
 import io.github.dostepnykampus.core.designsystem.bar.ScrollingActions
 import io.github.dostepnykampus.core.designsystem.card.InfoPanel
-import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.status.OfflinePill
 
 /**
@@ -113,9 +112,7 @@ private fun Message(state: SignInUiState, isForReport: Boolean, onLeave: () -> U
             !state.isOnline -> {
                 OfflinePill()
                 SignInPanel(title = R.string.logowanie_wymaga_internetu, text = R.string.logowanie_mapa_bez_internetu) {
-                    PrimaryAction(onClick = onLeave, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = stringResource(R.string.logowanie_wroc_do_mapy), textAlign = TextAlign.Center)
-                    }
+                    OutlinedAction(onClick = onLeave) { Text(stringResource(R.string.logowanie_wroc_do_mapy)) }
                 }
             }
 
