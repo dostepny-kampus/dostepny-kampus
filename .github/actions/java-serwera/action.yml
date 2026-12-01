@@ -14,7 +14,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-java@v6.2.0
+    - id: java
+      uses: actions/setup-java@v6.2.0
       with:
         distribution: temurin
         java-version: 25
@@ -27,3 +28,19 @@ runs:
         # wpis zapisany przez zadanie z samym `test-compile` nie miał wtyczek `package` ani PIT, więc pakowanie serwera
         # w kontroli sprintu pobierało je z Maven Central i przekraczało limit czasu przy 429.
         cache-read-only: ${{ github.event_name != 'push' || inputs.zapisz != 'true' }}
+    - name: Pokaż kontekst i klucze cache Maven
+      if: '!cancelled()'
+      shell: bash
+      env:
+        BASE_REF: ${{ github.event.merge_group.base_ref || github.base_ref || github.ref }}
+        MAVEN_CACHE_KEY: ${{ steps.java.outputs.cache-primary-key }}
+        MAVEN_CACHE_HIT: ${{ steps.java.outputs.cache-hit }}
+        WRAPPER_HASH: ${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
+      run: |
+        printf 'Maven cache: event=%s ref=%s base=%s sha=%s mode=%s\n' \
+          "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$BASE_REF" "$GITHUB_SHA" "${ACTIONS_CACHE_MODE:-unavailable}"
+        printf 'Maven dependencies: key=%s hit=%s\n' \
+          "${MAVEN_CACHE_KEY:-unavailable}" "${MAVEN_CACHE_HIT:-unavailable}"
+        # setup-java nie udostępnia wyjścia dla klucza wrappera. Format odpowiada wersji v6.2.0.
+        printf 'Maven wrapper: expected-key=setup-java-%s-%s-maven-wrapper-%s\n' \
+          "$RUNNER_OS" "${RUNNER_ARCH,,}" "${WRAPPER_HASH:-unavailable}"
