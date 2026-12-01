@@ -89,7 +89,8 @@ internal fun ResizableSideCard(
             },
         )
         val offset = state.offset
-        val width = (if (offset.isNaN()) narrow else offset).roundToInt().coerceIn(0, constraints.maxWidth)
+        val shownWidth = if (offset.isNaN()) narrow else offset
+        val width = shownWidth.roundToInt().coerceIn(minimumValue = 0, maximumValue = constraints.maxWidth)
         val height = constraints.maxHeight
         val strip = HandleStrip.roundToPx()
         val target = handle.measure(Constraints.fixed(width = CeleDotyku.minimum.roundToPx(), height = height))
