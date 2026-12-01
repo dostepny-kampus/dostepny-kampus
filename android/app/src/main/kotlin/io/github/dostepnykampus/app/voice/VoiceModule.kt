@@ -36,16 +36,22 @@ object VoiceModule {
 
     /** Nagranie jednej wypowiedzi w pamięci poza wątkiem interfejsu. */
     @Provides
-    fun voiceRecorder(source: PcmSource, @IoContext ioContext: CoroutineContext): VoiceRecorder =
-        VoiceRecorder { withContext(ioContext) { InMemoryRecording(source).record() } }
+    fun voiceRecorder(
+        source: PcmSource,
+        @IoContext ioContext: CoroutineContext,
+    ): VoiceRecorder = VoiceRecorder { withContext(ioContext) { InMemoryRecording(source).record() } }
 
     /** Rozpoznawanie mowy przez `POST /speech/transcriptions`. */
     @Provides
-    fun speechToText(api: SpeechApi, @IoContext ioContext: CoroutineContext): SpeechToText =
-        SpeechApiToText(workContext = ioContext, transcribe = api::transcribe)
+    fun speechToText(
+        api: SpeechApi,
+        @IoContext ioContext: CoroutineContext,
+    ): SpeechToText = SpeechApiToText(workContext = ioContext, transcribe = api::transcribe)
 
     /** Odpowiedzi dialogu mową nad systemowym `TextToSpeech`. */
     @Provides
     @Singleton
-    fun speechOutput(@ApplicationContext context: Context): SpeechOutput = TextToSpeechOutput(context)
+    fun speechOutput(
+        @ApplicationContext context: Context,
+    ): SpeechOutput = TextToSpeechOutput(context)
 }
