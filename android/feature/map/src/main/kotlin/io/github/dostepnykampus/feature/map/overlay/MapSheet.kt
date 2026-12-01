@@ -92,9 +92,10 @@ internal fun MapSheet(
 
 /**
  * Karta [content] z zewnątrz w miejscu arkusza z boku mapy: kształt i cień co [MapSheet] z boku, wysokość mapy
- * i szerokość z [modifier]; bez przewijania, które karta ma własne.
+ * i szerokość z [modifier]; tło od górnej krawędzi okna, treść pod paskiem stanu; bez przewijania, które karta
+ * ma własne.
  *
- * Wymagania: NFR-51, NFR-22
+ * Wymagania: NFR-51, NFR-22, N2
  */
 @Composable
 internal fun SideCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -103,7 +104,7 @@ internal fun SideCard(modifier: Modifier = Modifier, content: @Composable () -> 
         shape = SideSheetShape,
         shadowElevation = Odstepy.s,
     ) {
-        Box(Modifier.windowInsetsPadding(SideSheetInsets)) { content() }
+        Box(Modifier.windowInsetsPadding(SideCardInsets)) { content() }
     }
 }
 
@@ -124,3 +125,8 @@ private val SideSheetShape = RoundedCornerShape(topStart = Zaokraglenia.duze, bo
 
 private val SideSheetInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)
+
+/** Odstępy karty z boku: przy niej nie ma nagłówka V1, więc treść zaczyna się też pod paskiem stanu. */
+private val SideCardInsets: WindowInsets
+    @Composable get() =
+        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom)
