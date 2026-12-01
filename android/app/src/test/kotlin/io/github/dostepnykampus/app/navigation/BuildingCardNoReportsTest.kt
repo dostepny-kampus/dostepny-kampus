@@ -1,39 +1,25 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.app.navigation
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import io.github.dostepnykampus.app.AppShell
 import io.github.dostepnykampus.app.EXPAND_HANDLE
-import io.github.dostepnykampus.app.TestRoles
 import io.github.dostepnykampus.app.sheetHandle
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
-import io.github.dostepnykampus.core.data.room.FloorPlans
-import io.github.dostepnykampus.core.data.server.ServerReply
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.core.model.building.FloorList
-import io.github.dostepnykampus.core.model.path.PathNetwork
-import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
-import io.github.dostepnykampus.feature.map.CampusMapViewModel
-import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
-import io.github.dostepnykampus.feature.map.campus.MapServer
-import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,15 +44,7 @@ class BuildingCardNoReportsTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private var onIdle: ((MapCamera) -> Unit)? = null
-    private var onBuildings: (List<String>) -> Unit = {}
-    private lateinit var mapModel: CampusMapViewModel
-    private val fakeMap =
-        CampusMapView { _, _, _, _, _, _, idle, touch, _, modifier: Modifier ->
-            onIdle = idle
-            onBuildings = touch
-            Box(modifier)
-        }
+    private val app = TwoBuildingsApp(mapBarriers = listOf(BARRIER), accepted = SyncedBarriers)
 
     /**
      * Wiersz: V1 z danymi o barierach, dotknięcie budynku A-4 bez zgłoszeń przyjętych → karta A-4 z „Brak zgłoszonych
@@ -78,7 +56,7 @@ class BuildingCardNoReportsTest {
     @Test
     fun saysNobodyReportedYet() {
         startApp()
-        compose.runOnUiThread { onBuildings(listOf("A-4")) }
+        compose.runOnUiThread { app.onBuildings(listOf("A-4")) }
         compose.waitUntil("niska karta budynku A-4", timeoutMillis = WAIT_MS) {
             compose.onAllNodes(sheetHandle(isExpanded = false)).fetchSemanticsNodes().isNotEmpty()
         }
@@ -98,31 +76,11 @@ class BuildingCardNoReportsTest {
     }
 
     private fun startApp() {
-        val repo = TwoBuildings.repository()
-        val server =
-            MapServer(
-                barriers = { listOf(BARRIER) },
-                rooms = { ServerReply.Ok(emptyList()) },
-                paths = { PathNetwork.EMPTY },
-            )
-        compose.setContent {
-            DostepnyKampusTheme {
-                AppShell(firstLaunch = false, roles = TestRoles(), onFirstHelpLeft = {}) { route ->
-                    if (route is MapRoute) {
-                        TestMapScreen(route = route, repo = repo, server = server, plans = NoPlans, mapView = fakeMap) {
-                            mapModel = it
-                        }
-                    } else {
-                        TestOtherScreen(route = route, repo = repo, barriers = SyncedBarriers)
-                    }
-                }
-            }
-        }
+        compose.setContent { app.Content() }
         compose.waitUntil("widok mapy i bariery gotowe", timeoutMillis = WAIT_MS) {
-            val barriers = mapModel.uiState.value.barriers
-            onIdle != null && barriers.isNotEmpty()
+            app.onIdle != null && app.mapModel.uiState.value.barriers.isNotEmpty()
         }
-        compose.runOnUiThread { onIdle?.invoke(CAMERA) }
+        compose.runOnUiThread { app.onIdle?.invoke(CAMERA) }
         compose.waitForIdle()
     }
 
@@ -133,13 +91,6 @@ class BuildingCardNoReportsTest {
         override fun syncedAt(): Instant = Instant.EPOCH
     }
 
-    private object NoPlans : FloorPlans {
-        override suspend fun download(symbol: String): Boolean = false
-
-        override suspend fun floors(symbol: String): FloorList? = null
-
-        override suspend fun rooms(symbol: String, floor: String): RoomList? = null
-    }
 
     private companion object {
         const val WAIT_MS = 5_000L
