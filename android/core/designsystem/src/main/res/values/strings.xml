@@ -8,6 +8,8 @@
     <string name="ocena_wejscia_plany_pwr">Z planów Politechniki Wrocławskiej, stan z %1$s</string>
     <string name="wstecz">Wstecz</string>
     <string name="pietro_kolumna">Piętro</string>
+    <string name="pietra_wyzej">Wyższe piętra</string>
+    <string name="pietra_nizej">Niższe piętra</string>
     <string name="typ_bariery_1">Schody przy wejściu</string>
     <string name="typ_bariery_2">Wąskie drzwi</string>
     <string name="typ_bariery_3">Ciężkie drzwi</string>

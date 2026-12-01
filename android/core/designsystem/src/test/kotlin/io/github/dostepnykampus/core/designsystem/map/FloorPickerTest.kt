@@ -178,4 +178,91 @@ class FloorPickerTest {
         val bounds = compose.onNodeWithText("1 piętro").getUnclippedBoundsInRoot()
         assertTrue("Chip przy czcionce 200 % ma mieć co najmniej 48 dp", bounds.bottom - bounds.top >= 48.dp)
     }
+
+    /** W niskim oknie 6 pięter układa się w dwóch kolumnach jak w windzie i zachowuje kolejność TalkBack. */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun usesTwoColumnsInShortWindow() {
+        val floors = (4 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
+        compose.setContent {
+            DostepnyKampusTheme {
+                Box(Modifier.height(220.dp)) {
+                    FloorPicker(
+                        options = FloorOptions(floors),
+                        selectedKey = "p0",
+                        onSelect = {},
+                        layout = FloorPickerLayout.COLUMN,
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        val f3 = compose.onNodeWithContentDescription("Piętro 3").getUnclippedBoundsInRoot()
+        val f4 = compose.onNodeWithContentDescription("Piętro 4").getUnclippedBoundsInRoot()
+        val f1 = compose.onNodeWithContentDescription("Piętro 1").getUnclippedBoundsInRoot()
+        val f2 = compose.onNodeWithContentDescription("Piętro 2").getUnclippedBoundsInRoot()
+        assertEquals("Piętra 3 i 4 stoją w jednym rzędzie", f3.top, f4.top)
+        assertTrue("Piętro 3 stoi po lewej od piętra 4: $f3, $f4", f3.right <= f4.left)
+        assertEquals("Piętra 1 i 2 stoją w jednym rzędzie", f1.top, f2.top)
+        assertTrue("Rząd 3-4 stoi nad rzędem 1-2: $f3, $f1", f3.bottom <= f1.top)
+        val indices =
+            floors.map { floor ->
+                compose
+                    .onNodeWithContentDescription(floor.label)
+                    .fetchSemanticsNode()
+                    .config[SemanticsProperties.TraversalIndex]
+            }
+        assertEquals("Kolejność TalkBack rośnie od najwyższego piętra", indices.sorted(), indices)
+    }
+
+    /** W wysokim oknie 6 pięter zostaje w jednej kolumnie mimo ograniczonej wysokości. */
+    @Test
+    fun keepsOneColumnInTallWindow() {
+        val floors = (4 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
+        compose.setContent {
+            DostepnyKampusTheme {
+                Box(Modifier.height(220.dp)) {
+                    FloorPicker(
+                        options = FloorOptions(floors),
+                        selectedKey = "p4",
+                        onSelect = {},
+                        layout = FloorPickerLayout.COLUMN,
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        val f4 = compose.onNodeWithContentDescription("Piętro 4").getUnclippedBoundsInRoot()
+        val f3 = compose.onNodeWithContentDescription("Piętro 3").getUnclippedBoundsInRoot()
+        assertEquals("W wysokim oknie piętra stoją w jednej kolumnie", f4.left, f3.left)
+        assertTrue("Piętro 4 stoi nad piętrem 3: $f4, $f3", f4.bottom <= f3.top)
+    }
+
+    /** Szewrony przewijania są przyciskami 48 dp i przewijają kolumnę o kolejny rząd. */
+    @Test
+    fun scrollsRowOnChevronClick() {
+        val floors = (4 downTo -1).map { FloorOption(key = "p$it", label = "Piętro $it", short = "$it") }
+        compose.setContent {
+            DostepnyKampusTheme {
+                Box(Modifier.height(ShortColumn)) {
+                    FloorPicker(
+                        options = FloorOptions(floors),
+                        selectedKey = "p4",
+                        onSelect = {},
+                        layout = FloorPickerLayout.COLUMN,
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        val down = compose.onNodeWithContentDescription("Niższe piętra")
+        val downBounds = down.getUnclippedBoundsInRoot()
+        assertTrue("Szewron ma co najmniej 48 dp wysokości", downBounds.bottom - downBounds.top >= 48.dp)
+        val before = compose.onNodeWithContentDescription("Piętro 4").getUnclippedBoundsInRoot().top
+        down.performClick()
+        compose.waitForIdle()
+        val after = compose.onNodeWithContentDescription("Piętro 4").getUnclippedBoundsInRoot().top
+        assertTrue("Dotknięcie „Niższe piętra” przesuwa listę w górę: przed=$before, po=$after", after < before)
+        compose.onNodeWithContentDescription("Wyższe piętra").assertExists()
+    }
 }
