@@ -36,6 +36,8 @@ Rel(DostepnyKampusApplication.DostepnyKampusApplication.Barrier, DostepnyKampusA
 Rel(DostepnyKampusApplication.DostepnyKampusApplication.Barrier, DostepnyKampusApplication.DostepnyKampusApplication.Identity, "depends on", $techn="", $tags="", $link="")
 Rel(DostepnyKampusApplication.DostepnyKampusApplication.Barrier, DostepnyKampusApplication.DostepnyKampusApplication.Building, "uses", $techn="", $tags="", $link="")
 Rel(DostepnyKampusApplication.DostepnyKampusApplication.Dialogue, DostepnyKampusApplication.DostepnyKampusApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(DostepnyKampusApplication.DostepnyKampusApplication.Dialogue, DostepnyKampusApplication.DostepnyKampusApplication.Building, "uses", $techn="", $tags="", $link="")
+Rel(DostepnyKampusApplication.DostepnyKampusApplication.Dialogue, DostepnyKampusApplication.DostepnyKampusApplication.Barrier, "uses", $techn="", $tags="", $link="")
 Rel(DostepnyKampusApplication.DostepnyKampusApplication.Dialogue, DostepnyKampusApplication.DostepnyKampusApplication.Speech, "uses", $techn="", $tags="", $link="")
 Rel(DostepnyKampusApplication.DostepnyKampusApplication.Inspection, DostepnyKampusApplication.DostepnyKampusApplication.Identity, "depends on", $techn="", $tags="", $link="")
 Rel(DostepnyKampusApplication.DostepnyKampusApplication.Inspection, DostepnyKampusApplication.DostepnyKampusApplication.Shared, "depends on", $techn="", $tags="", $link="")
