@@ -25,6 +25,7 @@ import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
+import io.github.dostepnykampus.feature.map.campus.PlanRenderState
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.overlay.MapBesideSheet
@@ -61,6 +62,7 @@ internal fun CampusMap(
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
     val frame = Modifier.fillMaxSize()
+    val planRender = remember(mapView) { if (mapView.hasPlanFrameObserver) PlanRenderState() else null }
     var free by remember { mutableStateOf(UncoveredMap()) }
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
     val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
@@ -96,6 +98,7 @@ internal fun CampusMap(
                     onBuildingClick = onBuildingClick,
                     onEmptyMap = onEmptyMap,
                     onRoomClick = onRoomClick,
+                    planRender = planRender,
                 )
             },
         ) {
@@ -108,7 +111,10 @@ internal fun CampusMap(
                 isKeyboardOpen = isKeyboardOpen,
                 motion = motion,
                 roomCover = rooms.mapCover,
-                plan = plan.copy(isHidden = hidden.isUnderList),
+                plan = plan.copy(
+                    isHidden = hidden.isUnderList,
+                    isWaitingForFrame = plan.shown?.let { planRender?.isPending(it) } == true,
+                ),
                 panel = sheet.link,
                 content = sheets.takeUnless { open.isSide } ?: {},
             )
@@ -129,7 +135,8 @@ private fun signSheets(
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
- * mapy z ekranu albo pod listę budynków ([isHidden]).
+ * mapy z ekranu albo pod listę budynków ([isHidden]). [isWaitingForFrame] oznacza, że widok jeszcze nie zgłosił
+ * klatki z pomieszczeniami.
  */
 internal data class PlanLink(
     val shown: ShownPlan?,
@@ -137,6 +144,7 @@ internal data class PlanLink(
     val onFloor: (String, String) -> Unit,
     val onHide: () -> Unit,
     val isHidden: Boolean = false,
+    val isWaitingForFrame: Boolean = false,
 )
 
 @Composable
