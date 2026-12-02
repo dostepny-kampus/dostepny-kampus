@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.path
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.dostepnykampus.core.map.overlay.SignNames
 import io.github.dostepnykampus.core.map.overlay.SignNode
 import io.github.dostepnykampus.core.map.overlay.SignNodes
 import io.github.dostepnykampus.feature.map.R
@@ -33,7 +34,7 @@ internal fun PathRemarkDescriptions(
             val name = if (it.id == selected) R.string.mapa_zaznaczona_uwaga else R.string.mapa_uwaga_z_trescia
             SignNode(id = it.id, text = stringResource(name, it.text.trim().asSentence()))
         }
-    SignNodes(nodes = nodes, modifier = modifier, onOpen = onOpen)
+    SignNodes(names = SignNames(nodes = nodes), modifier = modifier, onOpen = onOpen)
 }
 
 /**
@@ -63,5 +64,5 @@ internal fun RampDescriptions(
                 }
             SignNode(id = ramp.id, text = text)
         }
-    SignNodes(nodes = nodes, modifier = modifier, onOpen = onOpen)
+    SignNodes(names = SignNames(nodes = nodes), modifier = modifier, onOpen = onOpen)
 }

@@ -27,17 +27,21 @@ private val NodeSize = 1.dp
 @Immutable
 public data class SignNode(val id: String, val text: String)
 
+/** Znaki mapy [nodes] w kolejności węzłów, w klasie stabilnej dla Compose. */
+@Immutable
+public data class SignNames(val nodes: List<SignNode>)
+
 /**
- * Węzły dla TalkBack: natywna mapa nie opisuje swoich znaków, więc każdy znak z [nodes] ma tu węzeł ze swoją nazwą.
+ * Węzły dla TalkBack: natywna mapa nie opisuje swoich znaków, więc każdy znak z [names] ma tu węzeł ze swoją nazwą.
  * Węzły nie leżą w punktach znaków i nic nie rysują. Czynność węzła woła [onOpen] z identyfikatorem znaku, jak
  * dotknięcie znaku na mapie.
  *
  * Wymagania: NFR-18, NFR-19
  */
 @Composable
-public fun SignNodes(nodes: List<SignNode>, modifier: Modifier = Modifier, onOpen: (String) -> Unit = {}) {
+public fun SignNodes(names: SignNames, modifier: Modifier = Modifier, onOpen: (String) -> Unit = {}) {
     Column(modifier) {
-        nodes.forEach { node ->
+        names.nodes.forEach { node ->
             key(node.id) {
                 Spacer(
                     Modifier.size(NodeSize).semantics {

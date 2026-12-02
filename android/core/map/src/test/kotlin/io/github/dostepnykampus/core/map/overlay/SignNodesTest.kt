@@ -22,25 +22,28 @@ class SignNodesTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val nodes =
-        listOf(
-            SignNode(id = "a", text = "Blokada: schody przy wejściu, budynek A-1"),
-            SignNode(id = "b", text = "Utrudnienie: krawężnik, poza budynkiem"),
+    private val names =
+        SignNames(
+            nodes =
+                listOf(
+                    SignNode(id = "a", text = "Blokada: schody przy wejściu, budynek A-1"),
+                    SignNode(id = "b", text = "Utrudnienie: krawężnik, poza budynkiem"),
+                ),
         )
 
     /** Każdy znak ma węzeł ze swoją nazwą. Wymagania: NFR-18 */
     @Test
     fun namesEachSign() {
-        compose.setContent { SignNodes(nodes = nodes) }
+        compose.setContent { SignNodes(names = names) }
 
-        nodes.forEach { compose.onNodeWithContentDescription(it.text).assertExists() }
+        names.nodes.forEach { compose.onNodeWithContentDescription(it.text).assertExists() }
     }
 
     /** Czynność węzła podaje identyfikator znaku, jak dotknięcie znaku na mapie. Wymagania: NFR-18, NFR-19 */
     @Test
     fun opensTheSign() {
         val opened = mutableListOf<String>()
-        compose.setContent { SignNodes(nodes = nodes, onOpen = { opened += it }) }
+        compose.setContent { SignNodes(names = names, onOpen = { opened += it }) }
 
         compose
             .onNodeWithContentDescription("Utrudnienie: krawężnik, poza budynkiem")

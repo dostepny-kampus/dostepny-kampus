@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.designsystem.marking.nameRes
+import io.github.dostepnykampus.core.map.overlay.SignNames
 import io.github.dostepnykampus.core.map.overlay.SignNode
 import io.github.dostepnykampus.core.map.overlay.SignNodes
 import io.github.dostepnykampus.feature.map.R
@@ -45,7 +46,7 @@ internal fun BarrierDescriptions(
         barriers.barriers.map {
             SignNode(id = it.id, text = barrierName(it, planBuilding, isSelected = it.id == selected))
         }
-    SignNodes(nodes = nodes, modifier = modifier, onOpen = onOpen)
+    SignNodes(names = SignNames(nodes = nodes), modifier = modifier, onOpen = onOpen)
 }
 
 @Composable
