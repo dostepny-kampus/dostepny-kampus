@@ -8,11 +8,16 @@ package io.github.dostepnykampus.feature.map
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -41,6 +46,8 @@ private const val TAGS = """"entrance":"main","wheelchair":"yes""""
 private val ENTRANCE = entranceFeature(symbol = "C-13", id = "node/1", tags = TAGS)
 
 private val ZoomIn = hasContentDescription("Powiększ")
+
+private const val AREA_SWITCH = "Zmień teren"
 
 /**
  * Arkusz znaku, karta sali, „Teren” i „Legenda” z boku w szerokim oknie, gdy obok zostaje co najmniej 320 dp mapy, np.
@@ -123,6 +130,37 @@ class SideSheetTest {
         assertTrue("karta sali z boku: $title", title.left >= sheetStart)
         assertTrue("przyciski mapy obok karty: $zoom", zoom.right <= sheetStart)
         compose.onRoot().captureRoboImage()
+    }
+
+    /**
+     * Wiersz: okno 800 × 360 dp, karta sali otwarta od początku, bez nagłówka V1 na ekranie wcześniej → przycisku
+     * terenu nie ma; po „Zamknij” karty sali przycisk wraca. Wymagania: N2, N4
+     */
+    @Test
+    fun hidesAreaUnderRoomFromStart() {
+        val model = testMapViewModel(repository = unitSquareCatalog(symbol = "C-13"))
+        compose.setContent {
+            DostepnyKampusTheme {
+                val state by model.uiState.collectAsState()
+                var isRoomOpen by remember { mutableStateOf(true) }
+                val card = RoomCard(found = RoomCardFixtures.FOUND, way = null)
+                CampusMapScreen(
+                    state = state,
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = {},
+                    mapView = map.view,
+                    room = OpenRoom(card = card, onClose = { isRoomOpen = false }, onStep = {}).takeIf { isRoomOpen },
+                )
+            }
+        }
+        compose.waitUntil { model.uiState.value.mapData != null }
+        compose.onNodeWithText("Sala 329").assertExists()
+
+        compose.onAllNodesWithContentDescription(AREA_SWITCH, substring = true).assertCountEquals(0)
+        compose.onNodeWithText("Zamknij").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription(AREA_SWITCH, substring = true).assertCountEquals(1)
     }
 
     /** Wiersz: okno 800 × 360 dp, przycisk terenu → „Teren na mapie” z boku mapy, przyciski mapy obok. */

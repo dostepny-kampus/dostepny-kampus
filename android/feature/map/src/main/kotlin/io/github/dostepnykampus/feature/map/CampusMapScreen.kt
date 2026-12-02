@@ -187,7 +187,10 @@ fun CampusMapScreen(
     val search = rememberSearchFocus()
     sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
         val isList = if (room == null) state.isListSaved ?: isLarge else false
-        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked(header.isAreaInHeader && !isList)
+        val placed =
+            sheet
+                .placed(placement = signPlacement(), focus = focus)
+                .linked(isSwitchAbove = header.isAreaInHeader && !isList, isUnderCard = isCovered)
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
             MapArea(state = state, sheet = placed, search = search, hidden = hidden) { shown ->
