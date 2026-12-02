@@ -49,7 +49,6 @@ import io.github.dostepnykampus.feature.map.camera.choice.rememberPrevious
 import io.github.dostepnykampus.feature.map.camera.choice.rememberSeen
 import io.github.dostepnykampus.feature.map.camera.choice.rememberShownCamera
 import io.github.dostepnykampus.feature.map.camera.choice.uncoveredMove
-import io.github.dostepnykampus.feature.map.camera.frameOf
 import io.github.dostepnykampus.feature.map.camera.landed
 import io.github.dostepnykampus.feature.map.camera.pickLine
 import io.github.dostepnykampus.feature.map.camera.pickView
@@ -184,48 +183,44 @@ internal fun rememberMapSceneState(
     val density = LocalDensity.current
     val floorColumn = remember { mutableIntStateOf(0) }
     val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to (top ?: 0.dp))
-    val topInset = with(density) { (top ?: 0.dp).toPx() }.toDouble()
+    val selected = selection?.building
+    val sceneSize = SceneSize(size = size, end = end, top = top, cover = cover, notice = notice)
+    val geometry = rememberSceneGeometry(sceneSize, bounds = selection?.bounds, building = selected)
+    val topInset = geometry.topInset
     val side = SheetInset(end = end.toDouble(), sign = sheet)
     val next = cameraInset(held = heldInset, isAbove = false, top = topInset, bottom = 0.0, side = side)
     val (seen, closed) = last.rememberSeen(isCovered = isCovered, next = next, sheet = sheet, view = view)
     val beside = MapWithColumn(catalog = catalog, layers = layers, size = size, column = floorColumn.intValue)
     val shown = seen?.let { density.besideFloorColumn(camera = it, symbol = view.shown, map = beside) }
-    val bounds = selection?.bounds
-    val whole = IntSize(width = size.width + end, height = size.height)
-    val frame =
-        remember(bounds, whole, density, topInset) { density.frameOf(bounds = bounds, size = whole, top = topInset) }
+    val frame = geometry.frame
     val limits = frame.limits
     val entrance = selection?.entrance?.location
     val uncovered = uncoveredView(shown = shown, entrance = entrance, start = layers?.start, limits = limits)
-    val reserve = rememberNoticeReserve(building = selection?.building, notice = notice)
-    val bottomInset = with(density) { (cover + reserve).toPx() }.toDouble()
-    val free = density.freeMap(size, cover)
-    val fit = free.copy(heightDp = free.heightDp - reserve.value)
-    val sideDp = with(density) { end.toDp() }.value.toDouble()
-    val card = CoveredEdges(bottomDp = (cover + reserve).value.toDouble(), endDp = sideDp)
-    val outline = layers?.run { outlinesBySymbol[selection?.building] }.takeIf { isCovered }
+    val fit = geometry.fit
+    val outline = layers?.run { outlinesBySymbol[selected] }.takeIf { isCovered }
     val scale = rememberAnimatorScale()
     val picks = rememberSaveable(saver = BuildingPick.saver(isUnderCard = isCovered)) { BuildingPick(isCovered) }
-    SideEffect { picks.follow(selection?.building) }
-    val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, card = card, free = fit)
+    SideEffect { picks.follow(selected) }
+    val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, card = geometry.card, free = fit)
     val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
     picks.hidden(isHidden)
-    val picked = picks.pick(building = selection?.building, view = shot, keepsZoom = isCoveredBefore, sight = sight)
+    val picked = picks.pick(building = selected, view = shot, keepsZoom = isCoveredBefore, sight = sight)
     val pick = (picked as? PickState.Ready)?.move
     LogPick(pick) {
-        pickLine(building = selection?.building, area = area, limits = limits, free = fit, move = it)
+        pickLine(building = selected, area = area, limits = limits, free = fit, move = it)
     }
     val goal = ViewGoal(target = uncovered, closed = closed, free = fit, scale = scale)
     val choice = last.choice(overCard = picks.move?.takeIf { isCovered }, goal = goal, view = view, touch = planTouch)
     val move = rememberAction(choice?.second)?.takeIf { top != null }
     val isAbove = choice?.first == CameraIntent.BUILDING_OVER_CARD
-    val inset = cameraInset(held = heldInset, isAbove = isAbove, top = topInset, bottom = bottomInset, side = side)
+    val inset =
+        cameraInset(held = heldInset, isAbove = isAbove, top = topInset, bottom = geometry.bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }
     return MapSceneState(
         scene = scene,
         shown = move?.let { SceneCamera(move = it, inset = inset, landing = fit) },
         frame = frame,
-        cover = mapCover(isCovered = cover > 0.dp, hasControls = free.hasRoomForControls),
+        cover = mapCover(isCovered = cover > 0.dp, hasControls = geometry.free.hasRoomForControls),
         taps = MapPicking(choices, picks::tap) { singleTouchedBuilding(it, scene?.data, catalog?.detailed.orEmpty()) },
         onCamera = keeperOf(isCovered = isCovered, view = view, picks = picks, last = last, column = floorColumn),
     )
