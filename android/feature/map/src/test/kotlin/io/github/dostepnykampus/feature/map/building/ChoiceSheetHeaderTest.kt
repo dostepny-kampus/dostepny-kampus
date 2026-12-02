@@ -44,8 +44,10 @@ class ChoiceSheetHeaderTest {
     val compose = createComposeRule()
 
     /**
-     * Wiersz N1: przewinięcie w dół chowa nagłówek, a krótkie przewinięcie w górę przywraca go od razu, choć treść
+     * Wiersz: przewinięcie w dół chowa nagłówek, a krótkie przewinięcie w górę przywraca go od razu, choć treść
      * nie wróciła na początek.
+     *
+     * Wymagania: NFR-52
      */
     @Test
     fun hidesHeaderOnScroll() {

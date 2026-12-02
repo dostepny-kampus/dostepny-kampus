@@ -42,10 +42,10 @@ import io.github.dostepnykampus.core.designsystem.layout.readableWidth
  *
  * Wymagania: NFR-20, NFR-22, NFR-53
  *
- * @param modifier położenie i najwyższa wysokość arkusza na mapie
- * @param placement od dołu, z boku albo na cały ekran, z treścią poza paskami systemu
  * @param header nagłówek z „Zamknij” albo „Wstecz” nad przewijaną treścią, który się z nią nie przewija, a w niskim
  *  oknie chowa się jak w [HeaderedPane]; każdy arkusz go ma, więc „Zamknij” nie trafia do treści
+ * @param modifier położenie i najwyższa wysokość arkusza na mapie
+ * @param placement od dołu, z boku albo na cały ekran, z treścią poza paskami systemu
  * @param content treść arkusza
  */
 @Composable
