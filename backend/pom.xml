@@ -426,6 +426,8 @@ Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
           <targetClasses>
             <param>io.github.dostepnykampus.*.domain.*</param>
             <param>io.github.dostepnykampus.dialogue.nlu.*</param>
+            <param>io.github.dostepnykampus.dialogue.emotion.*</param>
+            <param>io.github.dostepnykampus.dialogue.nlg.*</param>
             <param>io.github.dostepnykampus.barrier.submission.CreateResult*</param>
             <param>io.github.dostepnykampus.barrier.submission.EditResult*</param>
             <param>io.github.dostepnykampus.barrier.submission.NewSubmission*</param>
