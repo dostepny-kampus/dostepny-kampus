@@ -90,24 +90,31 @@ internal val RoomCard.floorText: String
 /** Krok drogi w wierszu: nazwa [title], zdanie [text] i szczegóły [detail]; sala nie ma szczegółów. */
 internal data class WayRow(val title: String, val text: String, val detail: RoomStepDetail?)
 
-/** Wiersze kroków drogi do sali na piętrze [floor]: wejście, winda, jeśli jest, i cel drogi. */
+/** Wiersze kroków drogi do sali na piętrze [floor]: wejście, winda i wyjście z niej, jeśli jest, i cel drogi. */
 @Composable
 internal fun RoomWay.Steps.wayRows(floor: String): List<WayRow> {
     val (entranceTitle, entranceText) = entranceLabels()
     val entrance = WayRow(title = entranceTitle, text = entranceText, detail = RoomStepDetail.ENTRANCE)
-    val liftRow =
+    val liftRows =
         lift?.let { step ->
             val text = stringResource(R.string.mapa_sala_droga_jedz, step.metersFromEntrance, floor.floorWord())
-            WayRow(title = stringResource(R.string.karta_winda), text = text, detail = RoomStepDetail.LIFT)
+            listOf(
+                WayRow(title = stringResource(R.string.karta_winda), text = text, detail = RoomStepDetail.LIFT),
+                WayRow(
+                    title = stringResource(R.string.mapa_sala_droga_wyjscie),
+                    text = "$floor.",
+                    detail = RoomStepDetail.LIFT,
+                ),
+            )
+        }.orEmpty()
+    val roomText =
+        if (lift == null) {
+            stringResource(R.string.mapa_sala_droga_od_wejscia, floor, roomMeters)
+        } else {
+            stringResource(R.string.mapa_sala_droga_od_windy, roomMeters)
         }
-    val distance = if (lift == null) R.string.mapa_sala_droga_od_wejscia else R.string.mapa_sala_droga_od_windy
-    val room =
-        WayRow(
-            title = stringResource(R.string.mapa_sala_droga_cel),
-            text = stringResource(distance, floor, roomMeters),
-            detail = null,
-        )
-    return listOfNotNull(entrance, liftRow, room)
+    val room = WayRow(title = stringResource(R.string.mapa_sala_droga_cel), text = roomText, detail = null)
+    return listOf(entrance) + liftRows + room
 }
 
 @Composable
