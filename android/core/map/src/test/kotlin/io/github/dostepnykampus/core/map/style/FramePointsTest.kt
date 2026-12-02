@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.core.map.frame
+package io.github.dostepnykampus.core.map.style
 
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
@@ -28,7 +28,13 @@ class FramePointsTest {
 
         assertEquals(listOf("a", "b"), features.map { it.property(FRAME_POINT_ID) }, "identyfikatory punktów")
         assertEquals(listOf("znak_a", "znak_b"), features.map { it.property("obraz") }, "obrazy znaków")
-        val point = features.first().getValue("geometry").jsonObject.getValue("coordinates").jsonArray
+        val point =
+            features
+                .first()
+                .getValue("geometry")
+                .jsonObject
+                .getValue("coordinates")
+                .jsonArray
         assertEquals(listOf(17.05, 51.10), point.map { it.jsonPrimitive.content.toDouble() }, "długość i szerokość")
     }
 
@@ -37,7 +43,14 @@ class FramePointsTest {
     fun marksSelectedPoint() {
         val features = framePointsSource(listOf(first, second), selected = "b").features()
 
-        val selected = features.map { it.properties().getValue("wybrany").jsonPrimitive.boolean }
+        val selected =
+            features.map { feature ->
+                feature
+                    .properties()
+                    .getValue("wybrany")
+                    .jsonPrimitive
+                    .boolean
+            }
         assertEquals(listOf(false, true), selected, "stan wybrany punktów")
     }
 
@@ -53,10 +66,13 @@ class FramePointsTest {
     }
 
     private fun JsonObject.features() =
-        getValue("data").jsonObject.getValue("features").jsonArray.map { it.jsonObject }
+        getValue("data")
+            .jsonObject
+            .getValue("features")
+            .jsonArray
+            .map { it.jsonObject }
 
     private fun JsonObject.properties() = getValue("properties").jsonObject
 
-    private fun JsonObject.property(name: String) =
-        properties().getValue(name).jsonPrimitive.content
+    private fun JsonObject.property(name: String) = properties().getValue(name).jsonPrimitive.content
 }

@@ -3,15 +3,9 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.core.map.frame
+package io.github.dostepnykampus.core.map.style
 
 import androidx.compose.runtime.Immutable
-import io.github.dostepnykampus.core.map.style.OVERLAP
-import io.github.dostepnykampus.core.map.style.expression
-import io.github.dostepnykampus.core.map.style.geoJsonSource
-import io.github.dostepnykampus.core.map.style.numbers
-import io.github.dostepnykampus.core.map.style.property
-import io.github.dostepnykampus.core.map.style.symbolLayer
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlinx.serialization.json.JsonObject
