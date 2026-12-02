@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.map.overlay
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -32,6 +30,8 @@ import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.designsystem.time.campusDay
+import io.github.dostepnykampus.core.map.overlay.MapInfoButton
+import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.building.AssessmentSource
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.R
@@ -74,21 +74,15 @@ internal fun MapInfo(
     hasPlan: Boolean = false,
     hasPanel: Boolean = true,
 ) {
-    BackHandler(enabled = isOpen) { onOpenChange(false) }
-    Column(modifier.padding(horizontal = Odstepy.s), horizontalAlignment = Alignment.End) {
-        if (isOpen && hasPanel) {
-            val panel = Modifier.weight(weight = 1f, fill = false).padding(bottom = Odstepy.s)
-            InfoPanel(
-                dataDay = dataDay,
-                hasPlan = hasPlan,
-                onClose = { onOpenChange(false) },
-                modifier = panel,
-            )
-        }
-        MapButton(name = R.string.mapa_informacje, icon = MapControlIcons.Info, isActive = isOpen) {
-            onOpenChange(!isOpen)
-        }
+    val panel: @Composable (Modifier) -> Unit = {
+        InfoPanel(dataDay = dataDay, hasPlan = hasPlan, onClose = { onOpenChange(false) }, modifier = it)
     }
+    MapInfoButton(
+        isOpen = isOpen,
+        onOpenChange = onOpenChange,
+        modifier = modifier,
+        panel = panel.takeIf { hasPanel },
+    )
 }
 
 @Composable
