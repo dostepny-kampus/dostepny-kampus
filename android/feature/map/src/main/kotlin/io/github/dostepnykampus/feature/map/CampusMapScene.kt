@@ -7,12 +7,12 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.area.rememberNoticeHeight
+import io.github.dostepnykampus.feature.map.camera.rememberShownCamera
 import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
 import io.github.dostepnykampus.feature.map.room.RoomScene
 import io.github.dostepnykampus.feature.map.room.RoomView
@@ -42,8 +42,8 @@ internal fun rememberCampusScene(
     val width = with(LocalDensity.current) { size.width.toDp() }
     val signPoint = sheet.rememberSignReveal(ui = ui, barriers = open.barriers, plan = open.plan)
     val scene = room.copy(signPoint = signPoint, width = size.width)
-    val view =
-        rememberRoomView(scene = scene, focus = focus, panel = sheet.panel, height = size.height)
+    val last = rememberShownCamera()
+    val view = rememberRoomView(shown = last, scene = scene, focus = focus, panel = sheet.panel, height = size.height)
     val state =
         rememberMapSceneState(
             layers = ui.mapData,
@@ -63,8 +63,8 @@ internal fun rememberCampusScene(
             heldInset = view.heldInset,
             isHidden = isHidden,
             isUnderCard = sheet.layout.isOverMapBottomOrBeside(end = free.end),
+            last = last,
         )
-    SideEffect { state.shown?.run { view.onShown(view = move.camera, inset = inset) } }
     return state to view
 }
 

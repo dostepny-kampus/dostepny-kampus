@@ -34,6 +34,9 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
         private set
 
     private var now = MapInset()
+
+    /** Krawędzie zasłonięte w pikselach, przy których mapa stoi teraz; przy tym samym punkcie nowsze niż [inset]. */
+    val edges: MapInset get() = now
     private var origin: MapCamera? = null
     private var rested: MapCamera? = null
     private var lastMove: CameraTransition? = null
@@ -181,6 +184,13 @@ internal fun ShownCamera.closingView(
     camera
         ?.takeIf { wasCovered && !isCovered && !hasTarget }
         ?.reframed(from = inset, to = to, pxPerDp = pxPerDp)
+
+/** Ostatni widok podany mapie dla sceny i kamery sali na gęstości ekranu, jeden na ekran mapy. */
+@Composable
+internal fun rememberShownCamera(): ShownCamera {
+    val density = LocalDensity.current.density
+    return remember(density) { ShownCamera(pxPerDp = density) }
+}
 
 /** Wartość [value] z poprzedniej udanej kompozycji; w pierwszej kompozycji sama [value]. */
 @Composable

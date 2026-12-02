@@ -17,6 +17,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.dpPerDegree
 import io.github.dostepnykampus.feature.map.camera.mercatorY
 import io.github.dostepnykampus.feature.map.camera.shiftedNorth
@@ -30,14 +31,14 @@ private const val REVEAL_MARGIN_DP = 16.0
 private const val HALF_TURN_DEGREES = 180.0
 
 /**
- * Model kamery karty sali i znaku planu: zdarzenia mapy i czynności osoby wchodzą tu, a widok z chwili przed
- * czynnością ([seen], [seenInset]) i wysokość karty z pierwszego pomiaru w czynności ([held]) wychodzą. Czynność
+ * Model kamery karty sali i znaku planu: czynności osoby wchodzą tu, a widok i krawędzie mapy z [shown] z chwili
+ * przed czynnością ([seen], [seenInset]) i wysokość karty z pierwszego pomiaru w czynności ([held]) wychodzą. Czynność
  * to polecenie budynku albo dotknięcie znaku planu ([begin]). Dotknięcie sali na planie zostaje, aż zamknie się
  * otwarta karta; karta otwiera się chwilę po dotknięciu, gdy czeka na drogę. Nie jest stanem kompozycji.
  *
  * Wymagania: US18.1, US18.2, US16.1, US2.8, NFR-56
  */
-internal class RoomCameraModel {
+internal class RoomCameraModel(private val shown: ShownCamera) {
     /** Widok i plan z chwili przed bieżącą czynnością; `null`, gdy mapa jeszcze nie stała. */
     var seen: SeenPlan? = null
         private set
@@ -50,8 +51,6 @@ internal class RoomCameraModel {
     var held = 0
         private set
 
-    private var idle: MapCamera? = null
-    private var inset = MapInset()
     private var tapped: String? = null
     private var isOpen = false
     private var act: Any? = NO_ACT
@@ -63,8 +62,8 @@ internal class RoomCameraModel {
     fun begin(next: Any?, plan: String?) {
         if (next == act) return
         act = next
-        seen = idle?.let { SeenPlan(camera = it, plan = plan) }
-        seenInset = inset
+        seen = shown.camera?.let { SeenPlan(camera = it, plan = plan) }
+        seenInset = shown.edges
         held = 0
     }
 
@@ -86,17 +85,6 @@ internal class RoomCameraModel {
     /** Sala [roomId] dotknięta na planie. */
     fun tap(roomId: String) {
         tapped = roomId
-    }
-
-    /** Mapa stanęła po geście w widoku [view]. */
-    fun idle(view: MapCamera) {
-        idle = view
-    }
-
-    /** Mapa dostała od aplikacji widok [view] z dopełnieniem kamery [inset]. */
-    fun shown(view: MapCamera, inset: MapInset) {
-        idle = view
-        this.inset = inset
     }
 
     private companion object {
@@ -149,16 +137,6 @@ internal class RoomView(
     /** Widok po dotknięciu znaku planu; `null` bez arkusza znaku. */
     val signCamera: MapCamera? get() = camera.takeIf { touch.isSign }
 
-    /** Mapa stanęła po geście w widoku [view]. */
-    fun onIdle(view: MapCamera) {
-        model.idle(view)
-    }
-
-    /** Mapa dostała od aplikacji widok [view] z dopełnieniem kamery [inset]. */
-    fun onShown(view: MapCamera, inset: MapInset) {
-        model.shown(view, inset)
-    }
-
     /** Otwarcie przez [open] sali dotkniętej na planie; ta sala nie rusza potem kamery. */
     fun tapped(open: (FoundRoom) -> Unit): (FoundRoom) -> Unit =
         { found ->
@@ -199,18 +177,25 @@ internal data class RoomScene(
 }
 
 /**
- * Widok karty [scene] przy zaznaczeniu [focus] i dole mapy zasłoniętym według [panel]. Czynność to polecenie
- * [MapFocus.Building.command] albo dotknięcie znaku z pinezką: widzi widok, dopełnienie kamery i plan z chwili
- * przed nią, a wysokość karty z pierwszego pomiaru z drogą, a arkusza znaku z pierwszego pomiaru ([heldWith]), więc
- * późniejsza zmiana wysokości nie rusza mapy. Dotknięta sala i dotknięty znak nie zmieniają ani widoku, ani
- * dopełnienia kamery; tylko gdy karta albo arkusz je zasłoni, mapa wysoka na [height] pikseli przesuwa się w górę.
+ * Widok karty [scene] przy zaznaczeniu [focus], ostatnim widoku mapy [shown] i dole mapy zasłoniętym według [panel].
+ * Czynność to polecenie [MapFocus.Building.command] albo dotknięcie znaku z pinezką: widzi widok, dopełnienie kamery i
+ * plan z chwili przed nią, a wysokość karty z pierwszego pomiaru z drogą, a arkusza znaku z pierwszego pomiaru
+ * ([heldWith]), więc późniejsza zmiana wysokości nie rusza mapy. Dotknięta sala i dotknięty znak nie zmieniają ani
+ * widoku, ani dopełnienia kamery; tylko gdy karta albo arkusz je zasłoni, mapa wysoka na [height] pikseli przesuwa się
+ * w górę.
  *
  * Wymagania: US18.1, US18.2, US16.1, US2.8, NFR-56
  */
 @Composable
-internal fun rememberRoomView(scene: RoomScene, focus: MapFocus?, panel: MapPanel, height: Int): RoomView {
+internal fun rememberRoomView(
+    shown: ShownCamera,
+    scene: RoomScene,
+    focus: MapFocus?,
+    panel: MapPanel,
+    height: Int,
+): RoomView {
     val (room, isOnMap, plan) = scene
-    val model = remember { RoomCameraModel() }
+    val model = remember(shown) { RoomCameraModel(shown) }
     model.begin(next = (focus as? MapFocus.Building)?.command to scene.signKey, plan = plan?.building)
     model.measure(cover = panel.cover.takeIf { scene.isSign } ?: panel.wayCover)
     model.follow(isOpenNow = room != null)

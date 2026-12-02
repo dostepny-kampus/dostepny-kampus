@@ -52,6 +52,7 @@ import io.github.dostepnykampus.feature.map.camera.rememberAction
 import io.github.dostepnykampus.feature.map.camera.rememberCameraView
 import io.github.dostepnykampus.feature.map.camera.rememberPrevious
 import io.github.dostepnykampus.feature.map.camera.rememberSeen
+import io.github.dostepnykampus.feature.map.camera.rememberShownCamera
 import io.github.dostepnykampus.feature.map.camera.uncoveredMove
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.selection
@@ -150,7 +151,7 @@ internal class MapSceneState(
  * arkuszem z boku na [end] pikseli i z góry paskiem na [top] (`null`: kamera czeka na pomiar). Budynek karty V2
  * od dołu albo z boku ([isUnderCard]) staje w wolnej części, nad V2 także nad napisem wysokim na [notice]. Widok
  * i lista do wyboru wracają po obrocie; zamknięcie arkusza zostawia obraz mapy, a wybór na mapie ukrytej przed
- * chwilą ([isHidden]) staje.
+ * chwilą ([isHidden]) staje. Ostatni podany mapie widok trzyma [last], wspólny z kamerą sali.
  *
  * Wymagania: US1.7, US1.8, US3.3, NFR-19, NFR-22, NFR-51, NFR-56
  */
@@ -173,6 +174,7 @@ internal fun rememberMapSceneState(
     heldInset: MapInset? = null,
     isHidden: Boolean = false,
     isUnderCard: Boolean = cover > 0.dp,
+    last: ShownCamera = rememberShownCamera(),
 ): MapSceneState {
     val scene = rememberMapScene(layers = layers, catalog = catalog, focus = focus, area = area)
     val selection = scene?.selection
@@ -180,7 +182,6 @@ internal fun rememberMapSceneState(
     val choices = rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf(emptyList<String>()) }
     val isCovered = isUnderCard
     val density = LocalDensity.current
-    val last = remember { ShownCamera(pxPerDp = density.density) }
     val floorColumn = remember { mutableIntStateOf(0) }
     val (isCoveredBefore, topBefore) = rememberPrevious(isCovered to (top ?: 0.dp))
     val topInset = with(density) { (top ?: 0.dp).toPx() }.toDouble()

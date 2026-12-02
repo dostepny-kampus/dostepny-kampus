@@ -33,7 +33,7 @@ import io.github.dostepnykampus.feature.map.scene.MapSceneState
  * Widok mapy V1 sceny [MapSceneState.scene] po ruchu [MapSceneState.move] z zaznaczeniem znaku z arkusza [open]
  * (bariery, uwagi na ścieżce) i pinezką wybranego wejścia, z opisem wybranego punktu dla TalkBack. Dotknięcie
  * budynków idzie do [onBuildingClick] albo [onEmptyMap], znaku do arkusza znaku, a sali na planie do [onRoomClick];
- * spoczynek kamery zapisuje widok w [state], [plan] i [rooms] i zgłasza [onCameraIdle]. Bez sceny, ruchu albo granic
+ * spoczynek kamery zapisuje widok w [state] i [plan] i zgłasza [onCameraIdle]. Bez sceny, ruchu albo granic
  * mapy nie ma.
  *
  * Wymagania: US1.1, US2, US2.1, US3.3, US16.1, US18.1, US1.4, NFR-18, NFR-19
@@ -67,7 +67,7 @@ internal fun CampusMapView.SceneMap(
         motion = motion,
         onCameraIdle = { view ->
             onCameraIdle()
-            plan.onView(view.also { state.keep(it) }.also(rooms::onIdle))
+            plan.onView(view.also { state.keep(it) })
         },
         onBuildingsTouch = { state.taps.touch(it, onBuildingClick, onEmptyMap).also { sheet.signs.close() } },
         onSignTouch =
