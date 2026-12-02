@@ -173,7 +173,7 @@ class CampusMapSelectionStyleTest {
     }
 
     @Test
-    fun updatesPlanLayersOnlyWhenFloorChanges() {
+    fun updatesPlanOnFloorChange() {
         val target = RecordingStyleTarget()
         val sent = SelectionStyleState()
         val campus = data.selection()
