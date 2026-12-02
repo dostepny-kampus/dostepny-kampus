@@ -90,7 +90,9 @@ class VoiceViewModel
         }
 
         /** Zgłasza odmowę dostępu do mikrofonu. */
-        fun onMicDenied(): Unit = showError(VoiceError.MIC_DENIED)
+        fun onMicDenied() {
+            showError(VoiceError.MIC_DENIED)
+        }
 
         /** Usuwa rozmowę po potwierdzeniu resetu przez serwer. */
         fun resetConversation() {

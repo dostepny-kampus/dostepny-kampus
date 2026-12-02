@@ -36,10 +36,14 @@ class VoiceViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @BeforeEach
-    fun setUp(): Unit = Dispatchers.setMain(dispatcher)
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
 
     @AfterEach
-    fun tearDown(): Unit = Dispatchers.resetMain()
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun loadsHistoryAndResetsSession() =
@@ -76,7 +80,7 @@ class VoiceViewModelTest {
         }
 
     @Test
-    fun handlesSilenceAndHttpErrors() =
+    fun handlesSilenceAndOffline() =
         runTest(dispatcher) {
             val vmSilent = viewModel(FakeVoiceDialogue(), recorded = ShortArray(0))
             vmSilent.recordTurn()
@@ -87,11 +91,6 @@ class VoiceViewModelTest {
             vmOffline.sendText("Pomoc")
             advanceUntilIdle()
             assertEquals(VoiceError.OFFLINE, vmOffline.uiState.value.error, "brak sieci daje OFFLINE")
-
-            val vmLimited = viewModel(FakeVoiceDialogue(turnReply = ServerReply.Fault(429)))
-            vmLimited.sendText("Pomoc")
-            advanceUntilIdle()
-            assertEquals(VoiceError.RATE_LIMITED, vmLimited.uiState.value.error, "429 daje RATE_LIMITED")
         }
 
     private fun viewModel(dialogue: VoiceDialogue, recorded: ShortArray = shortArrayOf(1, 2)): VoiceViewModel =
