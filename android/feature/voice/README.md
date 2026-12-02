@@ -7,17 +7,17 @@ Cienki klient asystenta głosowego i tekstowego oraz porty sprzętowe mikrofonu,
 
 ## Pakiety
 
-- `feature.voice` — stan ekranu, fazy i kody błędów cienkiego klienta asystenta głosowego i tekstowego.
+- `feature.voice` — model widoku, stan ekranu, fazy i kody błędów cienkiego klienta asystenta głosowego i tekstowego.
 - `feature.voice.speech` — porty mikrofonu, nagrywania PCM w pamięci, uprawnień, mowy i aparatu.
 
 ## API
 
-Stan ekranu `VoiceUiState`, `VoicePhase`, `VoiceError`, `ChatEntry` i `DEFAULT_VOICE_CHIPS` w pakiecie `feature.voice`
+Model widoku `VoiceViewModel`, stan ekranu `VoiceUiState`, `VoicePhase`, `VoiceError`, `ChatEntry` i `DEFAULT_VOICE_CHIPS` w pakiecie `feature.voice`
 oraz kontrakty nagrywania i mowy w pakiecie `feature.voice.speech`.
 
 ## Zależności
 
-- `:core:model`
+- :core:model`n- :core:data do wymiany tur i historii z serwerem
 
 ## Czego moduł nie robi
 
