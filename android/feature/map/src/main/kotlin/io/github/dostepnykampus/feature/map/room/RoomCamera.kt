@@ -159,7 +159,7 @@ internal data class SignReveal(
 )
 
 /**
- * Karta sali [room] przy mapie: na mapie ([isOnMap]) albo na cały ekran, plan piętra [plan] pokazany na mapie,
+ * Karta sali [room] przy mapie: na mapie ([isOnMap], z boku: [isBeside]) albo na cały ekran, plan piętra [plan],
  * pomieszczenie [sign] znaku planu albo znak [signPoint] z arkuszem nad mapą o szerokości [width] px.
  *
  * Wymagania: US18.1, US18.2, US16.1
@@ -171,6 +171,7 @@ internal data class RoomScene(
     val sign: String? = null,
     val signPoint: SignReveal? = null,
     val width: Int = 0,
+    val isBeside: Boolean = false,
 ) {
     /** Prawda dla dowolnego znaku z arkuszem nad mapą. */
     val isSign: Boolean get() = signPoint != null || sign != null
@@ -214,7 +215,14 @@ internal fun rememberRoomView(
     val widthDp = scene.width / density.density.toDouble()
     val seenTap = seen?.takeIf { isTouched }
     val tap = seenTap?.tappedMove(scene = scene, screen = screen, widthDp = widthDp, isWait = scene.isSign && kept == 0)
-    val searched = room?.cameraForRoom(isRoomOnMap = isOnMap, cover = keptDp, seen = seen, isTapped = isTouched)
+    val searched =
+        room?.cameraForRoom(
+            isRoomOnMap = isOnMap,
+            cover = keptDp,
+            seen = seen,
+            isTapped = isTouched,
+            isBeside = scene.isBeside,
+        )
     val mapCover = with(density) { panel.cover.toDp() }.takeIf { isOnMap } ?: 0.dp
     val touch =
         PlanTouch(
