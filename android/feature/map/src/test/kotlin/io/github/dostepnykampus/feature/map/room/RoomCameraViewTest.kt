@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.feature.map.camera.CameraView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.choice.PlanTouchMove
@@ -57,6 +58,25 @@ class RoomCameraViewTest {
 
         compose.runOnIdle { open.value = false }
         compose.runOnIdle { assertEquals("Kamera zostaje nad salą po zamknięciu", target, shown) }
+    }
+
+    /**
+     * Nowy widok sali przy tym samym poleceniu po wykonaniu poprzedniego (obrót przy otwartej karcie) → mapa idzie
+     * do nowego widoku. Wymagania: N7, NFR-22, US18.1
+     */
+    @Test
+    fun followsNewRoomCameraForSameCommand() {
+        val focus =
+            MapFocus.Building(symbol = FOUND.building, command = 1L, floor = FOUND.floor.id, room = FOUND.room.id)
+        val before = MapCamera(center = FOUND.room.labelPoint, zoom = 19.0)
+        val after = before.copy(zoom = 18.0)
+        val target = mutableStateOf(before)
+        lateinit var view: CameraView
+        compose.setContent { view = rememberCameraView(focus = focus, layers = null, roomCamera = target.value) }
+
+        compose.runOnIdle { view.move(before) }
+        compose.runOnIdle { target.value = after }
+        compose.runOnIdle { assertEquals("Mapa została przy widoku sprzed obrotu", after, view.camera) }
     }
 
     /** Karta dotkniętej sali otwarta chwilę po dotknięciu, gdy czeka na drogę, zostawia powiększenie i obraz. */
