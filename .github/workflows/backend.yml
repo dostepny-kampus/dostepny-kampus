@@ -18,6 +18,8 @@ on:
       - ".github/workflows/backend.yml"
       - ".github/scripts/wynik-pit.sh"
       - ".github/scripts/mvn-z-ponowieniem.sh"
+      - ".github/scripts/maven-z-artefaktu.sh"
+      - ".github/scripts/maven-z-artefaktu-test.sh"
       - ".github/scripts/zmiany-obszaru.sh"
       - ".github/actions/java-serwera/**"
       - ".github/actions/jpeek/**"
@@ -33,6 +35,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -67,8 +70,12 @@ jobs:
         run: >-
           .github/scripts/zmiany-obszaru.sh serwer backend data api/openapi.yaml specs infra
           .github/workflows/backend.yml .github/scripts/wynik-pit.sh .github/scripts/mvn-z-ponowieniem.sh
+          .github/scripts/maven-z-artefaktu.sh .github/scripts/maven-z-artefaktu-test.sh
           .github/scripts/zmiany-obszaru.sh
           .github/actions/java-serwera .github/actions/jpeek
+      - name: Sprawdź zapis i odtworzenie artefaktów Maven
+        if: steps.diff.outputs.serwer == 'true'
+        run: bash .github/scripts/maven-z-artefaktu-test.sh
 
   serwer:
     # `mutacje` w needs: jego porażka w kontroli sprintu przechodzi przez wymagany job (na PR jest pominięty).
@@ -86,6 +93,17 @@ jobs:
       - uses: ./.github/actions/java-serwera
         with:
           zapisz: "true"
+      - &odtworz-maven
+        name: Odtwórz Maven z artefaktów gałęzi bazowej
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        working-directory: .
+        env: &maven-artefakty
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.event.merge_group.base_ref || github.event.pull_request.base.ref || github.ref }}
+          MAVEN_WRAPPER_HASH: ${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+          MAVEN_REPOSITORY_HASH: ${{ hashFiles('backend/pom.xml', 'backend/.mvn/**') }}
+        run: bash .github/scripts/maven-z-artefaktu.sh restore
       - name: Zależności skryptów danych
         if: ${{ github.event_name != 'push' }}
         run: python3 -m pip install --no-input -r ../data/requirements.txt
@@ -139,6 +157,30 @@ jobs:
         # resolve-plugins dokłada wtyczki dalszych faz (package, PIT, qulice), których używają pozostałe zadania serwera.
         if: ${{ github.event_name == 'push' }}
         run: ./mvnw -B -DskipTests test-compile dependency:resolve-plugins
+      - id: kopie-maven
+        name: Spakuj brakujące artefakty Maven z gałęzi
+        if: github.event_name == 'push'
+        working-directory: .
+        env: *maven-artefakty
+        run: bash .github/scripts/maven-z-artefaktu.sh prepare
+      - name: Zapisz dystrybucję Maven Wrapper
+        if: steps.kopie-maven.outputs.wrapper_path != ''
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ steps.kopie-maven.outputs.wrapper_name }}
+          path: ${{ steps.kopie-maven.outputs.wrapper_path }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Zapisz repozytorium zależności Maven
+        if: steps.kopie-maven.outputs.repository_path != ''
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ steps.kopie-maven.outputs.repository_name }}
+          path: ${{ steps.kopie-maven.outputs.repository_path }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
 
   mutacje:
     # Tylko kontrola sprintu (inputs.sha): PIT na połączonych zmianach kilku PR po scaleniu.
@@ -176,6 +218,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/java-serwera
+      - *odtworz-maven
       - name: Sprawdź qulice niezależnie od wyniku testów
         run: bash ../.github/scripts/mvn-z-ponowieniem.sh -B -DskipTests test-compile qulice:check
 
@@ -194,6 +237,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/java-serwera
+      - *odtworz-maven
       - name: Skompiluj kod serwera
         run: bash ../.github/scripts/mvn-z-ponowieniem.sh -B -DskipTests -Dqulice.skip=true compile
       - uses: ./.github/actions/jpeek
