@@ -10,8 +10,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Niemutowalny stan sesji dialogu przechowujący wyłącznie symbol ostatniego budynku,
- * szkic ramki zgłoszenia, licznik nieudanych prób i 3-turową pamięć tonów — bez GPS i PII.
+ * Niemutowalny stan sesji dialogu przechowujący symbol ostatniego budynku, szkic ramki
+ * zgłoszenia, licznik nieudanych prób, 3-turową pamięć tonów oraz historię bieżącej rozmowy
+ * bez współrzędnych GPS i nagrań audio.
  *
  * <p>Wymagania: US4.2, US4.3, NFR-27, NFR-29, NFR-57</p>
  *
@@ -21,6 +22,7 @@ import java.util.UUID;
  * @param draft Częściowa ramka zgłoszenia bariery
  * @param misses Liczba kolejnych nieudanych prób rozpoznania
  * @param tones Ostatnie maksymalnie trzy tony odpowiedzi w tej sesji
+ * @param history Ostatnie maksymalnie dwadzieścia par wypowiedzi bieżącej rozmowy
  * @since 0.1.0
  */
 public record DialogSession(
@@ -29,11 +31,12 @@ public record DialogSession(
     String building,
     Draft draft,
     int misses,
-    List<String> tones
+    List<String> tones,
+    List<Exchange> history
 ) {
 
     /**
-     * Utrwala niezmienniki sesji: nieujemny licznik prób i okno maksymalnie trzech tonów.
+     * Utrwala niezmienniki sesji: nieujemny licznik prób, 3 tony i okno 20 par wypowiedzi.
      *
      * @param id Identyfikator sesji dialogu
      * @param owner Identyfikator konta właściciela albo pusty napis dla gościa
@@ -41,6 +44,7 @@ public record DialogSession(
      * @param draft Częściowa ramka zgłoszenia bariery
      * @param misses Liczba kolejnych nieudanych prób rozpoznania
      * @param tones Ostatnie tony odpowiedzi
+     * @param history Historia par wypowiedzi bieżącej rozmowy
      * @throws IllegalArgumentException Gdy licznik prób jest ujemny
      */
     public DialogSession {
@@ -48,6 +52,7 @@ public record DialogSession(
             throw new IllegalArgumentException("Liczba prób nie może być ujemna");
         }
         tones = List.copyOf(tones.subList(Math.max(0, tones.size() - 3), tones.size()));
+        history = List.copyOf(history.subList(Math.max(0, history.size() - 20), history.size()));
     }
 
     /**
@@ -57,7 +62,7 @@ public record DialogSession(
      * @param owner Identyfikator konta albo pusty napis dla gościa
      */
     public DialogSession(final UUID id, final String owner) {
-        this(id, owner, "", new Draft("", ""), 0, List.of());
+        this(id, owner, "", new Draft("", ""), 0, List.of(), List.of());
     }
 
     /**
@@ -78,7 +83,7 @@ public record DialogSession(
      */
     public DialogSession withBuilding(final String symbol) {
         return new DialogSession(
-            this.id, this.owner, symbol, this.draft, 0, this.tones
+            this.id, this.owner, symbol, this.draft, 0, this.tones, this.history
         );
     }
 
@@ -90,7 +95,7 @@ public record DialogSession(
      */
     public DialogSession withDraft(final Draft next) {
         return new DialogSession(
-            this.id, this.owner, this.building, next, this.misses, this.tones
+            this.id, this.owner, this.building, next, this.misses, this.tones, this.history
         );
     }
 
@@ -101,7 +106,8 @@ public record DialogSession(
      */
     public DialogSession withMiss() {
         return new DialogSession(
-            this.id, this.owner, this.building, this.draft, this.misses + 1, this.tones
+            this.id, this.owner, this.building, this.draft,
+            this.misses + 1, this.tones, this.history
         );
     }
 
@@ -115,7 +121,22 @@ public record DialogSession(
         final List<String> next = new ArrayList<>(this.tones);
         next.add(tone);
         return new DialogSession(
-            this.id, this.owner, this.building, this.draft, this.misses, next
+            this.id, this.owner, this.building, this.draft, this.misses, next, this.history
+        );
+    }
+
+    /**
+     * Dopisuje parę wypowiedzi użytkownika i odpowiedzi asystenta do bieżącej historii sesji.
+     *
+     * @param user Rozpoznana albo wpisana wypowiedź użytkownika
+     * @param reply Odpowiedź tekstowa asystenta
+     * @return Zaktualizowana sesja
+     */
+    public DialogSession withExchange(final String user, final String reply) {
+        final List<Exchange> next = new ArrayList<>(this.history);
+        next.add(new Exchange(user, reply));
+        return new DialogSession(
+            this.id, this.owner, this.building, this.draft, this.misses, this.tones, next
         );
     }
 
@@ -127,5 +148,15 @@ public record DialogSession(
      * @since 0.1.0
      */
     public record Draft(String building, String barrier) {
+    }
+
+    /**
+     * Pojedyncza wymiana w bieżącej rozmowie (wypowiedź użytkownika i odpowiedź asystenta).
+     *
+     * @param user Tekst wypowiedzi użytkownika
+     * @param reply Tekst odpowiedzi asystenta
+     * @since 0.1.0
+     */
+    public record Exchange(String user, String reply) {
     }
 }
