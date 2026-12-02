@@ -6,7 +6,6 @@
 package io.github.dostepnykampus.core.map.style
 
 import io.github.dostepnykampus.core.model.GeoPoint
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -93,8 +92,7 @@ class FrameMapStyleTest {
         )
     }
 
-    private fun style(colors: FrameColors): JsonObject =
-        Json.parseToJsonElement(frameMapStyle(colors = colors, data = data)).jsonObject
+    private fun style(colors: FrameColors): JsonObject = frameMapStyle(colors = colors, data = data)
 
     private fun JsonObject.layerIds(): List<String> =
         getValue("layers").jsonArray.map { layer ->

@@ -7,6 +7,7 @@ package io.github.dostepnykampus.core.map.style
 
 import io.github.dostepnykampus.core.designsystem.MapaKontur
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -58,12 +59,13 @@ public data class FrameData(
 )
 
 /**
- * Styl mapy w ramce jako tekst JSON, w kolejności warstw jak na V1: ląd, podkład wektorowy (tylko z
- * [FrameColors.basemap]), ścieżki dostosowane, nazwy podkładu, budynki PWr z obrysem, a na wierzchu znaki punktów.
+ * Styl mapy w ramce jako obiekt JSON, który na tekst dla MapLibre zamienia plik graniczny. Warstwy idą jak na V1:
+ * ląd, podkład wektorowy (tylko z [FrameColors.basemap]), ścieżki dostosowane, nazwy podkładu, budynki PWr
+ * z obrysem, a na wierzchu znaki punktów.
  *
  * Wymagania: NFR-10, NFR-16, NFR-39, US1.3
  */
-public fun frameMapStyle(colors: FrameColors, data: FrameData): String =
+public fun frameMapStyle(colors: FrameColors, data: FrameData): JsonObject =
     buildJsonObject {
         put(key = "version", value = STYLE_VERSION)
         if (colors.basemap != null) put(key = "glyphs", value = BASEMAP_GLYPHS)
@@ -78,7 +80,7 @@ public fun frameMapStyle(colors: FrameColors, data: FrameData): String =
                 },
         )
         put(key = "layers", element = frameLayers(colors))
-    }.toString()
+    }
 
 private fun frameLayers(colors: FrameColors) =
     buildJsonArray {
