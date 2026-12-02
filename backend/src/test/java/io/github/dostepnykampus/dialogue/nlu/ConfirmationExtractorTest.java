@@ -36,7 +36,7 @@ final class ConfirmationExtractorTest {
             List.of(
                 extractor.extract("tak"),
                 extractor.extract("tak wyslij"),
-                extractor.extract("prosze zgadza sie"),
+                extractor.extract(new SpeechNormalizer("proszę zgadza się").normalized()),
                 extractor.extract("nie"),
                 extractor.extract("nie dziekuje"),
                 extractor.extract("nie to schody"),

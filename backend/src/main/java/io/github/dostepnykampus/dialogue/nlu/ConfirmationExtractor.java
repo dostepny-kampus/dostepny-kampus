@@ -6,8 +6,10 @@
 package io.github.dostepnykampus.dialogue.nlu;
 
 import io.github.dostepnykampus.dialogue.domain.SlotResolution;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Wyodrębnia potwierdzenie lub zaprzeczenie frazowe ze znormalizowanej wypowiedzi,
@@ -23,13 +25,13 @@ public record ConfirmationExtractor() {
     private static final Pattern EDGE = Pattern.compile("^(?:prosze\\s+)|(?:\\s+prosze)$");
 
     /** Pełne wyrażenia potwierdzenia. */
-    private static final Set<String> YES_EXACT = Set.of(
-        "tak", "zgadza sie", "potwierdzam", "jasne", "dobrze", "pewnie", "oczywiscie", "ok", "okej"
+    private static final Set<String> YES_EXACT = ConfirmationExtractor.phrases(
+        "tak", "zgadza się", "potwierdzam", "jasne", "dobrze", "pewnie", "oczywiście", "ok", "okej"
     );
 
     /** Pełne wyrażenia odmowy. */
-    private static final Set<String> NO_EXACT = Set.of(
-        "nie", "nie dzieki", "nie dziekuje", "nie zgadza sie", "blednie", "zle", "to nie to"
+    private static final Set<String> NO_EXACT = ConfirmationExtractor.phrases(
+        "nie", "nie dzięki", "nie dziękuję", "nie zgadza się", "błędnie", "źle", "to nie to"
     );
 
     /** Opis usterki zaczynający się od „nie”, który nie jest odmową potwierdzenia. */
@@ -68,5 +70,11 @@ public record ConfirmationExtractor() {
     private static boolean isReplyNegation(final String phrase) {
         return phrase.startsWith("nie ")
             && !ConfirmationExtractor.DEFECT.matcher(phrase).matches();
+    }
+
+    private static Set<String> phrases(final String... items) {
+        return Arrays.stream(items)
+            .map(item -> new SpeechNormalizer(item).normalized())
+            .collect(Collectors.toUnmodifiableSet());
     }
 }
