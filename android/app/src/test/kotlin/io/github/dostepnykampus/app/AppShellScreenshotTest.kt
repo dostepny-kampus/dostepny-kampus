@@ -175,7 +175,7 @@ class AppShellScreenshotTest {
         capture(isSheetOpen = false, isOnline = false)
     }
 
-    /** V2 mała karta bez internetu: plakietka „Bez internetu” nad symbolem. Wymagania: US2.8, NFR-10 */
+    /** V2 mała karta bez internetu: linia „Bez internetu” nad symbolem. Wymagania: US2.8, NFR-10 */
     @Test
     fun drawsOfflineSheet() {
         capture(isOnline = false)

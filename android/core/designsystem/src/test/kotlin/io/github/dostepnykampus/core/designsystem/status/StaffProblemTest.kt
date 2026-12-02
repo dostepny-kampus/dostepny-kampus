@@ -11,7 +11,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -62,10 +64,14 @@ class StaffProblemTest {
         assertEquals("powrót do mapy bez uprawnień", 1, actions)
     }
 
+    /** Brak sieci to ta sama linia co na innych ekranach: region aktywny, nie nagłówek. Wymagania: NFR-10, NFR-21 */
     @Test
     fun announcesOfflineProblem() {
         show(StaffProblem.OFFLINE)
-        compose.onNodeWithText("Bez internetu").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        compose.onNodeWithText("Bez internetu").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Heading))
+        compose
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and hasAnyDescendant(hasText(LINE)))
+            .assertIsDisplayed()
         compose
             .onNodeWithText(OFFLINE)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
@@ -77,6 +83,7 @@ class StaffProblemTest {
     }
 
     private companion object {
+        const val LINE = "Bez internetu"
         const val OFFLINE = "Ta czynność wymaga internetu. Połącz się z internetem i spróbuj ponownie."
         const val FORBIDDEN =
             "Nie masz już uprawnień do tej czynności. Jeśli to pomyłka, poproś Koordynatora o zaproszenie."

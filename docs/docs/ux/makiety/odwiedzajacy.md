@@ -366,7 +366,7 @@ Czynność główna: „Pokaż wejście na mapie”.
 | Blokada przy wejściu, jest inne wejście dostępne | zalecane jest następne wejście według BR-25; wiersz zablokowanego wejścia nie ma „Zalecane”, ma „Dostępne” i wiersz „Blokada: wejście zamknięte” (BR-25) |
 | Blokada przy jedynym wejściu dostępnym | wiersz „Brak wejścia dostępnego” ze znakiem i zdaniem „Jedyne wejście dostępne ma blokadę.”; bez „Pokaż wejście na mapie” (US3.1, BR-25) |
 | Brak danych o wejściach | cichy napis „Brak danych o wejściach”, bez zdania i bez przycisku (US3.1, US17.1) |
-| Brak sieci | nad nagłówkiem plakietka „Bez internetu” (NFR-10) |
+| Brak sieci | nad nagłówkiem linia „Bez internetu” jak we wskaźniku braku sieci (NFR-10) |
 | Rozwinięta | karta sięga do góry ekranu jak na wzorcu, ale ma uchwyt i nie ma „Pokaż budynek na mapie”. Krótka treść zostawia puste miejsce pod sobą (US2.8, NFR-53) |
 
 ### V2: od razu na cały ekran
@@ -448,13 +448,13 @@ Czynność główna: „Pokaż wejście na mapie”.
 
 ### V2: brak sieci
 
-![Makieta V2 budynku A-1 bez internetu na całym ekranie: plakietka z datą danych nad nagłówkiem z Zamknij, chipy, wiersz o wejściach, wejścia, grupy z planów PWr, pierwsza bariera ze zdjęciem z telefonu, druga z napisem o zdjęciu po połączeniu](../../_generated/m-v2-karta-budynku-brak-sieci.svg)
+![Makieta V2 budynku A-1 bez internetu na całym ekranie: linia z datą danych nad nagłówkiem z Zamknij, chipy, wiersz o wejściach, wejścia, grupy z planów PWr, pierwsza bariera ze zdjęciem z telefonu, druga z napisem o zdjęciu po połączeniu](../../_generated/m-v2-karta-budynku-brak-sieci.svg)
 
 Czynność główna: „Pokaż wejście na mapie”; arkusz wejścia działa na danych z telefonu.
 
 | Element | AC/BR/NFR |
 | --- | --- |
-| Plakietka „Bez internetu · dane z [data]” nad nagłówkiem karty, w tym samym miejscu na każdej wysokości; bez „Wstecz” | US9.1, NFR-10, NFR-21, decyzja 153 |
+| Linia „Bez internetu · dane z [data]” nad nagłówkiem karty, w tym samym miejscu na każdej wysokości; bez „Wstecz” | US9.1, NFR-10, NFR-21, decyzja 153 |
 | Karta na całym ekranie bez mapy; na niższych wysokościach mapa nad kartą bez nowego podkładu | NFR-10, US2.8 |
 | Zdjęcie zapisane w telefonie widać normalnie | NFR-10 |
 | Zdjęcie spoza telefonu zastępuje „Zdjęcie zobaczysz po połączeniu z internetem.” | NFR-10, PW-6 |

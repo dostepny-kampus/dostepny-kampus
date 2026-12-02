@@ -41,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.coroutines.EmptyCoroutineContext
 
 private const val NAME = "Gmach Główny"
-private const val WIDE_PILL_SHARE = 0.75f
+private const val WIDE_LINE_SHARE = 0.85f
 private const val CHECK = "Pokaż wejście na mapie"
 private const val ANSWER = "Zalecane: „Główne”."
 private const val SHOW = "Pokaż budynek na mapie"
@@ -107,22 +107,22 @@ class BuildingCardModesTest {
     }
 
     /**
-     * Wiersz: V2 bez internetu: plakietka „Bez internetu” nad nagłówkiem, w tym samym miejscu na małej karcie
-     *   i na pełnym ekranie, węższa niż karta.
+     * Wiersz: V2 bez internetu: linia „Bez internetu” nad nagłówkiem, w tym samym miejscu na małej karcie
+     *   i na pełnym ekranie, na całą szerokość treści karty.
      *
      * Wymagania: NFR-10, US2.8
      */
     @Test
-    fun showsOfflinePillAboveName() {
+    fun showsOfflineLineAboveName() {
         online.value = false
         card(CardMode.Compact)
         listOf(CardMode.Compact, CardMode.Expanded).forEach { mode ->
             show(mode)
             assertOrder("Bez internetu", NAME, CHECK)
-            val pill = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
-            val width = pill.getUnclippedBoundsInRoot().run { right - left }
+            val line = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+            val width = line.getUnclippedBoundsInRoot().run { right - left }
             val card = compose.onRoot().getUnclippedBoundsInRoot().run { right - left }
-            assertTrue("plakietka węższa niż karta: $width z $card", width < card * WIDE_PILL_SHARE)
+            assertTrue("linia szeroka jak treść karty: $width z $card", width > card * WIDE_LINE_SHARE)
         }
     }
 

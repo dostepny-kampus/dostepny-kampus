@@ -29,7 +29,7 @@ import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.marking.BarrierTypeField
 import io.github.dostepnykampus.core.designsystem.marking.SeverityChoice
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
-import io.github.dostepnykampus.core.designsystem.status.OfflinePill
+import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
 import io.github.dostepnykampus.core.designsystem.status.StaffProblemMessage
 import io.github.dostepnykampus.core.designsystem.submission.nameRes
@@ -103,11 +103,26 @@ internal fun ReviewCheckContent(
         modifier = modifier,
     ) {
         when (state) {
-            CheckUiState.Loading -> LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
-            is CheckUiState.Ready -> Check(state = state, decision = decision, onCover = actions.onCover)
-            CheckUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
-            CheckUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
-            CheckUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
+            CheckUiState.Loading -> {
+                LoadingMessage(stringResource(R.string.sprawdzenie_wczytujemy))
+            }
+
+            is CheckUiState.Ready -> {
+                if (state.notice == CheckNotice.OFFLINE) OfflineLine(syncedAt = null)
+                Check(state = state, decision = decision, onCover = actions.onCover)
+            }
+
+            CheckUiState.Offline -> {
+                StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
+            }
+
+            CheckUiState.ServerError -> {
+                StaffProblemMessage(StaffProblem.SERVER, onRetry)
+            }
+
+            CheckUiState.Forbidden -> {
+                StaffProblemMessage(StaffProblem.FORBIDDEN, actions.onBack)
+            }
         }
     }
 }
@@ -123,7 +138,6 @@ private fun Check(
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(Odstepy.m),
         verticalArrangement = Arrangement.spacedBy(Odstepy.m),
     ) {
-        if (state.notice == CheckNotice.OFFLINE) OfflinePill()
         if (state.notice == CheckNotice.CHANGED) {
             val names = state.changed.map { stringResource(it.nameRes()).lowercase() }.joinToString(separator = ", ")
             val detail = if (names.isEmpty()) null else stringResource(R.string.sprawdzenie_zmienione_pola, names)

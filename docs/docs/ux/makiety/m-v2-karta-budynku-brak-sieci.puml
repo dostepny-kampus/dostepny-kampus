@@ -1,5 +1,5 @@
 @startsalt
-' V2 Karta budynku na całym ekranie, brak sieci: plakietka nad nagłówkiem, w tym samym miejscu na każdej
+' V2 Karta budynku na całym ekranie, brak sieci: linia „Bez internetu” nad nagłówkiem, w tym samym miejscu na każdej
 ' wysokości; opis budynku z telefonu, zdjęcie spoza telefonu zastąpione napisem (NFR-10).
 !include _wspolne.iuml
 !include _odwiedzajacy.iuml
