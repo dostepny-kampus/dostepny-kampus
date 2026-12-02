@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.camera.BuildingPick
+import io.github.dostepnykampus.feature.map.camera.CameraIntent
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CameraView
 import io.github.dostepnykampus.feature.map.camera.CoveredEdges
@@ -213,13 +214,12 @@ internal fun rememberMapSceneState(
     LogPick(pick) {
         pickLine(building = selection?.building, area = area, limits = limits, free = fit, move = it)
     }
-    val above = picks.move?.takeIf { isCovered }
-    val toArea = last.landingMove(target = uncovered, view = view, closed = closed, free = fit, scale = scale)
-    val reveal = last.reveal(target = uncovered, animationScale = scale).takeIf { isRoomReveal }
-    val fallback = reveal ?: last.moveTo(target = uncovered, closed = closed, free = fit, isJump = isRoomJump)
-    val move = rememberAction(above ?: toArea ?: fallback)?.takeIf { top != null }
-    val inset =
-        cameraInset(held = heldInset, isAbove = above != null, top = topInset, bottom = bottomInset, side = side)
+    val goal = ViewGoal(target = uncovered, closed = closed, free = fit, scale = scale)
+    val room = RoomIntent(isJump = isRoomJump, isReveal = isRoomReveal)
+    val choice = last.choice(overCard = picks.move?.takeIf { isCovered }, goal = goal, view = view, room = room)
+    val move = rememberAction(choice?.second)?.takeIf { top != null }
+    val isAbove = choice?.first == CameraIntent.BUILDING_OVER_CARD
+    val inset = cameraInset(held = heldInset, isAbove = isAbove, top = topInset, bottom = bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }
     return MapSceneState(
         scene = scene,
