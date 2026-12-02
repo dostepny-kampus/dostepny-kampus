@@ -10,6 +10,7 @@ import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -42,6 +43,7 @@ internal class RecordedCamera {
     val limits = mutableListOf<MapLimits?>()
     var touch: (List<String>) -> Unit = {}
         private set
+    private var onGesture: (MapCamera) -> Unit = {}
 
     /** Krawędzie zasłonięte w dp ostatnio podane sterownikowi. */
     var edges = CoveredEdges()
@@ -52,10 +54,15 @@ internal class RecordedCamera {
         private set
 
     val view =
-        CampusMapView { _: CampusMapData, _, move, inset, frame, motion, _, onBuildingsTouch, _, modifier: Modifier ->
-            touch = onBuildingsTouch
-            Follow(move = move, inset = inset, frame = frame, motion = motion, modifier = modifier)
+        CampusMapView { _: CampusMapData, _, move, inset, frame, motion, onIdle, onTouch, _, modifier: Modifier ->
+            touch = onTouch
+            Follow(move = move, inset = inset, frame = frame, motion = motion, onIdle = onIdle, modifier = modifier)
         }
+
+    /** Gest osoby kończy się obrazem mapy [picture]; punkt spoczynku idzie do ekranu jak z widoku MapLibre. */
+    fun gesture(picture: MapCamera) {
+        onGesture(picture)
+    }
 
     /** Zapomina zapisane ruchy i granice, np. po ustaleniu się widoku startowego. */
     fun clear() {
@@ -69,6 +76,7 @@ internal class RecordedCamera {
         inset: MapInset,
         frame: MapFrame,
         motion: MapMotion?,
+        onIdle: (MapCamera) -> Unit,
         modifier: Modifier = Modifier,
     ) {
         val density = LocalDensity.current
@@ -76,6 +84,14 @@ internal class RecordedCamera {
         val controller = remember { CameraController(port = port, motion = motion, pxPerDp = density.density) }
         val currentMove by rememberUpdatedState(move)
         val currentInset by rememberUpdatedState(inset)
+        val idle by rememberUpdatedState(onIdle)
+        SideEffect {
+            onGesture = { picture ->
+                controller.byPerson()
+                port.camera = picture
+                idle(controller.focus)
+            }
+        }
         DisposableEffect(controller, move.action) {
             controller.move(currentMove, currentInset)
             onDispose {}
