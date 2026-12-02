@@ -8,17 +8,23 @@ package io.github.dostepnykampus.building.api;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Odczyt danych dostępności potrzebnych do wskazania miejsca na kampusie.
- *
- * <p>TODO(#4887) Podłączyć odczyt danych do dialogu.</p>
  *
  * <p>Wymagania: BR-25, US18.1</p>
  *
  * @since 0.1.0
  */
 public interface CampusGuidance {
+
+    /**
+     * Zwraca zbiór wszystkich znanych symboli budynków kampusu.
+     *
+     * @return Niemutowalny zbiór symboli, np. {@code C-13}, {@code A-1}
+     */
+    Set<String> symbols();
 
     /**
      * Odczytuje symbol i nazwę budynku.

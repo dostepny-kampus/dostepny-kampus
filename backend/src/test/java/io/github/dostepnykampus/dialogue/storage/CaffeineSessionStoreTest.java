@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Testy cyklu życia, wygasania i izolacji właściciela w {@link CaffeineSessionStore}.
+ * Testy cyklu życia, wygasania, historii konta i izolacji w {@link CaffeineSessionStore}.
  *
  * @since 0.1.0
  */
@@ -55,6 +55,28 @@ final class CaffeineSessionStoreTest {
                 !store.update(id, "user-2", session -> session.withBuilding("A-1")).id().equals(id)
             ),
             "Inne konto nie powinno odczytać ani nadpisać cudzej sesji dialogu"
+        );
+    }
+
+    @Test
+    void tracksCurrentSessionPerSignedInOwnerAndResetsWithoutAffectingOthers() {
+        final CaffeineSessionStore store = new CaffeineSessionStore();
+        final UUID first = UUID.fromString("55555555-5555-5555-5555-555555555555");
+        final UUID second = UUID.fromString("66666666-6666-6666-6666-666666666666");
+        store.update(first, "user-1", session -> session.withExchange("Wejście C-13", "Gotowe."));
+        store.update(second, "user-2", session -> session.withExchange("Winda A-1", "Działa."));
+        final int before = store.current("user-1").orElseThrow().history().size();
+        store.reset("user-1");
+        store.reset("");
+        Assertions.assertEquals(
+            List.of(1, false, true, false),
+            List.of(
+                before,
+                store.current("user-1").isPresent(),
+                store.current("user-2").isPresent(),
+                store.current("").isPresent()
+            ),
+            "Reset powinien wyczyścić tylko bieżącą rozmowę właściciela i ignorować gościa"
         );
     }
 }

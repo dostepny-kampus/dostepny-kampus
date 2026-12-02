@@ -52,11 +52,34 @@ final class DialogSessionTest {
     }
 
     @Test
+    void keepsWindowOfLastTwentyExchangesInOrder() {
+        DialogSession session = new DialogSession(
+            UUID.fromString("12121212-1212-1212-1212-121212121212"), "user-1"
+        );
+        for (int idx = 0; idx < 21; ++idx) {
+            session = session.withExchange(
+                String.format("q%d", idx), String.format("a%d", idx)
+            );
+        }
+        Assertions.assertEquals(
+            List.of(20, "q1", "a20"),
+            List.of(
+                session.history().size(),
+                session.history().getFirst().user(),
+                session.history().getLast().reply()
+            ),
+            "Historia rozmowy powinna zachować ostatnie 20 par wypowiedzi w kolejności"
+        );
+    }
+
+    @Test
     void rejectsNegativeMissCounter() {
         final UUID id = UUID.fromString("22222222-2222-2222-2222-222222222222");
         Assertions.assertThrows(
             IllegalArgumentException.class,
-            () -> new DialogSession(id, "", "", new DialogSession.Draft("", ""), -1, List.of()),
+            () -> new DialogSession(
+                id, "", "", new DialogSession.Draft("", ""), -1, List.of(), List.of()
+            ),
             "Ujemna liczba nieudanych prób powinna zostać odrzucona"
         );
     }

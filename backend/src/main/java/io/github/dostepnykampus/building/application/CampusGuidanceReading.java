@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.building.application;
 
 import io.github.dostepnykampus.building.api.CampusGuidance;
+import io.github.dostepnykampus.building.domain.Building;
 import io.github.dostepnykampus.building.domain.Buildings;
 import io.github.dostepnykampus.building.domain.RecommendedEntrance;
 import io.github.dostepnykampus.building.room.RoomFacilities;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 /**
@@ -48,6 +51,13 @@ public final class CampusGuidanceReading implements CampusGuidance {
         this.buildings = buildings;
         this.search = search;
         this.plans = plans;
+    }
+
+    @Override
+    public Set<String> symbols() {
+        return this.buildings.listBuildings().buildings().stream()
+            .map(Building::symbol)
+            .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override

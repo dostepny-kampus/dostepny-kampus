@@ -60,12 +60,13 @@ final class CampusGuidanceIT {
     void distinguishesKnownBuildingFromUnknown(final ApplicationContext context) {
         final CampusGuidance guidance = context.getBean(CampusGuidance.class);
         Assertions.assertEquals(
-            List.of(Optional.of("A-1"), Optional.empty()),
+            List.of(Optional.of("A-1"), Optional.empty(), true),
             List.of(
                 guidance.building("A-1").map(CampusGuidance.BuildingSummary::symbol),
-                guidance.building("G-UNKNOWN").map(CampusGuidance.BuildingSummary::symbol)
+                guidance.building("G-UNKNOWN").map(CampusGuidance.BuildingSummary::symbol),
+                guidance.symbols().contains("A-1")
             ),
-            "Nieznany symbol powinien dać pusty wynik"
+            "Nieznany symbol powinien dać pusty wynik, a zbiór symboli zawierać A-1"
         );
     }
 
