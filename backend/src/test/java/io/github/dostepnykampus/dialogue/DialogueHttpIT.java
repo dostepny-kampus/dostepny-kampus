@@ -5,9 +5,6 @@
  */
 package io.github.dostepnykampus.dialogue;
 
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 import io.github.dostepnykampus.IntegrationTest;
 import io.github.dostepnykampus.OpenApiContract;
 import io.github.dostepnykampus.SampleBuilding;
@@ -15,7 +12,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -135,42 +134,33 @@ final class DialogueHttpIT {
         );
     }
 
+    @ExtendWith(OutputCaptureExtension.class)
     @Test
     void rejectsEmptyTextOversizedAudioAndNeverLogsUtterancesOrCoordinates(
-        final WebApplicationContext context
+        final WebApplicationContext context, final CapturedOutput output
     ) throws Exception {
         final MockMvc mvc = context.getBean(MockMvc.class);
-        final Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
-        final ListAppender<ILoggingEvent> logs = new ListAppender<>();
-        logs.start();
-        root.addAppender(logs);
-        try {
-            mvc.perform(
-                MockMvcRequestBuilders.post("/voice/turns")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"text\":\"Sekretna wypowiedź 51.107885 17.038538\"}")
-            );
-            Assertions.assertEquals(
-                List.of(400, 413, false),
-                List.of(
-                    mvc.perform(
-                        MockMvcRequestBuilders.post("/voice/turns")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}")
-                    ).andReturn().getResponse().getStatus(),
-                    mvc.perform(
-                        MockMvcRequestBuilders.multipart("/voice/turns")
-                            .file(DialogueHttpIT.oversizedAudio())
-                    ).andReturn().getResponse().getStatus(),
-                    logs.list.stream()
-                        .map(ILoggingEvent::getFormattedMessage)
-                        .anyMatch(msg -> msg.contains("Sekretna") || msg.contains("51.107885"))
-                ),
-                "Pusty tekst ma dać 400, nagranie ponad 2 MB 413, a logi nie mogą zawierać PII"
-            );
-        } finally {
-            root.detachAppender(logs);
-        }
+        mvc.perform(
+            MockMvcRequestBuilders.post("/voice/turns")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"text\":\"Sekretna wypowiedź 51.107885 17.038538\"}")
+        );
+        Assertions.assertEquals(
+            List.of(400, 413, false),
+            List.of(
+                mvc.perform(
+                    MockMvcRequestBuilders.post("/voice/turns")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}")
+                ).andReturn().getResponse().getStatus(),
+                mvc.perform(
+                    MockMvcRequestBuilders.multipart("/voice/turns")
+                        .file(DialogueHttpIT.oversizedAudio())
+                ).andReturn().getResponse().getStatus(),
+                output.getAll().contains("Sekretna") || output.getAll().contains("51.107885")
+            ),
+            "Pusty tekst ma dać 400, nagranie ponad 2 MB 413, a logi nie mogą zawierać PII"
+        );
     }
 
     private static MockMultipartFile oversizedAudio() {
