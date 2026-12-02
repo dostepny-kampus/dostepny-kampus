@@ -104,9 +104,8 @@ internal fun rememberCameraView(
             }
         }
     val isPending = done.isWaiting(show = show, target = target)
-    if (isPending && show?.room != null) {
-        SideEffect { kept.keep(target) }
-    }
+    val waitingRoom = target.takeIf { isPending && show?.room != null }
+    if (waitingRoom != null) SideEffect { kept.keep(waitingRoom) }
     val pendingSign = rememberSignTarget(signCamera = signCamera, kept = kept)
     val visible = pendingSign ?: target.takeIf { isPending } ?: camera
     val sync: () -> Unit = { done.finish(show) }
