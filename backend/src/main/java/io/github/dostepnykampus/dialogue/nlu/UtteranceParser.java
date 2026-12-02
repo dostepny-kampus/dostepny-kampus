@@ -85,6 +85,8 @@ public record UtteranceParser(EntityExtractor entities) {
             intent = Intent.FIND_ROOM;
         } else if (UtteranceParser.isPresent(slots.building())) {
             intent = Intent.OPEN_BUILDING;
+        } else if (UtteranceParser.isPresent(slots.barrier())) {
+            intent = Intent.REPORT_BARRIER;
         } else {
             intent = Intent.UNKNOWN;
         }

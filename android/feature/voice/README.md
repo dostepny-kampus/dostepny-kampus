@@ -2,38 +2,26 @@
 
 ## Zadanie
 
-Obsługa dialogu głosowego i normalizacja tekstu z rozpoznawania mowy.
+Cienki klient asystenta głosowego i tekstowego oraz porty sprzętowe mikrofonu, mowy i aparatu
+(logika dialogu działa po stronie serwera według ADR-0018).
 
 ## Pakiety
 
-- `feature.voice` — normalizacja tekstu, polecenia wspólne dla kroków, grupa barier z wypowiedzi,
-  dialog zgłoszenia szybkiego i kontrakt rozpoznawania mowy.
+- `feature.voice.speech` — porty mikrofonu, nagrywania PCM w pamięci, uprawnień, mowy i aparatu.
 
 ## API
 
-Funkcje `normalizeSpeechText`, `recognizeSpeechCommand` i `recognizeBarrierGroup`, typ `SpeechCommand`,
-dialog `QuickReportDialog` (`startQuickReport`, `answer`, `takePhoto`, `spokenText`) z ramką `QuickReportFrame`
-i portem aparatu `DialogCamera`,
-interfejs `SpeechToText` i jego wynik `SpeechResult` w pakiecie `feature.voice`.
-Atrapy `FakeSpeechToText` i `FakeDialogCamera` są w testach modułu.
-
-Teksty odpowiedzi dialogu są w zasobach modułu `odpowiedzi.properties`.
-Port `SpeechOutput` wypowiada je mową; adapter nad `TextToSpeech` jest w `app`.
-
-Dostęp do mikrofonu daje port `MicrophonePermission`, a `startVoice` wybiera słuchanie albo V4 bez głosu.
-
-Całą rozmowę prowadzi `VoiceDialogSession`: nagranie z portu `VoiceRecorder`, rozpoznanie, odpowiedź mową
-i zdjęcie, ze stanami ekranu `VoiceScreenState` dla modelu widoku.
+Kontrakty `PcmSource`, `VoiceRecorder`, `InMemoryRecording`, `SPEECH_SAMPLE_RATE`, `MicrophonePermission`,
+`VoiceStart`, `startVoice`, `SpeechOutput` oraz `DialogCamera` w pakiecie `feature.voice.speech`.
 
 ## Zależności
 
-- `:core:model`
+Brak.
 
 ## Czego moduł nie robi
 
-Nie zapisuje zgłoszeń ani danych konta i nie wywołuje bezpośrednio sieci ani bazy.
-Nie zapisuje nagrań na dysk: `InMemoryRecording` trzyma nagranie ze źródła `PcmSource` tylko w pamięci.
+Nie rozpoznaje intencji ani encji na telefonie, nie zapisuje nagrań na dysk i nie wywołuje bezpośrednio sieci ani bazy.
 
 ## Kiedy dodawać tutaj
 
-Kod związany z dialogiem głosowym: normalizacja wypowiedzi, rozpoznawanie intencji i kroki dialogu.
+Interfejs arkusza asystenta, obsługę stanu ekranu, nagrywanie w pamięci i odtwarzanie odpowiedzi głosowych.

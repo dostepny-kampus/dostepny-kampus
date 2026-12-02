@@ -64,6 +64,8 @@ public record ConfirmationExtractor() {
 
     private static boolean isRejection(final String phrase) {
         return ConfirmationExtractor.NO_EXACT.contains(phrase)
+            || "anuluj".equals(phrase)
+            || phrase.startsWith("anuluj ")
             || ConfirmationExtractor.isReplyNegation(phrase);
     }
 

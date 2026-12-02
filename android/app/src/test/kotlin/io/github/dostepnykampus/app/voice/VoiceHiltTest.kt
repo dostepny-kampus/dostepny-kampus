@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.app.voice
@@ -14,17 +14,12 @@ import io.github.dostepnykampus.core.data.location.quickLocationUpdates
 import io.github.dostepnykampus.core.location.PositionFix
 import io.github.dostepnykampus.core.location.PositionSource
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.core.network.speech.SpeechApi
-import io.github.dostepnykampus.feature.voice.PcmSource
-import io.github.dostepnykampus.feature.voice.SpeechOutput
-import io.github.dostepnykampus.feature.voice.SpeechResult
-import io.github.dostepnykampus.feature.voice.SpeechToText
-import io.github.dostepnykampus.feature.voice.VoiceRecorder
+import io.github.dostepnykampus.feature.voice.speech.PcmSource
+import io.github.dostepnykampus.feature.voice.speech.SpeechOutput
+import io.github.dostepnykampus.feature.voice.speech.VoiceRecorder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,9 +47,6 @@ class VoiceHiltTest {
     lateinit var recorder: VoiceRecorder
 
     @Inject
-    lateinit var speechToText: SpeechToText
-
-    @Inject
     lateinit var speechOutput: SpeechOutput
 
     @Inject
@@ -72,21 +64,17 @@ class VoiceHiltTest {
         runBlocking {
             val samples = recorder.record()
             assertEquals("puste nagranie z atrapy", 0, samples.size)
-            assertEquals("brak mowy z atrapy", SpeechResult.NoSpeech, speechToText.recognize(samples))
             assertFalse("atrapa mowy bez silnika", speechOutput.speak("test"))
             assertEquals("puste źródło PCM kończy odczyt", -1, pcmSource.read(ShortArray(1)))
         }
 
-    /** Produkcyjny `VoiceModule` zwraca adaptery nagrywania i rozpoznawania mowy. */
+    /** Produkcyjny `VoiceModule` zwraca adaptery nagrywania i mikrofonu. */
     @Test
     fun providesProductionBindings() =
         runBlocking {
             assertTrue("źródło PCM nad AudioRecord", VoiceModule.pcmSource() is AudioRecordPcmSource)
             val recorder = VoiceModule.voiceRecorder(source = pcmSource, ioContext = EmptyCoroutineContext)
             assertEquals("nagranie z pustego źródła", 0, recorder.record().size)
-            val api = SpeechApi(http = OkHttpClient(), json = Json, baseUrl = "https://example.invalid")
-            val stt = VoiceModule.speechToText(api = api, ioContext = EmptyCoroutineContext)
-            assertEquals("puste próbki bez wysyłki", SpeechResult.NoSpeech, stt.recognize(ShortArray(0)))
         }
 
     /** Pozycja dla dialogu pochodzi z `:core:data` bez zależności od `:feature:capture`. Wymagania: NFR-27 */

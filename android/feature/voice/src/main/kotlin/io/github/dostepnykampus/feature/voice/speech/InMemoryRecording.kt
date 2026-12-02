@@ -1,9 +1,9 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.voice
+package io.github.dostepnykampus.feature.voice.speech
 
 /** Częstotliwość próbkowania nagrania dla rozpoznawania mowy. */
 const val SPEECH_SAMPLE_RATE: Int = 16_000
@@ -20,16 +20,20 @@ interface PcmSource {
     fun stop()
 }
 
+/** Nagranie jednej wypowiedzi: PCM 16 bitów, 16 kHz, mono. Adapter nad [InMemoryRecording] jest w `app`. */
+fun interface VoiceRecorder {
+    /** Nagrywa wypowiedź do końca i zwraca próbki. */
+    suspend fun record(): ShortArray
+}
+
 /**
- * Nagranie jednej wypowiedzi tylko w pamięci, bez pliku na dysku, do wysłania przez [SpeechToText].
+ * Nagranie jednej wypowiedzi tylko w pamięci, bez pliku na dysku.
  * [record] blokuje wątek, więc wywołuje się je poza wątkiem interfejsu; kończy je [stop] albo limit długości.
  *
- * Wymagania: NFR-41
- *
- * TODO(#1454): limit długości nagrania z NFR.
+ * Wymagania: NFR-41, NFR-57
  *
  * @param source źródło próbek z mikrofonu
- * @param maxSamples najwięcej próbek w nagraniu; domyślnie 30 s, okno Whispera
+ * @param maxSamples najwięcej próbek w nagraniu; domyślnie 60 s (limit `/voice/turns`)
  * @param chunkSamples próbek czytanych naraz
  */
 class InMemoryRecording(
@@ -67,7 +71,7 @@ class InMemoryRecording(
     }
 
     private companion object {
-        const val DEFAULT_SECONDS = 30
+        const val DEFAULT_SECONDS = 60
         const val CHUNKS_PER_SECOND = 10
     }
 }

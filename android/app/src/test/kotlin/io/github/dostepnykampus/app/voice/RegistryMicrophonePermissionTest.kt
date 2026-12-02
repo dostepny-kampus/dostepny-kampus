@@ -9,8 +9,8 @@ import android.Manifest
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.app.ActivityOptionsCompat
-import io.github.dostepnykampus.feature.voice.VoiceStart
-import io.github.dostepnykampus.feature.voice.startVoice
+import io.github.dostepnykampus.feature.voice.speech.VoiceStart
+import io.github.dostepnykampus.feature.voice.speech.startVoice
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
