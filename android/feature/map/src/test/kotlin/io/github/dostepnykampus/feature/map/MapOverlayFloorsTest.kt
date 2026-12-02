@@ -98,7 +98,7 @@ class MapOverlayFloorsTest {
     }
 
     @Composable
-    private fun Overlay(modifier: Modifier = Modifier.fillMaxSize(), floorsModifier: Modifier = Modifier) {
+    private fun Overlay(modifier: Modifier = Modifier, floorsModifier: Modifier = Modifier) {
         DostepnyKampusTheme {
             MapOverlay(
                 camera = { MapCamera(center = main.bounds.center, zoom = START_ZOOM) },
@@ -107,7 +107,7 @@ class MapOverlayFloorsTest {
                 onCameraChange = {},
                 areas = areas,
                 onAreaShow = {},
-                modifier = modifier,
+                modifier = modifier.fillMaxSize(),
                 start = { Text(FLOORS, modifier = floorsModifier) },
                 content = {},
             )

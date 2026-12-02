@@ -138,19 +138,17 @@ internal fun MapOverlay(
     var saved by rememberSaveable { mutableStateOf<MapPanelKind?>(null) }
     val link = panel ?: PanelLink(open = saved, onChange = { saved = it }, placement = SheetPlacement.Bottom)
     val panels = OverlayPanels(link = link, hasPanels = hasPanels, controlsCover = controlsCover)
-    val open = panels.open
-    val inline = panels.inline
     val notes = @Composable { place: Modifier ->
         NoticeAndAttribution(
             areas = areas,
             motion = motion,
-            hasNotice = hasNotice && inline == null,
+            hasNotice = panels.hasNotice(hasNotice),
             hasInfoButton = hasPanels,
             modifier = place,
         )
     }
     Box(modifier) {
-        if (inline == MapPanelKind.Area) {
+        if (panels.inline == MapPanelKind.Area) {
             Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { link.onChange(null) } })
         }
         MapControlsLayout(
@@ -172,7 +170,7 @@ internal fun MapOverlay(
                     areas = areas,
                     isVisible = panels.hasAreaSwitch,
                     hasSwitch = link.hasSwitchOnMap,
-                    isOpen = open == MapPanelKind.Area,
+                    isOpen = panels.open == MapPanelKind.Area,
                     hasMissingPlan = hasMissingPlan,
                     onOpenChange = { isOpening -> link.onChange(MapPanelKind.Area.takeIf { isOpening }) },
                     hasPanel = link.isInline,
@@ -183,15 +181,13 @@ internal fun MapOverlay(
             footer = { if (!panels.isUnderSheet) notes(Modifier) },
         )
         if (panels.isUnderSheet) notes(Modifier.align(Alignment.BottomStart).underSheet(controlsCover))
-        if (hasPanels) {
-            InfoButton(
-                link = link,
-                panels = panels,
-                dataDay = dataDay,
-                hasPlan = hasPlan,
-                modifier = Modifier.align(Alignment.BottomEnd).underSheet(controlsCover),
-            )
-        }
+        InfoButton(
+            link = link,
+            panels = panels,
+            dataDay = dataDay,
+            hasPlan = hasPlan,
+            modifier = Modifier.align(Alignment.BottomEnd).underSheet(controlsCover),
+        )
         content()
     }
 }
@@ -204,6 +200,7 @@ private fun InfoButton(
     hasPlan: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    if (!panels.hasInfo) return
     MapInfo(
         isOpen = panels.open == MapPanelKind.Info,
         dataDay = dataDay,
@@ -285,6 +282,12 @@ internal class OverlayPanels(link: PanelLink, hasPanels: Boolean, controlsCover:
 
     /** Czy widać kolumnę pięter: nie przy panelu terenu w nakładce. */
     val hasFloors: Boolean = inline != MapPanelKind.Area
+
+    /** Czy widać „ⓘ” z legendą: tylko na mapie z panelami. */
+    val hasInfo: Boolean = hasPanels
+
+    /** Czy widać napis o zmianie terenu, gdy mapa może go pokazać ([hasNotice]): nie przy panelu w nakładce. */
+    fun hasNotice(hasNotice: Boolean): Boolean = hasNotice && inline == null
 
     /** Czy widać przyciski mapy, gdy mapa je ma ([hasControls]): nie przy panelu w nakładce. */
     fun hasMapControls(hasControls: Boolean): Boolean = hasControls && inline == null
