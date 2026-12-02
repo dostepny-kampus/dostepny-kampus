@@ -13,7 +13,6 @@ import io.github.dostepnykampus.app.navigation.BackGesture.Started
 import io.github.dostepnykampus.app.navigation.SheetState
 import io.github.dostepnykampus.app.navigation.after
 import io.github.dostepnykampus.app.navigation.cardMode
-import io.github.dostepnykampus.app.navigation.isExpanded
 import io.github.dostepnykampus.app.navigation.isSlide
 import io.github.dostepnykampus.app.navigation.sheetBackOffset
 import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
