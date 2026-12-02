@@ -12,6 +12,7 @@ Wysyłka obejmuje wpisy bieżącego konta. Pierwsze zalogowanie po migracji przy
 - `core.data.building` — katalog budynków, wejścia i piętra z serwera z kopią w telefonie oraz najbliższe wejście budynku dla punktu.
 - `core.data.cache` — wspólny zapis JSON kopii danych.
 - `core.data.di` — wiązania Hilt modułu.
+- `core.data.dialogue` — repozytorium tur rozmowy głosowej i tekstowej oraz historii sesji z serwera.
 - `core.data.export` — eksport Koordynatora pobrany z serwera i zapisany w folderze „Pobrane”.
 - `core.data.inspection` — znaczniki piętra obejrzanego czekające w kolejce telefonu.
 - `core.data.invitation` — zaproszenie osoby z rolą przez Koordynatora.
