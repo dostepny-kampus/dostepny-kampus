@@ -35,6 +35,7 @@ class RoomMapTargetTest {
             listOf(
                 RoomMapTarget(floor = GROUND.id, point = ENTRANCE.location),
                 RoomMapTarget(floor = GROUND.id, point = lift(GROUND.id).labelPoint),
+                RoomMapTarget(floor = SECOND.id, point = lift(SECOND.id).labelPoint),
                 RoomMapTarget(floor = SECOND.id, point = FOUND.room.labelPoint),
             )
         assertEquals(expected, targets, "Punkty i piętra kroków drogi")
@@ -122,8 +123,8 @@ class RoomMapTargetTest {
         val second = card.markersOn(SECOND.id)
 
         assertEquals(listOf(0 to false, 1 to true), ground.map { it.index to it.isSelected }, "Wejście i wybrana winda")
-        assertEquals(listOf(2 to false), second.map { it.index to it.isSelected }, "Sala na drugim piętrze")
+        assertEquals(listOf(2 to false, 3 to false), second.map { it.index to it.isSelected }, "Wyjście z windy i sala")
         assertEquals(listOf(false, false), ground.map { it.isDestination }, "Początek drogi bez przesunięcia")
-        assertEquals(true, second.single().isDestination, "Znacznik sali zostawia miejsce na numer")
+        assertEquals(listOf(false, true), second.map { it.isDestination }, "Znacznik sali zostawia miejsce na numer")
     }
 }

@@ -60,6 +60,7 @@ internal object RoomCardFixtures {
                 RoomWay.Lift(
                     id = "w",
                     room = lift(GROUND.id),
+                    exit = lift(SECOND.id),
                     stops = listOf(GROUND.label, SECOND.label),
                     metersFromEntrance = 30,
                 ),
