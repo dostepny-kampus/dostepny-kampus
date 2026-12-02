@@ -112,7 +112,7 @@ Czynność główna: wpisanie symbolu budynku, jak w stanie zwykłym.
 
 ### V1: znaleziona sala
 
-![Makieta V1 po wyszukaniu A-1 329: bez wiersza tytułu i pola, plan 2 piętra z wyróżnioną salą i numerami kroków 2 przy windzie i 3 w sali, kolumna pięter po lewej i karta sali: Sala 329 z Zamknij, rodzaj sali i piętro, wiersz Budynek A-1, nagłówek Jak dojść z przyciskiem Pokaż po kolei i trzy kroki bez wybranego](../../_generated/m-v1-mapa-sala.svg)
+![Makieta V1 po wyszukaniu A-1 329: bez wiersza tytułu i pola, plan 2 piętra z wyróżnioną salą i numerami kroków 3 przy windzie i 4 w sali, kolumna pięter po lewej i karta sali: Sala 329 z Zamknij, rodzaj sali i piętro, wiersz Budynek A-1, nagłówek Jak dojść z przyciskiem Pokaż po kolei i cztery kroki bez wybranego](../../_generated/m-v1-mapa-sala.svg)
 
 Czynność główna: przeczytanie listy „Jak dojść”. Pokaz drogi zaczyna sama osoba przyciskiem „Pokaż po kolei” albo dotknięciem kroku. Wiersz budynku „Budynek A-1” otwiera V2 na niskiej wysokości.
 
@@ -122,7 +122,7 @@ Czynność główna: przeczytanie listy „Jak dojść”. Pokaz drogi zaczyna s
 | Kolumna pięter po lewej pod przyciskiem terenu; wybrane piętro sali | US16.1, NFR-21 |
 | Plan piętra z wyróżnioną salą bez pinezki; numery kroków w kółkach, bez linii trasy | US18.1, US18.2, NFR-21 |
 | Nagłówek karty „Sala 329” z „Zamknij”, pod nim rodzaj sali i piętro z danych PWr, dalej wiersz budynku | US18.1, NFR-40, decyzja z 18.11.2026 |
-| „Jak dojść” z „Pokaż po kolei” i trzy kroki w ramce grupy z dzielnikami, każdy wiersz z „›”. Kroki: wejście zalecane z piętrem, winda z odległością od wejścia, „Na miejscu” z odległością od windy | US18.2, BR-25, decyzja z 20.11.2026 |
+| „Jak dojść” z „Pokaż po kolei” i cztery kroki w ramce grupy z dzielnikami, każdy wiersz z „›”. Kroki: wejście zalecane z piętrem, winda z odległością od wejścia, „Wyjście z windy” z piętrem sali, „Na miejscu” z odległością od windy | US18.2, BR-25, decyzja z 20.11.2026 |
 | Krok 2: winda przy klatkach C i D, bo tylko ona staje na parterze i na 2 piętrze [2] | decyzja 48 |
 | Karta ma wysokość treści: nagłówek, wiersz budynku i cała lista „Jak dojść” bez przewijania, plan piętra nad kartą | US18.1, decyzja z 19.11.2026 |
 | „Zamknij” zamyka kartę, a plan zostaje | decyzja 48 |
@@ -138,13 +138,13 @@ Czynność główna: przeczytanie listy „Jak dojść”. Pokaz drogi zaczyna s
 
 ### V1: kroki po kolei
 
-![Makieta V1 po Pokaż po kolei: plan parteru A-1 z wypełnionym kółkiem 1 przy wejściu zalecanym i kółkiem 2 przy windzie, kolumna pięter z wybranym parterem i niska karta sali: Sala 329 z Zamknij, Krok 1 z 3 z odsyłaczem Wszystkie kroki, pasek postępu, sam krok 1 z odsyłaczem Szczegóły wejścia, na dole Wstecz wyłączone i Dalej](../../_generated/m-v1-mapa-sala-kroki.svg)
+![Makieta V1 po Pokaż po kolei: plan parteru A-1 z wypełnionym kółkiem 1 przy wejściu zalecanym i kółkiem 2 przy windzie, kolumna pięter z wybranym parterem i niska karta sali: Sala 329 z Zamknij, Krok 1 z 4 z odsyłaczem Wszystkie kroki, pasek postępu, sam krok 1 z odsyłaczem Szczegóły wejścia, na dole Wstecz wyłączone i Dalej](../../_generated/m-v1-mapa-sala-kroki.svg)
 
 Czynność główna: przejście do następnego kroku przyciskiem „Dalej ›”.
 
 | Element | AC/BR/NFR |
 | --- | --- |
-| „Krok 1 z 3” z odsyłaczem „Wszystkie kroki” i pasek postępu pod nagłówkiem sali | US18.2, NFR-18, decyzja z 20.11.2026 |
+| „Krok 1 z 4” z odsyłaczem „Wszystkie kroki” i pasek postępu pod nagłówkiem sali | US18.2, NFR-18, decyzja z 20.11.2026 |
 | Tylko bieżący krok z wypełnionym numerem i „Szczegóły wejścia ›”; arkusz wejścia ma „‹ Sala 329”, który wraca na ten sam krok | US18.2, US3.3, NFR-21 |
 | „‹ Wstecz” i „Dalej ›” na dole karty; na pierwszym kroku „Wstecz” wyłączone, na ostatnim „Dalej” | US18.2, NFR-17 |
 | Karta niska, mapa zostaje na mniej więcej połowie ekranu | US18.2, decyzja z 20.11.2026 |

@@ -41,10 +41,10 @@ Funkcja: Wyszukanie sali
     Ale mapa nie pokazuje narysowanej trasy
 
     Przykłady:
-      | dane                                                                 | sala | kroki                                                                                              |
-      | wejście zalecane A-1 jest na parterze, a winda łączy parter z piętrem sali 329 | 329  | wejście zalecane na parterze, winda z odległością od wejścia i piętrem sali, sala z odległością od windy |
-      | sala 012 jest na piętrze wejścia zalecanego A-1                      | 012  | wejście zalecane, sala z przybliżoną odległością od wejścia                                        |
-      | dane A-1 nie podają piętra wejścia zalecanego                        | 329  | wejście zalecane z dopiskiem, że przyjęto parter, winda, sala                                      |
+      | dane                                                                           | sala | kroki                                                                                                                                    |
+      | wejście zalecane A-1 jest na parterze, a winda łączy parter z piętrem sali 329 | 329  | wejście zalecane na parterze, winda z odległością od wejścia i piętrem sali, wyjście z windy z piętrem sali, sala z odległością od windy |
+      | sala 012 jest na piętrze wejścia zalecanego A-1                                | 012  | wejście zalecane, sala z przybliżoną odległością od wejścia                                                                              |
+      | dane A-1 nie podają piętra wejścia zalecanego                                  | 329  | wejście zalecane z dopiskiem, że przyjęto parter, winda, wyjście z windy, sala                                                           |
 
   @US18.2 @aplikacja
   Scenariusz: Znaleziona sala nie zaczyna pokazu drogi
@@ -56,12 +56,14 @@ Funkcja: Wyszukanie sali
   Scenariusz: Pokaż po kolei prowadzi od wejścia do sali
     Zakładając, że Gość niezalogowany znalazł salę 329 w budynku A-1
     Jeżeli dotknie „Pokaż po kolei”
-    Wtedy karta pokazuje tylko krok 1 i „Krok 1 z 3”
+    Wtedy karta pokazuje tylko krok 1 i „Krok 1 z 4”
     Oraz plan pokazuje parter z wejściem zalecanym
     Jeżeli dotknie „Dalej”
-    Wtedy karta pokazuje krok 2, a mapa pokazuje windę
+    Wtedy karta pokazuje krok 2, a mapa pokazuje windę na parterze
+    Jeżeli dotknie „Dalej”
+    Wtedy karta pokazuje krok 3 „Wyjście z windy”, a plan pokazuje 2 piętro z windą
     Jeżeli dotknie „Wszystkie kroki”
-    Wtedy widzi całą listę „Jak dojść” z wybranym krokiem 2
+    Wtedy widzi całą listę „Jak dojść” z wybranym krokiem 3
 
   @US18.2 @aplikacja
   Scenariusz: Arkusz wejścia z kroku wraca do tego kroku
