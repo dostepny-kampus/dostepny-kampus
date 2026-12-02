@@ -167,7 +167,7 @@ internal fun MapOverlay(
                 MapAreaSelection(
                     areas = areas,
                     isVisible = hasPanels && inline != MapPanelKind.Info && controlsCover == 0.dp,
-                    hasSwitch = !link.isSwitchAbove,
+                    hasSwitch = link.hasSwitchOnMap,
                     isOpen = open == MapPanelKind.Area,
                     hasMissingPlan = hasMissingPlan,
                     onOpenChange = { isOpening -> link.onChange(MapPanelKind.Area.takeIf { isOpening }) },
@@ -288,7 +288,7 @@ internal enum class MapPanelKind { Area, Info }
  * Panel mapy V1 otwarty z zewnątrz nakładki: [open] to otwarty panel albo `null`, a [onChange] go zmienia. Panel
  * stoi tak jak arkusze nad mapą w tym oknie ([placement]): przy swoim przycisku zamiast od dołu, w miejscu arkusza
  * z boku mapy albo na cały ekran zamiast mapy. [isSwitchAbove], gdy przycisk terenu stoi w nagłówku niskiego okna,
- * więc nakładka go nie pokazuje.
+ * a [isUnderCard], gdy otwarta jest karta V2 albo karta sali; w obu przypadkach nakładka go nie pokazuje.
  *
  * Wymagania: US1.4, US1.7, NFR-20, NFR-22, NFR-51
  */
@@ -297,7 +297,12 @@ internal data class PanelLink(
     val onChange: (MapPanelKind?) -> Unit,
     val placement: SheetPlacement,
     val isSwitchAbove: Boolean = false,
+    val isUnderCard: Boolean = false,
 ) {
+    /** Przycisk terenu stoi na mapie: nie w nagłówku i nie przy otwartej karcie. */
+    val hasSwitchOnMap: Boolean
+        get() = !isSwitchAbove && !isUnderCard
+
     /** Panel stoi przy swoim przycisku na mapie. */
     val isInline: Boolean
         get() = placement == SheetPlacement.Bottom
@@ -316,13 +321,15 @@ internal fun rememberPanelLink(placement: SheetPlacement): PanelLink {
 
 /**
  * Arkusz z panelem mapy ([PanelLink]) pokazanym tak jak arkusze w [ScreenSheet.placement]; [isSwitchAbove], gdy
- * przycisk terenu stoi w nagłówku nad mapą.
+ * przycisk terenu stoi w nagłówku nad mapą, a [isUnderCard], gdy otwarta jest karta V2 albo karta sali.
  *
  * Wymagania: NFR-22, N2
  */
 @Composable
-internal fun ScreenSheet.linked(isSwitchAbove: Boolean): ScreenSheet =
-    copy(link = rememberPanelLink(placement = placement).copy(isSwitchAbove = isSwitchAbove))
+internal fun ScreenSheet.linked(isSwitchAbove: Boolean, isUnderCard: Boolean): ScreenSheet =
+    copy(
+        link = rememberPanelLink(placement = placement).copy(isSwitchAbove = isSwitchAbove, isUnderCard = isUnderCard),
+    )
 
 /**
  * Otwarty panel w miejscu arkusza z boku mapy: „Teren na mapie” z terenami [areas], których wybór przenosi kamerę
