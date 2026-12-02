@@ -38,7 +38,7 @@ public record RoomSearchResponse(String source, List<Hit> results) {
      * @param room Sala do wyróżnienia na planie piętra
      * @since 0.1.0
      */
-    public record Hit(String buildingSymbol, FloorResponse floor, RoomListResponse.Room room) {
+    public record Hit(String buildingSymbol, FloorResponse floor, RoomResponse room) {
 
         /**
          * Odpowiedź ze znalezionej sali.
@@ -49,7 +49,7 @@ public record RoomSearchResponse(String source, List<Hit> results) {
             this(
                 hit.building(),
                 new FloorResponse(hit.floor()),
-                new RoomListResponse.Room(hit.room())
+                new RoomResponse(hit.room())
             );
         }
     }

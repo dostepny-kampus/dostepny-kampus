@@ -139,30 +139,6 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/FloorList'}
         '404': {$ref: '#/components/responses/NotFound'}
-  /buildings/{symbol}/floors/{floorId}/rooms:
-    get:
-      operationId: listFloorRooms
-      summary: Pomieszczenia piętra
-      description: >-
-        Pomieszczenia z planu piętra budynku szczegółowego: numer, funkcja i kształt, w tym windy, schody i toalety
-        (US16.1, NFR-40, decyzja projektu nr 44).
-      tags: [building]
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/BuildingSymbol'
-        - name: floorId
-          in: path
-          required: true
-          description: Identyfikator piętra z listy pięter budynku.
-          schema: {type: string, description: "Identyfikator piętra."}
-      responses:
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-        '200':
-          description: Pomieszczenia piętra i źródło danych.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/RoomList'}
-        '404': {$ref: '#/components/responses/NotFound'}
   /buildings/{symbol}/plan:
     get:
       operationId: getBuildingPlan
@@ -1080,17 +1056,6 @@ components:
         id: {type: string, description: "Identyfikator piętra."}
         label: {type: string, description: "Etykieta piętra wyliczona z nazwy w danych PWr bez symbolu budynku, np. \"Parter\", \"Piwnica\", \"2 piętro\"."}
         order: {type: integer, description: "Kolejność piętra w budynku; większa liczba to wyższe piętro."}
-        floorOutline: {$ref: '#/components/schemas/FloorOutline', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
-        rooms:
-          type: array
-          description: Pomieszczenia piętra.
-          items: {$ref: '#/components/schemas/Room'}
-    RoomList:
-      type: object
-      description: Pomieszczenia piętra ze źródłem danych.
-      required: [source, floorOutline, rooms]
-      properties:
-        source: {$ref: '#/components/schemas/PwrSource'}
         floorOutline: {$ref: '#/components/schemas/FloorOutline', description: "Obrys piętra: suma pomieszczeń piętra, rysowana jako ściana zewnętrzna planu."}
         rooms:
           type: array
