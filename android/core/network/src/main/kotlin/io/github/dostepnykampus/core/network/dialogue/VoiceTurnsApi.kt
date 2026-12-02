@@ -23,6 +23,7 @@ import io.github.dostepnykampus.core.network.json.VoiceTurnResponse
 import io.github.dostepnykampus.core.network.speech.encodeWav
 import io.github.dostepnykampus.core.network.unexpectedResult
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
@@ -101,8 +102,8 @@ public class VoiceTurnsApi(http: OkHttpClient, private val json: Json, baseUrl: 
             MultipartBody
                 .Builder()
                 .setType(MultipartBody.FORM)
-                .addFormDataPart("audio", "turn.wav", encodeWav(samples).toRequestBody(WAV))
-                .addFormDataPart("context", null, contextJson.toRequestBody(JSON))
+                .addFormDataPart(name = "audio", filename = "turn.wav", body = encodeWav(samples).toRequestBody(WAV))
+                .addFormDataPart(name = "context", filename = null, body = contextJson.toRequestBody(JSON))
                 .build()
         val request = requestBuilder(turnsUrl).post(body).build()
         return dialogueHttp.exchange(request, ::decodeTurn)
@@ -124,12 +125,12 @@ public class VoiceTurnsApi(http: OkHttpClient, private val json: Json, baseUrl: 
         }
     }
 
-    private fun requestBuilder(url: okhttp3.HttpUrl): Request.Builder =
+    private fun requestBuilder(url: HttpUrl): Request.Builder =
         Request.Builder().url(url).header(name = "Accept", value = ACCEPT)
 
     private fun decodeTurn(code: Int, body: String): ApiResult<DialogueTurn> =
         if (code == HTTP_OK) {
-            decodedResult(code) { json.decodeContract(VoiceTurnResponse.serializer(), body).toModel() }
+            decodedResult(code) { json.decodeContract(VoiceTurnResponse.serializer(), body).toTurn() }
         } else {
             unexpectedResult(code)
         }
@@ -150,7 +151,7 @@ public class VoiceTurnsApi(http: OkHttpClient, private val json: Json, baseUrl: 
     }
 }
 
-private fun VoiceTurnResponse.toModel(): DialogueTurn =
+private fun VoiceTurnResponse.toTurn(): DialogueTurn =
     DialogueTurn(
         sessionId = sessionId,
         transcript = transcript,
@@ -160,22 +161,59 @@ private fun VoiceTurnResponse.toModel(): DialogueTurn =
         tone = DialogueTone.valueOf(tone.name),
         state = DialogueState.valueOf(state.name),
         chips = chips,
-        action = action.toModel(),
+        action = action.toAction(),
     )
 
-private fun VoiceAction.toModel(): DialogueAction {
+private fun VoiceAction.toAction(): DialogueAction {
     val building = buildingSymbol.orEmpty()
     val group = barrierGroup.orEmpty()
     return when (type) {
-        VoiceAction.Type.STAY_IN_SHEET -> DialogueAction.StayInSheet
-        VoiceAction.Type.FOCUS_BUILDING -> DialogueAction.FocusBuilding(building)
-        VoiceAction.Type.OPEN_BUILDING_CARD -> DialogueAction.OpenBuildingCard(building)
-        VoiceAction.Type.OPEN_ENTRANCE -> DialogueAction.OpenEntrance(building, entranceId.orEmpty())
-        VoiceAction.Type.OPEN_ROOM_CARD -> DialogueAction.OpenRoomCard(building, roomId.orEmpty(), roomNumber.orEmpty())
-        VoiceAction.Type.REQUEST_PHOTO -> DialogueAction.RequestPhoto(building, group)
-        VoiceAction.Type.SAVE_QUICK_REPORT -> DialogueAction.SaveQuickReport(building, group, note.orEmpty())
-        VoiceAction.Type.REQUIRE_SIGN_IN -> DialogueAction.RequireSignIn
-        VoiceAction.Type.FALLBACK_TO_REPORT_FORM -> DialogueAction.FallbackToReportForm(building, group)
-        VoiceAction.Type.OPEN_HELP -> DialogueAction.OpenHelp
+        VoiceAction.Type.STAY_IN_SHEET -> {
+            DialogueAction.StayInSheet
+        }
+
+        VoiceAction.Type.FOCUS_BUILDING -> {
+            DialogueAction.FocusBuilding(buildingSymbol = building)
+        }
+
+        VoiceAction.Type.OPEN_BUILDING_CARD -> {
+            DialogueAction.OpenBuildingCard(buildingSymbol = building)
+        }
+
+        VoiceAction.Type.OPEN_ENTRANCE -> {
+            DialogueAction.OpenEntrance(buildingSymbol = building, entranceId = entranceId.orEmpty())
+        }
+
+        VoiceAction.Type.OPEN_ROOM_CARD -> {
+            DialogueAction.OpenRoomCard(
+                buildingSymbol = building,
+                roomId = roomId.orEmpty(),
+                roomNumber = roomNumber.orEmpty(),
+            )
+        }
+
+        VoiceAction.Type.REQUEST_PHOTO -> {
+            DialogueAction.RequestPhoto(buildingSymbol = building, barrierGroup = group)
+        }
+
+        VoiceAction.Type.SAVE_QUICK_REPORT -> {
+            DialogueAction.SaveQuickReport(
+                buildingSymbol = building,
+                barrierGroup = group,
+                note = note.orEmpty(),
+            )
+        }
+
+        VoiceAction.Type.REQUIRE_SIGN_IN -> {
+            DialogueAction.RequireSignIn
+        }
+
+        VoiceAction.Type.FALLBACK_TO_REPORT_FORM -> {
+            DialogueAction.FallbackToReportForm(buildingSymbol = building, barrierGroup = group)
+        }
+
+        VoiceAction.Type.OPEN_HELP -> {
+            DialogueAction.OpenHelp
+        }
     }
 }

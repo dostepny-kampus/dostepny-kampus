@@ -40,7 +40,11 @@ class VoiceTurnsApiTest {
             assertTrue(sent.body.readUtf8().contains(""""wantAudio":true"""), "flaga wantAudio w JSON")
             assertEquals(DialogueTone.CALM, turn.tone, "ton odpowiedzi")
             assertEquals(DialogueState.COMPLETED, turn.state, "stan maszyny dialogu")
-            assertEquals(DialogueAction.OpenRoomCard("C-1", "r-329", "329"), turn.action, "czynność otwarcia sali")
+            assertEquals(
+                DialogueAction.OpenRoomCard(buildingSymbol = "C-1", roomId = "r-329", roomNumber = "329"),
+                turn.action,
+                "czynność otwarcia sali",
+            )
             assertEquals("UklGRg==", turn.audioBase64, "nagranie WAV w Base64")
         }
     }
@@ -71,7 +75,12 @@ class VoiceTurnsApiTest {
             val history = runBlocking { api.current() }
             val reset = runBlocking { api.reset() }
             assertEquals(
-                ApiResult.Success(DialogueTranscript("s-1", listOf(DialogueExchange("Gdzie winda?", "Przy wejściu.")))),
+                ApiResult.Success(
+                    DialogueTranscript(
+                        sessionId = "s-1",
+                        exchanges = listOf(DialogueExchange(user = "Gdzie winda?", reply = "Przy wejściu.")),
+                    ),
+                ),
                 history,
                 "odczytana historia rozmowy",
             )
