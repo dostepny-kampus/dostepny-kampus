@@ -5,10 +5,15 @@
  */
 
 /**
- * Moduł deterministycznego silnika dialogu głosowego: kontrakty domeny, NLU, emocje,
- * polityka ugruntowania, generowanie odpowiedzi oraz orkiestracja tur rozmowy.
+ * Zadanie: deterministyczny silnik dialogu głosowego i tekstowego.
  *
- * <p>Wymagania: US4.2, US4.3, US18.2, US19.1, BR-8, BR-25, NFR-42, NFR-57</p>
+ * <p>API: HTTP POST /voice/turns oraz GET i DELETE /voice/turns/current.</p>
+ *
+ * <p>Zależności: {@code speech :: api}, {@code shared}.</p>
+ *
+ * <p>Nie robi: nie zapisuje wypowiedzi ani nagrań i nie zmienia danych barier.</p>
+ *
+ * <p>Kiedy dodawać tutaj: NLU, emocje, polityka, NLG i obsługa tur rozmowy.</p>
  *
  * @since 0.1.0
  */
