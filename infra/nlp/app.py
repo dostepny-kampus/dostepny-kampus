@@ -5,8 +5,11 @@
 
 from __future__ import annotations
 
+import array
 import io
 import os
+import tarfile
+import urllib.request
 import wave
 from pathlib import Path
 from typing import Any, Callable
@@ -17,7 +20,12 @@ from pydantic import BaseModel, Field
 EMOTION_MODEL_ID = os.environ.get(
     "DK_EMOTION_MODEL", "visegradmedia-emotion/Emotion_RoBERTa_polish6"
 )
-PIPER_VOICE = os.environ.get("DK_PIPER_VOICE", "pl_PL-gosia-medium")
+PIPER_VOICE = os.environ.get("DK_PIPER_VOICE", "vits-piper-pl_PL-gosia-medium")
+PIPER_URL = os.environ.get(
+    "DK_PIPER_URL",
+    "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+    f"{PIPER_VOICE}.tar.bz2",
+)
 MODELS_DIR = Path(os.environ.get("DK_NLP_MODELS", "/models"))
 MAX_TEXT_LENGTH = 500
 
@@ -46,12 +54,24 @@ class EmotionResponse(BaseModel):
     tone: str
 
 
+def _encode_pcm16_wav(samples: list[float], sample_rate: int) -> bytes:
+    """Koduje próbki zmiennoprzecinkowe -1..1 do 16-bitowego PCM WAV w pamięci."""
+    pcm = array.array("h", (max(-32768, min(32767, int(s * 32767.0))) for s in samples))
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wav_file:
+        wav_file.setnchannels(1)
+        wav_file.setsampwidth(2)
+        wav_file.setframerate(sample_rate)
+        wav_file.writeframes(pcm.tobytes())
+    return buffer.getvalue()
+
+
 class LocalModels:
-    """Leniwe ładowanie lokalnych modeli RoBERTa i Piper do katalogu pamięci podręcznej."""
+    """Leniwe ładowanie lokalnych modeli RoBERTa i Piper (ONNX) do katalogu modeli."""
 
     def __init__(self) -> None:
         self._classifier: Any | None = None
-        self._voice: Any | None = None
+        self._tts: Any | None = None
 
     def classify(self, text: str) -> tuple[str, float]:
         """Zwraca etykietę i pewność dla pojedynczej polskiej wypowiedzi."""
@@ -69,27 +89,35 @@ class LocalModels:
 
     def synthesize(self, text: str) -> bytes:
         """Syntetyzuje znormalizowany polski tekst do nagrania PCM WAV w pamięci."""
-        if self._voice is None:
-            from huggingface_hub import hf_hub_download
-            from piper import PiperVoice
+        if self._tts is None:
+            self._tts = self._load_piper()
+        audio = self._tts.generate(text, sid=0, speed=1.0)
+        return _encode_pcm16_wav(list(audio.samples), int(audio.sample_rate))
 
-            piper_dir = MODELS_DIR / "piper"
-            piper_dir.mkdir(parents=True, exist_ok=True)
-            onnx = hf_hub_download(
-                repo_id="rhasspy/piper-voices",
-                filename=f"pl/pl_PL/gosia/medium/{PIPER_VOICE}.onnx",
-                local_dir=str(piper_dir),
+    def _load_piper(self) -> Any:
+        import sherpa_onnx
+
+        voice_dir = MODELS_DIR / "piper" / PIPER_VOICE
+        if not voice_dir.is_dir():
+            piper_root = MODELS_DIR / "piper"
+            piper_root.mkdir(parents=True, exist_ok=True)
+            archive = piper_root / f"{PIPER_VOICE}.tar.bz2"
+            urllib.request.urlretrieve(PIPER_URL, archive)
+            with tarfile.open(archive, "r:bz2") as tar:
+                tar.extractall(path=piper_root, filter="data")
+            archive.unlink(missing_ok=True)
+        model_file = next(voice_dir.glob("*.onnx"))
+        config = sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(
+                vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                    model=str(model_file),
+                    tokens=str(voice_dir / "tokens.txt"),
+                    data_dir=str(voice_dir / "espeak-ng-data"),
+                ),
+                num_threads=2,
             )
-            hf_hub_download(
-                repo_id="rhasspy/piper-voices",
-                filename=f"pl/pl_PL/gosia/medium/{PIPER_VOICE}.onnx.json",
-                local_dir=str(piper_dir),
-            )
-            self._voice = PiperVoice.load(onnx)
-        buffer = io.BytesIO()
-        with wave.open(buffer, "wb") as wav_file:
-            self._voice.synthesize(text, wav_file)
-        return buffer.getvalue()
+        )
+        return sherpa_onnx.OfflineTts(config)
 
 
 def create_app(
