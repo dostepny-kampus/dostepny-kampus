@@ -71,6 +71,7 @@ import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.icon.AssistantPillButton
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
+import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
@@ -261,6 +262,7 @@ private fun SearchHeader(
     val named = if (fit.isShortWindow) Modifier.semantics { paneTitle = title } else Modifier
     if (!fit.isShortWindow) SideEffect { area?.onFit(false) }
     val focus = remember { FieldFocus() }
+    focus.fit = fit
     val onFocus = { isFocused: Boolean -> if (focus.isLost(isFocused)) onFieldLeave() }
     Surface(Modifier.fillMaxWidth().then(named), color = MaterialTheme.colorScheme.surface) {
         Column {
@@ -438,18 +440,22 @@ private fun ClearButton(onClick: () -> Unit) {
 }
 
 /**
- * Fokus pola symbolu. Utrata liczy się tylko po wcześniejszym fokusie: nowy ekran po obrocie albo zmianie czcionki
- * zaczyna bez fokusu i nie chowa wyników zapisanych przed zmianą.
+ * Fokus pola symbolu. Utrata liczy się tylko po wcześniejszym fokusie w tym samym układzie okna: nowy ekran po
+ * obrocie albo zmianie czcionki zaczyna bez fokusu, a obrót bez nowego ekranu przenosi pole do innego układu
+ * nagłówka i zabiera mu fokus. Żadna z tych zmian nie chowa wyników zapisanych przed nią.
  *
  * Wymagania: NFR-22
  */
 internal class FieldFocus {
-    private var isFocused = false
+    /** Bieżący układ okna, ustawiany przy każdym składaniu nagłówka. */
+    var fit: LayoutFit? = null
 
-    /** Czy przejście do [isNowFocused] to utrata fokusu, który pole miało. */
+    private var focusedIn: LayoutFit? = null
+
+    /** Czy przejście do [isNowFocused] to utrata fokusu, który pole miało w bieżącym układzie okna. */
     fun isLost(isNowFocused: Boolean): Boolean {
-        val isLostNow = isFocused && !isNowFocused
-        isFocused = isNowFocused
+        val isLostNow = focusedIn != null && !isNowFocused && focusedIn == fit
+        focusedIn = fit.takeIf { isNowFocused }
         return isLostNow
     }
 }
