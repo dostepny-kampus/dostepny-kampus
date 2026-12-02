@@ -7,9 +7,10 @@ package io.github.dostepnykampus.feature.map.style
 
 import android.graphics.Bitmap
 
-/** Zaznaczenie i stany konturów wysłane do jednego wczytanego stylu. */
+/** Zaznaczenie, obrazy podpisów i stany konturów wysłane do jednego wczytanego stylu. */
 internal class SelectionStyleState {
     private val sent = mutableMapOf<Pair<Int, String>, Boolean>()
+    private val images = mutableSetOf<String>()
 
     var look: SelectionLook? = null
 
@@ -19,35 +20,89 @@ internal class SelectionStyleState {
         sent[outline to key] = value
         target.state(source = BUILDINGS_SOURCE, feature = outline, key = key, value = value)
     }
+
+    /** Czy obraz [name] został już dodany do tego stylu. */
+    fun hasImage(name: String): Boolean = name in images
+
+    /** Dodaje obraz [image] pod nazwą [name] do [target], tylko jeśli jeszcze go tam nie było. */
+    fun sendImage(target: MapStyleTarget, name: String, image: Bitmap) {
+        if (images.add(name)) target.image(name, image)
+    }
 }
 
 /**
  * Pokazuje zaznaczenie [look] w stylu z [campusMapStyle] i dodaje obrazy zaznaczenia [images]. Po wywołaniu styl
- * rysuje to samo co styl z [campusMapStyle] dla tego zaznaczenia. Kontury i plan aktualizuje tylko przy zmianie
- * względem wartości zapisanych w [sent] dla tego stylu.
+ * rysuje to samo co styl z [campusMapStyle] dla tego zaznaczenia. Kontury, obrazy, warstwy i dane aktualizuje
+ * tylko przy zmianie względem wartości zapisanych w [sent] dla tego stylu.
  */
 internal fun MapStyleTarget.showSelection(
     look: SelectionLook,
     images: Map<String, Bitmap> = emptyMap(),
     sent: SelectionStyleState = SelectionStyleState(),
 ) {
-    images.forEach { (name, image) -> image(name, image) }
-    look.dimmed.forEachIndexed { outline, isDimmed ->
-        sent.send(target = this, outline = outline, key = DIMMED_STATE, value = isDimmed)
-    }
-    look.underPlan.forEachIndexed { outline, isUnder ->
-        sent.send(target = this, outline = outline, key = UNDER_PLAN_STATE, value = isUnder)
-    }
-    filter(layer = SELECTED_LAYER, filter = look.selectedFilter)
-    filter(layer = ENTRANCES_LAYER, filter = look.entrancesFilter)
-    minZoom(layer = ENTRANCES_LAYER, zoom = look.entrancesMinZoom)
-    data(source = CHOSEN_SOURCE, geoJson = geoJsonText(CHOSEN_SOURCE) { look.chosenPoint.data })
-    layout(layer = ENTRANCE_PIN_LAYER, property = "icon-offset", value = pinOffset(look))
-    layout(layer = ENTRANCE_CAPTION_LAYER, property = "icon-offset", value = captionOffset(look))
-    filter(layer = BARRIERS_LAYER, filter = look.barriersFilter)
-    showBesideEntrance(look.besideEntrance)
-    showSelectionPlan(look = look, previous = sent.look)
+    val previous = sent.look
+    images.forEach { (name, image) -> sent.sendImage(target = this, name = name, image = image) }
+    showContourStates(look = look, previous = previous, sent = sent)
+    showBuildingSelection(look = look, previous = previous)
+    showChosenPoint(look = look, previous = previous)
+    showBarriersSelection(look = look, previous = previous)
+    showSelectionPlan(look = look, previous = previous)
     sent.look = look
+}
+
+private fun MapStyleTarget.showContourStates(
+    look: SelectionLook,
+    previous: SelectionLook?,
+    sent: SelectionStyleState,
+) {
+    if (previous?.dimmed != look.dimmed) {
+        look.dimmed.forEachIndexed { outline, isDimmed ->
+            sent.send(target = this, outline = outline, key = DIMMED_STATE, value = isDimmed)
+        }
+    }
+    if (previous?.underPlan != look.underPlan) {
+        look.underPlan.forEachIndexed { outline, isUnder ->
+            sent.send(target = this, outline = outline, key = UNDER_PLAN_STATE, value = isUnder)
+        }
+    }
+}
+
+private fun MapStyleTarget.showBuildingSelection(look: SelectionLook, previous: SelectionLook?) {
+    if (previous?.selectedFilter != look.selectedFilter) {
+        filter(layer = SELECTED_LAYER, filter = look.selectedFilter)
+    }
+    if (previous?.entrancesFilter != look.entrancesFilter) {
+        filter(layer = ENTRANCES_LAYER, filter = look.entrancesFilter)
+    }
+    if (previous?.entrancesMinZoom != look.entrancesMinZoom) {
+        minZoom(layer = ENTRANCES_LAYER, zoom = look.entrancesMinZoom)
+    }
+}
+
+private fun MapStyleTarget.showChosenPoint(look: SelectionLook, previous: SelectionLook?) {
+    if (previous?.run { chosenPoint.data } != look.chosenPoint.data) {
+        data(source = CHOSEN_SOURCE, geoJson = geoJsonText(CHOSEN_SOURCE) { look.chosenPoint.data })
+    }
+    if (previous == null || previous.pinKey() != look.pinKey()) {
+        layout(layer = ENTRANCE_PIN_LAYER, property = "icon-offset", value = pinOffset(look))
+    }
+    if (previous == null || previous.captionKey() != look.captionKey()) {
+        layout(layer = ENTRANCE_CAPTION_LAYER, property = "icon-offset", value = captionOffset(look))
+    }
+}
+
+private fun SelectionLook.pinKey(): BesideEntrance? = besideEntrance.takeIf { chosenPoint.barrierCaptionOffset != null }
+
+private fun SelectionLook.captionKey(): List<Any?> =
+    listOf(chosenPoint.barrierCaptionOffset, chosenPoint.captionGap, pinKey())
+
+private fun MapStyleTarget.showBarriersSelection(look: SelectionLook, previous: SelectionLook?) {
+    if (previous?.barriersFilter != look.barriersFilter) {
+        filter(layer = BARRIERS_LAYER, filter = look.barriersFilter)
+    }
+    if (previous?.besideEntrance != look.besideEntrance) {
+        showBesideEntrance(look.besideEntrance)
+    }
 }
 
 private fun MapStyleTarget.showSelectionPlan(look: SelectionLook, previous: SelectionLook?) {
