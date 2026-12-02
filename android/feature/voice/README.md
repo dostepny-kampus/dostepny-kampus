@@ -17,7 +17,8 @@ oraz kontrakty nagrywania i mowy w pakiecie `feature.voice.speech`.
 
 ## Zależności
 
-- :core:model`n- :core:data do wymiany tur i historii z serwerem
+- `:core:model`
+- `:core:data`
 
 ## Czego moduł nie robi
 
