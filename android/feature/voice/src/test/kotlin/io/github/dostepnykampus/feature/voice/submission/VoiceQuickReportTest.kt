@@ -51,15 +51,16 @@ class VoiceQuickReportTest {
             report.takePhoto()
             val result = report.save(action = action, location = location)
 
-            assertEquals(VoiceSaveResult.Saved(SavedSubmission(id = "zgloszenie-1")), result)
+            assertEquals(VoiceSaveResult.Saved(SavedSubmission(id = "zgloszenie-1")), result, "wynik zapisu")
             val (content, photos) = saved.single()
-            assertEquals(SubmissionKind.QUICK, content.kind)
-            assertEquals(BarrierGroup.TOILETS, content.barrierGroup)
-            assertEquals(location.point, content.location)
-            assertEquals(8.0, content.accuracyMeters)
-            assertEquals(listOf("zdjecie-1"), content.photoIds)
-            assertNull(content.floor)
-            assertEquals(listOf(PendingPhotoDraft(photoId = "zdjecie-1", path = "zdjecia/zdjecie-1.jpg")), photos)
+            assertEquals(SubmissionKind.QUICK, content.kind, "rodzaj zgłoszenia")
+            assertEquals(BarrierGroup.TOILETS, content.barrierGroup, "grupa barier z dialogu")
+            assertEquals(location.point, content.location, "miejsce z pozycji")
+            assertEquals(8.0, content.accuracyMeters, "dokładność pozycji")
+            assertEquals(listOf("zdjecie-1"), content.photoIds, "zdjęcie z aparatu")
+            assertNull(content.floor, "dialog nie pyta o piętro")
+            val expected = PendingPhotoDraft(photoId = "zdjecie-1", path = "zdjecia/zdjecie-1.jpg")
+            assertEquals(listOf(expected), photos, "plik zdjęcia w kolejce")
         }
 
     /** Wiersz: bez gotowego zdjęcia (osoba zamknęła aparat) nic nie trafia do kolejki. Wymagania: BR-8 */
@@ -68,9 +69,9 @@ class VoiceQuickReportTest {
         runTest {
             val report = report(ready = false)
 
-            assertTrue(report.takePhoto() is PhotoResult.Cancelled)
-            assertEquals(VoiceSaveResult.NoPhoto, report.save(action = action, location = location))
-            assertTrue(saved.isEmpty())
+            assertTrue(report.takePhoto() is PhotoResult.Cancelled, "rezygnacja z aparatu")
+            assertEquals(VoiceSaveResult.NoPhoto, report.save(action = action, location = location), "brak zdjęcia")
+            assertTrue(saved.isEmpty(), "kolejka bez zgłoszenia")
         }
 
     /** Wiersz: grupa spoza kontraktu API → bez zapisu, aplikacja nie zgaduje grupy. */
@@ -82,8 +83,8 @@ class VoiceQuickReportTest {
 
             val result = report.save(action = action.copy(barrierGroup = "schody"), location = location)
 
-            assertEquals(VoiceSaveResult.UnknownGroup, result)
-            assertTrue(saved.isEmpty())
+            assertEquals(VoiceSaveResult.UnknownGroup, result, "grupa spoza kontraktu")
+            assertTrue(saved.isEmpty(), "kolejka bez zgłoszenia")
         }
 
     private fun report(ready: Boolean): VoiceQuickReport {
