@@ -80,22 +80,26 @@ private fun MapStyleTarget.showBuildingSelection(look: SelectionLook, previous: 
 }
 
 private fun MapStyleTarget.showChosenPoint(look: SelectionLook, previous: SelectionLook?) {
-    if (previous?.chosenPoint?.data != look.chosenPoint.data) {
+    if (previous?.run { chosenPoint.data } != look.chosenPoint.data) {
         data(source = CHOSEN_SOURCE, geoJson = geoJsonText(CHOSEN_SOURCE) { look.chosenPoint.data })
     }
-    val hasBarrierPin = look.chosenPoint.barrierCaptionOffset != null
-    val hadBarrierPin = previous?.chosenPoint?.barrierCaptionOffset != null
-    val besideChanged = previous?.besideEntrance != look.besideEntrance
-    if (previous == null || hadBarrierPin != hasBarrierPin || (hasBarrierPin && besideChanged)) {
+    if (previous == null || previous.pinKey() != look.pinKey()) {
         layout(layer = ENTRANCE_PIN_LAYER, property = "icon-offset", value = pinOffset(look))
     }
-    val gapChanged =
-        previous?.chosenPoint?.barrierCaptionOffset != look.chosenPoint.barrierCaptionOffset ||
-            previous?.chosenPoint?.captionGap != look.chosenPoint.captionGap
-    if (previous == null || gapChanged || (hasBarrierPin && besideChanged)) {
+    if (previous == null || previous.captionKey() != look.captionKey()) {
         layout(layer = ENTRANCE_CAPTION_LAYER, property = "icon-offset", value = captionOffset(look))
     }
 }
+
+private fun SelectionLook.pinKey(): BesideEntrance? =
+    besideEntrance.takeIf { chosenPoint.barrierCaptionOffset != null }
+
+private fun SelectionLook.captionKey(): Triple<Double?, Double, BesideEntrance?> =
+    Triple(
+        chosenPoint.barrierCaptionOffset,
+        chosenPoint.captionGap,
+        besideEntrance.takeIf { chosenPoint.barrierCaptionOffset != null },
+    )
 
 private fun MapStyleTarget.showBarriersSelection(look: SelectionLook, previous: SelectionLook?) {
     if (previous?.barriersFilter != look.barriersFilter) {

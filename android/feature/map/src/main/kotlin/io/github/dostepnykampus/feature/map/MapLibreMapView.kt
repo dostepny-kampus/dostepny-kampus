@@ -249,7 +249,7 @@ object MapLibreMapView : CampusMapView {
         val style = rememberMapStyle(selection = area.area, colors = colors, basemap = area.basemap)
         var loaded by remember { mutableStateOf<Style?>(null) }
         val currentLook by rememberUpdatedState(look)
-        val currentSelection by rememberUpdatedState(selection)
+        val chosen by rememberUpdatedState(selection)
         val currentArea by rememberUpdatedState(area)
         var shown by remember { mutableStateOf<StyleArea?>(null) }
         var styleLoads by remember { mutableIntStateOf(0) }
@@ -264,13 +264,7 @@ object MapLibreMapView : CampusMapView {
                 map?.setStyle(styleBuilder(json)) { ready ->
                     MapTrace.endStyle(load)
                     ready.addMapImages(images = images)
-                    MapTrace.section(name = MapTrace.SELECTION_SECTION) {
-                        StyleTarget(ready).showSelection(
-                            look = currentLook,
-                            images = selectionImages(currentSelection, images, sent),
-                            sent = sent,
-                        )
-                    }
+                    ready.updateSelection(look = currentLook, selection = chosen, images = images, sent = sent)
                     owner.loaded(StyleTarget(ready))
                     shown = built
                     loaded = ready
@@ -289,13 +283,7 @@ object MapLibreMapView : CampusMapView {
         }
         DisposableEffect(loaded, look) {
             loaded?.let { ready ->
-                MapTrace.section(name = MapTrace.SELECTION_SECTION) {
-                    StyleTarget(ready).showSelection(
-                        look = look,
-                        images = selectionImages(currentSelection, images, sent),
-                        sent = sent,
-                    )
-                }
+                ready.updateSelection(look = look, selection = chosen, images = images, sent = sent)
             }
             onDispose {}
         }
@@ -305,6 +293,21 @@ object MapLibreMapView : CampusMapView {
                 shown = area
             }
             onDispose {}
+        }
+    }
+
+    private fun Style.updateSelection(
+        look: SelectionLook,
+        selection: MapSelection,
+        images: MapImages,
+        sent: SelectionStyleState,
+    ) {
+        MapTrace.section(name = MapTrace.SELECTION_SECTION) {
+            StyleTarget(this).showSelection(
+                look = look,
+                images = selectionImages(selection, images, sent),
+                sent = sent,
+            )
         }
     }
 

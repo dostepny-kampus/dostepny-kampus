@@ -198,7 +198,7 @@ class CampusMapSelectionStyleTest {
 
     /** Zmiana piętra aktualizuje tylko warstwy planu i filtr barier, bez stanów konturów, wejścia i układu. */
     @Test
-    fun skipsUnchangedSelectionOnFloorChange() {
+    fun skipsUnchangedOnFloorChange() {
         val target = RecordingStyleTarget()
         val sent = SelectionStyleState()
         val chosen = SelectedEntrance(id = "w1", location = at, label = "Główne", buildingSymbol = "A-1")
@@ -230,22 +230,27 @@ class CampusMapSelectionStyleTest {
 
     /** Kolejne przejścia między budynkiem, piętrami i wejściem dają ten sam styl co styl zbudowany od nowa. */
     @Test
-    fun matchesFreshStyleAcrossTransitions() {
+    fun matchesStyleAcrossTransitions() {
         val chosen = SelectedEntrance(id = "w1", location = at, label = "Główne", buildingSymbol = "A-1")
         val start = data.selection()
         val ready = JsonStyle(campusMapStyle(data, start, colors))
         val sent = SelectionStyleState()
         ready.showSelection(selectionLook(data, start), sent = sent)
-        val steps =
-            listOf(
-                data.selection(building = "A-1"),
-                data.selection(building = "A-1").copy(plan = plan(floor = "P0")),
-                data.selection(building = "A-1").copy(plan = plan(floor = "P1")),
-                data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P1")),
-                data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P0")),
-                data.selection(),
-            )
+        var shownFloors = start.plan?.rooms.orEmpty()
+        val buildingRooms = mapOf("P0" to floorRooms(), "P1" to floorRooms())
+        val onP0 = data.selection(building = "A-1").copy(plan = plan(floor = "P0", rooms = buildingRooms))
+        val onP1 = data.selection(building = "A-1").copy(plan = plan(floor = "P1", rooms = buildingRooms))
+        val entranceP1 =
+            data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P1", rooms = buildingRooms))
+        val entranceP0 =
+            data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P0", rooms = buildingRooms))
+        val steps = listOf(data.selection(building = "A-1"), onP0, onP1, entranceP1, entranceP0, data.selection())
         steps.forEach { selection ->
+            val floors = selection.plan?.rooms.orEmpty()
+            if (floors != shownFloors) {
+                ready.data(source = PLAN_SOURCE, geoJson = geoJsonText(PLAN_SOURCE) { planFeatures(floors) })
+                shownFloors = floors
+            }
             val look = selectionLook(data, selection)
             ready.showSelection(look, sent = sent)
             assertEquals(Json.parseToJsonElement(campusMapStyle(data, selection, colors)), ready.json, "$selection")
@@ -312,10 +317,13 @@ class CampusMapSelectionStyleTest {
         return features.map { it.jsonObject.getValue("properties").jsonObject }
     }
 
-    private fun plan(floor: String = "P0"): ShownPlan {
-        val rooms = RoomList(source = "", floorOutline = building("A-1", name = "").outline, rooms = emptyList())
-        return ShownPlan(building = "A-1", floors = emptyList(), floor = floor, rooms = mapOf(floor to rooms))
-    }
+    private fun floorRooms(): RoomList =
+        RoomList(source = "", floorOutline = building("A-1", name = "").outline, rooms = emptyList())
+
+    private fun plan(
+        floor: String = "P0",
+        rooms: Map<String, RoomList> = mapOf(floor to floorRooms()),
+    ): ShownPlan = ShownPlan(building = "A-1", floors = emptyList(), floor = floor, rooms = rooms)
 
     private fun building(symbol: String, name: String): Building {
         val shift = symbol.last().digitToInt().toDouble()
