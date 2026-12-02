@@ -111,6 +111,9 @@ public final class ApiSecurity {
     ) {
         rules.requestMatchers(ApiSecurity::ownSubmissions).hasRole("COLLECTOR");
         rules.requestMatchers(new PublicReads()).permitAll();
+        rules.requestMatchers(HttpMethod.POST, "/voice/turns").permitAll();
+        rules.requestMatchers(HttpMethod.GET, "/voice/turns/current").permitAll();
+        rules.requestMatchers(HttpMethod.DELETE, "/voice/turns/current").permitAll();
         rules.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll();
         rules.requestMatchers(HttpMethod.GET, "/actuator/metrics", "/actuator/metrics/**")
             .hasRole("COORDINATOR");
