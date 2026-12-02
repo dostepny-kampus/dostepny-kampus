@@ -94,6 +94,12 @@ internal class BesideEntrance(val minZoom: Double, val buildings: List<String>?,
         val id = pinnedEntrance ?: return base
         return expression("case", expression("==", property(BARRIER_ENTRANCE), JsonPrimitive(id)), offset, base)
     }
+
+    override fun equals(other: Any?): Boolean = other is BesideEntrance && properties() == other.properties()
+
+    override fun hashCode(): Int = properties().hashCode()
+
+    private fun properties(): List<Any?> = listOf(minZoom, buildings, pinnedEntrance)
 }
 
 /**

@@ -10,13 +10,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.building.BuildingFloors
+import io.github.dostepnykampus.core.data.location.BuildingLookup
+import io.github.dostepnykampus.core.data.location.QuickLocationLookup
+import io.github.dostepnykampus.core.data.location.quickLocationUpdates
 import io.github.dostepnykampus.core.data.network.NetworkStatus
-import io.github.dostepnykampus.core.geo.building.containingBuilding
 import io.github.dostepnykampus.core.location.LocationSwitch
-import io.github.dostepnykampus.core.location.PositionFix
 import io.github.dostepnykampus.core.location.PositionSource
 import io.github.dostepnykampus.core.model.building.Floor
-import io.github.dostepnykampus.feature.capture.location.BuildingLookup
 import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
 import io.github.dostepnykampus.feature.capture.report.ReportSaver
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,9 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -35,9 +33,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.IOException
@@ -180,37 +176,22 @@ class QuickSendViewModel
             flow { buildingLookup.entrance(id)?.let { emit(QuickLookup.Found(entrancePosition(it))) } }
 
         private fun whenLocationOn(): Flow<QuickLookup> =
-            locationEnabled
-                .filterNotNull()
-                .flatMapLatest { isOn -> if (isOn) locating() else flowOf(QuickLookup.Lost) }
-
-        private fun locating(): Flow<QuickLookup> =
-            positions
-                .fixes()
-                .filter { it.hasAccuracy }
-                .take(1)
-                .map { fix -> lookupAt(fix) }
-                .onStart { emit(QuickLookup.Locating) }
-                .catch { cause ->
-                    if (cause !is SecurityException && cause !is IllegalArgumentException) throw cause
-                    emit(QuickLookup.Lost)
-                }
-
-        private suspend fun lookupAt(fix: PositionFix): QuickLookup =
-            if (buildingLookup.isOnGrounds(fix.point)) QuickLookup.Found(located(fix)) else QuickLookup.Outside
+            quickLocationUpdates(
+                positions = positions,
+                locationEnabled = locationEnabled,
+                buildingLookup = buildingLookup,
+            ).map { result -> result.toQuickLookup() }
 
         private suspend fun floorsOf(symbol: String?): List<Floor> =
             if (symbol == null) emptyList() else buildingFloors.floors(symbol)?.floors.orEmpty()
 
-        private suspend fun located(fix: PositionFix): QuickPosition {
-            val inside = buildingLookup.withBuildings { containingBuilding(fix.point, it) }
-            return QuickPosition(
-                point = fix.point,
-                accuracyMeters = fix.accuracyMeters,
-                isInBuilding = inside != null,
-                buildingSymbol = inside?.symbol,
-            )
-        }
+        private fun QuickLocationLookup.toQuickLookup(): QuickLookup =
+            when (this) {
+                QuickLocationLookup.Locating -> QuickLookup.Locating
+                QuickLocationLookup.Lost -> QuickLookup.Lost
+                QuickLocationLookup.Outside -> QuickLookup.Outside
+                is QuickLocationLookup.Found -> QuickLookup.Found(location.toQuickPosition())
+            }
     }
 
 /** Wejście albo obiekt planu, od którego zgłoszenie bierze miejsce; oba `null` to bieżąca pozycja. */

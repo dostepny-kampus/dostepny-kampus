@@ -12,8 +12,7 @@ Funkcja: Zgłoszenie szybkie głosem
     Jeżeli wybierze zgłoszenie głosem
     Wtedy dialog używa bieżącej pozycji z V4 i tego samego aparatu do zdjęcia
 
-  # @do-zrobienia #1494: dialog działa w modelu widoku; pełny test przyjdzie z przyciskiem mikrofonu na V4.
-  @US19.2 @aplikacja @do-zrobienia
+  @US19.2 @serwer
   Scenariusz: Dialog pyta o grupę barier tylko wtedy, gdy jej brakuje
     Zakładając, że Odwiedzający zaczął zgłoszenie głosem
     Jeżeli powie „Zgłoś barierę”
@@ -22,8 +21,7 @@ Funkcja: Zgłoszenie szybkie głosem
     Wtedy grupą jest „komunikacja pionowa”, a aplikacja prosi o zdjęcie
     Ale gdy pierwsze zdanie brzmi „Zgłoś za wąskie drzwi”, aplikacja od razu prosi o zdjęcie
 
-  # @do-zrobienia #1494: dialog działa w modelu widoku; pełny test przyjdzie z przyciskiem mikrofonu na V4.
-  @US19.3 @aplikacja @do-zrobienia
+  @US19.3 @serwer
   Scenariusz: Zgłoszenie wychodzi dopiero po potwierdzeniu
     Zakładając, że dialog ma grupę barier i zdjęcie
     Jeżeli aplikacja zapyta o wysłanie, a Odwiedzający odpowie „nie”
@@ -31,15 +29,13 @@ Funkcja: Zgłoszenie szybkie głosem
     Jeżeli poda nową grupę i odpowie „tak”
     Wtedy zgłoszenie jest potwierdzone z nową grupą i tym samym zdjęciem
 
-  # @do-zrobienia #1494: dialog działa w modelu widoku; pełny test przyjdzie z przyciskiem mikrofonu na V4.
-  @US19.4 @aplikacja @do-zrobienia
+  @US19.4 @serwer
   Scenariusz: „Anuluj” w każdym kroku kończy dialog bez wysłania
     Zakładając, że Odwiedzający jest w dowolnym kroku dialogu zgłoszenia głosem
     Jeżeli powie „Anuluj zgłoszenie”
     Wtedy dialog się kończy, a zgłoszenie nie zostaje wysłane
 
-  # @do-zrobienia #1494: dialog działa w modelu widoku; pełny test przyjdzie z przyciskiem mikrofonu na V4.
-  @US19.5 @aplikacja @do-zrobienia
+  @US19.5 @serwer
   Scenariusz: Dwie nierozpoznane odpowiedzi prowadzą do kroków V4
     Zakładając, że dialog ma grupę barier i zdjęcie i pyta o wysłanie
     Jeżeli Odwiedzający dwa razy odpowie czymś, czego aplikacja nie rozpozna

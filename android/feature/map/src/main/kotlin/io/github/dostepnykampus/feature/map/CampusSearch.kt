@@ -68,6 +68,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.icon.AssistantPillButton
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
@@ -81,7 +82,9 @@ import io.github.dostepnykampus.feature.map.area.MapAreaSwitch
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.building.BuildingList
 import io.github.dostepnykampus.feature.map.search.FieldRowWithArea
+import io.github.dostepnykampus.feature.map.search.FieldWithAssistant
 import io.github.dostepnykampus.feature.map.search.HeaderArea
+import io.github.dostepnykampus.feature.map.search.HeaderEndWithAssistant
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.SearchResults
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
@@ -116,6 +119,7 @@ private val ClearIcon =
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
  * @param searchFocus fokus pola widziany przez mapę i listę
  * @param area przycisk terenu na początku wiersza nagłówka w niskim oknie, gdy się mieści; `null` bez niego
+ * @param onAssistantClick otwarcie arkusza asystenta głosowego; `null` ukrywa przycisk
  */
 @Composable
 internal fun CampusSearch(
@@ -130,48 +134,42 @@ internal fun CampusSearch(
     onBarHeight: (Int) -> Unit = {},
     searchFocus: SearchFocus? = null,
     area: HeaderArea? = null,
+    onAssistantClick: (() -> Unit)? = null,
 ) {
     val field = rememberTextFieldState()
     val query = field.text.toString()
     var isHidden by rememberSaveable { mutableStateOf(false) }
     SideEffect { onSearch(query) }
     LaunchedEffect(field) { snapshotFlow { field.text.toString() }.drop(1).collect { isHidden = false } }
-    val showList = {
-        field.clearText()
-        onListChange(true)
-    }
+    val showList = { field.clearText().also { onListChange(true) } }
     val release = searchRelease { isHidden = true }
-    val choose = { symbol: String ->
-        release()
-        onBuildingClick(symbol)
+    val choose = { symbol: String -> release().also { onBuildingClick(symbol) } }
+    val top: @Composable () -> Unit = {
+        SearchTop(
+            field = field,
+            isList = isList,
+            ui = ui,
+            onListChange = onListChange,
+            onShowResults = { isHidden = !it },
+            onBarHeight = onBarHeight,
+            searchFocus = searchFocus,
+            area = area,
+            onAssistantClick = onAssistantClick,
+        )
     }
-    val top =
-        @Composable {
-            SearchTop(
-                field = field,
-                isList = isList,
-                ui = ui,
-                onListChange = onListChange,
-                onShowResults = { isHidden = !it },
-                onBarHeight = onBarHeight,
-                searchFocus = searchFocus,
-                area = area,
-            )
-        }
-    val results =
-        @Composable {
-            SearchResults(
-                search = ui.search,
-                query = query,
-                isList = isList,
-                isHidden = isHidden,
-                areas = areas,
-                onBuildingClick = choose,
-                onRoomClick = onRoomClick,
-                onRelease = release,
-                onShowList = showList,
-            )
-        }
+    val results: @Composable () -> Unit = {
+        SearchResults(
+            search = ui.search,
+            query = query,
+            isList = isList,
+            isHidden = isHidden,
+            areas = areas,
+            onBuildingClick = choose,
+            onRoomClick = onRoomClick,
+            onRelease = release,
+            onShowList = showList,
+        )
+    }
     if (isList) {
         CampusListPane(
             top = top,
@@ -227,6 +225,7 @@ private fun SearchTop(
     onBarHeight: (Int) -> Unit,
     searchFocus: SearchFocus?,
     area: HeaderArea?,
+    onAssistantClick: (() -> Unit)?,
 ) {
     Column(
         Modifier
@@ -240,6 +239,7 @@ private fun SearchTop(
             isList = isList,
             onListChange = onListChange,
             area = area,
+            onAssistantClick = onAssistantClick,
         )
         if (!ui.isOnline) OfflineLine(ui.syncedAt)
     }
@@ -253,6 +253,7 @@ private fun SearchHeader(
     isList: Boolean,
     onListChange: (Boolean) -> Unit,
     area: HeaderArea?,
+    onAssistantClick: (() -> Unit)?,
 ) {
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     val fit = currentLayoutFit()
@@ -270,14 +271,24 @@ private fun SearchHeader(
                 verticalArrangement = Arrangement.spacedBy(Odstepy.s),
             ) {
                 if (fit.isShortWindow) {
+                    val assistantLabel = stringResource(R.string.mapa_asystent)
                     FieldRowWithArea(
                         area = area,
                         field = { SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus) },
-                        end = { ViewButton(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) },
+                        end = {
+                            HeaderEndWithAssistant(assistantLabel, onAssistantClick) {
+                                ViewButton(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange)
+                            }
+                        },
                     )
                 } else {
-                    TitleRow(isList, onListChange)
-                    SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
+                    TitleRow(isList, onListChange, onAssistantClick = onAssistantClick.takeIf { fit.isLargeText })
+                    FieldWithAssistant(
+                        assistantDescription = stringResource(R.string.mapa_otworz_asystenta),
+                        onAssistantClick = onAssistantClick.takeIf { !fit.isLargeText },
+                    ) {
+                        SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
+                    }
                 }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
@@ -286,7 +297,7 @@ private fun SearchHeader(
 }
 
 @Composable
-private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
+private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit, onAssistantClick: (() -> Unit)?) {
     val title: @Composable () -> Unit = {
         Text(
             text = stringResource(R.string.mapa_kampusu),
@@ -297,7 +308,18 @@ private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
     if (currentLayoutFit().isLargeText) {
         Column {
             title()
-            ViewButton(isList = isList, hasIcon = false, onListChange = onListChange)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+            ) {
+                ViewButton(isList = isList, hasIcon = false, onListChange = onListChange)
+                if (onAssistantClick != null) {
+                    AssistantPillButton(
+                        onClick = onAssistantClick,
+                        label = stringResource(R.string.mapa_asystent),
+                    )
+                }
+            }
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {

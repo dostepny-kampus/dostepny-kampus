@@ -82,6 +82,7 @@ import io.github.dostepnykampus.feature.map.style.SelectionStyleState
 import io.github.dostepnykampus.feature.map.style.asStyleText
 import io.github.dostepnykampus.feature.map.style.campusMapShell
 import io.github.dostepnykampus.feature.map.style.planPatternImages
+import io.github.dostepnykampus.feature.map.style.pointCaptionImage
 import io.github.dostepnykampus.feature.map.style.rememberMapImages
 import io.github.dostepnykampus.feature.map.style.roomStepImages
 import io.github.dostepnykampus.feature.map.style.selectionLook
@@ -248,7 +249,7 @@ object MapLibreMapView : CampusMapView {
         val style = rememberMapStyle(selection = area.area, colors = colors, basemap = area.basemap)
         var loaded by remember { mutableStateOf<Style?>(null) }
         val currentLook by rememberUpdatedState(look)
-        val currentSelection by rememberUpdatedState(selection)
+        val chosen by rememberUpdatedState(selection)
         val currentArea by rememberUpdatedState(area)
         var shown by remember { mutableStateOf<StyleArea?>(null) }
         var styleLoads by remember { mutableIntStateOf(0) }
@@ -263,9 +264,7 @@ object MapLibreMapView : CampusMapView {
                 map?.setStyle(styleBuilder(json)) { ready ->
                     MapTrace.endStyle(load)
                     ready.addMapImages(images = images)
-                    MapTrace.section(name = MapTrace.SELECTION_SECTION) {
-                        StyleTarget(ready).showSelection(currentLook, selectionImages(currentSelection, images), sent)
-                    }
+                    ready.updateSelection(look = currentLook, selection = chosen, images = images, sent = sent)
                     owner.loaded(StyleTarget(ready))
                     shown = built
                     loaded = ready
@@ -283,11 +282,7 @@ object MapLibreMapView : CampusMapView {
             loaded?.let { StyleTarget(it).showPlanData(floors, images, numbered) }
         }
         DisposableEffect(loaded, look) {
-            loaded?.let { ready ->
-                MapTrace.section(name = MapTrace.SELECTION_SECTION) {
-                    StyleTarget(ready).showSelection(look, selectionImages(currentSelection, images), sent)
-                }
-            }
+            loaded?.updateSelection(look = look, selection = chosen, images = images, sent = sent)
             onDispose {}
         }
         DisposableEffect(loaded, area) {
@@ -296,6 +291,21 @@ object MapLibreMapView : CampusMapView {
                 shown = area
             }
             onDispose {}
+        }
+    }
+
+    private fun Style.updateSelection(
+        look: SelectionLook,
+        selection: MapSelection,
+        images: MapImages,
+        sent: SelectionStyleState,
+    ) {
+        MapTrace.section(name = MapTrace.SELECTION_SECTION) {
+            StyleTarget(this).showSelection(
+                look = look,
+                images = selectionImages(selection, images, sent),
+                sent = sent,
+            )
         }
     }
 
@@ -691,14 +701,20 @@ internal fun Style.addMapImages(images: MapImages) {
 }
 
 /**
- * Obrazy zależne od zaznaczenia [selection]: podpis zaznaczonego punktu. Numery sal planu dodaje
- * `showPlanData`. Wymagania: US3.3, US16.1
+ * Obrazy zależne od zaznaczenia [selection]: podpis zaznaczonego punktu, z pominięciem obrazów już wysłanych do
+ * [sent]. Numery sal planu dodaje `showPlanData`. Wymagania: US3.3, US16.1
  */
-internal fun selectionImages(selection: MapSelection, images: MapImages): Map<String, Bitmap> =
-    pointCaption(
-        label = selection.pointLabel(),
+internal fun selectionImages(
+    selection: MapSelection,
+    images: MapImages,
+    sent: SelectionStyleState = SelectionStyleState(),
+): Map<String, Bitmap> {
+    val label = selection.pointLabel()?.takeUnless { sent.hasImage(pointCaptionImage(it)) }
+    return pointCaption(
+        label = label,
         colors = images.colors,
         labelSize = images.labelSize,
     )
+}
 
 private fun MapSelection.pointLabel(): String? = entrance?.label ?: planSign?.label ?: pathSign?.label ?: barrierCaption

@@ -231,6 +231,7 @@ private fun FollowHeights(
             jump.move(state = state, height = if (isExpanded) SheetHeight.Full else SheetHeight.Low)
         }
     }
+    DropStaleSheetTarget(state)
 }
 
 private fun AnchoredDraggableState<SheetHeight>.isAboveLow(): Boolean {

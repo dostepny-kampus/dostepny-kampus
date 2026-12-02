@@ -8,7 +8,7 @@ package io.github.dostepnykampus.feature.map.style
 import android.graphics.Bitmap
 import kotlinx.serialization.json.JsonElement
 
-/** Styl, który zapisuje dane źródeł, obrazy, stany, filtry i przenikania. */
+/** Styl, który zapisuje dane źródeł, obrazy, stany, filtry, układ, powiększenia i przenikania. */
 internal class RecordingStyleTarget : MapStyleTarget {
     /** Ostatnie dane każdego źródła po nazwie źródła. */
     val data = mutableMapOf<String, String>()
@@ -18,6 +18,12 @@ internal class RecordingStyleTarget : MapStyleTarget {
 
     /** Nazwy warstw w kolejności ustawiania filtrów. */
     val filteredLayers = mutableListOf<String>()
+
+    /** Nazwy warstw w kolejności ustawiania pól układu. */
+    val layoutLayers = mutableListOf<String>()
+
+    /** Nazwy warstw w kolejności ustawiania najmniejszego powiększenia. */
+    val minZoomLayers = mutableListOf<String>()
 
     /** Nazwy dodanych obrazów w kolejności dodania. */
     val images = mutableListOf<String>()
@@ -37,13 +43,17 @@ internal class RecordingStyleTarget : MapStyleTarget {
 
     override fun paint(layer: String, property: String, value: JsonElement) = Unit
 
-    override fun layout(layer: String, property: String, value: JsonElement) = Unit
+    override fun layout(layer: String, property: String, value: JsonElement) {
+        layoutLayers += layer
+    }
 
     override fun state(source: String, feature: Int, key: String, value: Boolean) {
         states += Triple(feature, key, value)
     }
 
-    override fun minZoom(layer: String, zoom: Double) = Unit
+    override fun minZoom(layer: String, zoom: Double) {
+        minZoomLayers += layer
+    }
 
     override fun fade(layer: String, opacity: Float, millis: Long) {
         fades += opacity

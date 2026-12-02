@@ -13,8 +13,10 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -151,6 +153,46 @@ class SearchHeaderTest {
         assertTrue("tytuł nad polem: $title, $field", title.bottom <= field.top)
     }
 
+    /** Portret 100%: przycisk asystenta stoi obok pola wyszukiwania. Wymagania: US4.2, NFR-17 */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun showsAssistantInPortrait() {
+        var isOpened = false
+        show(onAssistantClick = { isOpened = true })
+
+        val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
+        val button = compose.onNodeWithContentDescription("Otwórz asystenta głosowego")
+        val bounds = button.getBoundsInRoot()
+        assertTrue("asystent na prawo od pola: $field, $bounds", bounds.left >= field.right)
+        button.performClick()
+        assertTrue("kliknięcie powinno otworzyć asystenta", isOpened)
+    }
+
+    /** Portret 200%: pigułka Asystent stoi w wierszu „Pokaż listę”. Wymagania: US4.2, NFR-20 */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 2f)
+    fun showsAssistantAtLargeFont() {
+        show(onAssistantClick = {})
+
+        val toggle = compose.onNodeWithText(SHOW_LIST).getBoundsInRoot()
+        val pill = compose.onNodeWithText("Asystent").getBoundsInRoot()
+        assertTrue("pigułka obok Pokaż listę: $toggle, $pill", pill.left >= toggle.right)
+    }
+
+    /** Poziomo: pigułka Asystent stoi między polem a „Pokaż listę” w jednym wierszu. Wymagania: US4.2 */
+    @Test
+    fun showsAssistantInLandscape() {
+        show(onAssistantClick = {})
+
+        val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
+        val pill = compose.onNodeWithText("Asystent").getBoundsInRoot()
+        val toggle = compose.onNodeWithText(SHOW_LIST).getBoundsInRoot()
+        assertTrue(
+            "kolejność pole → Asystent → Pokaż listę: $field, $pill, $toggle",
+            pill.left >= field.right && toggle.left >= pill.right,
+        )
+    }
+
     private fun assertOneRow() {
         compose.onNodeWithText(TITLE).assertDoesNotExist()
         compose.onNode(ScreenName).assertExists()
@@ -164,6 +206,7 @@ class SearchHeaderTest {
         isList: Boolean = false,
         catalog: BuildingCatalog = BuildingCatalog(emptyList(), entrances = emptyList(), attribution = ""),
         areas: AreaOrder = AreaOrder(emptyList()),
+        onAssistantClick: (() -> Unit)? = null,
     ) {
         compose.setContent {
             DostepnyKampusTheme {
@@ -174,6 +217,7 @@ class SearchHeaderTest {
                     areas = areas,
                     onListChange = {},
                     onBuildingClick = {},
+                    onAssistantClick = onAssistantClick,
                 )
             }
         }

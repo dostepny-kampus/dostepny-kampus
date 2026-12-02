@@ -1,14 +1,13 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 
 plugins {
-    id("dostepnykampus.jvm.library")
+    id("dostepnykampus.android.library")
 }
 
 dependencies {
-    implementation(project(":core:model"))
     testImplementation(libs.kotlinx.coroutines.test)
 }

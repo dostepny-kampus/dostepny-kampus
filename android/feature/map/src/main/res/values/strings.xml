@@ -29,7 +29,6 @@
     <string name="mapa_legenda_plan_szukana">Szukana sala</string>
     <string name="mapa_legenda_plan_bez_pietra">Zgłoszenie bez piętra</string>
     <string name="mapa_legenda_przewin">Przewiń w dół ↓</string>
-    <string name="mapa_informacje">Legenda i źródła mapy</string>
     <string name="mapa_zrodla">Źródła danych</string>
     <string name="mapa_zrodla_osm_przed">"Mapa ulic i kontury budynków: "</string>
     <string name="mapa_zrodla_osm_po">, dane na otwartej licencji ODbL.</string>
@@ -107,6 +106,8 @@
     <string name="mapa_sala_brak_w_danych">W danych PWr budynku %1$s nie ma sali %2$s.</string>
     <string name="mapa_pokaz_liste">Pokaż listę</string>
     <string name="mapa_pokaz_widok_mapy">Pokaż mapę</string>
+    <string name="mapa_asystent">Asystent</string>
+    <string name="mapa_otworz_asystenta">Otwórz asystenta głosowego</string>
     <string name="karta_czytaj">Budynek %1$s, %2$s</string>
     <string name="karta_czytaj_wiele">Budynki %1$s, %2$s</string>
     <string name="mapa_zglos_schody">Zgłoś barierę przy schodach</string>

@@ -34,10 +34,10 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
+import io.github.dostepnykampus.core.map.overlay.MapControlIcons
+import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.overlay.MapSheetHeader
-import io.github.dostepnykampus.feature.map.overlay.mapControlBorder
 
 private const val TEN = 10
 private const val HUNDRED = 100

@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
  * Testy routingu intencji, anafory budynku, pamięci emocji i strażnika logowania
  * ({@link DialogPolicy}).
  *
+ * <p>Wymagania: US4.2, US4.3, US19.2, US19.3, US19.4, US19.5</p>
+ *
  * @since 0.1.0
  */
 final class DialogPolicyTest {

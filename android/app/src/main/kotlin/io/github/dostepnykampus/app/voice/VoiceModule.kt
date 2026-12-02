@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Yevhenii Lukianenko
+ * Author: Yevhenii Lukianenko, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.app.voice
@@ -12,18 +12,16 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.dostepnykampus.core.data.di.IoContext
-import io.github.dostepnykampus.core.network.speech.SpeechApi
-import io.github.dostepnykampus.feature.voice.InMemoryRecording
-import io.github.dostepnykampus.feature.voice.PcmSource
-import io.github.dostepnykampus.feature.voice.SpeechOutput
-import io.github.dostepnykampus.feature.voice.SpeechToText
-import io.github.dostepnykampus.feature.voice.VoiceRecorder
+import io.github.dostepnykampus.feature.voice.speech.InMemoryRecording
+import io.github.dostepnykampus.feature.voice.speech.PcmSource
+import io.github.dostepnykampus.feature.voice.speech.SpeechOutput
+import io.github.dostepnykampus.feature.voice.speech.VoiceRecorder
 import kotlinx.coroutines.withContext
 import javax.inject.Singleton
 import kotlin.coroutines.CoroutineContext
 
 /**
- * Wiązania modułu głosu w grafie Hilt: mikrofon, nagrywanie w pamięci, rozpoznawanie na serwerze i mowa.
+ * Wiązania modułu głosu w grafie Hilt: mikrofon, nagrywanie w pamięci oraz lokalny syntezator mowy.
  *
  * Wymagania: US4, NFR-41, NFR-57
  */
@@ -41,14 +39,7 @@ object VoiceModule {
         @IoContext ioContext: CoroutineContext,
     ): VoiceRecorder = VoiceRecorder { withContext(ioContext) { InMemoryRecording(source).record() } }
 
-    /** Rozpoznawanie mowy przez `POST /speech/transcriptions`. */
-    @Provides
-    fun speechToText(
-        api: SpeechApi,
-        @IoContext ioContext: CoroutineContext,
-    ): SpeechToText = SpeechApiToText(workContext = ioContext, transcribe = api::transcribe)
-
-    /** Odpowiedzi dialogu mową nad systemowym `TextToSpeech`. */
+    /** Odpowiedzi dialogu mową nad systemowym `TextToSpeech` (tryb awaryjny bez audio z serwera). */
     @Provides
     @Singleton
     fun speechOutput(

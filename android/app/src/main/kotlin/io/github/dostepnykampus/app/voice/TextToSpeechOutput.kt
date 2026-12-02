@@ -7,7 +7,7 @@ package io.github.dostepnykampus.app.voice
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
-import io.github.dostepnykampus.feature.voice.SpeechOutput
+import io.github.dostepnykampus.feature.voice.speech.SpeechOutput
 import java.util.Locale
 
 /**
