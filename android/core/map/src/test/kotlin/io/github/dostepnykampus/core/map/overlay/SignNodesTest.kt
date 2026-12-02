@@ -49,6 +49,6 @@ class SignNodesTest {
             .onNodeWithContentDescription("Utrudnienie: krawężnik, poza budynkiem")
             .performSemanticsAction(SemanticsActions.OnClick)
 
-        assertEquals(listOf("b"), opened)
+        assertEquals("Węzeł podaje identyfikator swojego znaku", listOf("b"), opened)
     }
 }

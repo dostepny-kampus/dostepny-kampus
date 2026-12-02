@@ -30,9 +30,9 @@ internal fun PathRemarkDescriptions(
     onOpen: (String) -> Unit = {},
 ) {
     val nodes =
-        signs.remarks.map {
-            val name = if (it.id == selected) R.string.mapa_zaznaczona_uwaga else R.string.mapa_uwaga_z_trescia
-            SignNode(id = it.id, text = stringResource(name, it.text.trim().asSentence()))
+        signs.remarks.map { remark ->
+            val name = if (remark.id == selected) R.string.mapa_zaznaczona_uwaga else R.string.mapa_uwaga_z_trescia
+            SignNode(id = remark.id, text = stringResource(name, remark.text.trim().asSentence()))
         }
     SignNodes(names = SignNames(nodes = nodes), modifier = modifier, onOpen = onOpen)
 }
