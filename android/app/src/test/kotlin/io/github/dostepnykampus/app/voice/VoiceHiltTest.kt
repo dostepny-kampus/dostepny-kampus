@@ -91,7 +91,7 @@ class VoiceHiltTest {
 
     /** Pozycja dla dialogu pochodzi z `:core:data` bez zależności od `:feature:capture`. Wymagania: NFR-27 */
     @Test
-    fun resolvesQuickLocationWithoutCapture() =
+    fun findsLocationWithoutCapture() =
         runBlocking {
             val d2 = GeoPoint(longitude = 17.05758, latitude = 51.10978)
             val positions = PositionSource { flowOf(PositionFix(d2, accuracyMeters = 6.0, elapsedMillis = 0L)) }

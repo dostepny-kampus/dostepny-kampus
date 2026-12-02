@@ -35,8 +35,7 @@ public class BuildingLookup(
     }
 
     /** Czy [point] leży na terenie PWr (wewnątrz granicy albo na jej linii), liczone w kontekście obliczeń. */
-    public suspend fun isOnGrounds(point: GeoPoint): Boolean =
-        withContext(computeContext) { isPointOnGrounds(point) }
+    public suspend fun isOnGrounds(point: GeoPoint): Boolean = withContext(computeContext) { isPointOnGrounds(point) }
 
     /** Wejście [id] z katalogu; `null`, gdy katalog go nie ma. Wymagania: US4.6, BR-8 */
     public suspend fun entrance(id: String): Entrance? =

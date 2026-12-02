@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -31,37 +32,32 @@ class QuickLocationTest {
     private val fixes = MutableSharedFlow<PositionFix>()
     private var source: Flow<PositionFix> = fixes
     private val locationOn = MutableStateFlow<Boolean?>(true)
-    private var onGrounds = true
+    private var isOnGrounds = true
     private val lookup by lazy {
-        val catalog = BuildingCatalogRepository(EmptyCoroutineContext) { CAMPUS }
-        BuildingLookup(catalog = catalog, computeContext = dispatcher, isPointOnGrounds = { onGrounds })
+        val catalog = BuildingCatalogRepository(EmptyCoroutineContext) { campus() }
+        BuildingLookup(catalog = catalog, computeContext = dispatcher, isPointOnGrounds = { isOnGrounds })
     }
 
     @Test
-    fun emitsLocatingUntilFirstAccurateFix() =
+    fun emitsLocatingBeforeFix() =
         runTest(dispatcher) {
-            val seen = mutableListOf<QuickLocationLookup>()
-            val job = backgroundScope.launch { updates().collect { seen += it } }
-            runCurrent()
+            val seen = collectUpdates()
             assertEquals(listOf(QuickLocationLookup.Locating), seen, "czeka na pierwszy odczyt")
-            fixes.emit(PositionFix(INSIDE_A1, accuracyMeters = 0.0, elapsedMillis = 0L))
+            fixes.emit(PositionFix(INSIDE_D2, accuracyMeters = 0.0, elapsedMillis = 0L))
             runCurrent()
             assertEquals(listOf(QuickLocationLookup.Locating), seen, "pomija odczyt bez dokładności")
-            fixes.emit(PositionFix(INSIDE_A1, accuracyMeters = 6.0, elapsedMillis = 1L))
+            fixes.emit(PositionFix(INSIDE_D2, accuracyMeters = 6.0, elapsedMillis = 1L))
             runCurrent()
             val location =
-                QuickLocation(point = INSIDE_A1, accuracyMeters = 6.0, isInBuilding = true, buildingSymbol = "A-1")
+                QuickLocation(point = INSIDE_D2, accuracyMeters = 6.0, isInBuilding = true, buildingSymbol = "D-2")
             val expected = QuickLocationLookup.Found(location)
             assertEquals(listOf(QuickLocationLookup.Locating, expected), seen, "budynek po pierwszym odczycie")
-            job.cancel()
         }
 
     @Test
-    fun leavesBuildingEmptyOutsideContour() =
+    fun leavesBuildingNullOutside() =
         runTest(dispatcher) {
-            val seen = mutableListOf<QuickLocationLookup>()
-            val job = backgroundScope.launch { updates().collect { seen += it } }
-            runCurrent()
+            val seen = collectUpdates()
             fixes.emit(PositionFix(OUTSIDE_CONTOUR, accuracyMeters = 8.0, elapsedMillis = 1L))
             runCurrent()
             val found = seen.last() as QuickLocationLookup.Found
@@ -69,58 +65,61 @@ class QuickLocationTest {
             assertNull(found.location.buildingSymbol, "brak symbolu poza konturem")
             assertEquals(OUTSIDE_CONTOUR, found.location.point, "zachowany punkt odczytu")
             assertEquals(8.0, found.location.accuracyMeters, "zachowana dokładność")
-            job.cancel()
         }
 
     @Test
-    fun returnsOutsideWhenOffCampusGrounds() =
+    fun returnsOutsideOffGrounds() =
         runTest(dispatcher) {
-            onGrounds = false
-            val seen = mutableListOf<QuickLocationLookup>()
-            val job = backgroundScope.launch { updates().collect { seen += it } }
-            runCurrent()
+            isOnGrounds = false
+            val seen = collectUpdates()
             fixes.emit(PositionFix(OUTSIDE_CONTOUR, accuracyMeters = 5.0, elapsedMillis = 1L))
             runCurrent()
             assertEquals(listOf(QuickLocationLookup.Locating, QuickLocationLookup.Outside), seen, "poza terenem")
-            job.cancel()
         }
 
     @Test
-    fun reportsLostWhenLocationDisabledOrPermissionDenied() =
+    fun reportsLostOnOffOrDenied() =
         runTest(dispatcher) {
             locationOn.value = false
-            val seen = mutableListOf<QuickLocationLookup>()
-            val job = backgroundScope.launch { updates().collect { seen += it } }
-            runCurrent()
+            val seen = collectUpdates()
             assertEquals(listOf(QuickLocationLookup.Lost), seen, "wyłączona lokalizacja daje brak pozycji")
             source = flow { throw SecurityException("brak zgody") }
             locationOn.value = true
             runCurrent()
             val expected = listOf(QuickLocationLookup.Lost, QuickLocationLookup.Locating, QuickLocationLookup.Lost)
             assertEquals(expected, seen, "błąd uprawnień daje brak pozycji")
-            job.cancel()
         }
 
     @Test
     fun findsEntranceById() =
         runTest(dispatcher) {
-            val entrance = requireNotNull(lookup.entrance("node/6")) { "wejście istnieje w katalogu" }
-            assertEquals("A-1", entrance.buildingSymbol, "symbol budynku wejścia")
+            val entrance = requireNotNull(lookup.entrance("node/9")) { "wejście istnieje w katalogu" }
+            assertEquals("D-2", entrance.buildingSymbol, "symbol budynku wejścia")
             assertNull(lookup.entrance("node/brak"), "brak nieznanego wejścia")
         }
 
-    private fun updates(): Flow<QuickLocationLookup> =
-        quickLocationUpdates(PositionSource { source }, locationOn, lookup)
+    private fun TestScope.collectUpdates(): List<QuickLocationLookup> {
+        val seen = mutableListOf<QuickLocationLookup>()
+        backgroundScope.launch {
+            quickLocationUpdates(PositionSource { source }, locationOn, lookup).collect { seen += it }
+        }
+        runCurrent()
+        return seen
+    }
+
+    private fun campus(): String {
+        val box = "[[17.05,51.10],[17.052,51.10],[17.052,51.102],[17.05,51.102],[17.05,51.10]]"
+        val building =
+            """{"type":"Feature","properties":{"kind":"building","symbols":["D-2"],"osm_id":"way/2"},""" +
+                """"geometry":{"type":"Polygon","coordinates":[$box]}}"""
+        val entrance =
+            """{"type":"Feature","properties":{"kind":"entrance","symbols":["D-2"],"osm_id":"node/9"},""" +
+                """"geometry":{"type":"Point","coordinates":[17.05,51.10]}}"""
+        return """{"type":"FeatureCollection","attribution":"© PWr","features":[$building,$entrance]}"""
+    }
 
     private companion object {
-        val INSIDE_A1 = GeoPoint(longitude = 17.0605, latitude = 51.1105)
-        val OUTSIDE_CONTOUR = GeoPoint(longitude = 17.059, latitude = 51.109)
-        const val CAMPUS =
-            """{"type":"FeatureCollection","attribution":"© OpenStreetMap","features":[""" +
-                """{"type":"Feature","properties":{"kind":"building","symbols":["A-1"],"name":"A-1",""" +
-                """"osm_id":"way/A-1"},"geometry":{"type":"Polygon","coordinates":[[[17.06,51.11],""" +
-                """[17.061,51.11],[17.061,51.111],[17.06,51.111],[17.06,51.11]]]}},""" +
-                """{"type":"Feature","properties":{"kind":"entrance","symbols":["A-1"],"osm_id":"node/6",""" +
-                """"entrance":"yes","ref":"G"},"geometry":{"type":"Point","coordinates":[17.06,51.11]}}]}"""
+        val INSIDE_D2 = GeoPoint(longitude = 17.051, latitude = 51.101)
+        val OUTSIDE_CONTOUR = GeoPoint(longitude = 17.055, latitude = 51.105)
     }
 }
