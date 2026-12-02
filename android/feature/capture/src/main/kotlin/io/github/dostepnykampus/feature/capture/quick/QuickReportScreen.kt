@@ -173,17 +173,11 @@ private fun QuickStep(
     StepProgress(step = step, count = STEPS_BEFORE_SENDING, label = stringResource(R.string.szybkie_krok, step))
     when (route.step) {
         ReportStep.PHOTO -> {
-            QuickPositionWarmUp(where)
-            val entrances = models.entrances
-            val photoTranscoder = models.photoTranscoder
-            route.entranceId?.let { id ->
-                if (entrances == null) QuickEntranceLine(id = id) else QuickEntranceLine(id = id, entrances = entrances)
-            }
-            route.place?.let { Text(placeLine(it)) }
-            if (photoTranscoder == null) {
-                QuickPhotoStep(route = route, onNext = actions.onNext, slot = slot)
+            val lookup by where.lookup.collectAsStateWithLifecycle()
+            if (route.photoPath == null && lookup == QuickLookup.Outside) {
+                QuickOutsideGrounds(slot = slot, onRetry = where::retry, onBackToMap = onBackToMap)
             } else {
-                QuickPhotoStep(route = route, onNext = actions.onNext, slot = slot, transcoder = photoTranscoder)
+                QuickPhotoContent(route = route, actions = actions, models = models, slot = slot)
             }
         }
 
@@ -205,6 +199,26 @@ private fun QuickStep(
 }
 
 @Composable
+private fun QuickPhotoContent(
+    route: ReportRoute,
+    actions: QuickReportActions,
+    models: QuickReportModels,
+    slot: QuickPinnedSlot,
+) {
+    val entrances = models.entrances
+    val photoTranscoder = models.photoTranscoder
+    route.entranceId?.let { id ->
+        if (entrances == null) QuickEntranceLine(id = id) else QuickEntranceLine(id = id, entrances = entrances)
+    }
+    route.place?.let { Text(placeLine(it)) }
+    if (photoTranscoder == null) {
+        QuickPhotoStep(route = route, onNext = actions.onNext, slot = slot)
+    } else {
+        QuickPhotoStep(route = route, onNext = actions.onNext, slot = slot, transcoder = photoTranscoder)
+    }
+}
+
+@Composable
 private fun ObserveQuickSend(stage: StateFlow<QuickSendStage>, onComplete: (Boolean) -> Unit) {
     val sent by rememberUpdatedState(onComplete)
     LaunchedEffect(stage) {
@@ -216,11 +230,6 @@ private fun ObserveQuickSend(stage: StateFlow<QuickSendStage>, onComplete: (Bool
 
 @Composable
 private fun QuickReportModels.sendModel(): QuickSendViewModel = send ?: hiltViewModel()
-
-@Composable
-private fun QuickPositionWarmUp(where: QuickSendViewModel) {
-    where.lookup.collectAsStateWithLifecycle()
-}
 
 @Composable
 private fun QuickEntranceLine(id: String, entrances: QuickEntranceViewModel = hiltViewModel()) {

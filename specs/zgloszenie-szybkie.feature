@@ -246,6 +246,14 @@ Funkcja: Zgłoszenie szybkie
       | 20 m za obszarem uczelni, w zapasie terenu                | może wysłać zgłoszenie, które jest „poza budynkiem”                |
       | 20 m za granicą terenu PWr                                | widzi napis „Jesteś poza terenem PWr” i nie może wysłać zgłoszenia |
 
+  @US4.9 @BR-G5 @aplikacja
+  Scenariusz: Poza terenem PWr aplikacja mówi o tym przed zdjęciem
+    Zakładając, że Odwiedzający jest zalogowany z rolą Odwiedzającego
+    Oraz wybrał „Zgłoś barierę” i jeszcze nie zrobił zdjęcia
+    Jeżeli telefon ustali pozycję 20 m za granicą terenu PWr
+    Wtedy widzi napis „Jesteś poza terenem PWr” zamiast „Zrób zdjęcie”
+    Oraz widzi przyciski „Spróbuj ponownie” i „Wróć do mapy”
+
   @US4.9 @BR-G5 @serwer
   Scenariusz: Serwer odrzuca zgłoszenie spoza terenu PWr
     Zakładając, że Zbierający jest zalogowany z rolą Zbierającego

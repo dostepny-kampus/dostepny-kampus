@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
+import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionState
 import io.github.dostepnykampus.feature.capture.location.actionFor
@@ -55,6 +56,27 @@ internal fun QuickLocationOff(slot: QuickPinnedSlot, onBackToMap: () -> Unit) {
             PinnedButton(
                 text = stringResource(R.string.pomiar_otworz_ustawienia),
                 onClick = { context.startActivity(locationSettings()) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        BackToMapButton(onBackToMap)
+    }
+}
+
+/**
+ * Pozycja poza terenem PWr przed zdjęciem: komunikat zamiast aparatu, ponowne ustalenie pozycji przypięte w [slot],
+ * a [onBackToMap] wraca na mapę.
+ *
+ * Wymagania: US4.9, BR-G5, NFR-23
+ */
+@Composable
+internal fun QuickOutsideGrounds(slot: QuickPinnedSlot, onRetry: () -> Unit, onBackToMap: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
+        ProblemText(text = stringResource(R.string.szybkie_poza_terenem), isUrgent = false)
+        PinnedIn(slot) {
+            PinnedButton(
+                text = stringResource(R.string.formularz_sprobuj_ponownie),
+                onClick = onRetry,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
