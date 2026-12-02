@@ -20,6 +20,7 @@ private const val AGENT = "DostepnyKampus/1.0 (io.example.test)"
 private const val TILE = "/20251119_001001_pt/14/8968/5477.pbf"
 private const val OTHER_TILE = "/20251119_001001_pt/14/8975/5484.pbf"
 private const val OUTSIDE_TILE = "/20251119_001001_pt/14/8969/5477.pbf"
+private const val LATER = 429
 
 /** Klient kafelków mapy z grafu Hilt na serwerze testowym, nie na serwerze OSM. Wymagania: NFR-39 */
 class MapTileHttpTest {
@@ -72,16 +73,40 @@ class MapTileHttpTest {
 
         assertEquals(200, code(http, TILE), "teren pierwszej mapy")
         assertEquals(200, code(http, OTHER_TILE), "teren drugiej mapy")
-        assertEquals(504, code(http, OUTSIDE_TILE), "kafelek poza obiema mapami")
+        assertEquals(LATER, code(http, OUTSIDE_TILE), "kafelek poza obiema mapami")
 
         second.setVisible(false)
-        assertEquals(504, code(http, OTHER_TILE), "teren drugiej mapy po zamknięciu")
+        assertEquals(LATER, code(http, OTHER_TILE), "teren drugiej mapy po zamknięciu")
         assertEquals(200, code(http, TILE), "pierwsza mapa nadal widoczna")
         first.setVisible(false)
-        assertEquals(504, code(http, TILE), "bez widocznych map")
+        assertEquals(LATER, code(http, TILE), "bez widocznych map")
         second.setVisible(true)
         assertEquals(200, code(http, OTHER_TILE), "teren po ponownym pokazaniu mapy")
         assertEquals(4, server.requestCount, "tylko kafelki widocznych terenów trafiły do serwera")
+    }
+
+    /**
+     * Kafelek poza terenami bez kopii w pamięci podręcznej każe MapLibre spróbować za sekundę, więc po dodaniu
+     * terenu kafelek dochodzi od razu, a nie po rosnącej przerwie po błędzie serwera.
+     *
+     * Wymagania: NFR-39, US1.8
+     */
+    @Test
+    fun retriesOutsideTileSoon() {
+        server.enqueue(MockResponse().setBody("kafelek"))
+        val http = MapTileHttp(http = app, userAgent = AGENT)
+        val view = http.newView()
+        view.setVisible(true)
+        val request = Request.Builder().url(server.url(OUTSIDE_TILE)).build()
+
+        val retry =
+            http.calls
+                .newCall(request)
+                .execute()
+                .use { it.code to it.header("Retry-After") }
+
+        assertEquals(LATER to "1", retry, "kafelek poza terenem bez polecenia ponowienia za sekundę")
+        assertEquals(0, server.requestCount, "kafelek poza terenem trafił do serwera")
     }
 
     private fun code(http: MapTileHttp, path: String): Int {
