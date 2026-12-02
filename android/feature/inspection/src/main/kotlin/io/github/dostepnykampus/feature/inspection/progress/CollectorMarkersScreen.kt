@@ -94,7 +94,10 @@ fun CollectorMarkersContent(
 ) {
     CardListScreenFrame(title = stringResource(R.string.znaczniki_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
-            CollectorMarkersUiState.Loading -> LoadingMessage(stringResource(R.string.postep_wczytujemy))
+            CollectorMarkersUiState.Loading -> {
+                LoadingMessage(stringResource(R.string.postep_wczytujemy))
+            }
+
             is CollectorMarkersUiState.Ready -> {
                 if (!state.isOnline) OfflineLine(syncedAt = null, lastSyncedAt = state.lastSyncedAt)
                 FloorRows(symbol, state, actions)

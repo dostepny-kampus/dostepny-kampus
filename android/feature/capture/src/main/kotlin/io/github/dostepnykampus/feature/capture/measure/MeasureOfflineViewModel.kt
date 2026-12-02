@@ -38,10 +38,8 @@ data class MeasureConnection(val isOnline: Boolean = true, val lastSyncedAt: Ins
 @HiltViewModel
 class MeasureOfflineViewModel
     @Inject
-    constructor(
-        network: NetworkStatus,
-        sync: SyncStatusSource,
-    ) : ViewModel() {
+    constructor(network: NetworkStatus, sync: SyncStatusSource) :
+    ViewModel() {
         /** Połączenie; do pierwszej wartości sieci telefon uchodzi za połączony. */
         val connection: StateFlow<MeasureConnection> =
             combine(network.isOnline(), sync.lastSyncedAt()) { online, synced ->

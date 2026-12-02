@@ -46,7 +46,8 @@ class MeasureOfflineViewModelTest {
             backgroundScope.launch { viewModel.connection.collect {} }
             online.value = false
             runCurrent()
-            assertEquals(MeasureConnection(isOnline = false, lastSyncedAt = SYNCED), viewModel.connection.value)
+            val expected = MeasureConnection(isOnline = false, lastSyncedAt = SYNCED)
+            assertEquals(expected, viewModel.connection.value, "bez internetu z ostatnią synchronizacją")
         }
 
     /** Po powrocie internetu linia znika. Wymagania: NFR-10 */

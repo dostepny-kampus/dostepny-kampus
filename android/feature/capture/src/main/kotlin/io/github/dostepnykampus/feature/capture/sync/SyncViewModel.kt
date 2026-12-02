@@ -45,7 +45,7 @@ sealed interface SyncPhase {
      */
     data class Sending(val progress: SyncProgress) : SyncPhase
 
-    /** Linia „Bez internetu” i „Wyślemy wszystko sami, gdy internet wróci.” */
+    /** Brak internetu: linia „Bez internetu” i zdanie, że kolejka wyśle się sama. */
     data object Offline : SyncPhase
 
     /** „Serwer chwilowo nie odpowiada…”. */

@@ -25,7 +25,9 @@ import io.github.dostepnykampus.feature.capture.location.BuildingLookup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -70,6 +72,8 @@ class MeasurePathTest {
         )
     }
 
+    private val offlineModel = MeasureOfflineViewModel(network = { flowOf(true) }, sync = { emptyFlow() })
+
     @Before
     fun main() {
         Dispatchers.setMain(dispatcher)
@@ -89,7 +93,9 @@ class MeasurePathTest {
     @Test
     fun showsThirtySecondAveraging() {
         compose.setContent {
-            DostepnyKampusTheme { MeasureScreen(onBack = {}, onNext = {}, viewModel = viewModel) }
+            DostepnyKampusTheme {
+                MeasureScreen(onBack = {}, onNext = {}, viewModel = viewModel, offlineModel = offlineModel)
+            }
         }
         compose.waitForIdle()
         fixes.value = PositionFix(POINT, ACCURACY, dispatcher.scheduler.currentTime)
