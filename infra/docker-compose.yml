@@ -112,6 +112,24 @@ services:
       retries: 12
       start_period: 30s
     restart: unless-stopped
+  nlp:
+    build: ./nlp
+    image: dostepny-kampus/nlp:lokalny
+    profiles: ["mowa-nlp"]
+    environment:
+      DK_EMOTION_MODEL: ${DK_EMOTION_MODEL:-visegradmedia-emotion/Emotion_RoBERTa_polish6}
+      DK_PIPER_VOICE: ${DK_PIPER_VOICE:-pl_PL-gosia-medium}
+    ports:
+      - "127.0.0.1:${DK_NLP_PORT:-8091}:8091"
+    volumes:
+      - nlp-modele:/models
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8091/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
   serwer:
     # Obraz z backend/Dockerfile; najpierw plik JAR: ./mvnw -DskipTests package w katalogu backend/.
     build: ../backend
@@ -157,3 +175,4 @@ volumes:
   postgis-dane:
   zdjecia-dane:
   mowa-modele:
+  nlp-modele:
