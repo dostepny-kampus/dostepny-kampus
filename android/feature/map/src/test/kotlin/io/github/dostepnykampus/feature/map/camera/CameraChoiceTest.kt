@@ -36,6 +36,14 @@ class CameraChoiceTest {
         assertEquals(CameraIntent.SIGN_REVEALED to SIGN, choice, "Znak nie wygrał")
     }
 
+    /** Wiersz: mapa stojąca po dotknięciu na planie wygrywa z pokazanym widokiem. */
+    @Test
+    fun planTouchBeatsShown() {
+        val choice = CameraChoice(kept = KEPT, shown = SHOWN).chosen()
+
+        assertEquals(CameraIntent.PLAN_TOUCH_KEPT to KEPT, choice, "Dotknięcie na planie nie wygrało")
+    }
+
     /** Wiersz: sam pokazany widok (punkt, wejście, sala, zamknięcie arkusza) to ruch, gdy nic innego nie chce. */
     @Test
     fun shownIsLastRow() {
@@ -55,6 +63,7 @@ class CameraChoiceTest {
         val AREA = move(latitude = 51.1080)
         val SIGN = move(latitude = 51.1090)
         val SHOWN = move(latitude = 51.1100)
+        val KEPT = move(latitude = 51.1110)
 
         fun move(latitude: Double) =
             CameraTransition(

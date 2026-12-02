@@ -14,6 +14,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.PlanTouchMove
 import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.rememberCameraView
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
@@ -23,7 +24,6 @@ import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.FOUND
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.VIA_LIFT
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -130,7 +130,7 @@ class RoomCameraViewTest {
         }
         compose.runOnIdle {
             assertEquals("Kamera ruszyła po dotknięciu znaku", idle, view.signCamera)
-            assertTrue("Kamera dostała ruch", view.isJump)
+            assertEquals("Kamera dostała ruch", PlanTouchMove.STAY, view.touchMove)
             assertEquals("Dopełnienie kamery się zmieniło", inset, view.heldInset)
             assertNull("Znak planu zmienił kamerę sali", view.roomCamera)
         }

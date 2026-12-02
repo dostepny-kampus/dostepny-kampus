@@ -17,6 +17,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.PlanTouchMove
 import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.dpPerDegree
 import io.github.dostepnykampus.feature.map.camera.mercatorY
@@ -93,15 +94,14 @@ internal class RoomCameraModel(private val shown: ShownCamera) {
 }
 
 /**
- * Dotknięcie sali lub znaku ([isSign]): skok [isJump], odsłonięcie [isReveal], dopełnienie [held].
+ * Dotknięcie sali lub znaku ([isSign]): odpowiedź kamery [move], dopełnienie [held].
  *
  * Wymagania: US18.1, US16.1, US2.8, NFR-56
  */
 internal data class PlanTouch(
-    val isJump: Boolean = false,
+    val move: PlanTouchMove = PlanTouchMove.NONE,
     val held: MapInset? = null,
     val isSign: Boolean = false,
-    val isReveal: Boolean = false,
 )
 
 /**
@@ -122,11 +122,8 @@ internal class RoomView(
     /** Dół mapy zasłonięty kartą albo arkuszem dla dopełnienia kamery w pikselach. */
     val cover: Int get() = kept
 
-    /** Kamera nie rusza się po dotknięciu na mapie. */
-    val isJump: Boolean get() = touch.isJump
-
-    /** Kamera przesuwa się w górę, żeby odsłonić dotknięty obiekt nad arkuszem. */
-    val isReveal: Boolean get() = touch.isReveal
+    /** Odpowiedź kamery na dotknięcie na planie: mapa stoi albo odsłania dotknięty obiekt nad arkuszem. */
+    val touchMove: PlanTouchMove get() = touch.move
 
     /** Dopełnienie kamery sprzed dotknięcia na planie, które zostaje przy dotkniętym; `null` poza dotknięciem. */
     val heldInset: MapInset? get() = touch.held
@@ -213,10 +210,9 @@ internal fun rememberRoomView(
     val mapCover = with(density) { panel.cover.toDp() }.takeIf { isOnMap } ?: 0.dp
     val touch =
         PlanTouch(
-            isJump = tap?.isJump == true,
+            move = tap?.run { if (isJump) PlanTouchMove.STAY else PlanTouchMove.REVEAL } ?: PlanTouchMove.NONE,
             held = seenInset.takeIf { isTouched },
             isSign = scene.isSign,
-            isReveal = tap?.isJump == false,
         )
     return RoomView(camera = tap?.camera ?: searched, kept = kept, mapCover = mapCover, touch = touch, model = model)
 }
