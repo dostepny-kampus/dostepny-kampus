@@ -187,6 +187,26 @@ class CoverPictureTest {
     }
 
     /**
+     * Wiersz: „Wstecz” przy karcie V2 A-1 z boku → zaznaczenie znika klatkę przed zjazdem karty, a obraz mapy stoi.
+     * Wymagania: NFR-51, NFR-56
+     */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun keepsPictureOnSideCardBack() {
+        showMap()
+        change {
+            focus = MapFocus.Building(symbol = "A-1")
+            isCardBeside = true
+        }
+        camera.clear()
+
+        change { focus = null }
+        change { isCardBeside = false }
+
+        assertPictureStays()
+    }
+
+    /**
      * Wiersz: „Legenda” z boku otwiera się i zamyka, a granice kamery zostają te same, bo mapa nie zmienia
      * rozmiaru. Wymagania: NFR-39, NFR-51
      */

@@ -178,7 +178,7 @@ fun CampusMapScreen(
     content: (@Composable () -> Unit)? = null,
 ) {
     val sheet =
-        screenSheet(focus = focus, padding = contentPadding, onCardClose = onEmptyMapClick, onCardReturn = onCardReturn)
+        screenSheet(CardLayout(contentPadding, focus, isBeside = content != null), onEmptyMapClick, onCardReturn)
             .withPanel(focus = focus, catalog = state.catalog, opened = room to plan, onSelect = onPlanSelect)
     val isCovered = isMapCovered(sheet = sheet.layout.padding, isRoomOpen = room != null, isSideCard = content != null)
     val states = rememberSaveableStateHolder()
