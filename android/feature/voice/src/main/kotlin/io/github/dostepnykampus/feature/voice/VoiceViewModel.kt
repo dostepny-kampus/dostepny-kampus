@@ -42,30 +42,13 @@ class VoiceViewModel
         fun loadCurrent() {
             if (isHistoryLoaded) return
             runOperation(VoicePhase.THINKING) {
-                when (val reply = dialogue.current()) {
-                    is ServerReply.Ok -> {
-                        val entries =
-                            reply.value.exchanges.flatMap { exchange ->
-                                listOf(
-                                    ChatEntry(exchange.user, isUser = true),
-                                    ChatEntry(exchange.reply, isUser = false),
-                                )
-                            }
-                        mutableState.update { it.copy(sessionId = reply.value.sessionId, entries = entries) }
-                        isHistoryLoaded = true
-                    }
-
-                    ServerReply.Missing -> {
-                        isHistoryLoaded = true
-                    }
-
-                    ServerReply.Offline -> {
-                        showError(VoiceError.OFFLINE)
-                    }
-
-                    is ServerReply.Fault -> {
-                        showError(voiceErrorForHttp(reply.code))
-                    }
+                handleReply(dialogue.current()) { history ->
+                    val entries =
+                        history.exchanges.flatMap { exchange ->
+                            listOf(ChatEntry(exchange.user, isUser = true), ChatEntry(exchange.reply, isUser = false))
+                        }
+                    mutableState.update { it.copy(sessionId = history.sessionId, entries = entries) }
+                    isHistoryLoaded = true
                 }
             }
         }
@@ -76,7 +59,7 @@ class VoiceViewModel
             if (text.isEmpty()) return
             runOperation(VoicePhase.THINKING) {
                 val reply = dialogue.sendText(text = text, sessionId = activeSessionId(), screenBuilding = screenBuilding)
-                handleReply(reply)
+                handleReply(reply, ::applyTurn)
             }
         }
 
@@ -95,6 +78,7 @@ class VoiceViewModel
                             screenBuilding = screenBuilding,
                             wantAudio = false,
                         ),
+                        onSuccess = ::applyTurn,
                     )
                 }
             }
@@ -106,19 +90,9 @@ class VoiceViewModel
         /** Usuwa rozmowę po potwierdzeniu resetu przez serwer. */
         fun resetConversation() {
             runOperation(VoicePhase.THINKING) {
-                when (val reply = dialogue.reset()) {
-                    is ServerReply.Ok, ServerReply.Missing -> {
-                        mutableState.update { VoiceUiState(isAudioWanted = it.isAudioWanted) }
-                        isHistoryLoaded = true
-                    }
-
-                    ServerReply.Offline -> {
-                        showError(VoiceError.OFFLINE)
-                    }
-
-                    is ServerReply.Fault -> {
-                        showError(voiceErrorForHttp(reply.code))
-                    }
+                handleReply(dialogue.reset()) {
+                    mutableState.update { VoiceUiState(isAudioWanted = it.isAudioWanted) }
+                    isHistoryLoaded = true
                 }
             }
         }
@@ -142,39 +116,31 @@ class VoiceViewModel
 
         private fun activeSessionId(): String? = mutableState.value.sessionId.ifBlank { null }
 
-        private fun handleReply(reply: ServerReply<DialogueTurn>) {
+        private inline fun <T> handleReply(reply: ServerReply<T>, onSuccess: (T) -> Unit) {
             when (reply) {
-                is ServerReply.Ok -> {
-                    val turn = reply.value
-                    val entries =
-                        buildList {
-                            if (turn.transcript.isNotBlank()) add(ChatEntry(turn.transcript, isUser = true))
-                            add(ChatEntry(turn.replyText, isUser = false, tone = turn.tone))
-                        }
-                    mutableState.update { state ->
-                        state.copy(
-                            sessionId = turn.sessionId,
-                            entries = state.entries + entries,
-                            chips = turn.chips.ifEmpty { DEFAULT_VOICE_CHIPS },
-                            activeTone = turn.tone,
-                            pendingAction = turn.action.takeUnless { it is DialogueAction.StayInSheet },
-                        )
-                    }
-                    isHistoryLoaded = true
-                }
-
-                ServerReply.Offline -> {
-                    showError(VoiceError.OFFLINE)
-                }
-
-                ServerReply.Missing -> {
-                    showError(VoiceError.SERVICE_UNAVAILABLE)
-                }
-
-                is ServerReply.Fault -> {
-                    showError(voiceErrorForHttp(reply.code))
-                }
+                is ServerReply.Ok -> onSuccess(reply.value)
+                ServerReply.Offline -> showError(VoiceError.OFFLINE)
+                ServerReply.Missing -> showError(VoiceError.SERVICE_UNAVAILABLE)
+                is ServerReply.Fault -> showError(voiceErrorForHttp(reply.code))
             }
+        }
+
+        private fun applyTurn(turn: DialogueTurn) {
+            val entries =
+                buildList {
+                    if (turn.transcript.isNotBlank()) add(ChatEntry(turn.transcript, isUser = true))
+                    add(ChatEntry(turn.replyText, isUser = false, tone = turn.tone))
+                }
+            mutableState.update { state ->
+                state.copy(
+                    sessionId = turn.sessionId,
+                    entries = state.entries + entries,
+                    chips = turn.chips.ifEmpty { DEFAULT_VOICE_CHIPS },
+                    activeTone = turn.tone,
+                    pendingAction = turn.action.takeUnless { it is DialogueAction.StayInSheet },
+                )
+            }
+            isHistoryLoaded = true
         }
 
         private fun showError(error: VoiceError) {
