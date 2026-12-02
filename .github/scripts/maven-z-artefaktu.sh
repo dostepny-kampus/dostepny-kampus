@@ -34,7 +34,7 @@ source_run() {
 
 has_files() {
   case "$1" in
-    wrapper) compgen -G "$2/wrapper/dists/$dist/*/$dist/bin/mvn" >/dev/null ;;
+    wrapper) compgen -G "$2/wrapper/dists/$dist/*/bin/mvn" >/dev/null ;;
     repository) [[ -d $2/repository && -n $(ls -A "$2/repository") ]] ;;
   esac
 }

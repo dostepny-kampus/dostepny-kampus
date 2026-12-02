@@ -11,7 +11,7 @@ cd "$scratch"
 mkdir -p backend/.mvn/wrapper bin
 cp "$root/backend/.mvn/wrapper/maven-wrapper.properties" backend/.mvn/wrapper/
 dist="$(sed -n 's|^distributionUrl=.*/\(.*\)-bin.zip$|\1|p'   backend/.mvn/wrapper/maven-wrapper.properties)"
-wrapper="wrapper/dists/$dist/hash/$dist/bin/mvn"
+wrapper="wrapper/dists/$dist/hash/bin/mvn"
 export RUNNER_TEMP="$scratch"
 export RUNNER_OS=Linux RUNNER_ARCH=X64 GH_REPO=example/campus
 export GITHUB_OUTPUT="$scratch/output"
