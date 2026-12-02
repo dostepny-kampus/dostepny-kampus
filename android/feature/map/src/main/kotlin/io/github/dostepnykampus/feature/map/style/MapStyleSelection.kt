@@ -241,7 +241,9 @@ private fun MapStyleTarget.showSelectionPlan(look: SelectionLook, previous: Sele
     if (previous?.labelsFilter != look.labelsFilter) filter(layer = LABELS_LAYER, filter = look.labelsFilter)
     val floorChanged = previous == null || previous.planFloor != look.planFloor
     if (floorChanged) showPlanFloor(floor = look.planFloor)
-    if (floorChanged || previous?.planRoom != look.planRoom) showChosenRoom(floor = look.planFloor, room = look.planRoom)
+    if (previous?.planRoom != look.planRoom || floorChanged) {
+        showChosenRoom(floor = look.planFloor, room = look.planRoom)
+    }
     if (previous?.roomSteps != look.roomSteps) {
         data(source = ROOM_STEPS_SOURCE, geoJson = geoJsonText(ROOM_STEPS_SOURCE) { look.roomSteps })
     }
