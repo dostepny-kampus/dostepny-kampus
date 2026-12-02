@@ -36,6 +36,9 @@ public record SpeechNormalizer(String raw) {
     /** Rozdzielenie słów po dowolnych białych znakach. */
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
+    /** Podział tabeli liczebników na wiersze. */
+    private static final Pattern LINES = Pattern.compile("\\R");
+
     /** Słownik polskich liczebników głównych i porządkowych po złożeniu znaków. */
     private static final Map<String, Numeral> NUMERALS = SpeechNormalizer.buildNumerals();
 
@@ -91,135 +94,65 @@ public record SpeechNormalizer(String raw) {
 
     private static Map<String, Numeral> buildNumerals() {
         final Map<String, Numeral> map = new HashMap<>(256);
-        final List<String> hard = List.of("y", "a", "e", "ego", "ej", "emu", "ym", "ymi");
-        SpeechNormalizer.put(map, new Numeral(0, 0, 0), "zerow", hard, "zero");
-        SpeechNormalizer.putUnits(map, hard);
-        SpeechNormalizer.putTeens(map, hard);
-        SpeechNormalizer.putTens(map, hard);
-        SpeechNormalizer.putHundreds(map, hard);
-        SpeechNormalizer.put(
-            map, new Numeral(1000, 4, 3), "tysieczn", hard,
-            "tysiac", "tysiaca", "tysiacu", "tysiacem", "tysiecy"
+        final Map<String, List<String>> suffixes = Map.of(
+            "h", List.of("y", "a", "e", "ego", "ej", "emu", "ym", "ymi"),
+            "s", List.of("i", "a", "ie", "iego", "iej", "iemu", "im", "imi"),
+            "t", List.of("", "a", "e", "ego", "ej", "emu", "m", "mi")
         );
+        final String table = """
+            0 0 0 h zerow zero
+            1 1 0 h pierwsz jeden jedna jedno jednego jednej jednemu jednym
+            2 1 0 s drug dwa dwie dwoch dwu dwom dwoma dwiema
+            3 1 0 t trzeci trzy trzech trzem trzema
+            4 1 0 h czwart cztery czterech czterem czterema
+            5 1 0 h piat piec pieciu piecioma
+            6 1 0 h szost szesc szesciu szescioma
+            7 1 0 h siodm siedem siedmiu siedmioma
+            8 1 0 h osm osiem osmiu osmioma
+            9 1 0 h dziewiat dziewiec dziewieciu dziewiecioma
+            10 2 0 h dziesiat dziesiec dziesieciu dziesiecioma
+            11 2 0 h jedenast jedenascie jedenastu jedenastoma
+            12 2 0 h dwunast dwanascie dwunastu dwunastoma
+            13 2 0 h trzynast trzynascie trzynastu trzynastoma
+            14 2 0 h czternast czternascie czternastu czternastoma
+            15 2 0 h pietnast pietnascie pietnastu pietnastoma
+            16 2 0 h szesnast szesnascie szesnastu szesnastoma
+            17 2 0 h siedemnast siedemnascie siedemnastu siedemnastoma
+            18 2 0 h osiemnast osiemnascie osiemnastu osiemnastoma
+            19 2 0 h dziewietnast dziewietnascie dziewietnastu dziewietnastoma
+            20 2 1 h dwudziest dwadziescia dwudziestu dwudziestoma
+            30 2 1 h trzydziest trzydziesci trzydziestu trzydziestoma
+            40 2 1 h czterdziest czterdziesci czterdziestu czterdziestoma
+            50 2 1 h piecdziesiat piecdziesiat piecdziesieciu piecdziesiecioma
+            60 2 1 h szescdziesiat szescdziesiat szescdziesieciu szescdziesiecioma
+            70 2 1 h siedemdziesiat siedemdziesiat siedemdziesieciu siedemdziesiecioma
+            80 2 1 h osiemdziesiat osiemdziesiat osiemdziesieciu osiemdziesiecioma
+            90 2 1 h dziewiecdziesiat dziewiecdziesiat dziewiecdziesieciu dziewiecdziesiecioma
+            100 3 2 h setn sto stu stoma
+            200 3 2 h dwusetn dwiescie dwustu dwustoma
+            300 3 2 h trzysetn trzysta trzystu trzystoma
+            400 3 2 h czterysetn czterysta czterystu czterystoma
+            500 3 2 h piecsetn piecset pieciuset pieciusetoma
+            600 3 2 h szescsetn szescset szesciuset szesciusetoma
+            700 3 2 h siedemsetn siedemset siedmiuset siedmiusetoma
+            800 3 2 h osiemsetn osiemset osmiuset osmiusetoma
+            900 3 2 h dziewiecsetn dziewiecset dziewieciuset dziewieciusetoma
+            1000 4 3 h tysieczn tysiac tysiaca tysiacu tysiacem tysiecy""";
+        for (final String row : SpeechNormalizer.LINES.split(table, -1)) {
+            final String[] parts = SpeechNormalizer.SPACES.split(row, -1);
+            final Numeral num = new Numeral(
+                Integer.parseInt(parts[0]),
+                Integer.parseInt(parts[1]),
+                Integer.parseInt(parts[2])
+            );
+            for (final String end : suffixes.getOrDefault(parts[3], List.of())) {
+                map.put(parts[4].concat(end), num);
+            }
+            for (int idx = 5; idx < parts.length; idx += 1) {
+                map.put(parts[idx], num);
+            }
+        }
         return Map.copyOf(map);
-    }
-
-    private static void putUnits(final Map<String, Numeral> map, final List<String> hard) {
-        final List<String> soft = List.of("i", "a", "ie", "iego", "iej", "iemu", "im", "imi");
-        final List<String> third = List.of("", "a", "e", "ego", "ej", "emu", "m", "mi");
-        SpeechNormalizer.put(
-            map, new Numeral(1, 1, 0), "pierwsz", hard,
-            "jeden", "jedna", "jedno", "jednego", "jednej", "jednemu", "jednym"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(2, 1, 0), "drug", soft,
-            "dwa", "dwie", "dwoch", "dwu", "dwom", "dwoma", "dwiema"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(3, 1, 0), "trzeci", third, "trzy", "trzech", "trzem", "trzema"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(4, 1, 0), "czwart", hard,
-            "cztery", "czterech", "czterem", "czterema"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(5, 1, 0), "piat", hard, "piec", "pieciu", "piecioma"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(6, 1, 0), "szost", hard, "szesc", "szesciu", "szescioma"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(7, 1, 0), "siodm", hard, "siedem", "siedmiu", "siedmioma"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(8, 1, 0), "osm", hard, "osiem", "osmiu", "osmioma"
-        );
-        SpeechNormalizer.put(
-            map, new Numeral(9, 1, 0), "dziewiat", hard,
-            "dziewiec", "dziewieciu", "dziewiecioma"
-        );
-    }
-
-    private static void putTeens(final Map<String, Numeral> map, final List<String> hard) {
-        final String[][] defs = {
-            {"dziesiat", "dziesiec", "dziesieciu", "dziesiecioma"},
-            {"jedenast", "jedenascie", "jedenastu", "jedenastoma"},
-            {"dwunast", "dwanascie", "dwunastu", "dwunastoma"},
-            {"trzynast", "trzynascie", "trzynastu", "trzynastoma"},
-            {"czternast", "czternascie", "czternastu", "czternastoma"},
-            {"pietnast", "pietnascie", "pietnastu", "pietnastoma"},
-            {"szesnast", "szesnascie", "szesnastu", "szesnastoma"},
-            {"siedemnast", "siedemnascie", "siedemnastu", "siedemnastoma"},
-            {"osiemnast", "osiemnascie", "osiemnastu", "osiemnastoma"},
-            {"dziewietnast", "dziewietnascie", "dziewietnastu", "dziewietnastoma"},
-        };
-        for (int idx = 0; idx < defs.length; idx += 1) {
-            SpeechNormalizer.putDef(map, new Numeral(10 + idx, 2, 0), hard, defs[idx]);
-        }
-    }
-
-    private static void putTens(final Map<String, Numeral> map, final List<String> hard) {
-        final String[][] defs = {
-            {"dwudziest", "dwadziescia", "dwudziestu", "dwudziestoma"},
-            {"trzydziest", "trzydziesci", "trzydziestu", "trzydziestoma"},
-            {"czterdziest", "czterdziesci", "czterdziestu", "czterdziestoma"},
-            {"piecdziesiat", "piecdziesiat", "piecdziesieciu", "piecdziesiecioma"},
-            {"szescdziesiat", "szescdziesiat", "szescdziesieciu", "szescdziesiecioma"},
-            {"siedemdziesiat", "siedemdziesiat", "siedemdziesieciu", "siedemdziesiecioma"},
-            {"osiemdziesiat", "osiemdziesiat", "osiemdziesieciu", "osiemdziesiecioma"},
-            {
-                "dziewiecdziesiat", "dziewiecdziesiat",
-                "dziewiecdziesieciu", "dziewiecdziesiecioma",
-            },
-        };
-        for (int idx = 0; idx < defs.length; idx += 1) {
-            SpeechNormalizer.putDef(
-                map, new Numeral((idx + 2) * 10, 2, 1), hard, defs[idx]
-            );
-        }
-    }
-
-    private static void putHundreds(final Map<String, Numeral> map, final List<String> hard) {
-        final String[][] defs = {
-            {"setn", "sto", "stu", "stoma"},
-            {"dwusetn", "dwiescie", "dwustu", "dwustoma"},
-            {"trzysetn", "trzysta", "trzystu", "trzystoma"},
-            {"czterysetn", "czterysta", "czterystu", "czterystoma"},
-            {"piecsetn", "piecset", "pieciuset", "pieciusetoma"},
-            {"szescsetn", "szescset", "szesciuset", "szesciusetoma"},
-            {"siedemsetn", "siedemset", "siedmiuset", "siedmiusetoma"},
-            {"osiemsetn", "osiemset", "osmiuset", "osmiusetoma"},
-            {"dziewiecsetn", "dziewiecset", "dziewieciuset", "dziewieciusetoma"},
-        };
-        for (int idx = 0; idx < defs.length; idx += 1) {
-            SpeechNormalizer.putDef(
-                map, new Numeral((idx + 1) * 100, 3, 2), hard, defs[idx]
-            );
-        }
-    }
-
-    private static void putDef(
-        final Map<String, Numeral> map, final Numeral num,
-        final List<String> endings, final String... def
-    ) {
-        for (int idx = 1; idx < def.length; idx += 1) {
-            map.put(def[idx], num);
-        }
-        for (final String end : endings) {
-            map.put(def[0].concat(end), num);
-        }
-    }
-
-    private static void put(
-        final Map<String, Numeral> map, final Numeral num,
-        final String stem, final List<String> endings, final String... forms
-    ) {
-        for (final String form : forms) {
-            map.put(form, num);
-        }
-        for (final String end : endings) {
-            map.put(stem.concat(end), num);
-        }
     }
 
     /**
