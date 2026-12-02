@@ -28,6 +28,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
@@ -161,7 +163,7 @@ class CampusMapSelectionStyleTest {
     @Test
     fun sendsOnlyChangedContourStates() {
         val target = RecordingStyleTarget()
-        val sent = ContourStates()
+        val sent = SelectionStyleState()
         target.showSelection(selectionLook(data, data.selection()), sent = sent)
         assertEquals(4, target.states.size, "Pierwszy styl dostaje oba stany obu konturów")
         target.states.clear()
@@ -170,14 +172,38 @@ class CampusMapSelectionStyleTest {
         assertEquals(changed, target.states, "Drugie zaznaczenie wysyła tylko zmieniony stan")
     }
 
+    @Test
+    fun updatesPlanOnFloorChange() {
+        val target = RecordingStyleTarget()
+        val sent = SelectionStyleState()
+        val campus = data.selection()
+        val selected = data.selection(building = "A-1")
+        val floor = selected.copy(plan = plan())
+        target.showSelection(selectionLook(data, campus), sent = sent)
+        target.filteredLayers.clear()
+        target.sources.clear()
+
+        target.showSelection(selectionLook(data, selected), sent = sent)
+
+        assertTrue(SELECTED_LAYER in target.filteredLayers)
+        assertFalse(PLAN_ROOMS_LAYER in target.filteredLayers)
+        assertFalse(ROOM_STEPS_SOURCE in target.sources)
+
+        target.showSelection(selectionLook(data, floor), sent = sent)
+        assertEquals(1, target.filteredLayers.count { it == PLAN_ROOMS_LAYER })
+
+        target.showSelection(selectionLook(data, selected), sent = sent)
+        assertEquals(2, target.filteredLayers.count { it == PLAN_ROOMS_LAYER })
+    }
+
     /** Po wczytaniu nowego stylu wszystkie stany konturów wysyłane są od nowa. */
     @Test
     fun sendsAllStatesOnNewStyle() {
         val look = selectionLook(data, data.selection(building = "A-1"))
-        val sent = ContourStates()
+        val sent = SelectionStyleState()
         RecordingStyleTarget().showSelection(look, sent = sent)
         val fresh = RecordingStyleTarget()
-        fresh.showSelection(look, sent = ContourStates())
+        fresh.showSelection(look, sent = SelectionStyleState())
         val all =
             listOf(
                 Triple(0, DIMMED_STATE, false),

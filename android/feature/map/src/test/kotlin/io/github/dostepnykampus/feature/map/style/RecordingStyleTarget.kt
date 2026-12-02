@@ -8,13 +8,16 @@ package io.github.dostepnykampus.feature.map.style
 import android.graphics.Bitmap
 import kotlinx.serialization.json.JsonElement
 
-/** Styl, który zapisuje dane źródeł, obrazy, stany i przenikania, a filtry, pola warstw i powiększenia pomija. */
+/** Styl, który zapisuje dane źródeł, obrazy, stany, filtry i przenikania. */
 internal class RecordingStyleTarget : MapStyleTarget {
     /** Ostatnie dane każdego źródła po nazwie źródła. */
     val data = mutableMapOf<String, String>()
 
     /** Nazwy źródeł w kolejności podania danych. */
     val sources = mutableListOf<String>()
+
+    /** Nazwy warstw w kolejności ustawiania filtrów. */
+    val filteredLayers = mutableListOf<String>()
 
     /** Nazwy dodanych obrazów w kolejności dodania. */
     val images = mutableListOf<String>()
@@ -28,7 +31,9 @@ internal class RecordingStyleTarget : MapStyleTarget {
     /** Krycie z każdego przenikania warstwy, w kolejności wywołań. */
     val fades = mutableListOf<Float>()
 
-    override fun filter(layer: String, filter: JsonElement) = Unit
+    override fun filter(layer: String, filter: JsonElement) {
+        filteredLayers += layer
+    }
 
     override fun paint(layer: String, property: String, value: JsonElement) = Unit
 
