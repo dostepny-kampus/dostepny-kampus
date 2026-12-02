@@ -44,16 +44,28 @@ class VoiceViewModel
             runOperation(VoicePhase.THINKING) {
                 when (val reply = dialogue.current()) {
                     is ServerReply.Ok -> {
-                        val entries = reply.value.exchanges.flatMap { exchange ->
-                            listOf(ChatEntry(exchange.user, isUser = true), ChatEntry(exchange.reply, isUser = false))
-                        }
+                        val entries =
+                            reply.value.exchanges.flatMap { exchange ->
+                                listOf(
+                                    ChatEntry(exchange.user, isUser = true),
+                                    ChatEntry(exchange.reply, isUser = false),
+                                )
+                            }
                         mutableState.update { it.copy(sessionId = reply.value.sessionId, entries = entries) }
                         isHistoryLoaded = true
                     }
 
-                    ServerReply.Missing -> isHistoryLoaded = true
-                    ServerReply.Offline -> showError(VoiceError.OFFLINE)
-                    is ServerReply.Fault -> showError(voiceErrorForHttp(reply.code))
+                    ServerReply.Missing -> {
+                        isHistoryLoaded = true
+                    }
+
+                    ServerReply.Offline -> {
+                        showError(VoiceError.OFFLINE)
+                    }
+
+                    is ServerReply.Fault -> {
+                        showError(voiceErrorForHttp(reply.code))
+                    }
                 }
             }
         }
@@ -63,7 +75,8 @@ class VoiceViewModel
             val text = rawText.trim()
             if (text.isEmpty()) return
             runOperation(VoicePhase.THINKING) {
-                handleReply(dialogue.sendText(text = text, sessionId = activeSessionId(), screenBuilding = screenBuilding))
+                val reply = dialogue.sendText(text = text, sessionId = activeSessionId(), screenBuilding = screenBuilding)
+                handleReply(reply)
             }
         }
 
@@ -99,8 +112,13 @@ class VoiceViewModel
                         isHistoryLoaded = true
                     }
 
-                    ServerReply.Offline -> showError(VoiceError.OFFLINE)
-                    is ServerReply.Fault -> showError(voiceErrorForHttp(reply.code))
+                    ServerReply.Offline -> {
+                        showError(VoiceError.OFFLINE)
+                    }
+
+                    is ServerReply.Fault -> {
+                        showError(voiceErrorForHttp(reply.code))
+                    }
                 }
             }
         }
@@ -128,10 +146,11 @@ class VoiceViewModel
             when (reply) {
                 is ServerReply.Ok -> {
                     val turn = reply.value
-                    val entries = buildList {
-                        if (turn.transcript.isNotBlank()) add(ChatEntry(turn.transcript, isUser = true))
-                        add(ChatEntry(turn.replyText, isUser = false, tone = turn.tone))
-                    }
+                    val entries =
+                        buildList {
+                            if (turn.transcript.isNotBlank()) add(ChatEntry(turn.transcript, isUser = true))
+                            add(ChatEntry(turn.replyText, isUser = false, tone = turn.tone))
+                        }
                     mutableState.update { state ->
                         state.copy(
                             sessionId = turn.sessionId,
@@ -144,9 +163,17 @@ class VoiceViewModel
                     isHistoryLoaded = true
                 }
 
-                ServerReply.Offline -> showError(VoiceError.OFFLINE)
-                ServerReply.Missing -> showError(VoiceError.SERVICE_UNAVAILABLE)
-                is ServerReply.Fault -> showError(voiceErrorForHttp(reply.code))
+                ServerReply.Offline -> {
+                    showError(VoiceError.OFFLINE)
+                }
+
+                ServerReply.Missing -> {
+                    showError(VoiceError.SERVICE_UNAVAILABLE)
+                }
+
+                is ServerReply.Fault -> {
+                    showError(voiceErrorForHttp(reply.code))
+                }
             }
         }
 
