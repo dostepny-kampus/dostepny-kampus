@@ -46,14 +46,22 @@ public fun mapControlBorder(): BorderStroke? =
  * [icon]; wypełnione, gdy panel przycisku jest otwarty ([isActive]).
  *
  * Wymagania: NFR-17, NFR-18, NFR-53
+ *
+ * @param modifier położenie przycisku
  */
 @Composable
-public fun MapButton(name: Int, icon: ImageVector, isActive: Boolean = false, onClick: () -> Unit) {
-    public val scheme = MaterialTheme.colorScheme
-    public val interactions = remember { MutableInteractionSource() }
+public fun MapButton(
+    name: Int,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    isActive: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interactions = remember { MutableInteractionSource() }
     Box(
         modifier =
-            Modifier.size(CeleDotyku.minimum).clickable(
+            modifier.size(CeleDotyku.minimum).clickable(
                 interactionSource = interactions,
                 indication = ripple(bounded = false, radius = CeleDotyku.minimum / 2),
                 onClickLabel = null,
@@ -82,22 +90,29 @@ public fun MapButton(name: Int, icon: ImageVector, isActive: Boolean = false, on
  * siatka 24 × 24.
  */
 public object MapControlIcons {
+    /** Plus: „Powiększ”. */
     public val Plus: ImageVector = pathIcon("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+    /** Minus: „Pomniejsz”. */
     public val Minus: ImageVector = pathIcon("M19 13H5v-2h14v2z")
+    /** Znak wyboru przy pokazanym terenie. */
     public val Check: ImageVector = pathIcon("M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z")
+    /** Znak terenu kampusu. */
     public val Area: ImageVector =
         pathIcon(
             "M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 " +
                 "8 3.59 8 8-3.59 8-8 8zm3-8c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z",
         )
+    /** Budynek w odnośniku do karty budynku. */
     public val Building: ImageVector =
         pathIcon(
             "M17 11V3H7v4H3v14h8v-4h2v4h8V11h-4zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9V9h2v2z" +
                 "m0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm4 12h-2v-2h2v2zm0-4h-2v-2h2v2z",
         )
+    /** Lista legendy. */
     public val Legend: ImageVector =
         pathIcon("M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z")
 
+    /** „ⓘ”: legenda i źródła mapy. */
     public val Info: ImageVector =
         pathIcon(
             "M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18" +
