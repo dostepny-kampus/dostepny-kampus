@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.capture.quick
 
+import io.github.dostepnykampus.core.data.location.QuickLocation
 import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -56,6 +57,15 @@ data class QuickPosition(
     val entrance: Entrance? = null,
     val place: ReportPlace? = null,
 )
+
+/** Pozycja z `:core:data` jako miejsce zgłoszenia szybkiego V4 bez wybranego wejścia ani obiektu planu. */
+internal fun QuickLocation.toQuickPosition(): QuickPosition =
+    QuickPosition(
+        point = point,
+        accuracyMeters = accuracyMeters,
+        isInBuilding = isInBuilding,
+        buildingSymbol = buildingSymbol,
+    )
 
 /**
  * Miejsce zgłoszenia w punkcie wejścia [entrance], z jego budynkiem.

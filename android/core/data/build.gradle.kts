@@ -34,6 +34,7 @@ kotlin {
 }
 
 dependencies {
+    api(project(":core:location"))
     api(project(":core:model"))
     implementation(project(":core:database"))
     implementation(project(":core:geo"))

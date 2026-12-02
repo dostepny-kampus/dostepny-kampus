@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.capture.measure
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.dostepnykampus.core.data.location.BuildingLookup
 import io.github.dostepnykampus.core.geo.building.BuildingHint
 import io.github.dostepnykampus.core.geo.building.BuildingHints
 import io.github.dostepnykampus.core.geo.building.buildingHints
@@ -23,7 +24,6 @@ import io.github.dostepnykampus.core.location.SatelliteSource
 import io.github.dostepnykampus.core.location.countsInFix
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Building
-import io.github.dostepnykampus.feature.capture.location.BuildingLookup
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
