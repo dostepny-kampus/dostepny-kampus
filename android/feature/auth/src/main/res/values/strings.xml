@@ -4,6 +4,7 @@
     <string name="logowanie_potrzebne_konto">Aby zgłosić barierę, potrzebne jest konto.</string>
     <string name="logowanie_po_co_konto">Zaloguj się, aby zgłaszać bariery i pracować w swojej roli.</string>
     <string name="logowanie_konto_chroni">Konto chroni mapę przed fałszywymi informacjami.</string>
+    <string name="logowanie_klauzula_krotko">Zakładając konto, zgadzasz się na przetwarzanie danych konta, ról i zdjęć zgłoszeń. Zgodę wycofasz w „Konto”.</string>
     <string name="logowanie_trzy_kroki">Po zalogowaniu od razu zrobisz zdjęcie. Całość to 3 krótkie kroki.</string>
     <string name="logowanie_zaloguj">Zaloguj się</string>
     <string name="logowanie_zaloz_konto">Załóż konto</string>

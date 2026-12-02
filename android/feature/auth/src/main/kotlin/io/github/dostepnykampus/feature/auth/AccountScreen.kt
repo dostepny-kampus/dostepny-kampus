@@ -146,8 +146,9 @@ private fun AccountMenu(account: Account.SignedIn, actions: AccountActions, onOp
     }
 }
 
+/** Klauzula informacyjna RODO z podstawą przetwarzania, ta sama na L1 i L2. Wymagania: NFR-30 */
 @Composable
-private fun AccountPrivacyNotice() {
+internal fun AccountPrivacyNotice() {
     val body = MaterialTheme.typography.bodyLarge
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
         SectionTitle(stringResource(R.string.konto_klauzula))

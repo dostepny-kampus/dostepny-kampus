@@ -14,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -62,9 +65,10 @@ fun SignInScreen(
 }
 
 /**
- * Widok L1 bez modelu widoku: prośba o konto, brak sieci i błąd logowania.
+ * Widok L1 bez modelu widoku: prośba o konto, brak sieci i błąd logowania. Przed „Załóż konto” stoi krótka
+ * klauzula RODO, a „Informacja o danych osobowych” rozwija pełną klauzulę z L2 (2 dotknięcia).
  *
- * Wymagania: US14.2, US14.3, UC6, UC7, NFR-31, NFR-50, NFR-52
+ * Wymagania: US14.2, US14.3, UC6, UC7, NFR-30, NFR-31, NFR-50, NFR-52
  *
  * @param state stan ekranu
  * @param isForReport wejście ze „Zgłoś barierę”
@@ -133,8 +137,20 @@ private fun Message(state: SignInUiState, isForReport: Boolean, onLeave: () -> U
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
+                PrivacyNoticeEntry()
             }
         }
+    }
+}
+
+@Composable
+private fun PrivacyNoticeEntry() {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    Text(text = stringResource(R.string.logowanie_klauzula_krotko), style = MaterialTheme.typography.bodyLarge)
+    if (isOpen) {
+        AccountPrivacyNotice()
+    } else {
+        OutlinedAction(onClick = { isOpen = true }) { Text(stringResource(R.string.konto_klauzula)) }
     }
 }
 
