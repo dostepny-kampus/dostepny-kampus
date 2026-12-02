@@ -84,31 +84,29 @@ private fun Placeable.PlacementScope.placeCentred(nodes: List<Placeable>, x: Int
 }
 
 /**
- * Pole wyszukiwania [field] z opcjonalnym okrągłym przyciskiem asystenta obok niego (portret 100%).
+ * Pole wyszukiwania [content] z opcjonalnym okrągłym przyciskiem asystenta obok niego (portret 100%).
  *
  * Wymagania: US4.2, NFR-17
  */
 @Composable
 internal fun FieldWithAssistant(
-    field: @Composable () -> Unit,
     assistantDescription: String,
     onAssistantClick: (() -> Unit)?,
+    content: @Composable () -> Unit,
 ) {
-    if (onAssistantClick == null) {
-        field()
-    } else {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        ) {
-            Box(Modifier.weight(1f)) { field() }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+    ) {
+        Box(Modifier.weight(1f)) { content() }
+        if (onAssistantClick != null) {
             AssistantIconButton(onClick = onAssistantClick, contentDescription = assistantDescription)
         }
     }
 }
 
 /**
- * Wiersz końca nagłówka w niskim oknie: pigułka asystenta (gdy [onAssistantClick] podane) przed [toggle].
+ * Wiersz końca nagłówka w niskim oknie: pigułka asystenta (gdy [onAssistantClick] podane) przed [content].
  *
  * Wymagania: US4.2, NFR-20
  */
@@ -116,17 +114,15 @@ internal fun FieldWithAssistant(
 internal fun HeaderEndWithAssistant(
     assistantLabel: String,
     onAssistantClick: (() -> Unit)?,
-    toggle: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
-    if (onAssistantClick == null) {
-        toggle()
-    } else {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        ) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+    ) {
+        if (onAssistantClick != null) {
             AssistantPillButton(onClick = onAssistantClick, label = assistantLabel)
-            toggle()
         }
+        content()
     }
 }

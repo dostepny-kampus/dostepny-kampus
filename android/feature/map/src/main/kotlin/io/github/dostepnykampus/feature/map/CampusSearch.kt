@@ -166,7 +166,17 @@ internal fun CampusSearch(
         }
     val results =
         @Composable {
-            SearchResults(ui.search, query, isList, isHidden, areas, choose, onRoomClick, release, showList)
+            SearchResults(
+                search = ui.search,
+                query = query,
+                isList = isList,
+                isHidden = isHidden,
+                areas = areas,
+                onBuildingClick = choose,
+                onRoomClick = onRoomClick,
+                onRelease = release,
+                onShowList = showList,
+            )
         }
     if (isList) {
         CampusListPane(
@@ -282,10 +292,11 @@ private fun SearchHeader(
                 } else {
                     TitleRow(isList, onListChange, onAssistantClick = onAssistantClick.takeIf { fit.isLargeText })
                     FieldWithAssistant(
-                        field = { SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus) },
                         assistantDescription = stringResource(R.string.mapa_otworz_asystenta),
                         onAssistantClick = onAssistantClick.takeIf { !fit.isLargeText },
-                    )
+                    ) {
+                        SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
+                    }
                 }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
