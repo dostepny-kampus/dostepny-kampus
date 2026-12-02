@@ -12,7 +12,10 @@ import io.github.dostepnykampus.core.data.dialogue.VoiceDialogue
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.model.dialogue.DialogueAction
 import io.github.dostepnykampus.core.model.dialogue.DialogueTurn
+import io.github.dostepnykampus.feature.voice.speech.DialogueTurnAudio
 import io.github.dostepnykampus.feature.voice.speech.VoiceRecorder
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +26,7 @@ import javax.inject.Inject
 /**
  * Utrzymuje stan rozmowy, wysyła tekst lub nagranie i udostępnia akcję zwróconą przez serwer.
  *
- * Wymagania: US4.2, US4.3, US19.1, NFR-57
+ * Wymagania: US4.2, US4.3, US19.1, NFR-19, NFR-57
  */
 @HiltViewModel
 class VoiceViewModel
@@ -31,9 +34,15 @@ class VoiceViewModel
     constructor(
         private val dialogue: VoiceDialogue,
         private val recorder: VoiceRecorder,
+        private val audio: DialogueTurnAudio,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(VoiceUiState())
         private var isHistoryLoaded = false
+        private var speechJob: Job? = null
+        private var recordAfterSpeech: (() -> Unit)? = null
+
+        private val activeSessionId: String?
+            get() = mutableState.value.sessionId.ifBlank { null }
 
         /** Stan bieżącej rozmowy. */
         val uiState: StateFlow<VoiceUiState> = mutableState.asStateFlow()
@@ -42,7 +51,7 @@ class VoiceViewModel
         fun loadCurrent() {
             if (isHistoryLoaded) return
             runOperation(VoicePhase.THINKING) {
-                handleReply(dialogue.current()) { history ->
+                mutableState.handleReply(dialogue.current()) { history ->
                     val entries =
                         history.exchanges.flatMap { exchange ->
                             listOf(ChatEntry(exchange.user, isUser = true), ChatEntry(exchange.reply, isUser = false))
@@ -61,43 +70,59 @@ class VoiceViewModel
                 val reply =
                     dialogue.sendText(
                         text = text,
-                        sessionId = activeSessionId(),
+                        sessionId = activeSessionId,
                         screenBuilding = screenBuilding,
+                        wantAudio = mutableState.value.isAudioWanted,
                     )
-                handleReply(reply, ::applyTurn)
+                mutableState.handleReply(reply) { applyTurn(it) }
             }
         }
 
         /** Nagrywa wypowiedź i wysyła ją z opcjonalnym kontekstem [screenBuilding]. */
         fun recordTurn(screenBuilding: String? = null) {
+            if (mutableState.value.phase == VoicePhase.SPEAKING) {
+                recordAfterSpeech = { recordTurn(screenBuilding) }
+                return
+            }
             runOperation(VoicePhase.LISTENING) {
                 val samples = recorder.record()
                 if (samples.isEmpty()) {
-                    showError(VoiceError.NO_SPEECH)
+                    mutableState.showError(VoiceError.NO_SPEECH)
                 } else {
                     mutableState.update { it.copy(phase = VoicePhase.THINKING) }
-                    handleReply(
+                    mutableState.handleReply(
                         dialogue.sendAudio(
                             samples = samples,
-                            sessionId = activeSessionId(),
+                            sessionId = activeSessionId,
                             screenBuilding = screenBuilding,
-                            wantAudio = false,
+                            wantAudio = mutableState.value.isAudioWanted,
                         ),
-                        onSuccess = ::applyTurn,
-                    )
+                    ) { applyTurn(it) }
                 }
             }
         }
 
+        /** Przełącza odczyt głosowy odpowiedzi i zatrzymuje odczyt po jego wyłączeniu. */
+        fun toggleAudio() {
+            mutableState.update { it.copy(isAudioWanted = !it.isAudioWanted) }
+            if (!mutableState.value.isAudioWanted) stopAudio()
+        }
+
+        /** Zatrzymuje bieżący odczyt głosowy. */
+        fun stopAudio() {
+            speechJob?.cancel()
+            audio.interrupt()
+        }
+
         /** Zgłasza odmowę dostępu do mikrofonu. */
         fun onMicDenied() {
-            showError(VoiceError.MIC_DENIED)
+            mutableState.showError(VoiceError.MIC_DENIED)
         }
 
         /** Usuwa rozmowę po potwierdzeniu resetu przez serwer. */
         fun resetConversation() {
             runOperation(VoicePhase.THINKING) {
-                handleReply(dialogue.reset()) {
+                mutableState.handleReply(dialogue.reset()) {
                     mutableState.update { state -> VoiceUiState(isAudioWanted = state.isAudioWanted) }
                     isHistoryLoaded = true
                 }
@@ -118,21 +143,13 @@ class VoiceViewModel
                 } finally {
                     mutableState.update { it.copy(phase = VoicePhase.IDLE) }
                 }
+                val recording = recordAfterSpeech
+                recordAfterSpeech = null
+                recording?.invoke()
             }
         }
 
-        private fun activeSessionId(): String? = mutableState.value.sessionId.ifBlank { null }
-
-        private inline fun <T> handleReply(reply: ServerReply<T>, onSuccess: (T) -> Unit) {
-            when (reply) {
-                is ServerReply.Ok -> onSuccess(reply.value)
-                ServerReply.Offline -> showError(VoiceError.OFFLINE)
-                ServerReply.Missing -> showError(VoiceError.SERVICE_UNAVAILABLE)
-                is ServerReply.Fault -> showError(voiceErrorForHttp(reply.code))
-            }
-        }
-
-        private fun applyTurn(turn: DialogueTurn) {
+        private suspend fun applyTurn(turn: DialogueTurn) {
             val entries =
                 buildList {
                     if (turn.transcript.isNotBlank()) add(ChatEntry(turn.transcript, isUser = true))
@@ -148,9 +165,27 @@ class VoiceViewModel
                 )
             }
             isHistoryLoaded = true
-        }
-
-        private fun showError(error: VoiceError) {
-            mutableState.update { it.copy(error = error) }
+            if (mutableState.value.isAudioWanted) {
+                mutableState.update { it.copy(phase = VoicePhase.SPEAKING) }
+                coroutineScope {
+                    val speech = launch { audio.speak(ttsText = turn.ttsText, audioBase64 = turn.audioBase64) }
+                    speechJob = speech
+                    speech.join()
+                }
+                speechJob = null
+            }
         }
     }
+
+private fun MutableStateFlow<VoiceUiState>.showError(error: VoiceError) {
+    update { it.copy(error = error) }
+}
+
+private inline fun <T> MutableStateFlow<VoiceUiState>.handleReply(reply: ServerReply<T>, onSuccess: (T) -> Unit) {
+    when (reply) {
+        is ServerReply.Ok -> onSuccess(reply.value)
+        ServerReply.Offline -> showError(VoiceError.OFFLINE)
+        ServerReply.Missing -> showError(VoiceError.SERVICE_UNAVAILABLE)
+        is ServerReply.Fault -> showError(voiceErrorForHttp(reply.code))
+    }
+}
