@@ -30,7 +30,7 @@ import tools.jackson.databind.ObjectMapper;
  * Strumieniowy eksport bieżących przyjętych zgłoszeń jako kolekcja GeoJSON (WGS84)
  * w UTF-8, bez danych autora i bez geometrii budynków.
  *
- * <p>Wymagania: US13.1, US13.3, BR-6, BR-22, NFR-38, NFR-43</p>
+ * <p>Wymagania: US13.1, US13.3, BR-6, BR-22, NFR-37, NFR-38, NFR-43</p>
  *
  * @since 0.1.0
  */
@@ -63,6 +63,7 @@ public final class ExportGeoJsonController {
         ) {
             out.writeStartObject();
             out.writeStringProperty("type", "FeatureCollection");
+            out.writeStringProperty("attribution", BarrierExport.ATTRIBUTION);
             out.writeArrayPropertyStart("features");
             this.export.write(item -> this.writeFeature(out, item), out);
             out.writeEndArray();

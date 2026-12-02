@@ -78,13 +78,17 @@ final class ExportCsvHttpIT {
                 Matchers.is(
                     String.join(
                         ",", "submissionId", "x", "y", "barrierType", "barrierGroup", "severity",
-                        "buildingSymbol", "floor", "description", "verifiedAt"
+                        "buildingSymbol", "floor", "description", "verifiedAt", "attribution"
                     )
                 ),
                 Matchers.is(accepted.toString()),
                 Matchers.is("364229180"), Matchers.is("362054214"),
                 Matchers.matchesPattern(
-                    ",OTHER,,A-1,0 półpiętro,\"Schody, \"\"próg\"\" i żółta poręcz\",.+Z"
+                    String.join(
+                        "", ",OTHER,,A-1,0 półpiętro,",
+                        "\"Schody, \"\"próg\"\" i żółta poręcz\",.+Z,",
+                        "© OpenStreetMap contributors \\(ODbL\\)"
+                    )
                 ),
                 Matchers.is("2")
             )
