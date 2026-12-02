@@ -39,6 +39,7 @@ import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.PickState
+import io.github.dostepnykampus.feature.map.camera.PlanTouchMove
 import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.TapSight
@@ -169,8 +170,7 @@ internal fun rememberMapSceneState(
     sheet: Int = 0,
     roomCamera: MapCamera? = null,
     signCamera: MapCamera? = null,
-    isRoomJump: Boolean = false,
-    isRoomReveal: Boolean = false,
+    planTouch: PlanTouchMove = PlanTouchMove.NONE,
     heldInset: MapInset? = null,
     isHidden: Boolean = false,
     isUnderCard: Boolean = cover > 0.dp,
@@ -216,8 +216,7 @@ internal fun rememberMapSceneState(
         pickLine(building = selection?.building, area = area, limits = limits, free = fit, move = it)
     }
     val goal = ViewGoal(target = uncovered, closed = closed, free = fit, scale = scale)
-    val room = RoomIntent(isJump = isRoomJump, isReveal = isRoomReveal)
-    val choice = last.choice(overCard = picks.move?.takeIf { isCovered }, goal = goal, view = view, room = room)
+    val choice = last.choice(overCard = picks.move?.takeIf { isCovered }, goal = goal, view = view, touch = planTouch)
     val move = rememberAction(choice?.second)?.takeIf { top != null }
     val isAbove = choice?.first == CameraIntent.BUILDING_OVER_CARD
     val inset = cameraInset(held = heldInset, isAbove = isAbove, top = topInset, bottom = bottomInset, side = side)

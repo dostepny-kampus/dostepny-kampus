@@ -59,18 +59,19 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
     fun originOf(target: MapCamera): MapCamera? = if (target == camera) origin else camera
 
     /**
-     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] albo gdy mapa
-     * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed];
-     * skok do widoku, w którym mapa już stoi po wybranym ruchu ([chose]), to ten sam ruch. `null` bez celu.
+     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); gdy mapa już stoi w [target] po
+     * geście ([rest]), skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed]. `null` bez celu.
      */
-    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? {
-        val cached = lastMove.takeIf { isJump && target != null && target == camera && it?.camera == target }
-        if (cached != null) return cached
-        return target?.uncoveredMove(
-            closed = target.takeIf { isJump || it == rested } ?: closed,
-            from = originOf(target),
-            free = free,
-        )
+    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap): CameraTransition? =
+        target?.uncoveredMove(closed = target.takeIf { it == rested } ?: closed, from = originOf(target), free = free)
+
+    /**
+     * Skok do [target] bez ruchu na ekranie po dotknięciu na planie; do widoku, w którym mapa już stoi po wybranym
+     * ruchu ([chose]), ten sam ruch. `null` bez celu.
+     */
+    fun stay(target: MapCamera?, free: FreeMap): CameraTransition? {
+        val cached = lastMove.takeIf { target != null && target == camera && it?.camera == target }
+        return cached ?: target?.uncoveredMove(closed = target, from = originOf(target), free = free)
     }
 
     /**
