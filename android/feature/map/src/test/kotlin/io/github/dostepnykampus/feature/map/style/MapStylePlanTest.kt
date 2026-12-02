@@ -53,7 +53,7 @@ class MapStylePlanTest {
         assertEquals(listOf("sala: 100", "sala: 102"), images, "Numer dostała sala bez podpisu albo bez numeru")
         assertEquals("Point", numbers.first().part("geometry").text("type"), "Numer sali nie stoi w punkcie podpisu")
         val layer = layers().getValue(PLAN_NUMBERS_LAYER)
-        assertEquals(19.0, layer.getValue("minzoom").jsonPrimitive.double, "Numery sal widać przed powiększeniem 19")
+        assertEquals(18.5, layer.getValue("minzoom").jsonPrimitive.double, "Numery sal od powiększenia 18,5")
         assertEquals(planFilter(floor = null, kind = "number"), layer.getValue("filter"), "Numery widać bez piętra")
     }
 
