@@ -21,23 +21,23 @@ import java.io.File
  */
 class WindowLayoutArchitectureTest {
     @Test
-    fun keepsWindowSizeAndSheetPlacementInDesignLayout() {
+    fun keepsWindowLayoutInDesign() {
         assertEquals(emptySet<String>(), forbiddenUsages(Konsist.scopeFromProduction().files), HINT)
     }
 
     @Test
-    fun rejectsWindowSizeOrSheetPlacementOutsideDesignLayout(
+    fun rejectsWindowLayoutOutside(
         @TempDir fixtures: File,
     ) {
         val directory = File(fixtures, "okno").apply { mkdirs() }
         val samples =
             mapOf(
-                "MapSheet" to listOf("feature.map", "val size = LocalWindowInfo.current.containerSize"),
+                "MapSheet" to listOf("feature.map", "val s = LocalWindowInfo.current.containerSize"),
                 "CustomPlacement" to listOf("feature.map", "val p = sheetPlacement(fit, w, w, false)"),
-                "Photo" to listOf("core.designsystem.marking", "val h = LocalWindowInfo.current.containerSize.height"),
-                "WindowLayout" to listOf("core.designsystem.layout", "val size = LocalWindowInfo.current.containerSize"),
+                "Photo" to listOf("core.designsystem.marking", "val h = LocalWindowInfo.current.containerSize"),
+                "WindowLayout" to listOf("core.designsystem.layout", "val s = LocalWindowInfo.current"),
                 "Placement" to listOf("core.designsystem.layout", "val p = sheetPlacement(fit, w, w, false)"),
-                "AppShell" to listOf("app", "val size = LocalWindowInfo.current.containerSize"),
+                "AppShell" to listOf("app", "val s = LocalWindowInfo.current.containerSize"),
             )
         samples.forEach { (name, parts) ->
             val (pack, body) = parts
