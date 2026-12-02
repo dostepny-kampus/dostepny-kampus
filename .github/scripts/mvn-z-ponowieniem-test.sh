@@ -25,6 +25,18 @@ if [[ $CASE == wrapper-then-test && $attempt == 2 ]]; then
 fi
 case "$CASE" in
   compile) echo '[ERROR] Compilation failure' ;;
+  persistent-wget-wrapper-rate-limit)
+    if [[ ${MVNW_VERBOSE:-off} == true ]]; then
+      echo 'HTTP request sent, awaiting response... 429 Too Many Requests'
+    fi
+    echo 'wget: Failed to fetch https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip'
+    ;;
+  persistent-curl-wrapper-rate-limit)
+    if [[ ${MVNW_VERBOSE:-off} == true ]]; then
+      echo 'curl: (22) The requested URL returned error: 429'
+    fi
+    echo 'curl: Failed to fetch https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip'
+    ;;
   *wrapper*) echo 'wget: Failed to fetch https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip' ;;
   # Linia z zadania serwer w PR #3969 (#4004): limit zapytań Maven Central przy zależności wtyczki surefire.
   *rate-limit) echo '[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project backend: Failed to collect dependencies at org.apache.maven.surefire:surefire-junit-platform:jar:3.6.1: Failed to read artifact descriptor for org.apache.maven.surefire:surefire-junit-platform:jar:3.6.1: The following artifacts could not be resolved: org.apache.maven.surefire:surefire-junit-platform:pom:3.6.1 (absent): Could not transfer artifact org.apache.maven.surefire:surefire-junit-platform:pom:3.6.1 from/to central (https://repo.maven.apache.org/maven2): HTTP Status: 429 -> [Help 1]' ;;
@@ -68,4 +80,6 @@ run_case wrapper-then-test 17 2 5
 run_case persistent 17 2 5
 run_case transient-rate-limit 0 2 60
 run_case persistent-rate-limit 17 3 '60 120'
+run_case persistent-wget-wrapper-rate-limit 17 3 '5 120'
+run_case persistent-curl-wrapper-rate-limit 17 3 '5 120'
 run_case compile 17 1
