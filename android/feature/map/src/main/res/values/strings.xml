@@ -29,7 +29,6 @@
     <string name="mapa_legenda_plan_szukana">Szukana sala</string>
     <string name="mapa_legenda_plan_bez_pietra">Zgłoszenie bez piętra</string>
     <string name="mapa_legenda_przewin">Przewiń w dół ↓</string>
-    <string name="mapa_informacje">Legenda i źródła mapy</string>
     <string name="mapa_zrodla">Źródła danych</string>
     <string name="mapa_zrodla_osm_przed">"Mapa ulic i kontury budynków: "</string>
     <string name="mapa_zrodla_osm_po">, dane na otwartej licencji ODbL.</string>
