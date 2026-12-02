@@ -57,11 +57,7 @@ public val AssistantIcon: ImageVector =
  * Wymagania: US4.2, NFR-16, NFR-17, NFR-21
  */
 @Composable
-public fun AssistantIconButton(
-    onClick: () -> Unit,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
+public fun AssistantIconButton(onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val isDark = DostepnyKampusTheme.isDark
     Surface(
@@ -88,11 +84,7 @@ public fun AssistantIconButton(
  * Wymagania: US4.2, NFR-16, NFR-17, NFR-20, NFR-21
  */
 @Composable
-public fun AssistantPillButton(
-    onClick: () -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
+public fun AssistantPillButton(onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val isDark = DostepnyKampusTheme.isDark
     val shape = RoundedCornerShape(Zaokraglenia.kapsula)

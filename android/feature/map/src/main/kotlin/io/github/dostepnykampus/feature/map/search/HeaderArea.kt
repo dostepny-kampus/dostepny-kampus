@@ -5,8 +5,11 @@
  */
 package io.github.dostepnykampus.feature.map.search
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -15,6 +18,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.icon.AssistantIconButton
+import io.github.dostepnykampus.core.designsystem.icon.AssistantPillButton
 
 private val FieldMinWidthAtUnitFontScale = 240.dp
 
@@ -76,4 +81,52 @@ internal fun FieldRowWithArea(
 
 private fun Placeable.PlacementScope.placeCentred(nodes: List<Placeable>, x: Int, height: Int) {
     nodes.forEach { it.placeRelative(x = x, y = (height - it.height) / 2) }
+}
+
+/**
+ * Pole wyszukiwania [field] z opcjonalnym okrągłym przyciskiem asystenta obok niego (portret 100%).
+ *
+ * Wymagania: US4.2, NFR-17
+ */
+@Composable
+internal fun FieldWithAssistant(
+    field: @Composable () -> Unit,
+    assistantDescription: String,
+    onAssistantClick: (() -> Unit)?,
+) {
+    if (onAssistantClick == null) {
+        field()
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+        ) {
+            Box(Modifier.weight(1f)) { field() }
+            AssistantIconButton(onClick = onAssistantClick, contentDescription = assistantDescription)
+        }
+    }
+}
+
+/**
+ * Wiersz końca nagłówka w niskim oknie: pigułka asystenta (gdy [onAssistantClick] podane) przed [toggle].
+ *
+ * Wymagania: US4.2, NFR-20
+ */
+@Composable
+internal fun HeaderEndWithAssistant(
+    assistantLabel: String,
+    onAssistantClick: (() -> Unit)?,
+    toggle: @Composable () -> Unit,
+) {
+    if (onAssistantClick == null) {
+        toggle()
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+        ) {
+            AssistantPillButton(onClick = onAssistantClick, label = assistantLabel)
+            toggle()
+        }
+    }
 }

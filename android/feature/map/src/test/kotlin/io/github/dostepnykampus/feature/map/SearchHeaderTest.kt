@@ -157,15 +157,15 @@ class SearchHeaderTest {
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
     fun showsAssistantInPortrait() {
-        var opened = false
-        show(onAssistantClick = { opened = true })
+        var isOpened = false
+        show(onAssistantClick = { isOpened = true })
 
         val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
         val button = compose.onNodeWithContentDescription("Otwórz asystenta głosowego")
         val bounds = button.getBoundsInRoot()
         assertTrue("asystent na prawo od pola: $field, $bounds", bounds.left >= field.right)
         button.performClick()
-        assertTrue("kliknięcie powinno otworzyć asystenta", opened)
+        assertTrue("kliknięcie powinno otworzyć asystenta", isOpened)
     }
 
     /** Portret 200%: pigułka Asystent stoi w wierszu „Pokaż listę”. Wymagania: US4.2, NFR-20 */

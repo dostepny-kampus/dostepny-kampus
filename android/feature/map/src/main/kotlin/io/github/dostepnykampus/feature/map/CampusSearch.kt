@@ -68,7 +68,6 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
-import io.github.dostepnykampus.core.designsystem.icon.AssistantIconButton
 import io.github.dostepnykampus.core.designsystem.icon.AssistantPillButton
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
@@ -83,7 +82,9 @@ import io.github.dostepnykampus.feature.map.area.MapAreaSwitch
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.building.BuildingList
 import io.github.dostepnykampus.feature.map.search.FieldRowWithArea
+import io.github.dostepnykampus.feature.map.search.FieldWithAssistant
 import io.github.dostepnykampus.feature.map.search.HeaderArea
+import io.github.dostepnykampus.feature.map.search.HeaderEndWithAssistant
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.SearchResults
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
@@ -165,17 +166,7 @@ internal fun CampusSearch(
         }
     val results =
         @Composable {
-            SearchResults(
-                search = ui.search,
-                query = query,
-                isList = isList,
-                isHidden = isHidden,
-                areas = areas,
-                onBuildingClick = choose,
-                onRoomClick = onRoomClick,
-                onRelease = release,
-                onShowList = showList,
-            )
+            SearchResults(ui.search, query, isList, isHidden, areas, choose, onRoomClick, release, showList)
         }
     if (isList) {
         CampusListPane(
@@ -278,20 +269,12 @@ private fun SearchHeader(
                 verticalArrangement = Arrangement.spacedBy(Odstepy.s),
             ) {
                 if (fit.isShortWindow) {
+                    val assistantLabel = stringResource(R.string.mapa_asystent)
                     FieldRowWithArea(
                         area = area,
                         field = { SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus) },
                         end = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-                            ) {
-                                if (onAssistantClick != null) {
-                                    AssistantPillButton(
-                                        onClick = onAssistantClick,
-                                        label = stringResource(R.string.mapa_asystent),
-                                    )
-                                }
+                            HeaderEndWithAssistant(assistantLabel, onAssistantClick) {
                                 ViewButton(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange)
                             }
                         },
@@ -299,37 +282,13 @@ private fun SearchHeader(
                 } else {
                     TitleRow(isList, onListChange, onAssistantClick = onAssistantClick.takeIf { fit.isLargeText })
                     FieldWithAssistant(
-                        field = field,
-                        onTap = onFieldTap,
-                        onFocus = onFocus,
+                        field = { SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus) },
+                        assistantDescription = stringResource(R.string.mapa_otworz_asystenta),
                         onAssistantClick = onAssistantClick.takeIf { !fit.isLargeText },
                     )
                 }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
-        }
-    }
-}
-
-@Composable
-private fun FieldWithAssistant(
-    field: TextFieldState,
-    onTap: () -> Unit,
-    onFocus: (Boolean) -> Unit,
-    onAssistantClick: (() -> Unit)?,
-) {
-    if (onAssistantClick == null) {
-        SymbolField(state = field, onTap = onTap, onFocus = onFocus)
-    } else {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        ) {
-            Box(Modifier.weight(1f)) { SymbolField(state = field, onTap = onTap, onFocus = onFocus) }
-            AssistantIconButton(
-                onClick = onAssistantClick,
-                contentDescription = stringResource(R.string.mapa_otworz_asystenta),
-            )
         }
     }
 }
