@@ -16,10 +16,12 @@ import io.github.dostepnykampus.core.model.room.Room
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.map.building.floor.FloorFacts
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -71,6 +73,34 @@ class CardFloorsViewModelTest {
             assertEquals(null, facts, "Budynek bez planu w telefonie dostał fakty o piętrach")
         }
 
+    /** Wiersz: plan w telefonie → fakty o piętrach liczą się w kontekście obliczeń karty, nie na wątku głównym. */
+    @Test
+    fun readsFloorsOffMainThread() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val plans = Plans(isStored = true, isDownloading = false)
+            val sources =
+                BuildingCardSources(
+                    serverEntrances = { emptyList() },
+                    acceptedBarriers = { emptyList() },
+                    plans = plans,
+                    ownSubmissions = { flowOf(emptyList()) },
+                    computeContext = COMPUTE,
+                )
+            val card =
+                BuildingCardViewModel(
+                    symbol = "A-1",
+                    repository = BuildingCatalogRepository(EmptyCoroutineContext) { ASSET_JSON },
+                    networkStatus = { flowOf(true) },
+                    sources = sources,
+                )
+            advanceUntilIdle()
+            card.viewModelScope.cancel()
+            advanceUntilIdle()
+            Dispatchers.resetMain()
+            assertEquals(setOf(COMPUTE), plans.readers, "Plan czytany poza kontekstem obliczeń karty")
+        }
+
     private fun TestScope.cardFloors(isStored: Boolean, isDownloading: Boolean = false): FloorFacts? {
         val card =
             BuildingCardViewModel(
@@ -93,17 +123,25 @@ class CardFloorsViewModelTest {
      * [isDownloading].
      */
     private class Plans(private val isStored: Boolean, private val isDownloading: Boolean) : FloorPlans {
+        /** Nazwy kontekstów, w których karta czytała kopię planu. */
+        val readers = mutableSetOf<CoroutineName?>()
+
         override suspend fun download(symbol: String): Boolean = if (isDownloading) awaitCancellation() else isStored
 
-        override suspend fun floors(symbol: String): FloorList? =
-            FloorList(source = SOURCE, floors = listOf(Floor(id = "P0", label = "Parter", order = 0)))
+        override suspend fun floors(symbol: String): FloorList? {
+            readers += currentCoroutineContext()[CoroutineName]
+            return FloorList(source = SOURCE, floors = listOf(Floor(id = "P0", label = "Parter", order = 0)))
                 .takeIf { isStored }
+        }
 
-        override suspend fun rooms(symbol: String, floor: String): RoomList? =
-            RoomList(source = SOURCE, floorOutline = NO_OUTLINE, rooms = listOf(LIFT)).takeIf { isStored }
+        override suspend fun rooms(symbol: String, floor: String): RoomList? {
+            readers += currentCoroutineContext()[CoroutineName]
+            return RoomList(source = SOURCE, floorOutline = NO_OUTLINE, rooms = listOf(LIFT)).takeIf { isStored }
+        }
     }
 
     private companion object {
+        val COMPUTE = CoroutineName("obliczenia karty")
         const val SOURCE = "Politechnika Wrocławska"
         const val ASSET_JSON =
             """{"type":"FeatureCollection","attribution":"© OpenStreetMap contributors","features":[""" +
