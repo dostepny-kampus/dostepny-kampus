@@ -143,77 +143,77 @@ public class VoiceTurnsApi(http: OkHttpClient, private val json: Json, baseUrl: 
         )
     }
 
+    private fun VoiceTurnResponse.toTurn(): DialogueTurn =
+        DialogueTurn(
+            sessionId = sessionId,
+            transcript = transcript,
+            replyText = replyText,
+            ttsText = ttsText,
+            audioBase64 = audioBase64.orEmpty(),
+            tone = DialogueTone.valueOf(tone.name),
+            state = DialogueState.valueOf(state.name),
+            chips = chips,
+            action = action.toAction(),
+        )
+
+    private fun VoiceAction.toAction(): DialogueAction {
+        val building = buildingSymbol.orEmpty()
+        val group = barrierGroup.orEmpty()
+        return when (type) {
+            VoiceAction.Type.STAY_IN_SHEET -> {
+                DialogueAction.StayInSheet
+            }
+
+            VoiceAction.Type.FOCUS_BUILDING -> {
+                DialogueAction.FocusBuilding(buildingSymbol = building)
+            }
+
+            VoiceAction.Type.OPEN_BUILDING_CARD -> {
+                DialogueAction.OpenBuildingCard(buildingSymbol = building)
+            }
+
+            VoiceAction.Type.OPEN_ENTRANCE -> {
+                DialogueAction.OpenEntrance(buildingSymbol = building, entranceId = entranceId.orEmpty())
+            }
+
+            VoiceAction.Type.OPEN_ROOM_CARD -> {
+                DialogueAction.OpenRoomCard(
+                    buildingSymbol = building,
+                    roomId = roomId.orEmpty(),
+                    roomNumber = roomNumber.orEmpty(),
+                )
+            }
+
+            VoiceAction.Type.REQUEST_PHOTO -> {
+                DialogueAction.RequestPhoto(buildingSymbol = building, barrierGroup = group)
+            }
+
+            VoiceAction.Type.SAVE_QUICK_REPORT -> {
+                DialogueAction.SaveQuickReport(
+                    buildingSymbol = building,
+                    barrierGroup = group,
+                    note = note.orEmpty(),
+                )
+            }
+
+            VoiceAction.Type.REQUIRE_SIGN_IN -> {
+                DialogueAction.RequireSignIn
+            }
+
+            VoiceAction.Type.FALLBACK_TO_REPORT_FORM -> {
+                DialogueAction.FallbackToReportForm(buildingSymbol = building, barrierGroup = group)
+            }
+
+            VoiceAction.Type.OPEN_HELP -> {
+                DialogueAction.OpenHelp
+            }
+        }
+    }
+
     private companion object {
         const val ACCEPT = "application/json, application/problem+json"
         const val CALL_TIMEOUT_SECONDS = 30L
         val JSON: MediaType = "application/json".toMediaType()
         val WAV: MediaType = "audio/wav".toMediaType()
-    }
-}
-
-private fun VoiceTurnResponse.toTurn(): DialogueTurn =
-    DialogueTurn(
-        sessionId = sessionId,
-        transcript = transcript,
-        replyText = replyText,
-        ttsText = ttsText,
-        audioBase64 = audioBase64.orEmpty(),
-        tone = DialogueTone.valueOf(tone.name),
-        state = DialogueState.valueOf(state.name),
-        chips = chips,
-        action = action.toAction(),
-    )
-
-private fun VoiceAction.toAction(): DialogueAction {
-    val building = buildingSymbol.orEmpty()
-    val group = barrierGroup.orEmpty()
-    return when (type) {
-        VoiceAction.Type.STAY_IN_SHEET -> {
-            DialogueAction.StayInSheet
-        }
-
-        VoiceAction.Type.FOCUS_BUILDING -> {
-            DialogueAction.FocusBuilding(buildingSymbol = building)
-        }
-
-        VoiceAction.Type.OPEN_BUILDING_CARD -> {
-            DialogueAction.OpenBuildingCard(buildingSymbol = building)
-        }
-
-        VoiceAction.Type.OPEN_ENTRANCE -> {
-            DialogueAction.OpenEntrance(buildingSymbol = building, entranceId = entranceId.orEmpty())
-        }
-
-        VoiceAction.Type.OPEN_ROOM_CARD -> {
-            DialogueAction.OpenRoomCard(
-                buildingSymbol = building,
-                roomId = roomId.orEmpty(),
-                roomNumber = roomNumber.orEmpty(),
-            )
-        }
-
-        VoiceAction.Type.REQUEST_PHOTO -> {
-            DialogueAction.RequestPhoto(buildingSymbol = building, barrierGroup = group)
-        }
-
-        VoiceAction.Type.SAVE_QUICK_REPORT -> {
-            DialogueAction.SaveQuickReport(
-                buildingSymbol = building,
-                barrierGroup = group,
-                note = note.orEmpty(),
-            )
-        }
-
-        VoiceAction.Type.REQUIRE_SIGN_IN -> {
-            DialogueAction.RequireSignIn
-        }
-
-        VoiceAction.Type.FALLBACK_TO_REPORT_FORM -> {
-            DialogueAction.FallbackToReportForm(buildingSymbol = building, barrierGroup = group)
-        }
-
-        VoiceAction.Type.OPEN_HELP -> {
-            DialogueAction.OpenHelp
-        }
     }
 }
