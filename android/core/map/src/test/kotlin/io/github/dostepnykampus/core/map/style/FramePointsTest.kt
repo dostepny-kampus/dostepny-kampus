@@ -25,6 +25,7 @@ class FramePointsTest {
             image = "znak_a",
             name = "Punkt A",
         )
+
     private val second =
         FramePoint(
             id = "b",
