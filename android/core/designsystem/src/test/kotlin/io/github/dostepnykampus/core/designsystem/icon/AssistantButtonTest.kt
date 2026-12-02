@@ -32,7 +32,7 @@ class AssistantButtonTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun invokesClickForCircleAndPillInLightAndDarkTheme() {
+    fun clicksCircleAndPillButtons() {
         var clicks = 0
         compose.setContent {
             DostepnyKampusTheme(darkTheme = true) {

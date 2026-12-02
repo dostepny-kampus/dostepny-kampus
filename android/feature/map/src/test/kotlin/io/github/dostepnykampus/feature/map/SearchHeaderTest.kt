@@ -156,7 +156,7 @@ class SearchHeaderTest {
     /** Portret 100%: przycisk asystenta stoi obok pola wyszukiwania. Wymagania: US4.2, NFR-17 */
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
-    fun showsCircleAssistantNextToFieldInPortrait() {
+    fun showsAssistantInPortrait() {
         var opened = false
         show(onAssistantClick = { opened = true })
 
@@ -171,7 +171,7 @@ class SearchHeaderTest {
     /** Portret 200%: pigułka Asystent stoi w wierszu „Pokaż listę”. Wymagania: US4.2, NFR-20 */
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 2f)
-    fun showsPillAssistantInViewRowAtLargeFont() {
+    fun showsAssistantAtLargeFont() {
         show(onAssistantClick = {})
 
         val toggle = compose.onNodeWithText(SHOW_LIST).getBoundsInRoot()
@@ -181,7 +181,7 @@ class SearchHeaderTest {
 
     /** Poziomo: pigułka Asystent stoi między polem a „Pokaż listę” w jednym wierszu. Wymagania: US4.2 */
     @Test
-    fun showsPillAssistantBetweenFieldAndToggleInLandscape() {
+    fun showsAssistantInLandscape() {
         show(onAssistantClick = {})
 
         val field = compose.onNode(hasSetTextAction()).getBoundsInRoot()
