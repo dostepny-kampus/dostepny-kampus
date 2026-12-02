@@ -22,10 +22,11 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.dostepnykampus.core.designsystem.MapColors
+import io.github.dostepnykampus.core.designsystem.MapaZnaki
 import io.github.dostepnykampus.core.designsystem.R
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 
-private const val MARK_STROKE = 2.6f
+private val MARK_STROKE = MapaZnaki.liniaWejscia.toFloat()
 
 /**
  * Kształty znaku oznaczenia wejścia na siatce 24 × 24.

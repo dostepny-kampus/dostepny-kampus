@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
+import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.MapColors
 import kotlin.math.ceil
 
@@ -59,7 +60,7 @@ internal fun rememberMapImages(colors: MapColors, density: Float, labelSize: Flo
 /** Wygląd obrazów mapy: barwy [colors], gęstość ekranu [density] i wysokość podpisu [labelSize] w pikselach. */
 internal data class MapImages(val colors: MapColors, val density: Float, val labelSize: Float)
 
-private const val ROOM_STEP_SIZE_DP = 32f
+private val ROOM_STEP_SIZE_DP: Float = Ikony.krokPlanu.value
 private const val ROOM_STEP_NUMBER_DP = 16f
 private const val ROOM_STEP_COUNT = 3
 

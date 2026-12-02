@@ -15,10 +15,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import io.github.dostepnykampus.core.designsystem.MapColors
+import io.github.dostepnykampus.core.designsystem.MapaZnaki
 
-private const val SIGN_GRID = 24f
-private const val HALO_WIDTH = 4.2f
-private const val OUTLINE_WIDTH = 1.4f
+private val SIGN_GRID = MapaZnaki.siatka.toFloat()
+private val HALO_WIDTH = MapaZnaki.obwodka.toFloat()
+private val OUTLINE_WIDTH = MapaZnaki.kontur.toFloat()
 
 /**
  * Znak mapy jako obraz [sizePx] × [sizePx]: kształt [shape] z siatki 24 × 24 wypełniony barwą [fill], w konturze

@@ -125,6 +125,7 @@ class TokensTest {
                 "pochylnia" to MapaPochylnia,
                 "przygaszenie" to MapaPrzygaszenie,
                 "kontur" to MapaKontur,
+                "znaki" to MapaZnaki,
             )
         val sections = tokens.sub("mapa").filter { (name, value) -> name != "kolory" && value is Map<*, *> }
         assertEquals(sections.keys, generated.keys)

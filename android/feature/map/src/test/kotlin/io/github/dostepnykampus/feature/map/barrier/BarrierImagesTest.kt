@@ -64,6 +64,6 @@ class BarrierImagesTest {
         }
 
     private companion object {
-        const val SIGN_PX = BARRIER_SIGN_DP * 2
+        val SIGN_PX = BARRIER_SIGN_DP * 2
     }
 }

@@ -426,6 +426,26 @@ ikony:
     dp: 20             # cichy znak: mniej informacji, mniejsza waga; pusty romb, wnętrze `papier`, kontur i ? `tusz`
     uzycie: znak wejścia „Brak danych” na mapie V1; w legendzie ma rozmiar zwykłego znaku, a w tekście `ikony.rozmiar`
     zrodlo: US1.4, US2.1, NFR-16, NFR-21
+  bariera:
+    dp: 32
+    uzycie: znak uciążliwości bariery na mapie V1 i w legendzie
+    zrodlo: US1.3, NFR-21
+  bariera_bez_pietra:
+    dp: 40             # mieści dopisek „?” w rogu znaku na planie piętra
+    uzycie: znak bariery bez podanego piętra na planie piętra
+    zrodlo: US16.1, BR-14, NFR-21
+  pinezka_szerokosc:
+    dp: 28             # 14 jednostek × 2 dp; jedyny znak zaznaczenia punktu na mapie
+    uzycie: szerokość pinezki zaznaczenia wybranego punktu na mapie V1
+    zrodlo: US1.5, US3.3, NFR-21
+  pinezka_wysokosc:
+    dp: 40             # 20 jednostek × 2 dp; czubek stoi w punkcie znaku
+    uzycie: wysokość pinezki zaznaczenia wybranego punktu na mapie V1
+    zrodlo: US1.5, US3.3, NFR-21
+  krok_planu:
+    dp: 32
+    uzycie: średnica kółka numeru kroku do sali na planie piętra
+    zrodlo: US18.2, NFR-17, NFR-21
 
 # ---------------------------------------------------------------------------
 # Wysokości (cień) w dp, poziomy Material 3. Skrypt strony jeszcze ich nie sprawdza.
@@ -469,6 +489,18 @@ mapa:
   # a nie informacja dla osoby; mały napis nie zasłania mapy. Pełne źródła danych są w legendzie
   # pod „ⓘ” stylem bodyLarge (NFR-37). Krój ten sam co w całej aplikacji.
   podpis_osm_sp: 12
+  # Wspólna geometria rodziny znaków wejść, barier, planu piętra, pochylni i uwagi na ścieżce na siatce bazowej
+  # 24 × 24. Cały obraz mieści kształt (`siatka`) oraz obwódkę `papier` (`siatka + obwodka`, po połowie na stronę).
+  znaki:
+    siatka: 24
+    obwodka: 4.2
+    kontur: 1.4
+    linia_wejscia: 2.6
+    kwadrat_bok: 22
+    kwadrat_zaokraglenie: 5
+    siatka_planu: 30
+    linia_planu: 2.4
+    zrodlo: NFR-16, NFR-21, US1.4, US16.1
   # Plan piętra na mapie V1: grubości linii i rozmiar znaków planu według powiększenia, liniowo między progami.
   # Przy widocznym planie tło i kontur budynku z OpenStreetMap są ukryte. Ściana piętra z planu PWr to jedna linia
   # `pwr_kontur` (obrys wybranego budynku też idzie po niej), a pod pomieszczeniami w jej obrysie leży `p_korytarz`. Winda, toaleta dostosowana i schody mają ten sam rozmiar; ważność niesie jasność

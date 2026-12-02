@@ -461,6 +461,21 @@ Zasady ikon. Ikona stoi tylko w przypadkach z tabel w tej sekcji, a pozostałe e
 | Pozostałe elementy są bez ikony. | 6 grup barier, przyciski czynności, „Zrób zdjęcie” i „Zrób nowe zdjęcie” (V4, C2, C6, C7; decyzja 94), „Nieobejrzane”. Słowo jest dla PE-1 jaśniejsze niż strzałka albo symbol [6]. |
 | Grupy barier w V4 są bez ikon. | OpenIconic nie ma ikon toalety, drzwi ani chodnika, a ikona na siłę myli. US4.3 wymaga tylko dużych przycisków (PW-7). |
 
+### Rodzina znaków mapy {#rodzina-znakow-mapy}
+
+Znaki wejść, barier, planu piętra i uwagi na ścieżce tworzą jedną rodzinę. Kształt niesie znaczenie, barwa go powtarza, a słowo obok (w legendzie albo w arkuszu) mówi, co znak znaczy. Kształty zostają dzisiejsze. Osobnych piktogramów „drzwi ze stanem” nie ma: w skali mapy są nieczytelne.
+
+Każdy znak ma tę samą geometrię: siatkę 24 × 24, obwódkę papieru (4,2) wokół kształtu i kontur tuszu (1,4). Obwódka sprawia, że znak czyta się na każdym podkładzie mapy, w motywie jasnym i ciemnym. Barwy mają co najmniej 3:1 do swojego symbolu w obu motywach, także po symulacji daltonizmu.
+
+- Wejścia, bariery i plan piętra mają wspólną geometrię. Grubości linii i rozmiary w dp podają [tokeny](tokeny.md#wymiary) (sekcja `mapa.znaki` i sekcja `ikony`).
+- „Brak danych” na mapie jest cichy: pusty romb ze znakiem zapytania, na mapie V1 mniejszy (20 dp) niż „Dostępne” i „Niedostępne” (28 dp).
+- Zaznaczony punkt pokazuje pinezkę, czubkiem w punkcie, z podpisem. Pinezka jest jedynym znakiem zaznaczenia: sam znak punktu się nie zmienia. Zaznaczony obiekt powierzchniowy ma grubszy obrys.
+- Przy skali czcionki 200% znak w tekście rośnie razem z napisem, a znaki mapy V1 nie zasłaniają obrysów (NFR-20).
+
+![Porównanie wariantów rodziny znaków: motyw jasny, ciemny i czcionka 200%, z zaznaczoną propozycją](obrazy/rodzina-znakow-porownanie.png)
+
+*Porównanie wariantów: zaznaczona propozycja to rodzina znaków mapy. Wariant z drzwiami ze stanem został odrzucony.*
+
 ### Udział ikon
 
 Kurs „Projektowanie doświadczeń użytkownika” w etapie 4.2 pozwala, by najwyżej 50% metafor było ikonami [7]. Tabela metafor spełnia to wymaganie: ikonami jest 7 z 15 metafor.
