@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test
  */
 class DialogueModelsTest {
     @Test
-    fun defaultsOptionalAudioAndSessionToEmpty() {
+    fun defaultsEmptyAudioAndSession() {
         val turn =
             DialogueTurn(
                 sessionId = "s-1",
