@@ -166,13 +166,14 @@ class QuickGroupStepTest {
         }
     }
 
-    private fun show(floors: List<Floor>, answers: MutableList<QuickFloor>) {
+    private fun show(floors: List<Floor>, answers: MutableList<QuickFloor>, building: String? = null) {
         compose.setContent {
             DostepnyKampusTheme {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     QuickFloorQuestion(
                         group = BarrierGroup.TOILETS,
                         floors = QuickFloors(floors),
+                        building = building,
                         onFloor = { answers.add(it) },
                     )
                 }

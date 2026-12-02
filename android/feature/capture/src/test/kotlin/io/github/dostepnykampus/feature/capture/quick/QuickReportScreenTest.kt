@@ -129,6 +129,29 @@ class QuickReportScreenTest {
         assertEquals(emptyList<ReportRoute>(), next)
     }
 
+    /**
+     * Pozycja w konturze A-1: nad pytaniem o piętro napis z budynkiem.
+     * Scenariusz: zgloszenie-szybkie.feature: Pytanie o piętro podaje budynek z bieżącej pozycji
+     *
+     * Wymagania: US4.5, BR-14
+     */
+    @Test
+    fun showsBuildingAboveFloors() {
+        show(atGroup, positions = PositionSource { flowOf(PositionFix(INSIDE, ACCURACY, 0L)) })
+        compose.onNodeWithText("Toalety").performClick()
+        compose.onNodeWithText("Budynek A-1").assertIsDisplayed()
+        compose.onNodeWithText("Na którym piętrze?").assertIsDisplayed()
+    }
+
+    /** Pozycja nieznana: pytanie o piętro bez napisu z budynkiem. Wymagania: BR-14 */
+    @Test
+    fun omitsBuildingWhenUnknown() {
+        show(atGroup)
+        compose.onNodeWithText("Toalety").performClick()
+        compose.onNodeWithText("Na którym piętrze?").assertIsDisplayed()
+        compose.onNodeWithText("Budynek", substring = true).assertDoesNotExist()
+    }
+
     /** Wiersz: V4 krok 2 w budynku szczegółowym, piętro z danych PWr do kroku 3. Wymagania: US4.5 */
     @Test
     fun passesDetailedFloor() {

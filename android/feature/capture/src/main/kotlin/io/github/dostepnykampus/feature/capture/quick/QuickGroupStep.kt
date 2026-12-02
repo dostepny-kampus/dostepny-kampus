@@ -84,6 +84,7 @@ internal fun QuickGroupQuestion(selected: BarrierGroup? = null, onGroup: (Barrie
 
 /**
  * Krok 2 V4, pytanie o piętro po wyborze [group]: „Nie wiem” na górze i piętra od najniższego.
+ * Nad pytaniem budynek z pozycji ([building]), aby było widać, czy aplikacja dobrze go rozpoznała.
  * W budynku szczegółowym etykiety z danych PWr ([floors]); w podstawowym i przy nieznanej pozycji etykiety
  * od -1 do 10 w postaci „Piwnica”, „Parter”, „1 piętro” … „10 piętro”.
  *
@@ -91,13 +92,20 @@ internal fun QuickGroupQuestion(selected: BarrierGroup? = null, onGroup: (Barrie
  *
  * @param group wybrana grupa, pokazana nad pytaniem
  * @param floors piętra budynku z danych PWr od najniższego
+ * @param building symbol budynku z konturem, w którym jest pozycja, pokazany nad pytaniem; `null`, gdy go nie znamy
  * @param onFloor odpowiedź
  */
 @Composable
-internal fun QuickFloorQuestion(group: BarrierGroup, floors: QuickFloors, onFloor: (QuickFloor) -> Unit) {
+internal fun QuickFloorQuestion(
+    group: BarrierGroup,
+    floors: QuickFloors,
+    building: String?,
+    onFloor: (QuickFloor) -> Unit,
+) {
     val answers = quickFloorAnswers(floors = floors)
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         Text(stringResource(group.quickLabel()))
+        building?.let { Text(stringResource(R.string.formularz_budynek, it)) }
         Text(stringResource(R.string.szybkie_pytanie_pietro), Modifier.semantics { heading() })
         FloorPicker(
             options = FloorOptions(answers.map { it.first }),

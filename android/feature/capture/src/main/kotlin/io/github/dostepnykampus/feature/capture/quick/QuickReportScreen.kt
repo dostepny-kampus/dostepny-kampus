@@ -239,6 +239,7 @@ private fun QuickGroupStep(route: ReportRoute, onNext: (ReportRoute) -> Unit, wh
             QuickLookup.Outside -> false
             else -> null
         }
+    val building = (lookup as? QuickLookup.Found)?.position?.takeIf { it.isInBuilding }?.buildingSymbol
     val floors by where.floorChoices.collectAsStateWithLifecycle()
     val group = asked
     if (group == null) {
@@ -248,7 +249,7 @@ private fun QuickGroupStep(route: ReportRoute, onNext: (ReportRoute) -> Unit, wh
         })
     } else {
         BackHandler { asked = null }
-        QuickFloorQuestion(group = group, floors = QuickFloors(floors), onFloor = { answer ->
+        QuickFloorQuestion(group = group, floors = QuickFloors(floors), building = building, onFloor = { answer ->
             val floor = answer.floor
             val answered = route.copy(floorNumber = answer.number, floorId = floor?.id, floorLabel = floor?.label)
             onNext(answered.copy(group = group, isFloorAsked = true))
