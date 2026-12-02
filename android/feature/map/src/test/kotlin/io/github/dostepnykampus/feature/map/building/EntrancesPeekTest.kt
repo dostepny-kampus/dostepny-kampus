@@ -116,6 +116,24 @@ class EntrancesPeekTest {
         assertEquals("jedno rozwinięcie po dotknięciu", 1, expanded)
     }
 
+    /**
+     * Wiersz: V2, niska wysokość, budynek z trzema wejściami z nazwą albo trzema bez nazwy i oznaczenia → wystaje
+     *   ta sama część co przy jednym wejściu.
+     */
+    @Test
+    fun keepsPeekWithManyEntrances() {
+        open()
+        val one = compose.onNode(peek).getUnclippedBoundsInRoot().run { bottom - top }
+        val named = EntranceMarking.entries.map { marking -> entrance(marking).copy(id = "node/$marking") }
+        val nameless = (1..3).map { entrance(EntranceMarking.NO_DATA).copy(id = "node/$it", name = null) }
+        listOf(named, nameless).forEach { entrances ->
+            card.value = ready(*entrances.toTypedArray())
+            compose.waitForIdle()
+            val many = compose.onNode(peek).getUnclippedBoundsInRoot().run { bottom - top }
+            assertEquals("wystająca część przy ${entrances.size} wejściach", one.value, many.value, 0.5f)
+        }
+    }
+
     /** Wiersz: V2, pełny opis na połowie ekranu i wyżej nie ma wystającego nagłówka, tylko grupę „Wejścia”. */
     @Test
     fun hidesPeekWhenExpanded() {
