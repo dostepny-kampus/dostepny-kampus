@@ -7,8 +7,6 @@ package io.github.dostepnykampus.feature.map.overlay
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -50,15 +48,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Obramowania
+import io.github.dostepnykampus.core.designsystem.Ruch
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import kotlin.math.roundToInt
 
 /** Znacznik testowy obrazu zamkniętego arkusza z boku, który zjeżdża za prawą krawędź. */
 internal const val CLOSING_SIDE_SHEET_TAG = "zamykany_arkusz_z_boku"
 
-private const val SIDE_SLIDE_MILLIS = 300
-private val SideSlide =
-    tween<Float>(durationMillis = SIDE_SLIDE_MILLIS, easing = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f))
+private val SideSlide = Ruch.przesuniecie<Float>()
 
 /**
  * Mapa [scene] na całą szerokość i nad nią arkusze [side] przy prawej krawędzi, pod nagłówkiem kończącym się na [top];

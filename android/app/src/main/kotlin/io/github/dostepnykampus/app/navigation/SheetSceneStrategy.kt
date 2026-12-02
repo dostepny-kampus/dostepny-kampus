@@ -10,8 +10,6 @@ import android.os.Trace
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,6 +55,7 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventHandler
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.github.dostepnykampus.core.designsystem.Ruch
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.camera.MOVE_WAIT_MILLIS
@@ -71,15 +70,12 @@ import kotlin.math.roundToInt
 private const val SHEET_KEY = "arkusz"
 private const val EXPANDED_KEY = "rozwiniety"
 private const val MAP_KEY = "mapa"
-private const val MATERIAL_DURATION_MEDIUM2_MILLIS = 300
 private const val COVER_COUNTER = "Arkusz: zasłonięcie"
 
 /** Znacznik testowy obrazu zamkniętej karty, która zjeżdża w dół. */
 internal const val CLOSING_SHEET_TAG = "zamykana_karta"
 
-private val MaterialStandardEasing = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f)
-private val MaterialStandardMediumSlide =
-    tween<Float>(durationMillis = MATERIAL_DURATION_MEDIUM2_MILLIS, easing = MaterialStandardEasing)
+private val MaterialStandardMediumSlide = Ruch.przesuniecie<Float>()
 
 private val SheetStateSaver =
     Saver<SheetState, Boolean>(

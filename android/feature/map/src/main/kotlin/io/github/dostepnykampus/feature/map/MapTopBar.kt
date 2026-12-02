@@ -7,8 +7,6 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -28,13 +26,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.Ruch
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import kotlin.math.roundToInt
 
-private const val BAR_SLIDE_MILLIS = 300
-private val BarSlide =
-    tween<Float>(durationMillis = BAR_SLIDE_MILLIS, easing = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f))
+private val BarSlide = Ruch.przesuniecie<Float>()
 
 /**
  * Część wysokości górnego paska V1 schowana nad górną krawędzią ekranu: pasek odjeżdża w górę, gdy arkusz V2
