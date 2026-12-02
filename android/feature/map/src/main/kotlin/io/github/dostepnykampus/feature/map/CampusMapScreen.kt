@@ -8,18 +8,12 @@ package io.github.dostepnykampus.feature.map
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,17 +21,13 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.room.FoundRoom
-import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.area.rememberMapAreas
-import io.github.dostepnykampus.feature.map.area.rememberNoticeHeight
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
@@ -46,18 +36,11 @@ import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
-import io.github.dostepnykampus.feature.map.overlay.MapBesideSheet
-import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
 import io.github.dostepnykampus.feature.map.plan.mapPanel
 import io.github.dostepnykampus.feature.map.plan.showsSign
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.room.RoomCardLayer
-import io.github.dostepnykampus.feature.map.room.RoomScene
 import io.github.dostepnykampus.feature.map.room.RoomSheetSources
-import io.github.dostepnykampus.feature.map.room.RoomView
-import io.github.dostepnykampus.feature.map.room.rememberRoomView
-import io.github.dostepnykampus.feature.map.scene.MapSceneState
-import io.github.dostepnykampus.feature.map.scene.rememberMapSceneState
 import io.github.dostepnykampus.feature.map.search.SearchFocus
 import io.github.dostepnykampus.feature.map.search.closingSearchFirst
 import io.github.dostepnykampus.feature.map.search.releasesSearchOnTouch
@@ -200,14 +183,11 @@ fun CampusMapScreen(
     val isCovered = isMapCovered(sheet = sheet.layout.padding, isRoomOpen = room != null, isSideCard = content != null)
     val states = rememberSaveableStateHolder()
     val areas = rememberMapAreas(state.mapData, sheet.layout.focus)
-    val barExit = rememberTopBarExit(isCovered = isCovered, motion = motion)
-    var barHeight by remember { mutableIntStateOf(0) }
-    var headerHeight by remember { mutableIntStateOf(0) }
+    val header = rememberMapHeaderPlace(isCovered = isCovered, motion = motion)
     val search = rememberSearchFocus()
-    var isAreaInHeader by remember { mutableStateOf(false) }
     sheet.RoomLayout(room, state.roomSheets(onBuildingClick, entranceActions), modifier) { isLarge ->
         val isList = if (room == null) state.isListSaved ?: isLarge else false
-        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked(isAreaInHeader && !isList)
+        val placed = sheet.placed(placement = signPlacement(), focus = focus).linked(header.isAreaInHeader && !isList)
         val hidden = MapHidden(isRoomFull = isLarge, isUnderList = isList && !isCovered)
         states.SaveableStateProvider(MAP_STATE) {
             MapArea(state = state, sheet = placed, search = search, hidden = hidden) { shown ->
@@ -215,8 +195,8 @@ fun CampusMapScreen(
                     ui = state,
                     barriers = shown,
                     areas = areas,
-                    top = mapTop(isCovered = isCovered, bar = barHeight),
-                    cameraTop = cameraTop(isCovered = isCovered, bar = headerHeight),
+                    top = header.topForPanels(isCovered),
+                    cameraTop = header.topForCamera(isCovered),
                     sheet = placed.copy(cover = sheetCover),
                     mapView = remember(mapView, search) { mapView.closingSearchFirst(search) },
                     motion = motion,
@@ -232,7 +212,7 @@ fun CampusMapScreen(
                 )
             }
         }
-        if (barExit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isFullOverMap)) {
+        if (header.exit.isBarShown(isCovered = isCovered, isList = isList, isUnderFullSheet = placed.isFullOverMap)) {
             states.SaveableStateProvider(TOP_STATE) {
                 CampusSearch(
                     ui = state,
@@ -242,10 +222,10 @@ fun CampusMapScreen(
                     onListChange = onListChange,
                     onBuildingClick = if (isList) onListBuildingClick else onBuildingClick,
                     onRoomClick = onRoomClick,
-                    onBarHeight = { headerHeight = it },
+                    onBarHeight = header::measureBar,
                     searchFocus = search,
-                    area = areas.headerArea(link = placed.link, isShown = !isList) { isAreaInHeader = it },
-                    modifier = Modifier.searchBarArea(isList = isList, barExit = barExit) { barHeight = it },
+                    area = areas.headerArea(link = placed.link, isShown = !isList) { header.isAreaInHeader = it },
+                    modifier = Modifier.searchBarArea(isList = isList, header = header),
                 )
             }
         }
@@ -341,153 +321,4 @@ private fun MapArea(
             .releasesSearchOnTouch(search)
             .alpha(if (hidden.isUnderList) 0f else 1f)
     Box(modifier) { content(shown) }
-}
-
-@Composable
-private fun CampusMap(
-    ui: CampusMapUiState,
-    barriers: ShownBarriers,
-    areas: MapAreas,
-    top: Dp?,
-    cameraTop: Dp?,
-    sheet: ScreenSheet,
-    mapView: CampusMapView,
-    motion: MapMotion?,
-    plan: PlanLink,
-    onBuildingClick: (String) -> Unit,
-    onEmptyMap: () -> Unit,
-    onRoomClick: (FoundRoom) -> Unit,
-    entrance: EntranceActions,
-    room: OpenRoom?,
-    hidden: MapHidden,
-    modifier: Modifier = Modifier,
-    content: (@Composable () -> Unit)? = null,
-) {
-    val isKeyboardOpen = rememberKeyboardOpenFlag()
-    val frame = Modifier.fillMaxSize()
-    var free by remember { mutableStateOf(UncoveredMap()) }
-    val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
-    val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
-    val (state, rooms) =
-        rememberCampusScene(
-            ui = ui,
-            areas = areas,
-            open = open,
-            free = free,
-            top = cameraTop,
-            room = hidden.room(room = room, plan = plan.shown, sign = sheet.signs.planSignId),
-            isHidden = hidden.isUnderList,
-        )
-    val sheets = signSheets(open = open, state = state, onBuilding = onBuildingClick, entrance = entrance)
-    val panelSheet = sheet.link.sheet(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
-    val beside = panelSheet ?: open.beside(card = content, isChoosing = state.taps.choice.isNotEmpty(), signs = sheets)
-    Box(modifier) {
-        MapBesideSheet(
-            side = beside,
-            motion = motion,
-            top = top,
-            onMapSize = { free = it },
-            modifier = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList),
-            scene = {
-                mapView.SceneMap(
-                    state = state,
-                    open = open,
-                    plan = plan,
-                    room = room,
-                    rooms = rooms,
-                    motion = motion,
-                    onCameraIdle = areas::acknowledge,
-                    onBuildingClick = onBuildingClick,
-                    onEmptyMap = onEmptyMap,
-                    onRoomClick = onRoomClick,
-                )
-            },
-        ) {
-            CampusMapPanels(
-                state = state,
-                catalog = ui.catalog,
-                areas = areas,
-                top = top,
-                sheet = sheet,
-                isKeyboardOpen = isKeyboardOpen,
-                motion = motion,
-                roomCover = rooms.mapCover,
-                plan = plan.copy(isHidden = hidden.isUnderList),
-                panel = sheet.link,
-                content = sheets.takeUnless { open.isSide } ?: {},
-            )
-            BarrierNodes(barriers = barriers, plan = plan.shown, signs = sheet.signs)
-            PathSignNodes(paths = ui.pathSigns, signs = sheet.signs)
-        }
-        sheet.link.FullPanel(areas = areas, catalog = ui.catalog, plan = plan.shown, state = state)
-    }
-}
-
-private fun signSheets(
-    open: OpenSign,
-    state: MapSceneState,
-    onBuilding: (String) -> Unit,
-    entrance: EntranceActions,
-): @Composable BoxScope.() -> Unit =
-    { MapSheets(open = open, state = state, onBuilding = onBuilding, entranceActions = entrance) }
-
-/**
- * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
- * mapy z ekranu albo pod listę budynków ([isHidden]).
- */
-internal data class PlanLink(
-    val shown: ShownPlan?,
-    val onView: (MapCamera) -> Unit,
-    val onFloor: (String, String) -> Unit,
-    val onHide: () -> Unit,
-    val isHidden: Boolean = false,
-)
-
-@Composable
-private fun rememberKeyboardOpenFlag(): Boolean {
-    val ime = WindowInsets.ime
-    val density = LocalDensity.current
-    val isOpen by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
-    return isOpen
-}
-
-@Composable
-private fun rememberCampusScene(
-    ui: CampusMapUiState,
-    areas: MapAreas,
-    open: OpenSign,
-    free: UncoveredMap,
-    top: Dp?,
-    room: RoomScene,
-    isHidden: Boolean,
-): Pair<MapSceneState, RoomView> {
-    val sheet = open.sheet
-    val focus = sheet.layout.focus
-    val size = free.size
-    val width = with(LocalDensity.current) { size.width.toDp() }
-    val signPoint = sheet.rememberSignReveal(ui = ui, barriers = open.barriers, plan = open.plan)
-    val scene = room.copy(signPoint = signPoint, width = size.width)
-    val view =
-        rememberRoomView(scene = scene, focus = focus, panel = sheet.panel, height = size.height)
-    val state =
-        rememberMapSceneState(
-            layers = ui.mapData,
-            catalog = ui.catalog,
-            focus = focus,
-            area = areas.chosenName,
-            cover = sheet.layout.padding.calculateBottomPadding(),
-            size = size,
-            top = top,
-            end = free.end,
-            notice = rememberNoticeHeight(shift = areas.selectionNotice, width = width),
-            sheet = view.cover,
-            roomCamera = view.roomCamera,
-            signCamera = view.signCamera,
-            isRoomJump = view.isJump,
-            isRoomReveal = view.isReveal,
-            heldInset = view.heldInset,
-            isHidden = isHidden,
-        )
-    SideEffect { state.shown?.run { view.onShown(view = move.camera, inset = inset) } }
-    return state to view
 }
