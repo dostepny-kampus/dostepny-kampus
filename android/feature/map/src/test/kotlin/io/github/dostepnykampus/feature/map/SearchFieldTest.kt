@@ -7,10 +7,14 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,6 +30,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.geo.building.searchBuildings
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -100,6 +106,34 @@ class SearchFieldTest {
 
         compose.onNode(hasSetTextAction()).assertTextEquals("zzz", includeEditableText = true)
         compose.onNodeWithText("Nie znaleźliśmy budynku „zzz”.").assertIsDisplayed()
+    }
+
+    /**
+     * Wiersz: V1 z kartą „brak wyniku” i aktywnym polem, obrót do niskiego okna bez nowego ekranu: pole przechodzi do
+     * wiersza nagłówka niskiego okna, a tekst i karta zostają.
+     *
+     * Wymagania: NFR-22, US1.1
+     */
+    @Test
+    fun keepsNoResultWhenWindowTurnsShort() {
+        var height by mutableStateOf(TALL)
+        compose.setContent {
+            val window = LocalWindowInfo.current
+            val density = LocalDensity.current
+            val turned =
+                object : WindowInfo by window {
+                    override val containerSize: IntSize
+                        get() = with(density) { IntSize(WIDE.roundToPx(), height.roundToPx()) }
+                }
+            CompositionLocalProvider(LocalWindowInfo provides turned) { Search(onBuildingClick = {}) }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("zzz")
+        compose.onNodeWithText(NO_RESULT).assertIsDisplayed()
+
+        height = SHORT
+
+        compose.onNode(hasSetTextAction()).assertTextEquals("zzz", includeEditableText = true)
+        compose.onNodeWithText(NO_RESULT).assertIsDisplayed()
     }
 
     /**
@@ -221,5 +255,9 @@ class SearchFieldTest {
     private companion object {
         const val FIELD_NAME = "Szukaj budynku, np. C-13"
         const val RESULT = "Budynek testowy, Budynek C-13"
+        const val NO_RESULT = "Nie znaleźliśmy budynku „zzz”."
+        val TALL = 800.dp
+        val SHORT = 360.dp
+        val WIDE = 400.dp
     }
 }
