@@ -58,7 +58,7 @@ internal const val PLAN_OUTLINE_LAYER = "plan_obrys"
 /** Id sali dostępnej przez dotyk planu. Wymagania: US18.1 */
 internal const val PLAN_TAPPABLE_ROOM = "tap_room"
 
-/** Warstwa numerów sal wybranego piętra od powiększenia 19 (R12). Wymagania: US16.1 */
+/** Warstwa numerów sal wybranego piętra od powiększenia 18,5 (R12). Wymagania: US16.1 */
 internal const val PLAN_NUMBERS_LAYER = "plan_numery"
 
 /** Warstwa znaków windy, toalety dostosowanej i schodów na planie. Wymagania: US16.1 */
@@ -84,7 +84,7 @@ private const val NUMBER = "number"
 private const val SIGN = "sign"
 private const val FILTER = "filter"
 private const val IMAGE = "image"
-internal const val PLAN_ROOM_NUMBER_ZOOM = 19.0
+internal const val PLAN_ROOM_NUMBER_ZOOM = 18.5
 
 /** Rodzaj obiektów planu, które każda warstwa planu pokazuje na wybranym piętrze. Wymagania: US16.1 */
 internal val PLAN_LAYER_KINDS: List<Pair<String, String>> =
@@ -180,10 +180,10 @@ private fun floorBoundary(floor: String, area: GeoArea): List<Feature<Geometry, 
 
 /**
  * Warstwy planu w kolorach [colors]: tło piętra [floor] w barwie korytarza, pomieszczenia według grupy funkcji, ich
- * ściany grubiejące z powiększeniem, jedna ściana piętra, znaki windy, toalety dostosowanej i schodów oraz numery sal
- * od powiększenia 19; numer albo znak, który zachodzi na inny, znika. Znak rośnie z powiększeniem, a winda i toaleta
- * mają pierwszeństwo przed schodami. Sala [room] ma wyróżnienie z [chosenRoomLayers] nad ścianami. Bez piętra
- * filtry nie przepuszczają niczego.
+ * ściany grubiejące z powiększeniem, jedna ściana piętra, znaki windy, toalety dostosowanej i schodów oraz numery
+ * sal od powiększenia 18,5; numer albo znak, który zachodzi na inny, znika. Znak rośnie z powiększeniem, a winda
+ * i toaleta mają pierwszeństwo przed schodami. Sala [room] ma wyróżnienie z [chosenRoomLayers] nad ścianami. Bez
+ * piętra filtry nie przepuszczają niczego.
  *
  * Wymagania: US16.1, NFR-16, NFR-21, US18.1
  */
