@@ -51,6 +51,12 @@ class SyncScreenshotTest {
         capture(SyncPhase.Waiting)
     }
 
+    /** Bez internetu: linia z ostatnią synchronizacją nad kolejką. Wymagania: US9.1, NFR-10 */
+    @Test
+    fun drawsOfflineLine() {
+        capture(SyncPhase.Offline)
+    }
+
     /** Ostrzeżenie „Ważne” o wolnym miejscu. Wymagania: NFR-7, NFR-21 */
     @Test
     fun drawsLowSpaceWarning() {

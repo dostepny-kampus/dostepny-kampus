@@ -30,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 
 /**
  * C5 „Obejrzane piętra” Zbierającego: piętra w kontenerach, znacznik w telefonie, „Oznacz jako obejrzane”,
@@ -69,6 +70,27 @@ class CollectorMarkersScreenTest {
         compose.onNodeWithText(SAVED_IN_PHONE).assertIsDisplayed()
     }
 
+    /**
+     * Wiersz: C5 bez internetu ma nad piętrami linię „Bez internetu · Ostatnia synchronizacja: …” jak C3.
+     *
+     * Wymagania: US9.1, NFR-10
+     */
+    @Test
+    fun showsOfflineLineWithLastSync() {
+        show(CollectorMarkersUiState.Ready(ROWS, isOnline = false, lastSyncedAt = SYNCED))
+        val line = compose.onNodeWithText("Bez internetu · Ostatnia synchronizacja:", substring = true)
+        line.assertIsDisplayed()
+        val top = compose.onNodeWithText("Budynek A-1").getUnclippedBoundsInRoot().top
+        assertTrue("linia nad budynkiem", line.getUnclippedBoundsInRoot().bottom <= top)
+    }
+
+    /** Zrzut C5 bez internetu z linią nad piętrami. Wymagania: US9.1 */
+    @Test
+    fun matchesOfflineMockup() {
+        show(CollectorMarkersUiState.Ready(ROWS, isOnline = false, lastSyncedAt = SYNCED))
+        compose.onRoot().captureRoboImage()
+    }
+
     /** Wiersz: C5, gdy logowanie wygasło, ekran pokazuje prośbę o ponowne zalogowanie. Wymagania: US15.1 */
     @Test
     fun showsExpiredLoginMessage() {
@@ -82,6 +104,7 @@ class CollectorMarkersScreenTest {
     fun omitsOfflineSentenceOnline() {
         show(CollectorMarkersUiState.Ready(ROWS))
         compose.onNodeWithText(SAVED_IN_PHONE).assertDoesNotExist()
+        compose.onNodeWithText("Bez internetu", substring = true).assertDoesNotExist()
     }
 
     /** Wiersz: TalkBack czyta czynności karty z nazwą piętra po dwukropku. Wymagania: NFR-18 */
@@ -302,6 +325,7 @@ class CollectorMarkersScreenTest {
         const val KEEP = "Zostaw znacznik"
         const val REVOKE = "Cofnij znacznik"
         const val CONTENT = 296f
+        val SYNCED: Instant = Instant.parse("2026-11-20T09:30:00Z")
         val ROWS =
             listOf(
                 FloorRow(place = MarkerPlace.Floor("p0"), label = "Parter", markerId = "m-1", isPending = true),

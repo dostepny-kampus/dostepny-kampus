@@ -18,17 +18,23 @@ import io.github.dostepnykampus.core.data.inspection.PendingMarkerChange
 import io.github.dostepnykampus.core.data.inspection.ServerFloorMarkers
 import io.github.dostepnykampus.core.data.network.NetworkStatus
 import io.github.dostepnykampus.core.data.room.FloorPlans
+import io.github.dostepnykampus.core.data.submission.sync.SyncStatusSource
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.core.model.inspection.InspectionMarker
 import io.github.dostepnykampus.core.model.inspection.MarkerPlace
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.time.Instant
 
 /**
  * Wiersz C5 Zbierającego: piętro budynku szczegółowego albo cały budynek.
@@ -60,6 +66,7 @@ sealed interface CollectorMarkersUiState {
      * @property unsaved miejsce, którego zmiany nie udało się zapisać w telefonie, albo `null`
      * @property isOnline czy telefon ma internet
      * @property isLoginExpired czy zapis wymaga ponownego zalogowania
+     * @property lastSyncedAt chwila ostatniej pełnej wysyłki kolejki; `null` przed pierwszą
      */
     data class Ready(
         val rows: List<FloorRow>,
@@ -67,6 +74,7 @@ sealed interface CollectorMarkersUiState {
         val unsaved: MarkerPlace? = null,
         val isOnline: Boolean = true,
         val isLoginExpired: Boolean = false,
+        val lastSyncedAt: Instant? = null,
     ) : CollectorMarkersUiState
 }
 
@@ -86,6 +94,7 @@ class CollectorMarkersViewModel
         private val markers: FloorMarkers,
         private val serverMarkers: ServerFloorMarkers,
         network: NetworkStatus,
+        sync: SyncStatusSource,
     ) : ViewModel() {
         private val asking = MutableStateFlow<String?>(null)
         private val unsaved = MutableStateFlow<MarkerPlace?>(null)
@@ -109,6 +118,7 @@ class CollectorMarkersViewModel
                 CollectorMarkersUiState.Ready(rows = list, asking = activeAsk, unsaved = failed)
             }.combine(network.isOnline()) { ready, online -> ready.copy(isOnline = online) }
                 .combine(loginExpired) { ready, expired -> ready.copy(isLoginExpired = expired) }
+                .combine(sync.lastSyncedAt()) { ready, synced -> ready.copy(lastSyncedAt = synced) }
                 .stateIn(viewModelScope, SharingStarted.Eagerly, CollectorMarkersUiState.Loading)
 
         /** „Oznacz jako obejrzane” i „Spróbuj ponownie” po błędzie zapisu: zapisuje znacznik [place] w telefonie. */
@@ -230,3 +240,10 @@ class CollectorMarkersViewModel
             fun create(symbol: String): CollectorMarkersViewModel
         }
     }
+
+/** Chwila ostatniej pełnej wysyłki kolejki; `null` od razu, zanim kolejka poda stan. Wymagania: US9.1 */
+internal fun SyncStatusSource.lastSyncedAt(): Flow<Instant?> =
+    status()
+        .map { it.lastSyncedAt }
+        .onStart { emit(null) }
+        .distinctUntilChanged()

@@ -7,9 +7,11 @@ package io.github.dostepnykampus.feature.capture.sync
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,12 +73,19 @@ class SyncContentTest {
         compose.onNodeWithText("Wysyłamy 2 z 5…").assertIsDisplayed()
     }
 
-    /** Wiersz: bez sieci zgłoszenia czekają i wyślą się same. Wymagania: US9.1, US9.2 */
+    /**
+     * Wiersz: bez sieci linia „Bez internetu” z ostatnią synchronizacją, pod nią zdanie, że zgłoszenia wyślą się
+     * same. Ostatniej synchronizacji lista wtedy nie powtarza.
+     *
+     * Wymagania: US9.1, US9.2, NFR-10
+     */
     @Test
     fun explainsOffline() {
         show(SyncPhase.Offline)
 
-        compose.onNodeWithText("Bez internetu. Wyślemy wszystko sami, gdy internet wróci.").assertIsDisplayed()
+        compose.onNodeWithText("Bez internetu · Ostatnia synchronizacja: 12.11.2026, 10:42").assertIsDisplayed()
+        compose.onNodeWithText("Wyślemy wszystko sami, gdy internet wróci.").assertIsDisplayed()
+        compose.onAllNodesWithText("Ostatnia synchronizacja", substring = true).assertCountEquals(1)
     }
 
     /** Wiersz: błąd serwera mówi, że zgłoszenia czekają w telefonie. Wymagania: NFR-50, US9.4 */

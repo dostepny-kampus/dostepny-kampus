@@ -182,6 +182,7 @@ fun LocationPermissionContent(
  * @param onBack „Wstecz”
  * @param actions pasek akcji przypięty pod treścią
  * @param modifier wymiary nadane przez aplikację
+ * @param top elementy nad wciętą treścią na całą szerokość ekranu, np. linia „Bez internetu”
  * @param content treść ekranu
  */
 @Composable
@@ -189,6 +190,7 @@ internal fun MeasureFrame(
     onBack: () -> Unit,
     actions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    top: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ActionScreenFrame(
@@ -197,6 +199,7 @@ internal fun MeasureFrame(
         modifier = modifier,
         actions = { actions() },
     ) {
+        top()
         Column(modifier = Modifier.fillMaxWidth().padding(Odstepy.m), content = content)
     }
 }

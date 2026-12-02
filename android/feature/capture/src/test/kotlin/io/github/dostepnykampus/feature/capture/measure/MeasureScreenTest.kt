@@ -35,6 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 
 /** Napisy C1 z makiety „zespół w terenie” dla każdego stanu pomiaru. Wymagania: US6.1, NFR-2, NFR-18, NFR-23 */
 @RunWith(RobolectricTestRunner::class)
@@ -178,6 +179,24 @@ class MeasureScreenTest {
         compose.onNodeWithText("Szukamy satelitów", substring = true).assertIsDisplayed()
     }
 
+    /**
+     * Wiersz: C1 bez internetu ma linię „Bez internetu · Ostatnia synchronizacja: …” jak C3, a z internetem jej nie ma.
+     *
+     * Wymagania: US9.1, NFR-10
+     */
+    @Test
+    fun showsOfflineLine() {
+        var connection by mutableStateOf(MeasureConnection(isOnline = false, lastSyncedAt = SYNCED))
+        compose.setContent {
+            DostepnyKampusTheme {
+                MeasureContent(state = MeasureUiState.Searching, onRepeat = {}, onBack = {}, connection = connection)
+            }
+        }
+        compose.onNodeWithText("Bez internetu · Ostatnia synchronizacja: 12.11.2026, 10:42").assertIsDisplayed()
+        connection = MeasureConnection()
+        compose.onNodeWithText("Bez internetu", substring = true).assertDoesNotExist()
+    }
+
     /** Po pomiarze „Powtórz pomiar” stoi w treści pod wynikiem, a w pasie samo „Dalej”. Wymagania: NFR-18, NFR-52 */
     @Test
     fun placesRepeatInResultAboveNext() {
@@ -204,5 +223,9 @@ class MeasureScreenTest {
     fun drawsFinishedWithOutside() {
         show(MeasureUiState.Finished(average = average, satellites = satellites, place = PlaceChoice.Outside))
         compose.onRoot().captureRoboImage()
+    }
+
+    private companion object {
+        val SYNCED: Instant = Instant.parse("2026-11-12T09:42:00Z")
     }
 }

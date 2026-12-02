@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -228,6 +229,7 @@ class CollectorMarkersViewModelTest {
                         markers = markers,
                         serverMarkers = server,
                         network = { online },
+                        sync = { emptyFlow() },
                     )
                 runCurrent()
                 block(viewModel, markers)
