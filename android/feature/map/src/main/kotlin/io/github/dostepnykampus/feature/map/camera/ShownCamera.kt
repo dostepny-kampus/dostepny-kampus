@@ -60,29 +60,33 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
 
     /**
      * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); przy [isJump] albo gdy mapa
-     * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed].
-     * `null` bez celu.
+     * już stoi w [target] po geście ([rest]) skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed];
+     * skok do widoku, w którym mapa już stoi po wybranym ruchu ([chose]), to ten sam ruch. `null` bez celu.
      */
     fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap, isJump: Boolean = false): CameraTransition? {
         val cached = lastMove.takeIf { isJump && target != null && target == camera && it?.camera == target }
         if (cached != null) return cached
-        val move =
-            target?.uncoveredMove(
-                closed = target.takeIf { isJump || it == rested } ?: closed,
-                from = originOf(target),
-                free = free,
-            )
-        return move?.also { lastMove = it }
+        return target?.uncoveredMove(
+            closed = target.takeIf { isJump || it == rested } ?: closed,
+            from = originOf(target),
+            free = free,
+        )
     }
 
-    /** Przesunięcie w pionie do [target] w 300 ms × [animationScale] bez przelotu, dla odsłonięcia znaku. */
+    /**
+     * Przesunięcie w pionie do [target] w 300 ms × [animationScale] bez przelotu, dla odsłonięcia znaku; do widoku,
+     * w którym mapa już stoi po wybranym ruchu ([chose]), ten sam ruch.
+     */
     fun reveal(target: MapCamera?, animationScale: Float = 1f): CameraTransition? {
         if (target != null && target == camera && lastMove?.camera == target) return lastMove
         val millis = (CONTROL_MILLIS * animationScale).roundToLong()
         val motion = if (millis == 0L) CameraMotion.NONE else CameraMotion.EASE
-        val move = target?.let { CameraTransition(camera = it, motion = motion, durationMillis = millis) }
-        if (move != null) lastMove = move
-        return move
+        return target?.let { CameraTransition(camera = it, motion = motion, durationMillis = millis) }
+    }
+
+    /** Ruch [move] wybrany w tej klatce; kandydaci policzeni bez wyboru nie zostawiają śladu. */
+    fun chose(move: CameraTransition) {
+        lastMove = move
     }
 
     /** Mapa stanęła po geście osoby w punkcie [view] przy obecnych krawędziach; nie rusza się do niego. */

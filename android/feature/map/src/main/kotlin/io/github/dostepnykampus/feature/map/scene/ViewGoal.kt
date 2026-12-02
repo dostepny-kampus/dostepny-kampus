@@ -28,7 +28,7 @@ internal data class RoomIntent(val isJump: Boolean = false, val isReveal: Boolea
 
 /**
  * Zamiar ruchu kamery tej klatki z tabeli [CameraChoice]: budynek nad kartą [overCard], wybrany teren z widoku
- * [view], odsłonięcie znaku albo pokazany widok [goal], przy sali według [room].
+ * [view], odsłonięcie znaku albo pokazany widok [goal], przy sali według [room]. Pamięć ruchu dostaje tylko wybrany.
  */
 internal fun ShownCamera.choice(
     overCard: CameraTransition?,
@@ -44,5 +44,7 @@ internal fun ShownCamera.choice(
         } else {
             null
         }
-    return CameraChoice(overCard = overCard, area = area, sign = reveal, shown = shown).chosen()
+    val choice = CameraChoice(overCard = overCard, area = area, sign = reveal, shown = shown).chosen()
+    choice?.let { chose(it.second) }
+    return choice
 }
