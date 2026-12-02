@@ -8,6 +8,7 @@ Typy domeny wspólne dla całej aplikacji: budynek, wejście, bariera, zgłoszen
 
 - `core.model` — konto z rolami i nazwą osoby, punkt i obszar geograficzny oraz strefa czasu kampusu.
 - `core.model.building` — budynek, katalog budynków, piętra, wejście z oceną i odległością od punktu.
+- `core.model.dialogue` — tura dialogu głosowego, stan maszyny dialogu, ton odpowiedzi, czynność klienta i historia sesji.
 - `core.model.export` — format pliku eksportu.
 - `core.model.inspection` — postęp inwentaryzacji budynku.
 - `core.model.path` — odcinek ścieżki dostosowanej z mapy kampusu.
