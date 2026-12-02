@@ -1,6 +1,7 @@
 @startsalt
 ' C1 Pomiar pozycji po „Wybierz inny”: lista budynków najbliżej punktu w tym samym ekranie (US6.2, BR-G2).
-' Zbierający stoi przy wejściu głównym A-1, podpowiadany budynek jest pierwszy.
+' Zbierający stoi przy wejściu głównym A-1, podpowiadany budynek jest pierwszy. Budynek ma układ karty V1
+' (znak, nazwa, odległość), a cała karta jest jednym przyciskiem; odległości to zastępniki.
 !include _wspolne.iuml
 !include _zespol-w-terenie.iuml
 $ekran_poczatek()
@@ -10,9 +11,21 @@ $tekst("Satelity: GPS 7, Galileo 5, GLONASS <i>[liczba]</i>")
 $przycisk("Powtórz pomiar")
 $sekcja("Wybierz budynek")
 Najbliżej punktu, od najbliższego:
-$przycisk("Budynek A-1")
-$przycisk("Budynek A-2")
-$przycisk("Budynek A-3")
+$ramka()
+<b>Budynek A-1</b>
+<i>[nazwa budynku z danych]</i>
+5 m od punktu
+}
+$ramka()
+<b>Budynek A-2</b>
+<i>[nazwa budynku z danych]</i>
+40 m od punktu
+}
+$ramka()
+<b>Budynek A-3</b>
+<i>[nazwa budynku z danych]</i>
+70 m od punktu
+}
 $przycisk("Poza budynkiem")
 $sekcja("Miejsce bariery")
 $punkt_na_srodku("mapa przy wejściu głównym A-1")

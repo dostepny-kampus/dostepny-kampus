@@ -20,10 +20,10 @@ import androidx.compose.ui.semantics.semantics
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.card.SymbolCard
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.building.MissingRoom
-import io.github.dostepnykampus.feature.map.building.ResultCard
 import io.github.dostepnykampus.feature.map.entrance.floorWord
 
 private const val OTHER_FUNCTION = "Inne"
@@ -45,7 +45,7 @@ internal fun RoomChoice(found: FoundRoom, onClick: () -> Unit) {
     val title = stringResource(R.string.mapa_sala, number)
     val building = stringResource(R.string.mapa_budynek, found.building).replaceFirstChar(Char::lowercaseChar)
     val spoken = listOfNotNull(title, building, kind?.floorWord(), floor.floorWord())
-    ResultCard(
+    SymbolCard(
         symbol = found.building,
         description = spoken.joinToString(separator = ", "),
         action = null,
