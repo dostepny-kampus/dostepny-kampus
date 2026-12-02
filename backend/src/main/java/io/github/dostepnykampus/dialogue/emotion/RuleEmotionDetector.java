@@ -80,8 +80,8 @@ public record RuleEmotionDetector() implements EmotionDetector {
             prosze pomoz
             pilne
             utkn
-            boje sie
-            nie dam rady"""
+            obawiam
+            nie potrafie"""
     );
 
     @Override
