@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -38,7 +37,6 @@ import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.layout.CardColumns
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
-import io.github.dostepnykampus.core.designsystem.layout.readableWidth
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.feature.map.R
@@ -143,8 +141,7 @@ fun BuildingCardContent(
     val isFullScreen = mode != CardMode.Compact
     val isHeaderFixed = mode == CardMode.Expanded
     val top = @Composable { CardTop(symbol = symbol, card = card, mode = mode, isOnline = isOnline, onClose = onClose) }
-    val column = if (mode == CardMode.Expanded) modifier else modifier.readableWidth()
-    Column(if (isFullScreen) column.fillMaxSize() else column) {
+    Column(modifier.cardFrame(mode)) {
         val header =
             @Composable {
                 if (mode == CardMode.Direct) BackHeader(title = "", onBack = onBack)
