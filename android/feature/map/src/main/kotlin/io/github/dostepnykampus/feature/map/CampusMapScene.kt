@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.area.rememberNoticeHeight
-import io.github.dostepnykampus.feature.map.camera.rememberShownCamera
+import io.github.dostepnykampus.feature.map.camera.choice.rememberShownCamera
 import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
 import io.github.dostepnykampus.feature.map.room.RoomScene
 import io.github.dostepnykampus.feature.map.room.RoomView

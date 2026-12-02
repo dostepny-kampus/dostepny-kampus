@@ -5,18 +5,18 @@
  */
 package io.github.dostepnykampus.feature.map.scene
 
-import io.github.dostepnykampus.feature.map.camera.CameraChoice
-import io.github.dostepnykampus.feature.map.camera.CameraIntent
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CameraView
 import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
-import io.github.dostepnykampus.feature.map.camera.PlanTouchMove
-import io.github.dostepnykampus.feature.map.camera.ShownCamera
-import io.github.dostepnykampus.feature.map.camera.chosen
-import io.github.dostepnykampus.feature.map.camera.moveTo
-import io.github.dostepnykampus.feature.map.camera.reveal
-import io.github.dostepnykampus.feature.map.camera.stay
+import io.github.dostepnykampus.feature.map.camera.choice.CameraChoice
+import io.github.dostepnykampus.feature.map.camera.choice.CameraIntent
+import io.github.dostepnykampus.feature.map.camera.choice.PlanTouchMove
+import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
+import io.github.dostepnykampus.feature.map.camera.choice.chosen
+import io.github.dostepnykampus.feature.map.camera.choice.moveTo
+import io.github.dostepnykampus.feature.map.camera.choice.reveal
+import io.github.dostepnykampus.feature.map.camera.choice.stay
 
 /**
  * Widok do pokazania bez karty: cel [target], obraz mapy z chwili zamknięcia arkusza [closed], wolna część mapy

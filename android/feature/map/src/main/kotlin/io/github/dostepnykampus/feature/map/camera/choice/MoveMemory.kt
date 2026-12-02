@@ -3,7 +3,10 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.feature.map.camera.choice
+
+import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.feature.map.camera.MapCamera
 
 /**
  * Ruch kamery wybrany ostatnio w tabeli zamiarów ([chose]). Ruch do widoku, w którym mapa już stoi po tym ruchu, to

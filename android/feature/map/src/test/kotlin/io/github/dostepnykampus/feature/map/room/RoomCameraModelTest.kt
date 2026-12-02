@@ -8,7 +8,7 @@ package io.github.dostepnykampus.feature.map.room
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
-import io.github.dostepnykampus.feature.map.camera.ShownCamera
+import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.FOUND
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.VIA_LIFT
 import org.junit.jupiter.api.Assertions.assertEquals

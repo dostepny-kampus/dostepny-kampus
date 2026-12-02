@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.feature.map.camera.choice
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -15,6 +15,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import io.github.dostepnykampus.feature.map.camera.CONTROL_MILLIS
+import io.github.dostepnykampus.feature.map.camera.CameraMotion
+import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.feature.map.camera.CameraView
+import io.github.dostepnykampus.feature.map.camera.FreeMap
+import io.github.dostepnykampus.feature.map.camera.MapCamera
+import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.byControl
+import io.github.dostepnykampus.feature.map.camera.distanceDp
+import io.github.dostepnykampus.feature.map.camera.isSameView
+import io.github.dostepnykampus.feature.map.camera.reframed
 
 /**
  * Ostatni widok podany mapie i krawędzie mapy: początek ruchu do następnego wybranego budynku, a dla

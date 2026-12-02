@@ -36,6 +36,8 @@ razem, a percentyle `gfxinfo` — czy żadna klatka nie przekracza dwóch odświ
 - `feature.map.building.floor` — fakty o piętrach z planów PWr na karcie budynku: grupa „Piętra”, winda i toaleta.
 - `feature.map.camera` — położenie i ruch kamery mapy; kamerę zmienia jeden sterownik (ADR-0015), także
   przy synchronicznym ustawieniu pierwszego widoku. Widok mapy zgłasza dotknięte kontury i znaki.
+- `feature.map.camera.choice` — wybór ruchu kamery w klatce: tabela zamiarów z pierwszeństwem, reguły
+  kandydatów, ostatni widok podany mapie i pamięć wybranego ruchu.
 - `feature.map.campus` — dane mapy kampusu (kontury, tereny, wejścia, punkty barier, pokazany plan piętra)
   i zaznaczenie.
 - `feature.map.entrance` — arkusz wejścia po dotknięciu jego znaku na mapie i obrazy znaków wejść na mapie.

@@ -3,8 +3,13 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.feature.map.camera.choice
 
+import io.github.dostepnykampus.feature.map.camera.CONTROL_MILLIS
+import io.github.dostepnykampus.feature.map.camera.CameraMotion
+import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.feature.map.camera.FreeMap
+import io.github.dostepnykampus.feature.map.camera.MapCamera
 import kotlin.math.roundToLong
 
 /**
