@@ -10,6 +10,7 @@ Klient HTTP serwera: budynki, zgłoszenia, ich sprawdzanie, zmiany znaczników p
 - `core.network.auth` — token dostępu, role realmu, nazwa osoby i kontrola właściciela przy wysyłce wpisu kolejki.
 - `core.network.building` — klient listy budynków, karty budynku, podpowiedzi punktu i ścieżek dostosowanych.
 - `core.network.di` — wiązania Hilt klienta HTTP i interfejsów API.
+- `core.network.dialogue` — klient tur dialogu głosowego i tekstowego (`POST /voice/turns`, `GET` i `DELETE /voice/turns/current`).
 - `core.network.export` — klient eksportu GeoJSON i CSV dla Koordynatora.
 - `core.network.inspection` — klienty znaczników piętra obejrzanego i wysyłki ich zmian.
 - `core.network.invitation` — klient zaproszeń Koordynatora.

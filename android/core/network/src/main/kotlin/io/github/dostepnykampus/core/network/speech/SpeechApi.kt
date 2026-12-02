@@ -1,6 +1,6 @@
 /*
  * Dostępny Kampus
- * Author: Myroslav Hryniuka
+ * Author: Myroslav Hryniuka, Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
 package io.github.dostepnykampus.core.network.speech
@@ -57,7 +57,7 @@ public class SpeechApi(http: OkHttpClient, private val json: Json, baseUrl: Stri
                 .Builder()
                 .url(url)
                 .header(name = "Accept", value = "application/json, application/problem+json")
-                .post(wav(samples).toRequestBody(WAV))
+                .post(encodeWav(samples).toRequestBody(WAV))
                 .build()
         return speechHttp.exchange(request) { code, body ->
             if (code == HTTP_OK) decodedResult(code) { text(body) } else unexpectedResult(code)
@@ -69,35 +69,37 @@ public class SpeechApi(http: OkHttpClient, private val json: Json, baseUrl: Stri
         return if (transcription.speechDetected) requireNotNull(transcription.text) else null
     }
 
-    private fun wav(samples: ShortArray): ByteArray {
-        val dataBytes = samples.size * BYTES_PER_SAMPLE
-        val buffer = ByteBuffer.allocate(HEADER_BYTES + dataBytes).order(ByteOrder.LITTLE_ENDIAN)
-        buffer.put("RIFF".toByteArray())
-        buffer.putInt(HEADER_BYTES - RIFF_PREFIX_BYTES + dataBytes)
-        buffer.put("WAVEfmt ".toByteArray())
-        buffer.putInt(FMT_CHUNK_BYTES)
-        buffer.putShort(PCM_FORMAT)
-        buffer.putShort(MONO)
-        buffer.putInt(SAMPLE_RATE_HZ)
-        buffer.putInt(SAMPLE_RATE_HZ * BYTES_PER_SAMPLE)
-        buffer.putShort(BYTES_PER_SAMPLE.toShort())
-        buffer.putShort(BITS_PER_SAMPLE)
-        buffer.put("data".toByteArray())
-        buffer.putInt(dataBytes)
-        buffer.asShortBuffer().put(samples)
-        return buffer.array()
-    }
-
     private companion object {
         val WAV: MediaType = "audio/wav".toMediaType()
         const val CALL_TIMEOUT_SECONDS = 30L
-        const val HEADER_BYTES = 44
-        const val RIFF_PREFIX_BYTES = 8
-        const val FMT_CHUNK_BYTES = 16
-        const val PCM_FORMAT: Short = 1
-        const val MONO: Short = 1
-        const val BITS_PER_SAMPLE: Short = 16
-        const val BYTES_PER_SAMPLE = 2
-        const val SAMPLE_RATE_HZ = 16_000
     }
 }
+
+/** Pakuje próbki PCM 16 bitów, 16 kHz, mono do kontenera WAV. */
+internal fun encodeWav(samples: ShortArray): ByteArray {
+    val dataBytes = samples.size * WAV_BYTES_PER_SAMPLE
+    val buffer = ByteBuffer.allocate(WAV_HEADER_BYTES + dataBytes).order(ByteOrder.LITTLE_ENDIAN)
+    buffer.put("RIFF".toByteArray())
+    buffer.putInt(WAV_HEADER_BYTES - WAV_RIFF_PREFIX_BYTES + dataBytes)
+    buffer.put("WAVEfmt ".toByteArray())
+    buffer.putInt(WAV_FMT_CHUNK_BYTES)
+    buffer.putShort(WAV_PCM_FORMAT)
+    buffer.putShort(WAV_MONO)
+    buffer.putInt(WAV_SAMPLE_RATE_HZ)
+    buffer.putInt(WAV_SAMPLE_RATE_HZ * WAV_BYTES_PER_SAMPLE)
+    buffer.putShort(WAV_BYTES_PER_SAMPLE.toShort())
+    buffer.putShort(WAV_BITS_PER_SAMPLE)
+    buffer.put("data".toByteArray())
+    buffer.putInt(dataBytes)
+    buffer.asShortBuffer().put(samples)
+    return buffer.array()
+}
+
+private const val WAV_HEADER_BYTES = 44
+private const val WAV_RIFF_PREFIX_BYTES = 8
+private const val WAV_FMT_CHUNK_BYTES = 16
+private const val WAV_PCM_FORMAT: Short = 1
+private const val WAV_MONO: Short = 1
+private const val WAV_BITS_PER_SAMPLE: Short = 16
+private const val WAV_BYTES_PER_SAMPLE = 2
+private const val WAV_SAMPLE_RATE_HZ = 16_000
