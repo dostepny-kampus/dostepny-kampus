@@ -66,7 +66,7 @@ final class UtteranceParserTest {
         }
         Assertions.assertTrue(
             sum / Intent.values().length >= 0.90d,
-            "Średnie makro F1 dla wszystkich 11 intencji powinno wynosić co najmniej 0,90"
+            "Średni wynik F1 dla wszystkich 11 intencji powinno wynosić co najmniej 0,90"
         );
     }
 
