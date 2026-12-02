@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import io.github.dostepnykampus.core.designsystem.MapColors
+import io.github.dostepnykampus.core.designsystem.MapaZnaki
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.style.BARRIER_NO_FLOOR_DP
 import io.github.dostepnykampus.feature.map.style.MapImages
@@ -37,11 +38,11 @@ internal fun barrierImages(images: MapImages): Map<String, Bitmap> {
 
 private const val BADGE_DP = 17f
 private const val BADGE_OFFSET_DP = 9.5f
-private const val BADGE_GRID = 24f
-private const val BADGE_HALO = 4.2f
+private val BADGE_GRID = MapaZnaki.siatka.toFloat()
+private val BADGE_HALO = MapaZnaki.obwodka.toFloat()
 private const val BADGE_CIRCLE_RADIUS = 11f
-private const val BADGE_OUTLINE = 1.4f
-private const val BADGE_MARK_STROKE = 2.6f
+private val BADGE_OUTLINE = MapaZnaki.kontur.toFloat()
+private val BADGE_MARK_STROKE = MapaZnaki.liniaWejscia.toFloat()
 private const val QUESTION_PATH = "M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.6v.01"
 
 private fun unknownFloorSign(severity: Severity, images: MapImages): Bitmap {

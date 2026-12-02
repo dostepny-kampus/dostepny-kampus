@@ -19,15 +19,16 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import io.github.dostepnykampus.core.designsystem.MapColors
+import io.github.dostepnykampus.core.designsystem.MapaZnaki
 import io.github.dostepnykampus.core.model.room.RoomCategory
 
-private const val SQUARE_START = 1f
-private const val SQUARE_SIDE = 22f
-private const val SQUARE_RADIUS = 5f
+private val SQUARE_SIDE = MapaZnaki.kwadratBok.toFloat()
+private val SQUARE_START = (MapaZnaki.siatka.toFloat() - SQUARE_SIDE) / 2f
+private val SQUARE_RADIUS = MapaZnaki.kwadratZaokraglenie.toFloat()
 
 private const val PICTOGRAM_START = 2f
-private const val PICTOGRAM_SIDE = 30f
-private const val LINE_STROKE = 2.4f
+private val PICTOGRAM_SIDE = MapaZnaki.siatkaPlanu.toFloat()
+private val LINE_STROKE = MapaZnaki.liniaPlanu.toFloat()
 private const val HEAD_X = 15f
 private const val HEAD_Y = 9f
 private const val HEAD_RADIUS = 2.4f
