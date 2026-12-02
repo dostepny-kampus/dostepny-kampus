@@ -40,7 +40,7 @@ public final class RemoteEmotionDetector implements EmotionDetector {
     private final RestClient client;
 
     /** Deterministyczny detektor awaryjny oraz strażnik ironii. */
-    private final EmotionDetector fallback;
+    private final RuleEmotionDetector fallback;
 
     /**
      * Tworzy adapter detekcji emocji z konfiguracji aplikacji.
@@ -57,7 +57,7 @@ public final class RemoteEmotionDetector implements EmotionDetector {
     }
 
     private RemoteEmotionDetector(
-        final NlpSettings settings, final RestClient client, final EmotionDetector fallback
+        final NlpSettings settings, final RestClient client, final RuleEmotionDetector fallback
     ) {
         this.settings = settings;
         this.client = client;
