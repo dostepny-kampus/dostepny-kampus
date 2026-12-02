@@ -367,8 +367,8 @@ class ArchitectureTest {
     private fun KoFileDeclaration.sendsAudio(): Boolean {
         val code = codeWithoutComments(text)
         val isVoicePackage = packagePath().split('.').any { it == "voice" || it == "speech" }
-        val usesHttp = imports.any { it.importsHttp() } || HTTP_CALL.containsMatchIn(code)
-        return (isVoicePackage && usesHttp) || AUDIO_UPLOAD.containsMatchIn(code)
+        val hasHttpCall = imports.any { it.importsHttp() } || HTTP_CALL.containsMatchIn(code)
+        return (isVoicePackage && hasHttpCall) || AUDIO_UPLOAD.containsMatchIn(code)
     }
 
     private fun voiceNluFiles(files: List<KoFileDeclaration>): Set<String> =
