@@ -10,7 +10,7 @@ import org.maplibre.android.maps.Style
 
 /**
  * Tekst JSON stylu albo jego fragmentu [this]. Jedyny plik graniczny tekstu stylu map V1 i R1, bo MapLibre przyjmuje
- * styl, źródła i wyrażenia warstw tylko jako tekst (#806, #809, #828).
+ * styl, źródła i wyrażenia warstw tylko jako tekst.
  */
 public fun JsonElement.asStyleText(): String = toString()
 

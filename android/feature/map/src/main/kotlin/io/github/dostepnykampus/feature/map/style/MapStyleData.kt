@@ -13,10 +13,10 @@ import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.featureCollection
 import io.github.dostepnykampus.feature.map.trace.MapTrace
-import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
+import kotlin.coroutines.CoroutineContext
 
 private val EMPTY_MAP_DATA =
     CampusMapData(
