@@ -243,7 +243,6 @@ private fun MapAreaSelection(
     }
 }
 
-/** Panel otwarty na mapie V1. Naraz otwarty jest najwyżej jeden, więc stanem jest jedna wartość. */
 /**
  * Co pokazuje nakładka mapy przy panelu [link]: arkusz zasłaniający dół mapy ([controlsCover] > 0) zamyka panele
  * i chowa przełącznik terenu, a panel przy swoim przycisku zasłania to, co by na nim leżało.
@@ -270,6 +269,7 @@ internal class OverlayPanels(link: PanelLink, hasPanels: Boolean, controlsCover:
     fun hasMapControls(hasControls: Boolean): Boolean = hasControls && inline == null
 }
 
+/** Panel otwarty na mapie V1. Naraz otwarty jest najwyżej jeden, więc stanem jest jedna wartość. */
 internal enum class MapPanelKind { Area, Info }
 
 /**
