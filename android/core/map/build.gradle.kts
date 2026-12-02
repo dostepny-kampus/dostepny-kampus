@@ -8,6 +8,7 @@ plugins {
     id("dostepnykampus.android.library")
     id("dostepnykampus.android.compose")
     id("dostepnykampus.android.hilt")
+    id("dostepnykampus.android.robolectric")
 }
 
 kotlin {
@@ -18,12 +19,22 @@ dependencies {
     api(project(":core:designsystem"))
     api(project(":core:model"))
     api(libs.androidx.compose.runtime)
+    api(libs.androidx.compose.ui)
     api(libs.dagger)
     api(libs.javax.inject)
     api(libs.kotlinx.serialization.json)
     api(libs.okhttp)
+    implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.runtime.annotation)
+    implementation(libs.androidx.compose.ui.unit)
     implementation(libs.hilt.core)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.maplibre.android)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.junit4)
+    testImplementation(libs.androidx.activity)
+    testImplementation(libs.androidx.compose.ui.test)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.androidx.compose.ui.test.manifest)
 }
