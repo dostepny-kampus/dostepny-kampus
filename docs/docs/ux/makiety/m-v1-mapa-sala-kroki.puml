@@ -8,8 +8,8 @@ $przycisk("Kampus główny ▾")
 $mapa("plan parteru A-1 przy wejściu zalecanym; wypełnione kółko 1 przy wejściu, kółko 2 przy windzie, bez linii trasy; kolumna pięter po lewej, wybrany parter", "", "info")
 $ramka()
 { <b>Sala 329</b>$dk_spacje(14) | [Zamknij] }
-{ <b>Krok 1 z 3</b>$dk_spacje(6) | <b>Wszystkie kroki</b> }
-<i>[pasek postępu: 1 z 3]</i>
+{ <b>Krok 1 z 4</b>$dk_spacje(6) | <b>Wszystkie kroki</b> }
+<i>[pasek postępu: 1 z 4]</i>
 {+
 (1) <b><i>[wejście zalecane]</i></b>
 Parter, <i>[położenie wejścia]</i>

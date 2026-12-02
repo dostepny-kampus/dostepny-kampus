@@ -94,7 +94,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Znaleziona sala: bez wiersza tytułu i pola, plan 2 piętra A-1 z wyróżnioną salą 329 i kółkami kroków 2 przy windzie i 3 w sali, kolumna Piętro z zaznaczonym 2, a w karcie Sala 329, Sala wykładowa · 2 piętro, Budynek A-1, Jak dojść z przyciskiem Pokaż po kolei i trzy kroki w ramce bez wybranego](obrazy/m-v1-mapa-sala-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-jasny.webp) | [![Ta sama karta sali w motywie ciemnym z ciemnym planem piętra](obrazy/m-v1-mapa-sala-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-ciemny.webp) | [![Karta sali przy czcionce 200% na cały ekran: u góry Wstecz, Sala 329, rodzaj i piętro, Budynek A-1, Jak dojść i kroki w ramce ze zdaniem pod nazwą kroku, przewijane nad paskiem dolnym](obrazy/m-v1-mapa-sala-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-jasny-200.webp) |
+| [![Znaleziona sala: bez wiersza tytułu i pola, plan 2 piętra A-1 z wyróżnioną salą 329 i kółkami kroków 3 przy windzie i 4 w sali, kolumna Piętro z zaznaczonym 2, a w karcie Sala 329, Sala wykładowa · 2 piętro, Budynek A-1, Jak dojść z przyciskiem Pokaż po kolei i cztery kroki w ramce bez wybranego](obrazy/m-v1-mapa-sala-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-jasny.webp) | [![Ta sama karta sali w motywie ciemnym z ciemnym planem piętra](obrazy/m-v1-mapa-sala-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-ciemny.webp) | [![Karta sali przy czcionce 200% na cały ekran: u góry Wstecz, Sala 329, rodzaj i piętro, Budynek A-1, Jak dojść i kroki w ramce ze zdaniem pod nazwą kroku, przewijane nad paskiem dolnym](obrazy/m-v1-mapa-sala-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-jasny-200.webp) |
 
 ### V1: kroki po kolei
 
@@ -102,7 +102,7 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 
 | Jasny | Ciemny |
 | --- | --- |
-| [![Po Pokaż po kolei: plan parteru A-1 z wypełnionym kółkiem 1 przy wejściu zalecanym i kółkiem 2 przy windzie, kolumna Piętro z zaznaczonym parterem, a w niskiej karcie Sala 329, Krok 1 z 3 z odsyłaczem Wszystkie kroki, pasek postępu, sam krok Wejście dostosowane z odsyłaczem Szczegóły wejścia oraz Dalej i Wstecz](obrazy/m-v1-mapa-sala-kroki-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-jasny.webp) | [![Ten sam krok 1 w motywie ciemnym](obrazy/m-v1-mapa-sala-kroki-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-ciemny.webp) |
+| [![Po Pokaż po kolei: plan parteru A-1 z wypełnionym kółkiem 1 przy wejściu zalecanym i kółkiem 2 przy windzie, kolumna Piętro z zaznaczonym parterem, a w niskiej karcie Sala 329, Krok 1 z 4 z odsyłaczem Wszystkie kroki, pasek postępu, sam krok Wejście dostosowane z odsyłaczem Szczegóły wejścia oraz Dalej i Wstecz](obrazy/m-v1-mapa-sala-kroki-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-jasny.webp) | [![Ten sam krok 1 w motywie ciemnym](obrazy/m-v1-mapa-sala-kroki-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-kroki-ciemny.webp) |
 
 ### V1: plan piętra
 

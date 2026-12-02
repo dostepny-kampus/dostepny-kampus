@@ -5,7 +5,7 @@
 !include _odwiedzajacy.iuml
 $ekran_poczatek()
 $przycisk("Kampus główny ▾")
-$mapa("plan 2 piętra A-1 z wyróżnioną salą 329; numery kroków w kółkach: 2 przy windzie, 3 w sali, bez linii trasy; kolumna pięter po lewej, wybrane 2", "", "info")
+$mapa("plan 2 piętra A-1 z wyróżnioną salą 329; numery kroków w kółkach: 3 przy windzie, 4 w sali, bez linii trasy; kolumna pięter po lewej, wybrane 2", "", "info")
 $ramka()
 { <b>Sala 329</b>$dk_spacje(14) | [Zamknij] }
 <i>[rodzaj sali z danych]</i> · 2 piętro
@@ -18,8 +18,11 @@ Parter, <i>[położenie wejścia]</i>
 (2) <b>Winda</b> ›
 Ok. <i>[odległość]</i> od wejścia. Jedź na 2 piętro.
 --
-(3) <b>Na miejscu</b> ›
-2 piętro, ok. <i>[odległość]</i> od windy.
+(3) <b>Wyjście z windy</b> ›
+2 piętro.
+--
+(4) <b>Na miejscu</b> ›
+Ok. <i>[odległość]</i> od windy.
 }
 }
 $pasek_dolny_konto()
