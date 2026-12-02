@@ -34,7 +34,8 @@ internal data class SeenPlan(val camera: MapCamera, val plan: String?)
 
 /**
  * Kamera na punkcie kroku. Karta na mapie ([isRoomOnMap]) zasłania dół mapy dopełnieniem kamery, więc punkt staje
- * na środku części mapy nad kartą; do pomiaru karty ([cover] 0) kamery nie ma. Sala dotknięta na planie
+ * na środku części mapy nad kartą; do pomiaru karty ([cover] 0) kamery nie ma, chyba że karta stoi z boku mapy
+ * ([isBeside]) i dołu nie zasłania. Sala dotknięta na planie
  * ([isTapped]) nie rusza kamery. Plan budynku sali widoczny w [seen] zostawia powiększenie, a bez niego kamera
  * przybliża do numerów sal. Wymagania: US18.1, US18.2, US16.1, NFR-56
  */
@@ -43,8 +44,9 @@ internal fun OpenRoom.cameraForRoom(
     cover: Dp,
     seen: SeenPlan? = null,
     isTapped: Boolean = false,
+    isBeside: Boolean = false,
 ): MapCamera? {
-    val isWaiting = isRoomOnMap && cover == 0.dp
+    val isWaiting = isRoomOnMap && cover == 0.dp && !isBeside
     if (isTapped || isWaiting) return null
     val kept = seen?.run { camera.zoom.takeIf { plan == card.found.building && it >= PLAN_SHOW_ZOOM } }
     return MapCamera(center = card.mapTarget().point, zoom = kept ?: ENTRANCE_ZOOM)

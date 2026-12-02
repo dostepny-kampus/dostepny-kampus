@@ -54,6 +54,16 @@ class RoomMapTargetTest {
         assertEquals(listOf(lift, null, lift), centers, "Kamera kroku przesunięta albo bez czekania na pomiar karty")
     }
 
+    /** Karta z boku mapy nie zasłania dołu mapy: kamera stoi na kroku od razu, bez czekania na pomiar wysokości. */
+    @Test
+    fun putsStepBesideCard() {
+        val room = OpenRoom(card = RoomCard(found = FOUND, way = VIA_LIFT, step = 1), onClose = {}, onStep = {})
+
+        val center = room.cameraForRoom(isRoomOnMap = true, cover = 0.dp, isBeside = true)?.center
+
+        assertEquals(lift(GROUND.id).labelPoint, center, "Kamera kroku przy karcie z boku czeka na pomiar")
+    }
+
     /** Wiersz: dotknięcie sali na planie nie rusza kamery, a wybrany potem krok już tak. */
     @Test
     fun keepsCameraForTappedRoom() {

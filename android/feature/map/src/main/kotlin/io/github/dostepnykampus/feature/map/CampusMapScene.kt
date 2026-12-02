@@ -41,7 +41,7 @@ internal fun rememberCampusScene(
     val size = free.size
     val width = with(LocalDensity.current) { size.width.toDp() }
     val signPoint = sheet.rememberSignReveal(ui = ui, barriers = open.barriers, plan = open.plan)
-    val scene = room.copy(signPoint = signPoint, width = size.width)
+    val scene = room.copy(signPoint = signPoint, width = size.width, isBeside = free.end > 0)
     val last = rememberShownCamera()
     val view = rememberRoomView(shown = last, scene = scene, focus = focus, panel = sheet.panel, height = size.height)
     val state =
