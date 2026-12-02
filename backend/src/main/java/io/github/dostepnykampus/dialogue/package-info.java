@@ -5,19 +5,14 @@
  */
 
 /**
- * Zadanie: interpretacja wypowiedzi w dialogu asystenta kampusu.
+ * Moduł deterministycznego silnika dialogu głosowego: kontrakty domeny, NLU, emocje,
+ * polityka ugruntowania, generowanie odpowiedzi oraz orkiestracja tur rozmowy.
  *
- * <p>API: brak publicznego interfejsu.</p>
- *
- * <p>Zależności: brak.</p>
- *
- * <p>Nie robi: nie odczytuje ani nie zmienia danych kampusu.</p>
- *
- * <p>Kiedy dodawać tutaj: interpretacja wypowiedzi i reguły dialogu.</p>
+ * <p>Wymagania: US4.2, US4.3, US18.2, US19.1, BR-8, BR-25, NFR-42, NFR-57</p>
  *
  * @since 0.1.0
  */
-@ApplicationModule(allowedDependencies = {})
+@ApplicationModule(allowedDependencies = {"speech :: api", "shared"})
 @NullMarked
 package io.github.dostepnykampus.dialogue;
 
