@@ -93,7 +93,7 @@ internal fun rememberCameraView(
     val show = (focus as? MapFocus.Building)?.takeIf { it.command != null }
     val kept = rememberSaveable(entranceId, saver = KeptSaver) { KeptView() }
     val camera = kept.watch()
-    var applied by rememberSaveable { mutableStateOf<Long?>(null) }
+    val done = rememberSaveable(saver = DoneCommand.Saver) { DoneCommand() }
     var landed by rememberSaveable(entranceId, stateSaver = CameraSaver) { mutableStateOf<MapCamera?>(null) }
     val target =
         remember(layers, show, roomCamera) {
@@ -103,13 +103,12 @@ internal fun rememberCameraView(
                 roomCamera
             }
         }
-    val isPending = target != null && show?.command != applied
-    if (isPending && show?.room != null) {
-        SideEffect { kept.keep(target) }
-    }
+    val isPending = done.isWaiting(show = show, target = target)
+    val waitingRoom = target.takeIf { isPending && show?.room != null }
+    if (waitingRoom != null) SideEffect { kept.keep(waitingRoom) }
     val pendingSign = rememberSignTarget(signCamera = signCamera, kept = kept)
     val visible = pendingSign ?: target.takeIf { isPending } ?: camera
-    val sync: () -> Unit = { show?.command?.let { applied = it } }
+    val sync: () -> Unit = { show?.let(done::finish) }
     return CameraView(
         camera = visible,
         keep = { next ->
@@ -129,6 +128,26 @@ internal fun rememberCameraView(
         },
         isLanding = visible != null && visible == landed,
     )
+}
+
+/**
+ * Ostatnie polecenie budynku wykonane na mapie: jego cel już nie czeka. Zapis stanu ekranu zachowuje numer polecenia,
+ * więc obrót nie powtarza ruchu. Wymagania: US3.3, NFR-22
+ */
+private class DoneCommand(command: Long? = null) {
+    private var command by mutableStateOf(command)
+
+    /** Cel [target] polecenia [show] czeka na wykonanie: jest cel, a tego polecenia jeszcze nie wykonano. */
+    fun isWaiting(show: MapFocus.Building?, target: MapCamera?): Boolean = target != null && show?.command != command
+
+    /** Zapisuje polecenie [show] jako wykonane. */
+    fun finish(show: MapFocus.Building) {
+        show.command?.let { command = it }
+    }
+
+    companion object {
+        val Saver: Saver<DoneCommand, Long> = Saver(save = { it.command }, restore = { DoneCommand(it) })
+    }
 }
 
 @Composable
