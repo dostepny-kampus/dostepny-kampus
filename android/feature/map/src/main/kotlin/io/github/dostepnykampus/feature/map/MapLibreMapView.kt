@@ -62,6 +62,7 @@ import io.github.dostepnykampus.feature.map.campus.BARRIER_OFFSET
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.campus.OUTLINE_NUMBER
+import io.github.dostepnykampus.feature.map.campus.PlanRenderState
 import io.github.dostepnykampus.feature.map.campus.selection
 import io.github.dostepnykampus.feature.map.campus.touchedSymbols
 import io.github.dostepnykampus.feature.map.entrance.entranceImages
@@ -128,6 +129,9 @@ private const val TOUCH_TOLERANCE_DP = 24f
  * Wymagania: NFR-39, NFR-56
  */
 object MapLibreMapView : CampusMapView {
+    override val hasPlanFrameObserver: Boolean
+        get() = true
+
     @Composable
     override fun Show(
         data: CampusMapData,
@@ -183,7 +187,9 @@ object MapLibreMapView : CampusMapView {
             images = images,
             colors = styleColors,
             owner = owner,
+            planRender = frame.planRender,
         )
+        frame.planRender?.let { render -> map?.FollowPlanFrame(view = mapView, plan = selection.plan, render = render) }
         map.FollowBasemapReveal(mapView = mapView, owner = owner)
         map.FollowEachMoveOnce(
             controller = ready?.controller,
@@ -242,6 +248,7 @@ object MapLibreMapView : CampusMapView {
         images: MapImages,
         colors: MapStyleColors,
         owner: MapStyleOwner,
+        planRender: PlanRenderState?,
     ) {
         val map = this
         val area = owner.shown
@@ -255,6 +262,7 @@ object MapLibreMapView : CampusMapView {
         val sent = remember(map, style, images) { SelectionStyleState() }
         DisposableEffect(map, style, images) {
             loaded = null
+            planRender?.reset()
             val built = currentArea
             style?.let { json ->
                 styleLoads += 1
@@ -279,8 +287,9 @@ object MapLibreMapView : CampusMapView {
         }
         val numbered = remember(loaded) { mutableSetOf<String>() }
         val floors = selection.plan?.rooms.orEmpty()
-        LaunchedEffect(loaded, floors) {
-            loaded?.let { StyleTarget(it).showPlanData(floors, images, numbered) }
+        val building = selection.plan?.building
+        LaunchedEffect(loaded, building, floors) {
+            loaded?.let { StyleTarget(it).showPlanData(floors, images, numbered, building = building) }
         }
         DisposableEffect(loaded, look) {
             loaded?.let { ready ->
