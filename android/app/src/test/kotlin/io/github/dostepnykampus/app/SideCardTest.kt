@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -61,6 +63,10 @@ private const val SHOW_ON_MAP = "Pokaż budynek na mapie"
 private const val CLOSE = "Zamknij"
 
 private const val WIDTH_HANDLE = "Szerokość karty"
+
+private const val LEGEND = "Legenda i źródła mapy"
+
+private const val AREA = "Zmień teren"
 
 private val ExpandedLeftMax = 200.dp
 
@@ -91,13 +97,20 @@ class SideCardTest {
     private var navigator: AppNavigator? = null
     private var maps = 0
     private var cards = 0
+    private val mapSizes = mutableListOf<IntSize>()
     private val landOnly =
         CampusMapView { _: CampusMapData, _, _, _, _, _, _, _, _, modifier: Modifier ->
             DisposableEffect(Unit) {
                 maps++
                 onDispose {}
             }
-            Box(modifier = modifier.fillMaxSize().background(DostepnyKampusTheme.mapColors.lad))
+            Box(
+                modifier =
+                    modifier
+                        .fillMaxSize()
+                        .background(DostepnyKampusTheme.mapColors.lad)
+                        .onSizeChanged { mapSizes += it },
+            )
         }
 
     /** Wiersz: okno 800 × 360 dp, wybór budynku → V2 z boku mapy, mapa z przyciskami obok, bez nagłówka V1. */
@@ -249,6 +262,43 @@ class SideCardTest {
         compose.onNodeWithText(CLOSE).assertExists()
         assertEquals("widok mapy utworzony raz", 1, maps)
         assertEquals("karta utworzona raz", 1, cards)
+    }
+
+    /**
+     * Wiersz: okno wysokie i niskie, karta A-1, „ⓘ” i „Teren na mapie” otwierane i zamykane, obrót między oknami →
+     * widok mapy powstaje raz, a jego rozmiar zmienia tylko obrót okna. Wymagania: NFR-51, NFR-53
+     */
+    @Test
+    fun keepsMapViewThroughSheets() {
+        var size by mutableStateOf(Portrait)
+        compose.setContent {
+            val window = DeviceConfigurationOverride.WindowSize(size)
+            DeviceConfigurationOverride(window) { DostepnyKampusTheme { Shell() } }
+        }
+        compose.waitForIdle()
+
+        openAndCloseSheets()
+        size = Landscape
+        compose.waitForIdle()
+        openAndCloseSheets()
+        size = Portrait
+        compose.waitForIdle()
+
+        assertEquals("widok mapy utworzony raz", 1, maps)
+        assertEquals("rozmiary widoku mapy tylko z okien: $mapSizes", 2, mapSizes.distinct().size)
+    }
+
+    private fun openAndCloseSheets() {
+        compose.runOnUiThread { checkNotNull(navigator).openBuilding("A-1") }
+        compose.waitForIdle()
+        compose.onNodeWithText(CLOSE).performClick()
+        compose.waitForIdle()
+        listOf(hasContentDescription(LEGEND), hasContentDescription(AREA, substring = true)).forEach { button ->
+            compose.onNode(button).performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(CLOSE).performClick()
+            compose.waitForIdle()
+        }
     }
 
     private fun handle() = compose.onNodeWithContentDescription(WIDTH_HANDLE)
