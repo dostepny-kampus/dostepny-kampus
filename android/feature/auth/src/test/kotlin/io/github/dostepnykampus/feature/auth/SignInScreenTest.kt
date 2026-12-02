@@ -45,6 +45,20 @@ class SignInScreenTest {
         assertEquals("otwarte logowanie", listOf("SIGN_IN", "REGISTER"), events)
     }
 
+    /**
+     * Przed „Załóż konto” krótka klauzula RODO; „Informacja o danych osobowych” rozwija pełną klauzulę
+     * z podstawą przetwarzania, jak na L2. Wymagania: NFR-30
+     */
+    @Test
+    fun showsPrivacyNoticeBeforeRegistration() {
+        show(SignInUiState(), isForReport = true)
+        compose.onNodeWithText("Zakładając konto", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Na jakiej podstawie").assertDoesNotExist()
+        compose.onNodeWithText("Informacja o danych osobowych").performClick()
+        compose.onNodeWithText("Na jakiej podstawie").assertExists()
+        compose.onNodeWithText("Kto jest administratorem Twoich danych").assertExists()
+    }
+
     /** Wejście z „Konto”: zdanie o koncie bez zgłaszania i bez trzech kroków; „Nie teraz” wraca do mapy. */
     @Test
     fun leavesWithNotNow() {
