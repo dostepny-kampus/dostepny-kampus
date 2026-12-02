@@ -86,6 +86,10 @@ MAVEN_USER_HOME="$scratch/pr" BASE_REF=sprint/8 GITHUB_EVENT_NAME=pull_request b
 MAVEN_USER_HOME="$scratch/queue" GITHUB_EVENT_NAME=merge_group bash "$script" restore
 [[ -f $scratch/queue/$wrapper && -f $scratch/queue/repository/przyklad.jar ]]
 
+MAVEN_USER_HOME="$scratch/schedule" GITHUB_EVENT_NAME=schedule GITHUB_REF=refs/heads/main \
+  bash "$script" restore
+[[ -f $scratch/schedule/$wrapper && -f $scratch/schedule/repository/przyklad.jar ]]
+
 MAVEN_USER_HOME="$scratch/foreign" BASE_REF=sprint/9 GITHUB_EVENT_NAME=merge_group bash "$script" restore
 [[ ! -d $scratch/foreign ]]
 

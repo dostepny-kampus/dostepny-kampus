@@ -82,7 +82,7 @@ restore() (
 
 case "$mode" in
   prepare) [[ $GITHUB_EVENT_NAME == push && $GITHUB_REF == "refs/heads/$base" ]] || exit 0 ;;
-  restore) [[ $GITHUB_EVENT_NAME == pull_request || $GITHUB_EVENT_NAME == merge_group ]] || exit 0 ;;
+  restore) ;;
   *) exit 2 ;;
 esac
 if [[ -n $dist && -n $MAVEN_WRAPPER_HASH ]]; then

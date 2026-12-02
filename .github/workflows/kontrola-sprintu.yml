@@ -63,6 +63,7 @@ jobs:
     uses: ./.github/workflows/android.yml
     with:
       sha: ${{ needs.cel.outputs.sha }}
+      galaz: ${{ needs.cel.outputs.galaz }}
 
   serwer:
     needs: cel
@@ -74,6 +75,7 @@ jobs:
     uses: ./.github/workflows/backend.yml
     with:
       sha: ${{ needs.cel.outputs.sha }}
+      galaz: ${{ needs.cel.outputs.galaz }}
 
   wydajnosc:
     needs: cel
@@ -81,6 +83,7 @@ jobs:
     # Pomiary nie wchodzą do `wynik`: ich porażka albo szum emulatora nie czerwieni sprintu. Zapis historii na gałąź
     # danych wymaga `contents: write`, a uprawnienia wywołującego muszą pokryć wszystkie zadania wywoływanego workflow.
     permissions:
+      actions: read
       contents: write
     uses: ./.github/workflows/wydajnosc.yml
     with:
