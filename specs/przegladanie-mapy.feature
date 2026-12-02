@@ -231,6 +231,13 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
     Jeżeli wybierze „Wstecz” telefonu
     Wtedy nad mapą widzi niską kartę budynku A-1
 
+  @US2.8 @US2.1 @NFR-53 @aplikacja
+  Scenariusz: Po zsunięciu rozwiniętej karty jej przyciski od razu działają
+    Zakładając, że Gość niezalogowany rozwinął niską kartę budynku A-1 nad mapą
+    Oraz zsunął ją palcem z powrotem do niskiej
+    Jeżeli dotknie „Pokaż wejście na mapie”
+    Wtedy widzi kartę wejścia „Wejście główne” z częścią „Za drzwiami”
+
   @US2.8 @NFR-15 @aplikacja
   Scenariusz: Ponowne dotknięcie „Mapa” w pasku dolnym nie zamyka karty
     Zakładając, że Gość niezalogowany dotknął budynku A-1 na mapie przy zwykłej czcionce
