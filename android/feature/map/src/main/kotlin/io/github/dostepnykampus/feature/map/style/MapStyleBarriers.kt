@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.map.style
 
+import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.map.style.OVERLAP
 import io.github.dostepnykampus.core.map.style.expression
 import io.github.dostepnykampus.core.map.style.numbers
@@ -33,10 +34,10 @@ private const val FILTER = "filter"
 private const val LITERAL = "literal"
 
 /** Bok obrazu znaku bariery na mapie w dp. */
-internal const val BARRIER_SIGN_DP = 32
+internal val BARRIER_SIGN_DP: Int = Ikony.bariera.value.toInt()
 
 /** Bok obrazu znaku bariery bez piętra na planie w dp: mieści dopisek „?” w rogu znaku. */
-internal const val BARRIER_NO_FLOOR_DP = 40
+internal val BARRIER_NO_FLOOR_DP: Int = Ikony.barieraBezPietra.value.toInt()
 
 /** Powiększenie, od którego widać „Utrudnienie” i „Tylko z pomocą”; „Blokadę” widać przy każdym. */
 internal const val MINOR_BARRIER_ZOOM = 16
