@@ -69,4 +69,4 @@ internal fun rememberCampusScene(
 }
 
 private fun CardLayout.isOverMapBottomOrBeside(end: Int): Boolean =
-    padding.calculateBottomPadding() > 0.dp || (isBeside && end > 0)
+    padding.calculateBottomPadding() > 0.dp || (isBeside && focus != null && end > 0)
