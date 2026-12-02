@@ -11,8 +11,6 @@ import java.util.Optional;
 /**
  * Wynik rozpoznania jednej wartości w wypowiedzi.
  *
- * <p>TODO(#4903) Podłączyć wynik do rozpoznawania encji.</p>
- *
  * @param <T> Typ rozpoznawanej wartości
  * @since 0.1.0
  */
