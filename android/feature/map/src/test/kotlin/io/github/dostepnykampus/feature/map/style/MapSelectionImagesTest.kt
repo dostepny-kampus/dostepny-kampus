@@ -23,6 +23,7 @@ import io.github.dostepnykampus.feature.map.selectionImages
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -143,6 +144,41 @@ class MapSelectionImagesTest {
 
         assertEquals("Zmiana piętra dodała obrazy", emptyList<String>(), target.images)
         assertFalse("Zmiana piętra podała dane planu", PLAN_SOURCE in target.sources)
+    }
+
+    /** Zmiana piętra przy wybranym wejściu nie rysuje ani nie dodaje drugi raz jego podpisu w tym samym stylu. */
+    @Test
+    fun addsPointCaptionOncePerStyle() {
+        val images = compose.mapImages()
+        val target = RecordingStyleTarget()
+        val sent = SelectionStyleState()
+        val entrance = SelectedEntrance(id = "w1", location = a, label = "Główne", buildingSymbol = "C-13")
+        val onFirstFloor =
+            data.selection(building = "C-13", entrance = entrance).copy(
+                plan = ShownPlan(building = "C-13", floors = emptyList(), floor = "P0", rooms = floors),
+            )
+        val onSecondFloor =
+            onFirstFloor.copy(
+                plan = ShownPlan(building = "C-13", floors = emptyList(), floor = "P1", rooms = floors),
+            )
+
+        target.showSelection(
+            look = selectionLook(data, onFirstFloor),
+            images = selectionImages(onFirstFloor, images, sent),
+            sent = sent,
+        )
+        assertEquals("Pierwsze zaznaczenie dodaje podpis", listOf(pointCaptionImage("Główne")), target.images)
+
+        target.images.clear()
+        val skipped = selectionImages(onSecondFloor, images, sent)
+        assertTrue("Podpis już wysłany nie tworzy nowego obrazu", skipped.isEmpty())
+
+        target.showSelection(
+            look = selectionLook(data, onSecondFloor),
+            images = selectionImages(onSecondFloor, images),
+            sent = sent,
+        )
+        assertEquals("Ten sam styl nie dodaje drugi raz tego samego podpisu", emptyList<String>(), target.images)
     }
 
     private fun floor(rooms: List<Room>) =

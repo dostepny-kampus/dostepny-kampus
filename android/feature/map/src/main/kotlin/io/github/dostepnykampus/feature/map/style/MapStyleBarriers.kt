@@ -53,7 +53,11 @@ private const val ICON_IMAGE = "icon-image"
  *
  * Wymagania: US2.2, US3.3, NFR-17, NFR-18
  */
-internal class BesideEntrance(val minZoom: Double, val buildings: List<String>?, private val pinnedEntrance: String?) {
+internal data class BesideEntrance(
+    val minZoom: Double,
+    val buildings: List<String>?,
+    private val pinnedEntrance: String?,
+) {
     /** Czy przy powiększeniu [zoom] znak bariery przy wejściu budynku [building] stoi obok znaku wejścia. */
     fun isBeside(zoom: Double, building: String?): Boolean =
         zoom >= minZoom && (buildings == null || building in buildings)

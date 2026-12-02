@@ -82,6 +82,7 @@ import io.github.dostepnykampus.feature.map.style.SelectionStyleState
 import io.github.dostepnykampus.feature.map.style.asStyleText
 import io.github.dostepnykampus.feature.map.style.campusMapShell
 import io.github.dostepnykampus.feature.map.style.planPatternImages
+import io.github.dostepnykampus.feature.map.style.pointCaptionImage
 import io.github.dostepnykampus.feature.map.style.rememberMapImages
 import io.github.dostepnykampus.feature.map.style.roomStepImages
 import io.github.dostepnykampus.feature.map.style.selectionLook
@@ -264,7 +265,11 @@ object MapLibreMapView : CampusMapView {
                     MapTrace.endStyle(load)
                     ready.addMapImages(images = images)
                     MapTrace.section(name = MapTrace.SELECTION_SECTION) {
-                        StyleTarget(ready).showSelection(currentLook, selectionImages(currentSelection, images), sent)
+                        StyleTarget(ready).showSelection(
+                            look = currentLook,
+                            images = selectionImages(currentSelection, images, sent),
+                            sent = sent,
+                        )
                     }
                     owner.loaded(StyleTarget(ready))
                     shown = built
@@ -285,7 +290,11 @@ object MapLibreMapView : CampusMapView {
         DisposableEffect(loaded, look) {
             loaded?.let { ready ->
                 MapTrace.section(name = MapTrace.SELECTION_SECTION) {
-                    StyleTarget(ready).showSelection(look, selectionImages(currentSelection, images), sent)
+                    StyleTarget(ready).showSelection(
+                        look = look,
+                        images = selectionImages(currentSelection, images, sent),
+                        sent = sent,
+                    )
                 }
             }
             onDispose {}
@@ -691,14 +700,20 @@ internal fun Style.addMapImages(images: MapImages) {
 }
 
 /**
- * Obrazy zależne od zaznaczenia [selection]: podpis zaznaczonego punktu. Numery sal planu dodaje
- * `showPlanData`. Wymagania: US3.3, US16.1
+ * Obrazy zależne od zaznaczenia [selection]: podpis zaznaczonego punktu, z pominięciem obrazów już wysłanych do
+ * [sent]. Numery sal planu dodaje `showPlanData`. Wymagania: US3.3, US16.1
  */
-internal fun selectionImages(selection: MapSelection, images: MapImages): Map<String, Bitmap> =
-    pointCaption(
-        label = selection.pointLabel(),
+internal fun selectionImages(
+    selection: MapSelection,
+    images: MapImages,
+    sent: SelectionStyleState = SelectionStyleState(),
+): Map<String, Bitmap> {
+    val label = selection.pointLabel()?.takeUnless { sent.hasImage(pointCaptionImage(it)) }
+    return pointCaption(
+        label = label,
         colors = images.colors,
         labelSize = images.labelSize,
     )
+}
 
 private fun MapSelection.pointLabel(): String? = entrance?.label ?: planSign?.label ?: pathSign?.label ?: barrierCaption

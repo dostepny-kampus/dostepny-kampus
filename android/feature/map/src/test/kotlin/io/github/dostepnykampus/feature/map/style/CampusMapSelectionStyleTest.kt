@@ -196,6 +196,64 @@ class CampusMapSelectionStyleTest {
         assertEquals(2, target.filteredLayers.count { it == PLAN_ROOMS_LAYER })
     }
 
+    /** Zmiana piętra aktualizuje tylko warstwy planu i filtr barier, bez stanów konturów, wejścia i układu. */
+    @Test
+    fun skipsUnchangedSelectionOnFloorChange() {
+        val target = RecordingStyleTarget()
+        val sent = SelectionStyleState()
+        val chosen = SelectedEntrance(id = "w1", location = at, label = "Główne", buildingSymbol = "A-1")
+        val floor0 = data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P0"))
+        val floor1 = data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P1"))
+        target.showSelection(selectionLook(data, floor0), sent = sent)
+        target.states.clear()
+        target.sources.clear()
+        target.filteredLayers.clear()
+        target.layoutLayers.clear()
+        target.minZoomLayers.clear()
+
+        target.showSelection(selectionLook(data, floor1), sent = sent)
+
+        assertEquals(
+            emptyList<Triple<Int, String, Boolean>>(),
+            target.states,
+            "Zmiana piętra nie wysyła ponownie stanów konturów",
+        )
+        assertFalse(CHOSEN_SOURCE in target.sources, "Zmiana piętra nie wysyła ponownie danych wyjścia")
+        assertFalse(SELECTED_LAYER in target.filteredLayers, "Zmiana piętra nie ustawia filtra wybranego budynku")
+        assertFalse(ENTRANCES_LAYER in target.filteredLayers, "Zmiana piętra nie ustawia filtra wejść")
+        assertEquals(emptyList<String>(), target.layoutLayers, "Zmiana piętra nie zmienia układu wejścia ani barier")
+        assertEquals(emptyList<String>(), target.minZoomLayers, "Zmiana piętra nie zmienia powiększenia wejść")
+        assertTrue(BARRIERS_LAYER in target.filteredLayers, "Zmiana piętra aktualizuje filtr barier")
+        assertTrue(SELECTED_PLAN_LAYER in target.filteredLayers, "Zmiana piętra aktualizuje filtr wybranego planu")
+        assertTrue(PLAN_ROOMS_LAYER in target.filteredLayers, "Zmiana piętra aktualizuje warstwy planu")
+    }
+
+    /** Kolejne przejścia między budynkiem, piętrami i wejściem dają ten sam styl co styl zbudowany od nowa. */
+    @Test
+    fun matchesFreshStyleAcrossTransitions() {
+        val chosen = SelectedEntrance(id = "w1", location = at, label = "Główne", buildingSymbol = "A-1")
+        val start = data.selection()
+        val ready = JsonStyle(campusMapStyle(data, start, colors))
+        val sent = SelectionStyleState()
+        ready.showSelection(selectionLook(data, start), sent = sent)
+        val steps =
+            listOf(
+                data.selection(building = "A-1"),
+                data.selection(building = "A-1").copy(plan = plan(floor = "P0")),
+                data.selection(building = "A-1").copy(plan = plan(floor = "P1")),
+                data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P1")),
+                data.selection(building = "A-1", entrance = chosen).copy(plan = plan(floor = "P0")),
+                data.selection(),
+            )
+        steps.forEach { selection ->
+            val look = selectionLook(data, selection)
+            ready.showSelection(look, sent = sent)
+            assertEquals(Json.parseToJsonElement(campusMapStyle(data, selection, colors)), ready.json, "$selection")
+            assertEquals(look.dimmed, data.outlines.indices.map { ready.dimmed[it] }, "Przygaszenie dla $selection")
+            assertEquals(look.underPlan, data.outlines.indices.map { ready.underPlan[it] }, "Plan dla $selection")
+        }
+    }
+
     /** Po wczytaniu nowego stylu wszystkie stany konturów wysyłane są od nowa. */
     @Test
     fun sendsAllStatesOnNewStyle() {
@@ -254,9 +312,9 @@ class CampusMapSelectionStyleTest {
         return features.map { it.jsonObject.getValue("properties").jsonObject }
     }
 
-    private fun plan(): ShownPlan {
-        val floor = RoomList(source = "", floorOutline = building("A-1", name = "").outline, rooms = emptyList())
-        return ShownPlan(building = "A-1", floors = emptyList(), floor = "P0", rooms = mapOf("P0" to floor))
+    private fun plan(floor: String = "P0"): ShownPlan {
+        val rooms = RoomList(source = "", floorOutline = building("A-1", name = "").outline, rooms = emptyList())
+        return ShownPlan(building = "A-1", floors = emptyList(), floor = floor, rooms = mapOf(floor to rooms))
     }
 
     private fun building(symbol: String, name: String): Building {
