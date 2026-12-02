@@ -34,7 +34,7 @@ private const val HALF_TURN_DEGREES = 180.0
 /**
  * Model kamery karty sali i znaku planu: czynności osoby wchodzą tu, a widok i krawędzie mapy z [shown] z chwili
  * przed czynnością ([seen], [seenInset]) i wysokość karty z pierwszego pomiaru w czynności ([held]) wychodzą. Czynność
- * to polecenie budynku albo dotknięcie znaku planu ([begin]). Dotknięcie sali na planie zostaje, aż zamknie się
+ * to polecenie budynku, dotknięcie znaku planu albo nowe okno mapy ([begin]). Dotknięcie sali zostaje, aż zamknie się
  * otwarta karta; karta otwiera się chwilę po dotknięciu, gdy czeka na drogę. Nie jest stanem kompozycji.
  *
  * Wymagania: US18.1, US18.2, US16.1, US2.8, NFR-56
@@ -142,6 +142,12 @@ internal class RoomView(
         }
 }
 
+/** Okno mapy karty sali: szerokość [width] i wysokość [height] mapy w px, karta na mapie ([isOnMap]). */
+private data class RoomWindow(val width: Int, val height: Int, val isOnMap: Boolean)
+
+/** Czynność kamery sali: polecenie budynku [command], znak planu [sign] i okno mapy [window]. */
+private data class RoomAct(val command: Long?, val sign: Any?, val window: RoomWindow)
+
 /** Znak [key] w [point] (pinezka [aboveDp], podpis [belowDp]), z odsunięciem [besideOffset] od [besideMinZoom]. */
 internal data class SignReveal(
     val key: Any,
@@ -175,11 +181,11 @@ internal data class RoomScene(
 
 /**
  * Widok karty [scene] przy zaznaczeniu [focus], ostatnim widoku mapy [shown] i dole mapy zasłoniętym według [panel].
- * Czynność to polecenie [MapFocus.Building.command] albo dotknięcie znaku z pinezką: widzi widok, dopełnienie kamery i
- * plan z chwili przed nią, a wysokość karty z pierwszego pomiaru z drogą, a arkusza znaku z pierwszego pomiaru
- * ([heldWith]), więc późniejsza zmiana wysokości nie rusza mapy. Dotknięta sala i dotknięty znak nie zmieniają ani
- * widoku, ani dopełnienia kamery; tylko gdy karta albo arkusz je zasłoni, mapa wysoka na [height] pikseli przesuwa się
- * w górę.
+ * Czynność (polecenie [MapFocus.Building.command], znak z pinezką, nowe okno mapy po obrocie i zmianie czcionki) widzi
+ * widok, dopełnienie kamery i plan z chwili przed nią, a wysokość karty z pierwszego pomiaru z drogą, a arkusza znaku
+ * z pierwszego pomiaru ([heldWith]), więc późniejsza zmiana wysokości nie rusza mapy. Dotknięta sala i dotknięty znak
+ * nie zmieniają ani widoku, ani dopełnienia kamery; tylko gdy karta albo arkusz je zasłoni, mapa wysoka na [height]
+ * pikseli przesuwa się w górę.
  *
  * Wymagania: US18.1, US18.2, US16.1, US2.8, NFR-56
  */
@@ -193,7 +199,9 @@ internal fun rememberRoomView(
 ): RoomView {
     val (room, isOnMap, plan) = scene
     val model = remember(shown) { RoomCameraModel(shown) }
-    model.begin(next = (focus as? MapFocus.Building)?.command to scene.signKey, plan = plan?.building)
+    val window = RoomWindow(width = scene.width, height = height, isOnMap = isOnMap)
+    val command = (focus as? MapFocus.Building)?.command
+    model.begin(next = RoomAct(command = command, sign = scene.signKey, window = window), plan = plan?.building)
     model.measure(cover = panel.cover.takeIf { scene.isSign } ?: panel.wayCover)
     model.follow(isOpenNow = room != null)
     val seen = model.seen
