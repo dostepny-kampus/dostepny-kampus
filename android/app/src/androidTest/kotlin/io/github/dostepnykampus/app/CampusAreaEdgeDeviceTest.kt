@@ -11,15 +11,18 @@ import android.os.ParcelFileDescriptor
 import android.view.View
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.core.testing.inCatalog
 import io.github.dostepnykampus.feature.map.campus.campusMapData
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
@@ -99,6 +102,61 @@ class CampusAreaEdgeDeviceTest {
         }
     }
 
+    /**
+     * Sprawdza na emulatorze, że przy otwartej karcie V2 gest w stronę południowego brzegu „Kampusu głównego” staje,
+     * gdy brzeg terenu dojdzie do górnej krawędzi karty: w prostokącie terenu mieści się część mapy nad kartą.
+     *
+     * Wymagania: US1.7, BR-G5, NFR-39, NFR-56
+     */
+    @Test
+    fun stopsGestureAtEdgeAboveCard() {
+        val areas = runBlocking { campusMapData(catalog.catalog()).areas }
+        val mainBounds = areas.first { it.name == MAIN_AREA_NAME }.bounds
+        dismissHelpIfShown()
+        val (mapView, map) = awaitReadyMap(mainBounds)
+        val tracker = MotionTracker()
+        composeRule.runOnUiThread { tracker.attach(map) }
+        try {
+            composeRule.onNode(hasSetTextAction()).performTextInput(CARD_BUILDING)
+            composeRule.waitUntil(READY_TIMEOUT_MS) { composeRule.nodeExists(inCatalog(CARD_BUILDING)) }
+            composeRule.onNode(inCatalog(CARD_BUILDING)).performClick()
+            composeRule.waitUntil(READY_TIMEOUT_MS) { composeRule.nodeExists(hasContentDescription(CARD_HANDLE)) }
+            awaitUiPause(CARD_SETTLE_PAUSE_MS)
+            composeRule.waitUntil(SWIPE_SETTLE_TIMEOUT_MS) { !tracker.isMoving.get() }
+            val cardTop = cardTopIn(mapView)
+            val line = southSwipeLine(mapView, cardTop)
+            var swipes = 0
+            while (swipes < MAX_PAN_SWIPES && performEastSwipe(line, tracker)) swipes++
+            val edge =
+                composeRule.runOnUiThread {
+                    val middle = map.cameraPosition.target?.longitude ?: mainBounds.west
+                    map.projection.toScreenLocation(LatLng(mainBounds.south, middle)).y
+                }
+            val tolerance = CARD_EDGE_TOLERANCE_DP * mapView.resources.displayMetrics.density
+            assertTrue(
+                "Brzeg terenu nie stoi przy górze karty: brzeg y=$edge, karta y=$cardTop, gesty: $swipes",
+                abs(edge - cardTop) <= tolerance,
+            )
+        } finally {
+            composeRule.runOnUiThread { tracker.detach(map) }
+        }
+    }
+
+    private fun cardTopIn(mapView: MapView): Float {
+        val handle = composeRule.onNode(hasContentDescription(CARD_HANDLE)).fetchSemanticsNode().boundsInWindow
+        val location = IntArray(WINDOW_COORDINATES_SIZE)
+        composeRule.runOnUiThread { mapView.getLocationInWindow(location) }
+        return handle.top - location[1]
+    }
+
+    private fun southSwipeLine(mapView: MapView, cardTop: Float): Pair<Offset, Offset> {
+        val location = IntArray(WINDOW_COORDINATES_SIZE)
+        composeRule.runOnUiThread { mapView.getLocationOnScreen(location) }
+        val x = location[0] + mapView.width * SWIPE_START_X_FRACTION
+        val top = location[1].toFloat()
+        return Offset(x, top + cardTop * SOUTH_SWIPE_START) to Offset(x, top + cardTop * SOUTH_SWIPE_END)
+    }
+
     private fun dismissHelpIfShown() {
         val skipMatcher = hasText(SKIP_HELP_TEXT)
         val areaMatcher = hasContentDescription(MAIN_AREA_BUTTON_DESCRIPTION)
@@ -156,20 +214,22 @@ class CampusAreaEdgeDeviceTest {
     private fun visibleEastOf(map: MapLibreMap): Double =
         composeRule.runOnUiThread { map.projection.visibleRegion.latLngBounds.longitudeEast }
 
-    private fun performEastSwipe(swipeLine: Pair<Offset, Offset>, tracker: MotionTracker) {
+    private fun performEastSwipe(swipeLine: Pair<Offset, Offset>, tracker: MotionTracker): Boolean {
         val idleBefore = tracker.idleCount.get()
         val moveBefore = tracker.moveCount.get()
         val (start, end) = swipeLine
         val command = "input swipe ${start.x} ${start.y} ${end.x} ${end.y} $SWIPE_DURATION_MS"
         val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
         ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
-        if (tracker.moveCount.get() > moveBefore) {
+        val isMoved = tracker.moveCount.get() > moveBefore
+        if (isMoved) {
             composeRule.waitUntil(SWIPE_SETTLE_TIMEOUT_MS) {
                 tracker.idleCount.get() > idleBefore && !tracker.isMoving.get()
             }
         } else {
             awaitUiPause(EDGE_BOUNCE_PAUSE_MS)
         }
+        return isMoved
     }
 
     private fun assertAtEastEdgeWithinBounds(target: LatLng, visibleEast: Double, bounds: CampusBounds) {
@@ -227,6 +287,12 @@ class CampusAreaEdgeDeviceTest {
 
     private companion object {
         const val MAIN_AREA_NAME = "Kampus główny"
+        const val CARD_BUILDING = "A-1"
+        const val CARD_HANDLE = "Wysokość karty"
+        const val CARD_SETTLE_PAUSE_MS = 1_000L
+        const val CARD_EDGE_TOLERANCE_DP = 4f
+        const val SOUTH_SWIPE_START = 0.75f
+        const val SOUTH_SWIPE_END = 0.25f
         const val SKIP_HELP_TEXT = "Pomiń instrukcję"
         const val MAIN_AREA_BUTTON_DESCRIPTION = "Teren: Kampus główny. Zmień teren"
         const val BASEMAP_LAYER = "ulice"
