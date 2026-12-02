@@ -49,8 +49,8 @@ import io.github.dostepnykampus.feature.map.room.RoomMissing
 
 /**
  * Wyniki pod polem szukaj V1 dla tekstu [query]: budynki albo sale, przy samym numerze sali prośba o budynek,
- * a bez wyniku karta „brak wyniku”. Wyniki budynków i sal są tylko przy mapie; prośba i „brak wyniku” także przy
- * liście. Bez niczego do pokazania nie ma panelu.
+ * a bez wyniku karta „brak wyniku”. Wyniki budynków są tylko przy mapie, bo lista sama pokazuje pasujące budynki;
+ * sale, prośba i „brak wyniku” są także przy liście. Bez niczego do pokazania nie ma panelu.
  *
  * Wymagania: US1.1, US18.1, US18.3, NFR-18, NFR-50
  *
@@ -125,7 +125,7 @@ internal enum class ResultNote {
  * Wymagania: US1.1, US18.1
  *
  * @property buildings budynki, tylko przy mapie z widocznymi wynikami
- * @property rooms sale, tylko przy mapie z widocznymi wynikami
+ * @property rooms sale przy mapie z widocznymi wynikami i przy liście
  * @property note zdanie pod wynikami, przy mapie z widocznymi wynikami i przy liście; `null` bez zdania
  * @property missingRoom zdanie o sali, której nie ma w danych budynku; przy mapie wiersz budynku jest w [buildings]
  */
@@ -145,7 +145,7 @@ private fun shownResults(search: BuildingSearch, isList: Boolean, isHidden: Bool
     val isOnMap = !isList && !isHidden
     return ShownResults(
         buildings = (found.orEmpty() + listOfNotNull(missing?.building)).takeIf { isOnMap }.orEmpty(),
-        rooms = rooms.takeIf { isOnMap }.orEmpty(),
+        rooms = rooms.takeIf { isList || !isHidden }.orEmpty(),
         note = note.takeIf { isList || !isHidden },
         missingRoom = missing.takeIf { isList || !isHidden },
     )

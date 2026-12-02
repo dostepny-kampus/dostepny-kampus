@@ -123,6 +123,18 @@ class RoomResultsTest {
         assertEquals("Wiersz budynku nie otworzył budynku A-1", listOf("A-1"), opened)
     }
 
+    /**
+     * Wiersz: widok listy V1, „A-1 329” daje wynik sali, a dotknięcie go wybiera tę salę.
+     * Wymagania: US18.1, NFR-19
+     */
+    @Test
+    fun listsRoomInBuildingList() {
+        compose.setContent { Search(isList = true) }
+        compose.onNode(hasSetTextAction()).performTextInput("A-1 329")
+        compose.onNodeWithContentDescription("Sala 329, budynek A-1, sala wykładowa, 2 piętro").performClick()
+        assertEquals("Wybrana inna sala", listOf("329"), chosen.map { it.room.number })
+    }
+
     @Test
     fun matchesLightMockup() {
         compose.setContent { Search() }
@@ -131,7 +143,7 @@ class RoomResultsTest {
     }
 
     @Composable
-    private fun Search() {
+    private fun Search(isList: Boolean = false) {
         var search by remember { mutableStateOf(BuildingSearch()) }
         DostepnyKampusTheme {
             CampusSearch(
@@ -141,7 +153,7 @@ class RoomResultsTest {
                         search = search,
                     ),
                 onSearch = { query -> search = searchFor(query) },
-                isList = false,
+                isList = isList,
                 areas = AreaOrder(emptyList()),
                 onListChange = {},
                 onBuildingClick = { opened += it },
