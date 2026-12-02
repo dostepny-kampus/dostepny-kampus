@@ -65,7 +65,7 @@ class RoomCameraViewTest {
      * do nowego widoku. Wymagania: N7, NFR-22, US18.1
      */
     @Test
-    fun followsNewRoomCameraForSameCommand() {
+    fun followsNewRoomCamera() {
         val focus =
             MapFocus.Building(symbol = FOUND.building, command = 1L, floor = FOUND.floor.id, room = FOUND.room.id)
         val before = MapCamera(center = FOUND.room.labelPoint, zoom = 19.0)
@@ -121,26 +121,26 @@ class RoomCameraViewTest {
      * w odkrytej części nowego okna, a nie z wysokością karty od dołu sprzed obrotu. Wymagania: N7, NFR-22, US18.1
      */
     @Test
-    fun placesRoomAgainAfterWindowChange() {
+    fun replacesRoomOnNewWindow() {
         val focus =
             MapFocus.Building(symbol = FOUND.building, command = 1L, floor = FOUND.floor.id, room = FOUND.room.id)
         val open = OpenRoom(card = RoomCard(found = FOUND, way = VIA_LIFT), onClose = {}, onStep = {})
-        val isLandscape = mutableStateOf(false)
+        val landscape = mutableStateOf(false)
         lateinit var view: RoomView
         compose.setContent {
-            val wide = isLandscape.value
+            val isWide = landscape.value
             view =
                 rememberRoomView(
                     shown = shown,
-                    scene = RoomScene(room = open, isOnMap = true, plan = null, width = if (wide) 2400 else 1080),
+                    scene = RoomScene(room = open, isOnMap = true, plan = null, width = if (isWide) 2400 else 1080),
                     focus = focus,
-                    panel = MapPanel(cover = if (wide) 0 else 1200, wayCover = if (wide) 0 else 1200),
-                    height = if (wide) 1080 else 2400,
+                    panel = MapPanel(cover = if (isWide) 0 else 1200, wayCover = if (isWide) 0 else 1200),
+                    height = if (isWide) 1080 else 2400,
                 )
         }
         val portrait = compose.runOnIdle { view.roomCamera }
 
-        compose.runOnIdle { isLandscape.value = true }
+        compose.runOnIdle { landscape.value = true }
         compose.runOnIdle {
             assertEquals("Karta od dołu sprzed obrotu w dopełnieniu kamery", 0, view.cover)
             assertNotEquals("Kamera sali z oknem sprzed obrotu", portrait, view.roomCamera)
