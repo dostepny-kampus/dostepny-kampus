@@ -16,7 +16,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
-import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.layout.Box
@@ -70,11 +69,7 @@ import io.github.dostepnykampus.app.R
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import timber.log.Timber
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -236,33 +231,7 @@ private fun FollowHeights(
             jump.move(state = state, height = if (isExpanded) SheetHeight.Full else SheetHeight.Low)
         }
     }
-    LaunchedEffect(state) {
-        snapshotFlow { state.hasStaleTarget() }.collect { isStale -> if (isStale) state.dropStaleTarget() }
-    }
-}
-
-/**
- * Czy stan pokazuje ruch, którego nie ma: kotwice zmienione w trakcie rzutu bez celu zostawiają w
- * [AnchoredDraggableState] cel równy wysokości, na której arkusz już stoi, i nic go potem nie zdejmuje. Z takim celem
- * każde dotknięcie arkusza zaczyna przeciąganie, więc przyciski karty nie reagują (#5029).
- */
-private fun AnchoredDraggableState<SheetHeight>.hasStaleTarget(): Boolean {
-    if (!isAnimationRunning || targetValue != settledValue) return false
-    val resting = anchors.positionOf(settledValue)
-    return !resting.isNaN() && abs(offset - resting) <= ANCHOR_TOLERANCE_PX
-}
-
-/**
- * Zdejmuje martwy cel z [hasStaleTarget] przeskokiem na wysokość, na której arkusz stoi. Przeciągnięcie palcem ma
- * pierwszeństwo, więc wtedy cel zdejmie dopiero następny spoczynek.
- */
-private suspend fun AnchoredDraggableState<SheetHeight>.dropStaleTarget() {
-    try {
-        snapTo(settledValue)
-    } catch (busy: CancellationException) {
-        currentCoroutineContext().ensureActive()
-        Timber.d(busy, "Arkusz: martwy cel zostaje do następnego spoczynku")
-    }
+    DropStaleSheetTarget(state)
 }
 
 private fun AnchoredDraggableState<SheetHeight>.isAboveLow(): Boolean {

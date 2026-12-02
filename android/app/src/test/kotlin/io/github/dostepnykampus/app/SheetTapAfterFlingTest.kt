@@ -20,6 +20,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeWithVelocity
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.app.navigation.sheetCard
 import io.github.dostepnykampus.feature.map.building.CardMode
@@ -37,7 +39,7 @@ private const val BUTTON = "Pokaż wejście na mapie"
 
 /**
  * Przycisk niskiej karty V2 działa po rozwinięciu arkusza i zsunięciu go z powrotem: rzut w dół kończy się na niskiej
- * karcie, a pierwsze dotknięcie przycisku trafia w przycisk, nie zaczyna przeciągania arkusza (#5029).
+ * karcie, a pierwsze dotknięcie przycisku trafia w przycisk, nie zaczyna przeciągania arkusza.
  *
  * Wymagania: US2.1, US2.8, NFR-53
  */
@@ -54,7 +56,7 @@ internal class SheetTapAfterFlingTest(private val pace: DragPace) {
      * Scenariusz: przegladanie-mapy.feature: Po zsunięciu rozwiniętej karty jej przyciski od razu działają
      */
     @Test
-    fun buttonWorksAfterExpandAndCollapse() {
+    fun buttonWorksAfterCollapse() {
         compose.openCardOverMap {
             val height = if (sheetCard().mode == CardMode.Compact) CardHeight else 2000.dp
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
