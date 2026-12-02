@@ -14,8 +14,8 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
-import io.github.dostepnykampus.feature.map.camera.PlanTouchMove
-import io.github.dostepnykampus.feature.map.camera.ShownCamera
+import io.github.dostepnykampus.feature.map.camera.choice.PlanTouchMove
+import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.rememberCameraView
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.navigation.MapFocus

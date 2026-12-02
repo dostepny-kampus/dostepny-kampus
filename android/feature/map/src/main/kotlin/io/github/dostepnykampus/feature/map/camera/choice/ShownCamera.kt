@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.feature.map.camera.choice
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -15,10 +15,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
-import kotlin.math.roundToLong
+import io.github.dostepnykampus.feature.map.camera.CONTROL_MILLIS
+import io.github.dostepnykampus.feature.map.camera.CameraMotion
+import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.feature.map.camera.CameraView
+import io.github.dostepnykampus.feature.map.camera.FreeMap
+import io.github.dostepnykampus.feature.map.camera.MapCamera
+import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.byControl
+import io.github.dostepnykampus.feature.map.camera.distanceDp
+import io.github.dostepnykampus.feature.map.camera.isSameView
+import io.github.dostepnykampus.feature.map.camera.reframed
 
 /**
- * Ostatni widok podany mapie i zasłonięty wtedy dół mapy: początek ruchu do następnego wybranego budynku, a dla
+ * Ostatni widok podany mapie i krawędzie mapy: początek ruchu do następnego wybranego budynku, a dla
  * [rememberSeen] obraz mapy w chwili zamknięcia karty V2 albo innego arkusza nad mapą. Nie jest stanem kompozycji;
  * stanem jest tylko [view], który czytają elementy zależne od widoku.
  *
@@ -39,7 +49,9 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
     val edges: MapInset get() = now
     private var origin: MapCamera? = null
     private var rested: MapCamera? = null
-    private var lastMove: CameraTransition? = null
+
+    /** Ruch wybrany ostatnio w tabeli zamiarów. */
+    val memory = MoveMemory()
     private val latest = mutableStateOf<MapCamera?>(null)
 
     /** Ostatni widok podany mapie albo zapisany po geście; zmiana przebudowuje tylko jego czytających. */
@@ -58,42 +70,13 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
     /** Widok, z którego mapa rusza do [target]: ostatni podany widok, a gdy to już [target], widok sprzed niego. */
     fun originOf(target: MapCamera): MapCamera? = if (target == camera) origin else camera
 
-    /**
-     * Ruch bez arkusza do [target] ([uncoveredMove]) z widoku startowego ([originOf]); gdy mapa już stoi w [target] po
-     * geście ([rest]), skok bez ruchu na ekranie, jak do obrazu z chwili zamknięcia [closed]. `null` bez celu.
-     */
-    fun moveTo(target: MapCamera?, closed: MapCamera?, free: FreeMap): CameraTransition? =
-        target?.uncoveredMove(closed = target.takeIf { it == rested } ?: closed, from = originOf(target), free = free)
-
-    /**
-     * Skok do [target] bez ruchu na ekranie po dotknięciu na planie; do widoku, w którym mapa już stoi po wybranym
-     * ruchu ([chose]), ten sam ruch. `null` bez celu.
-     */
-    fun stay(target: MapCamera?, free: FreeMap): CameraTransition? {
-        val cached = lastMove.takeIf { target != null && target == camera && it?.camera == target }
-        return cached ?: target?.uncoveredMove(closed = target, from = originOf(target), free = free)
-    }
-
-    /**
-     * Przesunięcie w pionie do [target] w 300 ms × [animationScale] bez przelotu, dla odsłonięcia znaku; do widoku,
-     * w którym mapa już stoi po wybranym ruchu ([chose]), ten sam ruch.
-     */
-    fun reveal(target: MapCamera?, animationScale: Float = 1f): CameraTransition? {
-        if (target != null && target == camera && lastMove?.camera == target) return lastMove
-        val millis = (CONTROL_MILLIS * animationScale).roundToLong()
-        val motion = if (millis == 0L) CameraMotion.NONE else CameraMotion.EASE
-        return target?.let { CameraTransition(camera = it, motion = motion, durationMillis = millis) }
-    }
-
-    /** Ruch [move] wybrany w tej klatce; kandydaci policzeni bez wyboru nie zostawiają śladu. */
-    fun chose(move: CameraTransition) {
-        lastMove = move
-    }
+    /** Czy mapa stoi w [target] po geście osoby ([rest]). */
+    fun isRestedAt(target: MapCamera): Boolean = target == rested
 
     /** Mapa stanęła po geście osoby w punkcie [view] przy obecnych krawędziach; nie rusza się do niego. */
     fun rest(view: MapCamera) {
         rested = view
-        lastMove = null
+        memory.forget()
         if (view != camera) origin = camera
         camera = view
         latest.value = view
@@ -106,7 +89,7 @@ internal class ShownCamera(private val pxPerDp: Float = 1f) {
      */
     fun keep(shown: MapCamera?, inset: MapInset) {
         if (shown != camera) {
-            if (shown != lastMove?.camera) lastMove = null
+            memory.shown(shown)
             origin = camera
             this.inset = inset
         }

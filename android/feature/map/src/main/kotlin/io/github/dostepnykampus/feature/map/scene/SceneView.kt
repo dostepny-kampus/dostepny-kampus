@@ -13,8 +13,8 @@ import io.github.dostepnykampus.feature.map.camera.FreeMap
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.START_ZOOM
-import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.areaMove
+import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.isSameView
 
 /**

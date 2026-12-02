@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.feature.map.camera
 
 import io.github.dostepnykampus.core.model.GeoPoint
+import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
+import io.github.dostepnykampus.feature.map.camera.choice.uncoveredMove
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
