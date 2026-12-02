@@ -73,8 +73,9 @@ internal fun PlanSignSheet(
     BackHandler(onBack = exits.onBack)
     val isLift = sign.liftFloors.isNotEmpty()
     val isFull = isLift && currentLayoutFit().isLargeText
-    MapSheet(modifier = if (isFull) modifier.fillMaxHeight() else modifier, placement = placement) {
-        MapSheetHeader(title = stringResource(sign.title), onClose = exits.onClose, back = exits.back)
+    val title = stringResource(sign.title)
+    val header = @Composable { MapSheetHeader(title = title, onClose = exits.onClose, back = exits.back) }
+    MapSheet(header = header, modifier = if (isFull) modifier.fillMaxHeight() else modifier, placement = placement) {
         BuildingLink(sign.building, onClick = { exits.onBuilding(sign.building) })
         Text(text = sign.floor, style = MaterialTheme.typography.bodyLarge)
         if (isLift) LiftStops(sign)
