@@ -58,7 +58,12 @@ class VoiceViewModel
             val text = rawText.trim()
             if (text.isEmpty()) return
             runOperation(VoicePhase.THINKING) {
-                val reply = dialogue.sendText(text = text, sessionId = activeSessionId(), screenBuilding = screenBuilding)
+                val reply =
+                    dialogue.sendText(
+                        text = text,
+                        sessionId = activeSessionId(),
+                        screenBuilding = screenBuilding,
+                    )
                 handleReply(reply, ::applyTurn)
             }
         }
@@ -85,13 +90,13 @@ class VoiceViewModel
         }
 
         /** Zgłasza odmowę dostępu do mikrofonu. */
-        fun onMicDenied() = showError(VoiceError.MIC_DENIED)
+        fun onMicDenied(): Unit = showError(VoiceError.MIC_DENIED)
 
         /** Usuwa rozmowę po potwierdzeniu resetu przez serwer. */
         fun resetConversation() {
             runOperation(VoicePhase.THINKING) {
                 handleReply(dialogue.reset()) {
-                    mutableState.update { VoiceUiState(isAudioWanted = it.isAudioWanted) }
+                    mutableState.update { state -> VoiceUiState(isAudioWanted = state.isAudioWanted) }
                     isHistoryLoaded = true
                 }
             }

@@ -36,10 +36,10 @@ class VoiceViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @BeforeEach
-    fun setUp() = Dispatchers.setMain(dispatcher)
+    fun setUp(): Unit = Dispatchers.setMain(dispatcher)
 
     @AfterEach
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown(): Unit = Dispatchers.resetMain()
 
     @Test
     fun loadsHistoryAndResetsSession() =
