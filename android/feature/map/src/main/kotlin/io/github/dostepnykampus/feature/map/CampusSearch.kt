@@ -141,43 +141,35 @@ internal fun CampusSearch(
     var isHidden by rememberSaveable { mutableStateOf(false) }
     SideEffect { onSearch(query) }
     LaunchedEffect(field) { snapshotFlow { field.text.toString() }.drop(1).collect { isHidden = false } }
-    val showList = {
-        field.clearText()
-        onListChange(true)
-    }
+    val showList = { field.clearText().also { onListChange(true) } }
     val release = searchRelease { isHidden = true }
-    val choose = { symbol: String ->
-        release()
-        onBuildingClick(symbol)
+    val choose = { symbol: String -> release().also { onBuildingClick(symbol) } }
+    val top: @Composable () -> Unit = {
+        SearchTop(
+            field = field,
+            isList = isList,
+            ui = ui,
+            onListChange = onListChange,
+            onShowResults = { isHidden = !it },
+            onBarHeight = onBarHeight,
+            searchFocus = searchFocus,
+            area = area,
+            onAssistantClick = onAssistantClick,
+        )
     }
-    val top =
-        @Composable {
-            SearchTop(
-                field = field,
-                isList = isList,
-                ui = ui,
-                onListChange = onListChange,
-                onShowResults = { isHidden = !it },
-                onBarHeight = onBarHeight,
-                searchFocus = searchFocus,
-                area = area,
-                onAssistantClick = onAssistantClick,
-            )
-        }
-    val results =
-        @Composable {
-            SearchResults(
-                search = ui.search,
-                query = query,
-                isList = isList,
-                isHidden = isHidden,
-                areas = areas,
-                onBuildingClick = choose,
-                onRoomClick = onRoomClick,
-                onRelease = release,
-                onShowList = showList,
-            )
-        }
+    val results: @Composable () -> Unit = {
+        SearchResults(
+            search = ui.search,
+            query = query,
+            isList = isList,
+            isHidden = isHidden,
+            areas = areas,
+            onBuildingClick = choose,
+            onRoomClick = onRoomClick,
+            onRelease = release,
+            onShowList = showList,
+        )
+    }
     if (isList) {
         CampusListPane(
             top = top,
