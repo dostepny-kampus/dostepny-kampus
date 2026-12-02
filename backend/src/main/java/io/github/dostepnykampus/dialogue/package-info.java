@@ -9,7 +9,8 @@
  *
  * <p>API: HTTP POST /voice/turns oraz GET i DELETE /voice/turns/current.</p>
  *
- * <p>Zależności: {@code speech :: api}, {@code shared}.</p>
+ * <p>Zależności: {@code speech :: api}, {@code building :: api}, {@code barrier :: api},
+ * {@code shared}.</p>
  *
  * <p>Nie robi: nie zapisuje wypowiedzi ani nagrań i nie zmienia danych barier.</p>
  *
@@ -17,7 +18,9 @@
  *
  * @since 0.1.0
  */
-@ApplicationModule(allowedDependencies = {"speech :: api", "shared"})
+@ApplicationModule(
+    allowedDependencies = {"speech :: api", "building :: api", "barrier :: api", "shared"}
+)
 @NullMarked
 package io.github.dostepnykampus.dialogue;
 
