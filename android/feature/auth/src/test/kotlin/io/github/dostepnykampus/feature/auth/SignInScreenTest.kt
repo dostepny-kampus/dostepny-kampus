@@ -50,7 +50,7 @@ class SignInScreenTest {
      * z podstawą przetwarzania, jak na L2. Wymagania: NFR-30
      */
     @Test
-    fun showsPrivacyNoticeBeforeRegistration() {
+    fun showsPrivacyNotice() {
         show(SignInUiState(), isForReport = true)
         compose.onNodeWithText("Zakładając konto", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Na jakiej podstawie").assertDoesNotExist()
