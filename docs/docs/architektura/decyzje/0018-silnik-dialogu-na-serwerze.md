@@ -34,7 +34,7 @@ Aplikacja wymienia tury dialogu przez dwa punkty końcowe modułu `dialogue`:
 | `POST /voice/turns/{sessionId}/event` | `application/json` (wybór podpowiedzi, potwierdzenie albo identyfikator zdjęcia) | Zaktualizowana tura w tym samym schemacie |
 
 - Współrzędnych osoby nigdy nie wolno przekazywać w parametrach URL, aby nie trafiały do logów serwera pośredniczącego (`NFR-57`).
-- Punkty `/voice/turns` mają opcjonalną autoryzację (`permitAll()` z odrzuceniem błędnego tokenu `401`). Odczyt mapy działa dla Gościa, natomiast intencja zgłoszenia bariery bez logowania kieruje na ekran logowania (`BR-8`).
+- Punkty `/voice/turns` mają opcjonalną autoryzację (`permitAll()` z odrzuceniem błędnego tokenu `401`). Odczyt mapy z V1 działa także dla Gościa. Zgłoszenie szybkie głosem (`US19.1`, `BR-8`) przysługuje tylko rolom mającym V4. Gdy intencja zgłoszenia padnie na V1, Gość przechodzi do logowania (`L1`). Osoba zalogowana przechodzi na V4 ze wstępnie rozpoznanymi polami. Zdjęcie z aparatu V4, pozycja z V4 i jawne potwierdzenie zostają obowiązkowe (`US19.1`, `US19.3`, `BR-8`).
 - Anonimowe wywołania `/voice/turns` dostają osobny limit (15–20 żądań na minutę z IP). Wywołania `whisper-server` ogranicza semafor równoległości, który przy przepełnieniu zwraca `503`.
 - Wpisy w `api/openapi.yaml` i reguły w `ApiSecurity` trafiają razem z kontrolerem w #4887, aby zachować parytet tras (`RouteParityIT`).
 
@@ -48,8 +48,8 @@ Aplikacja wymienia tury dialogu przez dwa punkty końcowe modułu `dialogue`:
 
 - Wynik ASR ma typ zamknięty `AsrOutcome`: `Transcribed(text, confidence, noSpeechProb)`, `Silence` albo `Unavailable(reason)` (#4884).
 - Wynik slotu NLU ma typ `SlotResolution`: `Confident`, `Uncertain`, `Ambiguous` albo `Missing` (#4886).
-- Czynność klienta opisuje `ClientAction`: `StayInSheet`, `FocusBuilding`, `OpenBuildingCard`, `OpenEntrance`, `OpenRoomCard`, `RequestPhoto`, `SaveQuickReport`, `FallbackToReportForm` albo `OpenHelp`.
-- `SaveQuickReport` zwraca propozycję pól, a właściwy zapis wykonuje kolejka offline telefonu (`BR-9`, `NFR-5`).
+- Czynność klienta opisuje `ClientAction`: `StayInSheet`, `FocusBuilding`, `OpenBuildingCard`, `OpenEntrance`, `OpenRoomCard`, `RequestPhoto`, `SaveQuickReport`, `FallbackToReportForm`, `RequireSignIn` albo `OpenHelp`.
+- `SaveQuickReport` zwraca propozycję pól z V4, a właściwy zapis wykonuje kolejka offline telefonu (`BR-9`, `NFR-5`). Zgłoszenie zainicjowane z V1 przekazuje rozpoznane pola do ścieżki V4 (`FallbackToReportForm`), aby zdjęcie i pozycja zawsze pochodziły z V4 (`US19.1`, `BR-8`).
 - Istniejący test `NullabilityArchitectureIT` obejmie tematyczne pakiety `dialogue` (#4886). Reguła Konsist (#1534) zabroni logiki NLU w `feature:voice` i trzyma sieć wyłącznie w `:core:network`.
 
 ### Polityka dialogu, emocje i język odpowiedzi
