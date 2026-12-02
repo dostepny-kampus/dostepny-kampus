@@ -102,7 +102,7 @@ Moduł to moduł Gradle. Granicę wyznacza kompilator: moduł widzi tylko to, co
 | `:feature:review` | sprawdzanie zgłoszeń przez Weryfikatora: kolejka weryfikacji | `:core:model`, `:core:data`, `:core:designsystem` |
 | `:feature:auth` | konto: logowanie i rejestracja | `:core:data`, `:core:designsystem` |
 | `:feature:voice` | dialog głosowy i normalizacja tekstu z rozpoznawania mowy | `:core:model` |
-| `:core:data` | repozytoria, kolejka wysyłki, synchronizacja | `:core:model`, `:core:database`, `:core:network`, `:core:geo` |
+| `:core:data` | repozytoria, kolejka wysyłki, synchronizacja | `:core:model`, `:core:database`, `:core:network`, `:core:geo`, `:core:location` |
 | `:core:database` | baza Room | — |
 | `:core:network` | klient HTTP serwera | `:core:model`, `:core:geo` |
 | `:core:geo`, `:core:location`, `:core:designsystem` | geometria, pozycja GNSS, wygląd | `:core:model` |

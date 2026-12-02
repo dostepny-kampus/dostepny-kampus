@@ -7,9 +7,9 @@ package io.github.dostepnykampus.feature.capture.quick
 
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.data.building.BuildingFloors
+import io.github.dostepnykampus.core.data.location.BuildingLookup
 import io.github.dostepnykampus.core.data.network.NetworkStatus
 import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
-import io.github.dostepnykampus.core.geo.CampusGrounds
 import io.github.dostepnykampus.core.location.LocationSwitch
 import io.github.dostepnykampus.core.location.PositionFix
 import io.github.dostepnykampus.core.location.PositionSource
@@ -17,7 +17,6 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.core.model.submission.SubmissionContent
 import io.github.dostepnykampus.core.model.submission.SubmissionFloor
-import io.github.dostepnykampus.feature.capture.location.BuildingLookup
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
 import io.github.dostepnykampus.feature.capture.navigation.ReportStep
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +74,7 @@ class QuickSendViewModelTest {
                 BuildingLookup(
                     catalog = BuildingCatalogRepository(EmptyCoroutineContext) { QUICK_CAMPUS },
                     computeContext = dispatcher,
-                    grounds = CampusGrounds { isOnGrounds },
+                    isPointOnGrounds = { isOnGrounds },
                 ),
         ).apply { start(entranceId = null) }
     }
