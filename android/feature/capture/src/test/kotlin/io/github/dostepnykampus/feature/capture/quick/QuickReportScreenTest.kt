@@ -486,6 +486,23 @@ class QuickReportScreenTest {
         compose.onNodeWithText("Zrób zdjęcie").assertDoesNotExist()
     }
 
+    /**
+     * Pozycja poza terenem PWr ustalona przed zdjęciem: komunikat zamiast aparatu, „Spróbuj ponownie” i powrót do mapy.
+     * Scenariusz: zgloszenie-szybkie.feature: Poza terenem PWr aplikacja mówi o tym przed zdjęciem
+     *
+     * Wymagania: US4.9, BR-G5
+     */
+    @Test
+    fun refusesPhotoOutsideGrounds() {
+        val beyond = PositionSource { flowOf(PositionFix(BEYOND, ACCURACY, 0L)) }
+        show(ReportRoute(step = ReportStep.PHOTO), positions = beyond)
+        compose.onNodeWithText("Jesteś poza terenem PWr", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Zrób zdjęcie").assertDoesNotExist()
+        compose.onNodeWithText("Spróbuj ponownie").assertIsDisplayed()
+        compose.onNodeWithText("Wróć do mapy").performClick()
+        assertEquals(1, toMap)
+    }
+
     private fun show(
         route: ReportRoute,
         positions: PositionSource = PositionSource { flow { throw SecurityException("brak zgody") } },
@@ -509,5 +526,6 @@ class QuickReportScreenTest {
         const val ACCURACY = 6.0
         val INSIDE = GeoPoint(longitude = 17.0605, latitude = 51.1105)
         val OUTSIDE = GeoPoint(longitude = 17.059, latitude = 51.109)
+        val BEYOND = GeoPoint(longitude = 17.10, latitude = 51.20)
     }
 }
