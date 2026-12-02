@@ -36,7 +36,19 @@ class CandidateMoveTest {
         assertEquals(chosen, next, "Wybrany ruch nie wrócił")
     }
 
+    /** Mapa po dotknięciu na planie stoi: ruch do widoku bez ruchu na ekranie. Wymagania: US18.1, US16.1 */
+    @Test
+    fun touchOnPlanStays() {
+        val last = ShownCamera()
+        last.keep(shown = VIEW, inset = MapInset())
+
+        val stay = last.stay(target = VIEW.copy(zoom = 19.0), free = FREE)
+
+        assertEquals(CameraMotion.NONE, stay?.motion, "Mapa ruszyła po dotknięciu na planie")
+    }
+
     private companion object {
+        val FREE = FreeMap(widthDp = 400.0, heightDp = 600.0, endDp = 0.0, marginDp = 24.0)
         val VIEW = MapCamera(center = GeoPoint(longitude = 17.06, latitude = 51.107), zoom = 18.0)
     }
 }
