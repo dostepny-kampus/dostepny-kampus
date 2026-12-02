@@ -13,6 +13,7 @@ import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.declaration.KoImportDeclaration
 import com.lemonappdev.konsist.api.declaration.KoObjectDeclaration
 import com.lemonappdev.konsist.api.declaration.KoPropertyDeclaration
+import com.lemonappdev.konsist.api.provider.KoNameProvider
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -224,6 +225,172 @@ class ArchitectureTest {
         assertEquals(setOf("$BASE.feature.map.Pin", "$BASE.feature.map.Nodes"), iconBuilders(files))
     }
 
+    /** Mikrofon (`AudioRecord` i `MediaRecorder`) działa wyłącznie w pakiecie `app.voice`. */
+    @Test
+    fun keepsAudioRecordInAppVoice() {
+        val found = audioRecordFiles(Konsist.scopeFromProduction().files)
+        assertEquals(emptySet<String>(), found, AUDIO_RECORD_HINT)
+    }
+
+    /** Użycie `AudioRecord` albo `MediaRecorder` poza `app.voice` łamie regułę; zapis w komentarzu KDoc nie. */
+    @Test
+    fun rejectsAudioRecordOutside(
+        @TempDir fixtures: File,
+    ) {
+        val directory = File(fixtures, "mic").apply { mkdirs() }
+        val samples =
+            mapOf(
+                "AppMic" to listOf("app.voice", "import android.media.AudioRecord", "val r = AudioRecord()"),
+                "FeatureMic" to listOf("feature.voice", "import android.media.AudioRecord", "val r = AudioRecord()"),
+                "DirectMic" to listOf("core.data", "", "val r = android.media.AudioRecord()"),
+                "Recorder" to listOf("feature.map", "import android.media.MediaRecorder", "val r = MediaRecorder()"),
+                "DocOnly" to listOf("feature.voice", "", "/** Adapter nad AudioRecord. */\ninterface Source"),
+            )
+        writeFixtures(directory = directory, samples = samples)
+        val files = Konsist.scopeFromExternalDirectory(directory.absolutePath).files
+        assertEquals(
+            setOf("$BASE.feature.voice.FeatureMic", "$BASE.core.data.DirectMic", "$BASE.feature.map.Recorder"),
+            audioRecordFiles(files),
+            "Tylko pliki z AudioRecord albo MediaRecorder poza app.voice",
+        )
+    }
+
+    /** Wysyłka nagrania audio i żądania HTTP warstwy głosu leżą wyłącznie w `core.network`. */
+    @Test
+    fun keepsAudioUploadInNetwork() {
+        val found = audioUploadFiles(Konsist.scopeFromProduction().files)
+        assertEquals(emptySet<String>(), found, AUDIO_UPLOAD_HINT)
+    }
+
+    /** Wysyłka audio albo klient HTTP w pakiecie głosu poza `core.network` łamie regułę; wpis KDoc nie. */
+    @Test
+    fun rejectsAudioUploadOutside(
+        @TempDir fixtures: File,
+    ) {
+        val directory = File(fixtures, "upload").apply { mkdirs() }
+        val samples =
+            mapOf(
+                "NetSpeech" to listOf("core.network.speech", "import okhttp3.OkHttpClient", "val t = \"audio/wav\""),
+                "AppHttp" to listOf("app.voice", "import okhttp3.OkHttpClient", "val c = OkHttpClient()"),
+                "DataAudio" to listOf("core.data.voice", "", "val mime = \"audio/wav\""),
+                "DocRoute" to listOf("app.voice", "", "/** Wysyłka na /speech/transcriptions. */\nclass Bridge"),
+            )
+        writeFixtures(directory = directory, samples = samples)
+        val files = Konsist.scopeFromExternalDirectory(directory.absolutePath).files
+        assertEquals(
+            setOf("$BASE.app.voice.AppHttp", "$BASE.core.data.voice.DataAudio"),
+            audioUploadFiles(files),
+            "Tylko wysyłka audio albo HTTP w pakiecie głosu poza core.network",
+        )
+    }
+
+    /** Moduł `feature:voice` nie zawiera logiki NLU poza listą przejściową [LEGACY_VOICE_NLU]. */
+    @Test
+    fun forbidsNluInVoice() {
+        val found = voiceNluFiles(Konsist.scopeFromProduction().files)
+        assertEquals(emptySet<String>(), found - LEGACY_VOICE_NLU.keys, VOICE_NLU_HINT)
+    }
+
+    /** Wpis listy wyjątków NLU dla usuniętego pliku z `feature:voice` czerwieni test. */
+    @Test
+    fun shrinksVoiceNluList() {
+        val found = voiceNluFiles(Konsist.scopeFromProduction().files)
+        assertEquals(
+            emptySet<String>(),
+            LEGACY_VOICE_NLU.keys - found,
+            "Usuń z listy wyjątków pliki NLU usunięte z feature:voice",
+        )
+    }
+
+    /** Podpakiet `nlu`, klasyfikator intencji, normalizator i słownik w `feature:voice` łamią regułę. */
+    @Test
+    fun rejectsVoiceNlu(
+        @TempDir fixtures: File,
+    ) {
+        val directory = File(fixtures, "nlu").apply { mkdirs() }
+        val samples =
+            mapOf(
+                "Utterance" to listOf("feature.voice.nlu", "", "class Utterance"),
+                "IntentBox" to listOf("feature.voice", "", "class IntentClassifier"),
+                "Slots" to listOf("feature.voice", "", "fun parseSlots(text: String) = text"),
+                "Norm" to listOf("feature.voice", "import java.text.Normalizer", "fun clean(t: String) = t"),
+                "MicFlow" to listOf("feature.voice", "", "class InMemoryRecording { fun record() = Unit }"),
+                "MapIntent" to listOf("feature.map", "", "class IntentMap"),
+            )
+        writeFixtures(directory = directory, samples = samples)
+        val files = Konsist.scopeFromExternalDirectory(directory.absolutePath).files
+        assertEquals(
+            setOf(
+                "$BASE.feature.voice.nlu.Utterance",
+                "$BASE.feature.voice.IntentBox",
+                "$BASE.feature.voice.Slots",
+                "$BASE.feature.voice.Norm",
+            ),
+            voiceNluFiles(files),
+            "Tylko logika NLU w feature:voice",
+        )
+    }
+
+    private fun writeFixtures(directory: File, samples: Map<String, List<String>>) {
+        samples.forEach { (name, parts) ->
+            val (pack, import, body) = parts
+            val source = listOf("package $BASE.$pack", import, body).joinToString(separator = System.lineSeparator())
+            File(directory, "$name.kt").writeText(source)
+        }
+    }
+
+    private fun audioRecordFiles(files: List<KoFileDeclaration>): Set<String> =
+        files
+            .asSequence()
+            .filterNot { it.inPackage("app.voice") }
+            .filter { it.usesAudioRecord() }
+            .map { "${it.packagePath()}.${it.name}" }
+            .toSet()
+
+    private fun KoFileDeclaration.usesAudioRecord(): Boolean =
+        imports.any { it.importsAudioRecord() } ||
+            AUDIO_RECORD_CALL.containsMatchIn(codeWithoutComments(text))
+
+    private fun KoImportDeclaration.importsAudioRecord(): Boolean {
+        val full = if (isWildcard) "$name.*" else name
+        return full in AUDIO_RECORD_IMPORTS
+    }
+
+    private fun audioUploadFiles(files: List<KoFileDeclaration>): Set<String> =
+        files
+            .asSequence()
+            .filterNot { it.inPackage("core.network") }
+            .filter { it.sendsAudio() }
+            .map { "${it.packagePath()}.${it.name}" }
+            .toSet()
+
+    private fun KoFileDeclaration.sendsAudio(): Boolean {
+        val code = codeWithoutComments(text)
+        val isVoicePackage = packagePath().split('.').any { it == "voice" || it == "speech" }
+        val usesHttp = imports.any { it.importsHttp() } || HTTP_CALL.containsMatchIn(code)
+        return (isVoicePackage && usesHttp) || AUDIO_UPLOAD.containsMatchIn(code)
+    }
+
+    private fun voiceNluFiles(files: List<KoFileDeclaration>): Set<String> =
+        files
+            .asSequence()
+            .filter { it.inPackage("feature.voice") }
+            .filter { it.hasVoiceNlu() }
+            .map { "${it.packagePath()}.${it.name}" }
+            .toSet()
+
+    private fun KoFileDeclaration.hasVoiceNlu(): Boolean =
+        inPackage("feature.voice.nlu") ||
+            imports.any { it.name == "java.text.Normalizer" } ||
+            declarations(includeNested = true, includeLocal = false)
+                .mapNotNull { (it as? KoNameProvider)?.name }
+                .any { NLU_SYMBOL.matches(it) }
+
+    private fun codeWithoutComments(source: String): String =
+        COMMENT_OR_STRING.replace(source) { match ->
+            if (match.value.startsWith("\"")) match.value else " "
+        }
+
     private fun iconBuilders(files: List<KoFileDeclaration>): Set<String> =
         files
             .asSequence()
@@ -348,5 +515,51 @@ class ArchitectureTest {
 
         /** Pliki modułów funkcji z importem HTTP, z powodem; lista może tylko maleć. */
         val OWN_HTTP = emptyMap<String, String>()
+
+        const val AUDIO_RECORD_HINT =
+            "Nagrywanie z mikrofonu poza app.voice: przenieś użycie AudioRecord i MediaRecorder do app.voice"
+
+        val AUDIO_RECORD_IMPORTS =
+            setOf(
+                "android.media.AudioRecord",
+                "android.media.MediaRecorder",
+                "android.media.*",
+            )
+
+        val AUDIO_RECORD_CALL = Regex("""\b(AudioRecord|MediaRecorder)\b""")
+
+        const val AUDIO_UPLOAD_HINT =
+            "Wysyłka audio albo HTTP w warstwie głosu poza core.network: przenieś klienta sieciowego do core.network"
+
+        val HTTP_CALL = Regex("""\b(OkHttpClient|HttpURLConnection)\b|\b(okhttp3|retrofit2)\.""")
+
+        val AUDIO_UPLOAD = Regex(""""audio/[^"]*"|"WAVEfmt "|/speech/transcriptions|/voice/turns""")
+
+        val COMMENT_OR_STRING = Regex("""("{3}[\s\S]*?"{3}|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*)""")
+
+        const val VOICE_NLU_HINT =
+            "Logika NLU w feature:voice: rozumienie wypowiedzi, intencje i słowniki należą do serwera"
+
+        val NLU_SYMBOL =
+            Regex(
+                """^(?:.*(?:Intent|Utterance|Normalizer|Extractor|Classifier|Tokenizer|Synonym|Dictionary|""" +
+                    """SpeechCommand|SlotResolution|ExtractedSlots?)|""" +
+                    """(?:normalize|parse|extract|classify|tokenize|recognize)""" +
+                    """(?:Speech|Command|Barrier|Intent|Slot|Utterance|Entity|Building|Room|Confirmation).*)$""",
+            )
+
+        /**
+         * Pliki NLU pierwszej wersji `feature:voice` do usunięcia po przejściu na dialog serwerowy;
+         * lista może tylko maleć.
+         */
+        val LEGACY_VOICE_NLU =
+            mapOf(
+                "$BASE.feature.voice.BarrierGroupSpeech" to
+                    "#1450: przeniesione na serwer (ADR-0018), używane jeszcze przez QuickReportDialog",
+                "$BASE.feature.voice.SpeechCommand" to
+                    "#1450: przeniesione na serwer (ADR-0018), używane jeszcze przez QuickReportDialog",
+                "$BASE.feature.voice.SpeechTextNormalizer" to
+                    "#1450: przeniesione na serwer (ADR-0018), używane jeszcze przez QuickReportMisses",
+            )
     }
 }
