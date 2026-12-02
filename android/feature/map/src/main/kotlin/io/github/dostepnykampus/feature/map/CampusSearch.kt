@@ -68,6 +68,8 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.icon.AssistantIconButton
+import io.github.dostepnykampus.core.designsystem.icon.AssistantPillButton
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
@@ -116,6 +118,7 @@ private val ClearIcon =
  *   kamera traktuje jako zasłoniętą, więc wpisywanie nie przesuwa mapy
  * @param searchFocus fokus pola widziany przez mapę i listę
  * @param area przycisk terenu na początku wiersza nagłówka w niskim oknie, gdy się mieści; `null` bez niego
+ * @param onAssistantClick otwarcie arkusza asystenta głosowego; `null` ukrywa przycisk
  */
 @Composable
 internal fun CampusSearch(
@@ -130,6 +133,7 @@ internal fun CampusSearch(
     onBarHeight: (Int) -> Unit = {},
     searchFocus: SearchFocus? = null,
     area: HeaderArea? = null,
+    onAssistantClick: (() -> Unit)? = null,
 ) {
     val field = rememberTextFieldState()
     val query = field.text.toString()
@@ -156,6 +160,7 @@ internal fun CampusSearch(
                 onBarHeight = onBarHeight,
                 searchFocus = searchFocus,
                 area = area,
+                onAssistantClick = onAssistantClick,
             )
         }
     val results =
@@ -227,6 +232,7 @@ private fun SearchTop(
     onBarHeight: (Int) -> Unit,
     searchFocus: SearchFocus?,
     area: HeaderArea?,
+    onAssistantClick: (() -> Unit)?,
 ) {
     Column(
         Modifier
@@ -240,6 +246,7 @@ private fun SearchTop(
             isList = isList,
             onListChange = onListChange,
             area = area,
+            onAssistantClick = onAssistantClick,
         )
         if (!ui.isOnline) OfflineLine(ui.syncedAt)
     }
@@ -253,6 +260,7 @@ private fun SearchHeader(
     isList: Boolean,
     onListChange: (Boolean) -> Unit,
     area: HeaderArea?,
+    onAssistantClick: (() -> Unit)?,
 ) {
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     val fit = currentLayoutFit()
@@ -273,11 +281,29 @@ private fun SearchHeader(
                     FieldRowWithArea(
                         area = area,
                         field = { SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus) },
-                        end = { ViewButton(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange) },
+                        end = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+                            ) {
+                                if (onAssistantClick != null) {
+                                    AssistantPillButton(
+                                        onClick = onAssistantClick,
+                                        label = stringResource(R.string.mapa_asystent),
+                                    )
+                                }
+                                ViewButton(isList = isList, hasIcon = !fit.isLargeText, onListChange = onListChange)
+                            }
+                        },
                     )
                 } else {
-                    TitleRow(isList, onListChange)
-                    SymbolField(state = field, onTap = onFieldTap, onFocus = onFocus)
+                    TitleRow(isList, onListChange, onAssistantClick = onAssistantClick.takeIf { fit.isLargeText })
+                    FieldWithAssistant(
+                        field = field,
+                        onTap = onFieldTap,
+                        onFocus = onFocus,
+                        onAssistantClick = onAssistantClick.takeIf { !fit.isLargeText },
+                    )
                 }
             }
             HorizontalDivider(thickness = Obramowania.ramka, color = MaterialTheme.colorScheme.outlineVariant)
@@ -286,7 +312,30 @@ private fun SearchHeader(
 }
 
 @Composable
-private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
+private fun FieldWithAssistant(
+    field: TextFieldState,
+    onTap: () -> Unit,
+    onFocus: (Boolean) -> Unit,
+    onAssistantClick: (() -> Unit)?,
+) {
+    if (onAssistantClick == null) {
+        SymbolField(state = field, onTap = onTap, onFocus = onFocus)
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+        ) {
+            Box(Modifier.weight(1f)) { SymbolField(state = field, onTap = onTap, onFocus = onFocus) }
+            AssistantIconButton(
+                onClick = onAssistantClick,
+                contentDescription = stringResource(R.string.mapa_otworz_asystenta),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit, onAssistantClick: (() -> Unit)?) {
     val title: @Composable () -> Unit = {
         Text(
             text = stringResource(R.string.mapa_kampusu),
@@ -297,7 +346,18 @@ private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit) {
     if (currentLayoutFit().isLargeText) {
         Column {
             title()
-            ViewButton(isList = isList, hasIcon = false, onListChange = onListChange)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
+            ) {
+                ViewButton(isList = isList, hasIcon = false, onListChange = onListChange)
+                if (onAssistantClick != null) {
+                    AssistantPillButton(
+                        onClick = onAssistantClick,
+                        label = stringResource(R.string.mapa_asystent),
+                    )
+                }
+            }
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
