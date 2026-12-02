@@ -34,13 +34,13 @@ class QuickContentTest {
                 floor = answeredFloor(floorId = null, number = 2),
             )
 
-        assertEquals(SubmissionKind.QUICK, content.kind)
-        assertEquals(point, content.location)
-        assertEquals(listOf("zdjecie-1"), content.photoIds)
-        assertEquals(6.0, content.accuracyMeters)
-        assertEquals(SubmissionFloor(number = 2), content.floor)
-        assertEquals(BarrierGroup.VERTICAL_CIRCULATION, content.barrierGroup)
-        assertNull(content.buildingSymbol)
+        assertEquals(SubmissionKind.QUICK, content.kind, "rodzaj zgłoszenia")
+        assertEquals(point, content.location, "miejsce zgłoszenia")
+        assertEquals(listOf("zdjecie-1"), content.photoIds, "zdjęcia zgłoszenia")
+        assertEquals(6.0, content.accuracyMeters, "dokładność pozycji")
+        assertEquals(SubmissionFloor(number = 2), content.floor, "piętro z odpowiedzi w konturze")
+        assertEquals(BarrierGroup.VERTICAL_CIRCULATION, content.barrierGroup, "grupa barier")
+        assertNull(content.buildingSymbol, "budynek ustala serwer")
     }
 
     /** Wiersz: poza konturem zgłoszenie idzie bez piętra, choć osoba je wybrała. */
@@ -56,7 +56,7 @@ class QuickContentTest {
                 floor = SubmissionFloor(number = 1),
             )
 
-        assertNull(content.floor)
+        assertNull(content.floor, "poza konturem bez piętra")
     }
 
     /** Wiersz: piętro i wejście z miejsca mają pierwszeństwo przed odpowiedzią i wejściem z trasy. */
@@ -80,15 +80,19 @@ class QuickContentTest {
                 entranceId = "A-1-w2",
             )
 
-        assertEquals(SubmissionFloor(floorId = "a1-0"), content.floor)
-        assertEquals("A-1-w1", content.entranceId)
+        assertEquals(SubmissionFloor(floorId = "a1-0"), content.floor, "piętro miejsca")
+        assertEquals("A-1-w1", content.entranceId, "wejście miejsca")
     }
 
     /** Wiersz: piętro z danych PWr ma pierwszeństwo przed numerem, a bez obu nie ma piętra. */
     @Test
     fun choosesAnsweredFloor() {
-        assertEquals(SubmissionFloor(floorId = "a1-2"), answeredFloor(floorId = "a1-2", number = 2))
-        assertEquals(SubmissionFloor(number = 2), answeredFloor(floorId = null, number = 2))
-        assertNull(answeredFloor(floorId = null, number = null))
+        assertEquals(
+            SubmissionFloor(floorId = "a1-2"),
+            answeredFloor(floorId = "a1-2", number = 2),
+            "piętro z danych PWr przed numerem",
+        )
+        assertEquals(SubmissionFloor(number = 2), answeredFloor(floorId = null, number = 2), "numer piętra")
+        assertNull(answeredFloor(floorId = null, number = null), "„Nie wiem” bez piętra")
     }
 }
