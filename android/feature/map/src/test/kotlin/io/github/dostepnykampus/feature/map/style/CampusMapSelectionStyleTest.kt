@@ -320,10 +320,8 @@ class CampusMapSelectionStyleTest {
     private fun floorRooms(): RoomList =
         RoomList(source = "", floorOutline = building("A-1", name = "").outline, rooms = emptyList())
 
-    private fun plan(
-        floor: String = "P0",
-        rooms: Map<String, RoomList> = mapOf(floor to floorRooms()),
-    ): ShownPlan = ShownPlan(building = "A-1", floors = emptyList(), floor = floor, rooms = rooms)
+    private fun plan(floor: String = "P0", rooms: Map<String, RoomList> = mapOf(floor to floorRooms())): ShownPlan =
+        ShownPlan(building = "A-1", floors = emptyList(), floor = floor, rooms = rooms)
 
     private fun building(symbol: String, name: String): Building {
         val shift = symbol.last().digitToInt().toDouble()

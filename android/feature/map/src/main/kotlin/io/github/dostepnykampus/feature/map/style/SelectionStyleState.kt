@@ -91,15 +91,10 @@ private fun MapStyleTarget.showChosenPoint(look: SelectionLook, previous: Select
     }
 }
 
-private fun SelectionLook.pinKey(): BesideEntrance? =
-    besideEntrance.takeIf { chosenPoint.barrierCaptionOffset != null }
+private fun SelectionLook.pinKey(): BesideEntrance? = besideEntrance.takeIf { chosenPoint.barrierCaptionOffset != null }
 
-private fun SelectionLook.captionKey(): Triple<Double?, Double, BesideEntrance?> =
-    Triple(
-        chosenPoint.barrierCaptionOffset,
-        chosenPoint.captionGap,
-        besideEntrance.takeIf { chosenPoint.barrierCaptionOffset != null },
-    )
+private fun SelectionLook.captionKey(): List<Any?> =
+    listOf(chosenPoint.barrierCaptionOffset, chosenPoint.captionGap, pinKey())
 
 private fun MapStyleTarget.showBarriersSelection(look: SelectionLook, previous: SelectionLook?) {
     if (previous?.barriersFilter != look.barriersFilter) {

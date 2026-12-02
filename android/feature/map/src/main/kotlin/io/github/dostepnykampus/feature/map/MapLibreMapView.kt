@@ -282,9 +282,7 @@ object MapLibreMapView : CampusMapView {
             loaded?.let { StyleTarget(it).showPlanData(floors, images, numbered) }
         }
         DisposableEffect(loaded, look) {
-            loaded?.let { ready ->
-                ready.updateSelection(look = look, selection = chosen, images = images, sent = sent)
-            }
+            loaded?.updateSelection(look = look, selection = chosen, images = images, sent = sent)
             onDispose {}
         }
         DisposableEffect(loaded, area) {
