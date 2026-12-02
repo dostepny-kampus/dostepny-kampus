@@ -241,7 +241,8 @@ class CollectorMarkersViewModel
         }
     }
 
-private fun SyncStatusSource.lastSyncedAt(): Flow<Instant?> =
+/** Chwila ostatniej pełnej wysyłki kolejki; `null` od razu, zanim kolejka poda stan. Wymagania: US9.1 */
+internal fun SyncStatusSource.lastSyncedAt(): Flow<Instant?> =
     status()
         .map { it.lastSyncedAt }
         .onStart { emit(null) }
