@@ -16,7 +16,9 @@ dk:
     writes-per-minute: ${DK_WRITES_RATE_LIMIT:120}
     exempt: ${DK_RATE_LIMIT_UNLIMITED:}
   speech:
-    prompt: ${DK_SPEECH_PROMPT:schody, winda, drzwi, próg, pochylnia, wejście, toaleta, C-13, A-1}
+    max-concurrent: ${DK_SPEECH_MAX_CONCURRENT:2}
+    prompt: >-
+      ${DK_SPEECH_PROMPT:C-13, Serowiec, A-1, Gmach Główny, D-1, D-2, D-20, D-21, B-4, C-1, C-6, H-14, Geocentrum, Bibliotech, winda, wejście, toaleta, schody, próg, pochylnia, drzwi, sala}
     timeout: ${DK_SPEECH_TIMEOUT:15s}
     url: ${DK_SPEECH_URL:http://127.0.0.1:8090}
   sync:
