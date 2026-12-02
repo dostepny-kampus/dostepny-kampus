@@ -130,7 +130,7 @@ class CampusAreaEdgeDeviceTest {
             val edge =
                 composeRule.runOnUiThread {
                     val middle = map.cameraPosition.target?.longitude ?: mainBounds.west
-                    map.projection.toScreenLocation(LatLng(mainBounds.south, middle)).y
+                    map.projection.toScreenLocation(LatLng(latitude = mainBounds.south, longitude = middle)).y
                 }
             val tolerance = CARD_EDGE_TOLERANCE_DP * mapView.resources.displayMetrics.density
             assertTrue(
