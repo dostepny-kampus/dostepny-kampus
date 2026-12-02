@@ -133,6 +133,13 @@ Funkcja: Zgłoszenie szybkie
       | na chodniku przed wejściem głównym A-1, poza konturem budynku  | jest „poza budynkiem” |
 
   @US4.5 @BR-14 @aplikacja
+  Scenariusz: Pytanie o piętro podaje budynek z bieżącej pozycji
+    Zakładając, że Odwiedzający jest zalogowany z rolą Odwiedzającego
+    Oraz stoi w budynku A-1 i zrobił zdjęcie bariery
+    Jeżeli wybierze grupę barier „toalety”
+    Wtedy nad pytaniem „Na którym piętrze?” widzi napis „Budynek A-1”
+
+  @US4.5 @BR-14 @aplikacja
   Szablon scenariusza: Pytanie o piętro tylko w budynku i przy grupie, która go wymaga
     Zakładając, że Odwiedzający jest zalogowany z rolą Odwiedzającego
     Oraz zrobił zdjęcie bariery, stojąc <miejsce>
