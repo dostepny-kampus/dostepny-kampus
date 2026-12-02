@@ -163,7 +163,7 @@ class CampusMapSelectionStyleTest {
     @Test
     fun sendsOnlyChangedContourStates() {
         val target = RecordingStyleTarget()
-        val sent = ContourStates()
+        val sent = SelectionStyleState()
         target.showSelection(selectionLook(data, data.selection()), sent = sent)
         assertEquals(4, target.states.size, "Pierwszy styl dostaje oba stany obu konturów")
         target.states.clear()
@@ -175,7 +175,7 @@ class CampusMapSelectionStyleTest {
     @Test
     fun updatesPlanLayersOnlyWhenFloorChanges() {
         val target = RecordingStyleTarget()
-        val sent = ContourStates()
+        val sent = SelectionStyleState()
         val campus = data.selection()
         val selected = data.selection(building = "A-1")
         val floor = selected.copy(plan = plan())
@@ -200,10 +200,10 @@ class CampusMapSelectionStyleTest {
     @Test
     fun sendsAllStatesOnNewStyle() {
         val look = selectionLook(data, data.selection(building = "A-1"))
-        val sent = ContourStates()
+        val sent = SelectionStyleState()
         RecordingStyleTarget().showSelection(look, sent = sent)
         val fresh = RecordingStyleTarget()
-        fresh.showSelection(look, sent = ContourStates())
+        fresh.showSelection(look, sent = SelectionStyleState())
         val all =
             listOf(
                 Triple(0, DIMMED_STATE, false),
