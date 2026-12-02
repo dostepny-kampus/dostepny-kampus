@@ -147,13 +147,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
+      actions: read
       contents: read
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/java-serwera
+      - uses: ./.github/actions/maven-serwera
+        with:
+          galaz: ${{ inputs.galaz }}
       - name: Zbuduj serwer (jedno ponowienie po błędzie pobierania z Maven Central)
         timeout-minutes: 10
         working-directory: backend

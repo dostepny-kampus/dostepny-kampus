@@ -44,6 +44,10 @@ on:
         description: Commit gałęzi sprintu do sprawdzenia
         required: true
         type: string
+      galaz:
+        description: Gałąź sprawdzanego commita
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -94,6 +98,9 @@ jobs:
     if: ${{ !cancelled() && inputs.sha && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -112,8 +119,10 @@ jobs:
         with:
           ref: ${{ inputs.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/java-serwera
+      - uses: ./.github/actions/maven-serwera
         if: matrix.zestaw == 'system'
+        with:
+          galaz: ${{ inputs.galaz }}
       - name: Zbuduj serwer (jedno ponowienie po błędzie pobierania z Maven Central)
         if: matrix.zestaw == 'system'
         timeout-minutes: 10

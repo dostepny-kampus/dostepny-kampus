@@ -1,0 +1,27 @@
+# Dostępny Kampus
+# Author: Vladyslav Yevkov
+# Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
+
+name: Maven serwera
+description: Przygotowuje JDK i odtwarza Maven z artefaktów gałęzi celu.
+inputs:
+  galaz:
+    description: Gałąź sprawdzanego commita, gdy wybiera ją workflow wywołujący.
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6.2.0
+      with:
+        distribution: temurin
+        java-version: 25
+    - name: Odtwórz Maven z artefaktów gałęzi celu
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        BASE_REF: ${{ inputs.galaz || github.event.merge_group.base_ref || github.event.pull_request.base.ref || github.ref }}
+        MAVEN_WRAPPER_HASH: ${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+        MAVEN_REPOSITORY_HASH: ${{ hashFiles('backend/pom.xml', 'backend/.mvn/**') }}
+      run: bash .github/scripts/maven-z-artefaktu.sh restore
