@@ -8,6 +8,7 @@ Mapa kampusu MapLibre wspólna dla ekranów z mapą.
 
 - `core.map` — wczytanie biblioteki natywnej MapLibre.
 - `core.map.overlay` — elementy nad mapą: układ przycisków mapy i węzły znaków dla TalkBack.
+- `core.map.frame` — mapa w ramce: punkty ekranu jako źródło GeoJSON z warstwą znaków i prostokąt kamery.
 - `core.map.style` — budowa stylu mapy w JSON: warstwy, wyrażenia i ścieżki dostosowane.
 - `core.map.tiles` — klient HTTP kafelków podkładu z nagłówkiem User-Agent aplikacji; kafelki poza prostokątami terenów widocznych map tylko z pamięci podręcznej.
 
