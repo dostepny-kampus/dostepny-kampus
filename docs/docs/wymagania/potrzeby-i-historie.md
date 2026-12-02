@@ -165,13 +165,13 @@ Zmiana oznaczenia wejścia to zgłoszenie, więc przechodzi te same statusy co k
 
 | AC | Kryterium | Odwołania |
 | --- | --- | --- |
-| US19.1 | Dialog zaczyna się na V4 i składa to samo zgłoszenie szybkie: zdjęcie z tego samego aparatu, grupę barier i pozycję z V4. Głos mają tylko role, które mają V4. | BR-8, NFR-27, US4.1 |
+| US19.1 | Dialog zgłoszenia działa na V4 i składa to samo zgłoszenie szybkie: zdjęcie z tego samego aparatu, grupę barier i pozycję z V4. Zgłoszenie głosem mają tylko role z dostępem do V4; intencja zgłoszenia z asystenta na V1 kieruje Gościa do logowania, a osobę zalogowaną na V4 z rozpoznanymi polami. | BR-8, NFR-27, US4.1 |
 | US19.2 | Gdy pierwsze zdanie nie podaje grupy barier, aplikacja pyta o nią jednym pytaniem. Grupy podanej w pierwszym zdaniu nie pyta drugi raz. | US4.3 |
 | US19.3 | Przed wysłaniem aplikacja pyta o potwierdzenie i wysyła dopiero po „tak”. Po „nie” wraca do pytania o grupę, a zdjęcie zostaje. | NFR-23 |
 | US19.4 | Słowo „anuluj” w każdym kroku kończy dialog bez wysłania zgłoszenia. | NFR-23 |
 | US19.5 | Po dwóch nieudanych próbach rozpoznania aplikacja przechodzi do kroków V4 z polami wypełnionymi tym, co już rozpoznała. | US4.1 |
 
-Pierwsza ścieżka głosu to zgłoszenie szybkie, bo ma najmniej danych i służy osobom starszym (BR-8). Inne polecenia głosowe są odłożone:
+Odczyt informacji o budynkach, wejściach i salach z asystenta na V1 działa także dla Gościa niezalogowanego bez wysyłania danych. Ścieżka zgłoszenia głosem (`US19`) zostaje przy V4, bo ma najmniej danych i zachowuje zdjęcie oraz pozycję z V4 (`BR-8`). Inne polecenia głosowe są odłożone:
 
 - stan pozycji GPS przy pomiarze C1 — Zbierający patrzy na ekran pomiaru, więc głos nic mu nie skraca;
 - eksport K3 — Koordynator robi go rzadko przy biurku;
