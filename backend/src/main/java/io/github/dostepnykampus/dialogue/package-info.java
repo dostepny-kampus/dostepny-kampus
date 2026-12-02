@@ -5,19 +5,19 @@
  */
 
 /**
- * Zadanie: interpretacja wypowiedzi w dialogu asystenta kampusu.
+ * Zadanie: deterministyczny silnik dialogu głosowego i tekstowego.
  *
- * <p>API: brak publicznego interfejsu.</p>
+ * <p>API: HTTP POST /voice/turns oraz GET i DELETE /voice/turns/current.</p>
  *
- * <p>Zależności: brak.</p>
+ * <p>Zależności: {@code speech :: api}, {@code shared}.</p>
  *
- * <p>Nie robi: nie odczytuje ani nie zmienia danych kampusu.</p>
+ * <p>Nie robi: nie zapisuje wypowiedzi ani nagrań i nie zmienia danych barier.</p>
  *
- * <p>Kiedy dodawać tutaj: interpretacja wypowiedzi i reguły dialogu.</p>
+ * <p>Kiedy dodawać tutaj: NLU, emocje, polityka, NLG i obsługa tur rozmowy.</p>
  *
  * @since 0.1.0
  */
-@ApplicationModule(allowedDependencies = {})
+@ApplicationModule(allowedDependencies = {"speech :: api", "shared"})
 @NullMarked
 package io.github.dostepnykampus.dialogue;
 
