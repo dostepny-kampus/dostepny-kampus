@@ -76,11 +76,13 @@ class ListAtLargeFontTest {
     }
 
     /**
-     * Opis budynku na całym ekranie zaczyna się pod paskiem stanu: „Wstecz” nie stoi pod jego ikonami.
+     * Niskie okno (telefon w poziomie): opis budynku na całym ekranie zaczyna się pod paskiem stanu, „Wstecz” nie
+     * stoi pod jego ikonami.
      *
      * Wymagania: NFR-17, US2.9
      */
     @Test
+    @Config(qualifiers = "w800dp-h360dp")
     fun keepsBackUnderStatusBar() {
         openFromList()
         dispatchStatusBar(compose.activity)
