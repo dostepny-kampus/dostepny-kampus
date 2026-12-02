@@ -196,7 +196,6 @@ internal fun MapOverlay(
     }
 }
 
-/** „ⓘ” z legendą i źródłami mapy [dataDay]; [hasPlan] dodaje pozycje planu piętra. Wymagania: US1.4, NFR-37, NFR-40 */
 @Composable
 private fun InfoButton(
     link: PanelLink,
