@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map.room
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.FOUND
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.VIA_LIFT
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,10 +27,11 @@ class RoomCameraModelTest {
     /** Wiersz: karta sali, otwarcie sali widzi widok i dopełnienie sprzed czynności. Wymagania: US18.1, NFR-56 */
     @Test
     fun roomOpenSeesViewBefore() {
-        val model = RoomCameraModel()
-        model.shown(view = before, inset = inset)
+        val shown = ShownCamera()
+        val model = RoomCameraModel(shown)
+        shown.keep(shown = before, inset = inset)
         model.begin(next = 1L to null, plan = "A-1")
-        model.shown(view = after, inset = MapInset())
+        shown.keep(shown = after, inset = MapInset())
         assertEquals(SeenPlan(camera = before, plan = "A-1"), model.seen, "widok sprzed czynności")
         assertEquals(inset, model.seenInset, "dopełnienie sprzed czynności")
     }
@@ -37,9 +39,10 @@ class RoomCameraModelTest {
     /** Wiersz: karta sali, wybór kroku jako nowa czynność widzi widok po poprzedniej. Wymagania: US18.2, NFR-56 */
     @Test
     fun stepSeesViewAfterOpen() {
-        val model = RoomCameraModel()
+        val shown = ShownCamera()
+        val model = RoomCameraModel(shown)
         model.begin(next = 1L to null, plan = "A-1")
-        model.idle(after)
+        shown.rest(after)
         model.begin(next = 2L to null, plan = "A-1")
         assertEquals(SeenPlan(camera = after, plan = "A-1"), model.seen, "widok po poprzedniej czynności")
     }
@@ -47,7 +50,7 @@ class RoomCameraModelTest {
     /** Wysokość karty zostaje z pierwszego niezerowego pomiaru w czynności. Wymagania: US18.1, NFR-56 */
     @Test
     fun keepsFirstCardHeight() {
-        val model = RoomCameraModel()
+        val model = RoomCameraModel(ShownCamera())
         model.begin(next = 1L to null, plan = null)
         model.measure(cover = 0)
         model.measure(cover = 300)
@@ -60,7 +63,7 @@ class RoomCameraModelTest {
     /** Wiersz: plan piętra, dotknięta sala zostaje dotknięta do zamknięcia karty. Wymagania: US16.1, US18.1 */
     @Test
     fun tappedRoomUntilClose() {
-        val model = RoomCameraModel()
+        val model = RoomCameraModel(ShownCamera())
         model.tap(FOUND.room.id)
         model.follow(isOpenNow = true)
         assertTrue(model.isTouched(scene), "dotknięta sala")
@@ -72,7 +75,7 @@ class RoomCameraModelTest {
     /** Wiersz: plan piętra, arkusz znaku planu to zawsze dotknięcie na planie. Wymagania: US16.1, NFR-56 */
     @Test
     fun planSignIsTouched() {
-        val model = RoomCameraModel()
+        val model = RoomCameraModel(ShownCamera())
         assertTrue(model.isTouched(RoomScene(room = null, isOnMap = false, plan = null, sign = "s-1")), "znak planu")
     }
 }

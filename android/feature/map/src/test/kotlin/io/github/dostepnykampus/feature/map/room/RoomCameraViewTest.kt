@@ -14,6 +14,7 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
+import io.github.dostepnykampus.feature.map.camera.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.rememberCameraView
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
@@ -33,6 +34,8 @@ import org.robolectric.RobolectricTestRunner
 class RoomCameraViewTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val shown = ShownCamera()
 
     @Test
     fun keepsRoomCameraWhenCardCloses() {
@@ -67,6 +70,7 @@ class RoomCameraViewTest {
         compose.setContent {
             view =
                 rememberRoomView(
+                    shown = shown,
                     scene = RoomScene(room = room.value, isOnMap = true, plan = null),
                     focus = focus.takeIf { room.value != null },
                     panel =
@@ -76,7 +80,7 @@ class RoomCameraViewTest {
         }
 
         compose.runOnIdle {
-            view.onIdle(idle)
+            shown.rest(idle)
             view.tapped {}(FOUND)
             cover.intValue = 1
         }
@@ -112,6 +116,7 @@ class RoomCameraViewTest {
         compose.setContent {
             view =
                 rememberRoomView(
+                    shown = shown,
                     scene = RoomScene(room = null, isOnMap = false, plan = plan, sign = sign.value),
                     focus = null,
                     panel = MapPanel(cover = if (sign.value != null) 300 else 0),
@@ -120,7 +125,7 @@ class RoomCameraViewTest {
         }
 
         compose.runOnIdle {
-            view.onShown(view = idle, inset = inset)
+            shown.keep(shown = idle, inset = inset)
             sign.value = FOUND.room.id
         }
         compose.runOnIdle {
