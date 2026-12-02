@@ -208,6 +208,22 @@ class SideCardTest {
     }
 
     /**
+     * Zrzut karty V2 rozwiniętej na całą mapę, do porównania z makietą. Rozwija akcja uchwytu, bez warstwy dotknięcia:
+     * jej gaśnięcie idzie poza zegarem testu, więc po dotknięciu zrzut bywa z szarym pasem uchwytu.
+     *
+     * Wymagania: N9, NFR-22
+     */
+    @Test
+    @OptIn(ExperimentalTestApi::class)
+    fun matchesExpandedMockup() {
+        open()
+        handle().performCustomAccessibilityActionWithLabel("Rozwiń")
+        compose.waitForIdle()
+
+        compose.onRoot().captureRoboImage()
+    }
+
+    /**
      * Wiersz: obrót z otwartą kartą A-1 z pionu w poziom i z powrotem. Karta przechodzi z dołu na bok i wraca, a mapa
      * i karta zostają te same, bez tworzenia od nowa i bez zamknięcia aplikacji.
      *
