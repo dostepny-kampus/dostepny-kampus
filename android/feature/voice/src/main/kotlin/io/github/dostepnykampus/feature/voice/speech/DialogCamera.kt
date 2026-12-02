@@ -10,7 +10,7 @@ package io.github.dostepnykampus.feature.voice.speech
  *
  * Wymagania: BR-8
  *
- * TODO(#1538): adapter nad `PhotoCapture` z `app.photo` przy wiązaniu ekranu dialogu.
+ * TODO(#1526): adapter nad `PhotoCapture` z `app.photo` przy wiązaniu ekranu dialogu.
  */
 fun interface DialogCamera {
     /** Identyfikator zrobionego zdjęcia albo `null`, gdy osoba zamknęła aparat lub zdjęcie się nie udało. */
