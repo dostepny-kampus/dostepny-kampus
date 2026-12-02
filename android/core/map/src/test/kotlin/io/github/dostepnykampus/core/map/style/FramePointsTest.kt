@@ -18,8 +18,20 @@ import org.junit.jupiter.api.Test
 
 /** Punkty mapy w ramce R1: źródło znaków, stan wybrany i kamera obejmująca punkty. Wymagania: NFR-17, NFR-18 */
 class FramePointsTest {
-    private val first = FramePoint(id = "a", location = GeoPoint(17.05, 51.10), image = "znak_a", name = "Punkt A")
-    private val second = FramePoint(id = "b", location = GeoPoint(17.07, 51.11), image = "znak_b", name = "Punkt B")
+    private val first =
+        FramePoint(
+            id = "a",
+            location = GeoPoint(longitude = 17.05, latitude = 51.10),
+            image = "znak_a",
+            name = "Punkt A",
+        )
+    private val second =
+        FramePoint(
+            id = "b",
+            location = GeoPoint(longitude = 17.07, latitude = 51.11),
+            image = "znak_b",
+            name = "Punkt B",
+        )
 
     /** Każdy punkt jest obiektem źródła z identyfikatorem, obrazem i położeniem. Wymagania: NFR-18 */
     @Test
