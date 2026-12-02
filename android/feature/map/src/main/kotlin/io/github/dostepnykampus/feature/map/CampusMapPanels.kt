@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
@@ -95,7 +99,7 @@ internal fun CampusMapPanels(
                 onCameraChange = state::move,
                 areas = areas,
                 onAreaShow = { state.land(buildings = it, area = areas.current?.bounds) },
-                modifier = Modifier.overlayArea(underBar = underBar, sheet = sheet),
+                modifier = Modifier.overlayArea(underBar = underBar, sheet = sheet, insets = safeOverlayInsets()),
                 hasPanels = hasPanels,
                 hasNotice = !isKeyboardOpen,
                 hasPlan = shownPlan != null,
@@ -112,8 +116,16 @@ internal fun CampusMapPanels(
     }
 }
 
-private fun Modifier.overlayArea(underBar: PaddingValues, sheet: ScreenSheet): Modifier {
-    val area = fillMaxSize().safeDrawingPadding().padding(underBar)
+@Composable
+private fun safeOverlayInsets(): WindowInsets {
+    val bottom = WindowInsets.tappableElement.union(WindowInsets.ime).union(WindowInsets.displayCutout)
+    return WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+        .union(bottom.only(WindowInsetsSides.Bottom))
+}
+
+private fun Modifier.overlayArea(underBar: PaddingValues, sheet: ScreenSheet, insets: WindowInsets): Modifier {
+    val area = fillMaxSize().windowInsetsPadding(insets).padding(underBar)
     val cover = sheet.cover ?: return area.padding(sheet.padding)
     return area.layout { measurable, constraints ->
         val bottom = cover().coerceIn(minimumValue = 0, maximumValue = constraints.maxHeight)
