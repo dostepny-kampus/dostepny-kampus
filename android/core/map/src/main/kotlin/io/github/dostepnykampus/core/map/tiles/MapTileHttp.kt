@@ -11,7 +11,9 @@ import dagger.hilt.components.SingletonComponent
 import io.github.dostepnykampus.core.model.CampusBounds
 import okhttp3.CacheControl
 import okhttp3.Call
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import org.maplibre.android.module.http.HttpRequestUtil
 import java.time.Duration
 import java.util.concurrent.atomic.AtomicReference
@@ -20,6 +22,12 @@ import javax.inject.Qualifier
 import javax.inject.Singleton
 
 private val TILE_CONNECT_TIMEOUT: Duration = Duration.ofSeconds(10)
+
+private const val NOT_CACHED = 504
+
+private const val TRY_LATER = 429
+
+private const val RETRY_SECONDS = "1"
 
 /** Nagłówek User-Agent kafelków mapy OSM, dostarczany przez aplikację do grafu Hilt. Wymagania: NFR-39 */
 @Qualifier
@@ -31,8 +39,8 @@ public annotation class MapUserAgent
  * aplikacji [http] przez `newBuilder()` i dzieli z nim pulę połączeń. Każde żądanie ma nagłówek [userAgent].
  * Kafelki nie mają limitu całego wywołania klienta aplikacji, tylko domyślne 10 s na połączenie, jak
  * wcześniej. Token konta idzie tylko do serwera aplikacji, nie do serwera kafelków. Kafelek wektorowy w całości
- * poza prostokątami wszystkich widocznych widoków jest odczytywany tylko z pamięci podręcznej. Gdy nie ma
- * kopii, OkHttp odpowiada bez sieci (504).
+ * poza prostokątami widocznych widoków idzie tylko z pamięci podręcznej; bez kopii MapLibre ponawia go za sekundę
+ * (429, `Retry-After: 1`), więc kafelek terenu dodanego później dochodzi od razu.
  *
  * Wymagania: NFR-39
  *
@@ -54,6 +62,7 @@ public class MapTileHttp
                 .newBuilder()
                 .connectTimeout(TILE_CONNECT_TIMEOUT)
                 .callTimeout(Duration.ZERO)
+                .addInterceptor(::laterWhenOutside)
                 .build()
 
         /**
@@ -65,9 +74,23 @@ public class MapTileHttp
             Call.Factory { request ->
                 val sent = request.newBuilder().header(name = "User-Agent", value = userAgent)
                 val isBlocked = isOutside(url = request.url.toString(), areas = activeAreas.get().values.flatten())
-                if (isBlocked) sent.cacheControl(CacheControl.FORCE_CACHE)
+                if (isBlocked) sent.cacheControl(CacheControl.FORCE_CACHE).tag(OutsideAreas::class.java, OutsideAreas)
                 client.newCall(sent.build())
             }
+
+        private fun laterWhenOutside(chain: Interceptor.Chain): Response {
+            val isOutside = chain.request().tag(OutsideAreas::class.java) != null
+            return chain.proceed(chain.request()).run {
+                if (isOutside && code == NOT_CACHED) {
+                    newBuilder()
+                        .code(TRY_LATER)
+                        .header(name = "Retry-After", value = RETRY_SECONDS)
+                        .build()
+                } else {
+                    this
+                }
+            }
+        }
 
         /** Podpina klienta kafelków do MapLibre. Wymagania: NFR-39 */
         public fun install() {
@@ -107,6 +130,9 @@ public class MapTileHttp
             }
         }
     }
+
+/** Znacznik żądania kafelka poza prostokątami widocznych widoków. */
+private object OutsideAreas
 
 /** Dostęp widoku mapy do [MapTileHttp]: widok jest obiektem, więc nie ma wstrzykiwania przez konstruktor. */
 @EntryPoint
