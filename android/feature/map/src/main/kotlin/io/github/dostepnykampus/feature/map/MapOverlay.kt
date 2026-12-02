@@ -140,6 +140,15 @@ internal fun MapOverlay(
     val panels = OverlayPanels(link = link, hasPanels = hasPanels, controlsCover = controlsCover)
     val open = panels.open
     val inline = panels.inline
+    val notes = @Composable { place: Modifier ->
+        NoticeAndAttribution(
+            areas = areas,
+            motion = motion,
+            hasNotice = hasNotice && inline == null,
+            hasInfoButton = hasPanels,
+            modifier = place,
+        )
+    }
     Box(modifier) {
         if (inline == MapPanelKind.Area) {
             Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { link.onChange(null) } })
@@ -171,26 +180,39 @@ internal fun MapOverlay(
                 )
             },
             floorColumn = { if (panels.hasFloors) Column(content = start) },
+            footer = { if (!panels.isUnderSheet) notes(Modifier) },
         )
-        NoticeAndAttribution(
-            areas = areas,
-            motion = motion,
-            hasNotice = hasNotice && inline == null,
-            hasInfoButton = hasPanels,
-            modifier = Modifier.align(Alignment.BottomStart).underSheet(controlsCover),
-        )
+        if (panels.isUnderSheet) notes(Modifier.align(Alignment.BottomStart).underSheet(controlsCover))
         if (hasPanels) {
-            MapInfo(
-                isOpen = open == MapPanelKind.Info,
+            InfoButton(
+                link = link,
+                panels = panels,
                 dataDay = dataDay,
-                onOpenChange = { link.onChange(MapPanelKind.Info.takeIf { _ -> it }) },
-                modifier = Modifier.align(Alignment.BottomEnd).underSheet(controlsCover),
                 hasPlan = hasPlan,
-                hasPanel = link.isInline,
+                modifier = Modifier.align(Alignment.BottomEnd).underSheet(controlsCover),
             )
         }
         content()
     }
+}
+
+/** „ⓘ” z legendą i źródłami mapy [dataDay]; [hasPlan] dodaje pozycje planu piętra. Wymagania: US1.4, NFR-37, NFR-40 */
+@Composable
+private fun InfoButton(
+    link: PanelLink,
+    panels: OverlayPanels,
+    dataDay: LocalDate?,
+    hasPlan: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    MapInfo(
+        isOpen = panels.open == MapPanelKind.Info,
+        dataDay = dataDay,
+        onOpenChange = { link.onChange(MapPanelKind.Info.takeIf { _ -> it }) },
+        modifier = modifier,
+        hasPlan = hasPlan,
+        hasPanel = link.isInline,
+    )
 }
 
 private fun Modifier.underSheet(cover: Dp): Modifier = if (cover > 0.dp) clearAndSetSemantics {} else this

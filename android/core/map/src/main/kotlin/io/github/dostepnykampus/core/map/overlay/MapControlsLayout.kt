@@ -12,11 +12,14 @@ import androidx.compose.ui.layout.MeasureScope
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 
+private const val FOOTER_SLOT = 3
+
 /**
  * Układa przełącznik terenu, piętra i sterowanie mapą we wspólnym obszarze. Gdy [reserveFooter], dół zostawia
- * na podpis i legendę. Piętra dostają co najmniej swoją najmniejszą wysokość własną, także kosztem tego dołu.
+ * na podpis i legendę. Piętra dostają co najmniej swoją najmniejszą wysokość własną, także kosztem tego dołu;
+ * wtedy [footer] z podpisem stoi na prawo od pięter, nie pod nimi.
  *
- * Wymagania: NFR-20, NFR-53, US1.7, US16.1
+ * Wymagania: NFR-20, NFR-37, NFR-53, US1.7, US16.1
  */
 @Composable
 public fun MapControlsLayout(
@@ -25,14 +28,17 @@ public fun MapControlsLayout(
     floorColumn: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     reserveFooter: Boolean = true,
+    footer: @Composable () -> Unit = {},
 ) {
     Layout(
-        contents = listOf(mapControls, areaSwitch, floorColumn),
+        contents = listOf(mapControls, areaSwitch, floorColumn, footer),
         modifier = modifier,
-    ) { (buttons, area, floors), bounds ->
+    ) { slots, bounds ->
+        val (buttons, area, floors) = slots
+        val bottom = slots[FOOTER_SLOT]
         val loose = bounds.copy(minWidth = 0, minHeight = 0)
-        val footer = if (reserveFooter) (CeleDotyku.minimum + Odstepy.s).roundToPx() else 0
-        val contentHeight = (loose.maxHeight - footer).coerceAtLeast(0)
+        val footerHeight = if (reserveFooter) (CeleDotyku.minimum + Odstepy.s).roundToPx() else 0
+        val contentHeight = (loose.maxHeight - footerHeight).coerceAtLeast(0)
         val switch = area.singleOrNull()?.measure(loose.copy(maxHeight = contentHeight))
         val floorsTop = switch?.height ?: 0
         val floorsHeight = (contentHeight - floorsTop).coerceAtLeast(0)
@@ -41,6 +47,10 @@ public fun MapControlsLayout(
                 measure(loose.copy(maxHeight = floorsHeight.coerceAtLeast(minIntrinsicHeight(loose.maxWidth))))
             }
         val controls = buttons.singleOrNull()?.measure(loose)
+        val isFloorsOverFooter = floorPicker != null && floorsTop + floorPicker.height > contentHeight
+        val footerStart = if (isFloorsOverFooter) floorPicker.width + Odstepy.s.roundToPx() else 0
+        val notesWidth = (loose.maxWidth - footerStart).coerceAtLeast(0)
+        val notes = bottom.singleOrNull()?.measure(loose.copy(maxWidth = notesWidth))
         layout(width = bounds.maxWidth, height = bounds.maxHeight) {
             if (controls != null) {
                 val start = bounds.maxWidth - controls.width
@@ -52,6 +62,7 @@ public fun MapControlsLayout(
             }
             switch?.placeRelative(x = 0, y = 0)
             floorPicker?.placeRelative(x = 0, y = floorsTop)
+            notes?.placeRelative(x = footerStart, y = bounds.maxHeight - notes.height)
         }
     }
 }
