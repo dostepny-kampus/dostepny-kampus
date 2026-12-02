@@ -112,6 +112,17 @@ jobs:
           DATA="$(date -u +%F)" bash .github/scripts/wydajnosc-statystyki.sh wyniki/*benchmarkData.json > wyniki/wyniki-wydajnosci.json ||
             echo '{"sha":"'"$SHA"'","data":"'"$(date -u +%F)"'","start_ms":{},"start_bez_profilu_ms":{},"klatka_ms":{},"wolne_proc":null}' > wyniki/wyniki-wydajnosci.json
           cat wyniki/wyniki-wydajnosci.json
+      - name: Dołącz rozmiar APK i liczbę metod
+        # Wartość bazowa kontroli rozmiaru na PR (wydajnosc-regresja.sh) z tego wpisu. Brak pomiaru nie czerwieni zadania.
+        run: |
+          apk="$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+          if [[ -n $apk ]] && bash .github/scripts/rozmiar-apk.sh "$apk" > wyniki/rozmiar-apk.json; then
+            jq -s add wyniki/wyniki-wydajnosci.json wyniki/rozmiar-apk.json > wyniki/wyniki-wydajnosci.tmp
+            mv wyniki/wyniki-wydajnosci.tmp wyniki/wyniki-wydajnosci.json
+          else
+            echo "::warning title=Rozmiar APK::Nie zmierzono rozmiaru APK ani liczby metod; wpis bez tych pól."
+          fi
+          cat wyniki/wyniki-wydajnosci.json
       - name: Udostępnij wyniki i ślady Perfetto
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
