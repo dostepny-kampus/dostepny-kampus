@@ -313,8 +313,7 @@ Funkcja: Przeglądanie mapy kampusu i karty budynku
       | Tylko z pomocą | przyjęta bariera „Utrudnienie”       | wejście boczne, bo ma najlżejszą barierę |
       | Utrudnienie    | przyjęta bariera „Utrudnienie”       | wejście główne                          |
 
-  # @do-zrobienia #5043: brak pełnego testu sceny; położenie i dotyk sprawdzają testy częściowe.
-  @US1.5 @US2.2 @BR-8 @NFR-17 @aplikacja @do-zrobienia
+  @US1.5 @US2.2 @BR-8 @NFR-17 @aplikacja
   Szablon scenariusza: Znak bariery przy wejściu stoi obok znaku wejścia
     Zakładając, że przy wejściu głównym A-1 są przyjęte bariery „Utrudnienie” i „Blokada” zgłoszone w jego arkuszu
     Jeżeli Gość niezalogowany otworzy mapę kampusu przy budynku A-1 bez zaznaczonego budynku, w powiększeniu <powiększenie>
