@@ -115,7 +115,7 @@ class SearchFieldTest {
      * Wymagania: NFR-22, US1.1
      */
     @Test
-    fun keepsNoResultWhenWindowTurnsShort() {
+    fun keepsNoResultOnShortWindow() {
         var height by mutableStateOf(TALL)
         compose.setContent {
             val window = LocalWindowInfo.current
@@ -123,7 +123,7 @@ class SearchFieldTest {
             val turned =
                 object : WindowInfo by window {
                     override val containerSize: IntSize
-                        get() = with(density) { IntSize(WIDE.roundToPx(), height.roundToPx()) }
+                        get() = with(density) { IntSize(width = WIDE.roundToPx(), height = height.roundToPx()) }
                 }
             CompositionLocalProvider(LocalWindowInfo provides turned) { Search(onBuildingClick = {}) }
         }
