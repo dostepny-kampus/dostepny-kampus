@@ -173,9 +173,9 @@ class BuildingCardViewModel
 
         init {
             viewModelScope.launch {
-                floors.value = storedFloors(sources.plans, symbol)
+                floors.value = withContext(sources.computeContext) { storedFloors(sources.plans, symbol) }
                 if (sources.plans.download(symbol) || sources.plans.isDamaged(symbol)) {
-                    floors.value = storedFloors(sources.plans, symbol)
+                    floors.value = withContext(sources.computeContext) { storedFloors(sources.plans, symbol) }
                 }
             }
             viewModelScope.launch {
