@@ -137,17 +137,18 @@ internal fun MapOverlay(
 ) {
     var saved by rememberSaveable { mutableStateOf<MapPanelKind?>(null) }
     val link = panel ?: PanelLink(open = saved, onChange = { saved = it }, placement = SheetPlacement.Bottom)
-    val open = link.open.takeIf { hasPanels && controlsCover == 0.dp }
-    val inline = open.takeIf { link.isInline }
+    val panels = OverlayPanels(link = link, hasPanels = hasPanels, controlsCover = controlsCover)
+    val open = panels.open
+    val inline = panels.inline
     Box(modifier) {
         if (inline == MapPanelKind.Area) {
             Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { link.onChange(null) } })
         }
         MapControlsLayout(
             modifier = Modifier.matchParentSize().padding(bottom = controlsCover),
-            reserveFooter = controlsCover == 0.dp,
+            reserveFooter = !panels.isUnderSheet,
             mapControls = {
-                if (hasControls && inline == null) {
+                if (panels.hasMapControls(hasControls)) {
                     MapControls(
                         camera = camera,
                         onCameraChange = { moved ->
@@ -160,7 +161,7 @@ internal fun MapOverlay(
             areaSwitch = {
                 MapAreaSelection(
                     areas = areas,
-                    isVisible = hasPanels && inline != MapPanelKind.Info && controlsCover == 0.dp,
+                    isVisible = panels.hasAreaSwitch,
                     hasSwitch = link.hasSwitchOnMap,
                     isOpen = open == MapPanelKind.Area,
                     hasMissingPlan = hasMissingPlan,
@@ -169,7 +170,7 @@ internal fun MapOverlay(
                     onAreaShow = onAreaShow,
                 )
             },
-            floorColumn = { if (inline != MapPanelKind.Area) Column(content = start) },
+            floorColumn = { if (panels.hasFloors) Column(content = start) },
         )
         NoticeAndAttribution(
             areas = areas,
@@ -243,6 +244,32 @@ private fun MapAreaSelection(
 }
 
 /** Panel otwarty na mapie V1. Naraz otwarty jest najwyżej jeden, więc stanem jest jedna wartość. */
+/**
+ * Co pokazuje nakładka mapy przy panelu [link]: arkusz zasłaniający dół mapy ([controlsCover] > 0) zamyka panele
+ * i chowa przełącznik terenu, a panel przy swoim przycisku zasłania to, co by na nim leżało.
+ *
+ * Wymagania: NFR-53, US1.7, US16.1
+ */
+internal class OverlayPanels(link: PanelLink, hasPanels: Boolean, controlsCover: Dp) {
+    /** Otwarty panel albo `null`; pod arkuszem żaden. */
+    val open: MapPanelKind? = link.open.takeIf { hasPanels && controlsCover == 0.dp }
+
+    /** Otwarty panel, który stoi w nakładce przy swoim przycisku. */
+    val inline: MapPanelKind? = open.takeIf { link.isInline }
+
+    /** Czy podpis i „ⓘ” leżą pod arkuszem. */
+    val isUnderSheet: Boolean = controlsCover > 0.dp
+
+    /** Czy widać przełącznik terenu: nie pod arkuszem i nie przy legendzie w nakładce. */
+    val hasAreaSwitch: Boolean = hasPanels && inline != MapPanelKind.Info && !isUnderSheet
+
+    /** Czy widać kolumnę pięter: nie przy panelu terenu w nakładce. */
+    val hasFloors: Boolean = inline != MapPanelKind.Area
+
+    /** Czy widać przyciski mapy, gdy mapa je ma ([hasControls]): nie przy panelu w nakładce. */
+    fun hasMapControls(hasControls: Boolean): Boolean = hasControls && inline == null
+}
+
 internal enum class MapPanelKind { Area, Info }
 
 /**
