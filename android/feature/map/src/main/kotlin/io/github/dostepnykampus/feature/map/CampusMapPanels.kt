@@ -34,7 +34,6 @@ import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapLimits
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
-import io.github.dostepnykampus.feature.map.overlay.MapStatusBar
 import io.github.dostepnykampus.feature.map.overlay.dataDay
 import io.github.dostepnykampus.feature.map.plan.FloorColumn
 import io.github.dostepnykampus.feature.map.plan.hasBasicBuildingInCenter
@@ -87,7 +86,6 @@ internal fun CampusMapPanels(
             if (state.isCovered) moved else camera()
         }
         val barTop = top?.takeUnless { state.isCovered }
-        MapStatusBar(topInset, isShown = barTop == null)
         val underBar = barTop?.let { PaddingValues(top = it) } ?: topInset.asPaddingValues()
         if (!plan.isHidden) {
             MapOverlay(
