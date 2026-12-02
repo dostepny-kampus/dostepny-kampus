@@ -23,6 +23,7 @@ import io.github.dostepnykampus.feature.map.plan.MapPanel
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.FOUND
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.VIA_LIFT
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -92,6 +93,37 @@ class RoomCameraViewTest {
             val camera = view.camera
             assertEquals("Powiększenie się zmieniło", idle.zoom, camera?.zoom ?: 0.0, 1e-9)
             assertEquals("Mapa ruszyła w bok", idle.center.longitude, camera?.run { center.longitude } ?: 0.0, 1e-9)
+        }
+    }
+
+    /**
+     * Obrót przy otwartej karcie sali: mapa niska i szeroka, karta z boku zamiast od dołu → kamera liczy salę od nowa
+     * w odkrytej części nowego okna, a nie z wysokością karty od dołu sprzed obrotu. Wymagania: N7, NFR-22, US18.1
+     */
+    @Test
+    fun placesRoomAgainAfterWindowChange() {
+        val focus =
+            MapFocus.Building(symbol = FOUND.building, command = 1L, floor = FOUND.floor.id, room = FOUND.room.id)
+        val open = OpenRoom(card = RoomCard(found = FOUND, way = VIA_LIFT), onClose = {}, onStep = {})
+        val isLandscape = mutableStateOf(false)
+        lateinit var view: RoomView
+        compose.setContent {
+            val wide = isLandscape.value
+            view =
+                rememberRoomView(
+                    shown = shown,
+                    scene = RoomScene(room = open, isOnMap = true, plan = null, width = if (wide) 2400 else 1080),
+                    focus = focus,
+                    panel = MapPanel(cover = if (wide) 0 else 1200, wayCover = if (wide) 0 else 1200),
+                    height = if (wide) 1080 else 2400,
+                )
+        }
+        val portrait = compose.runOnIdle { view.roomCamera }
+
+        compose.runOnIdle { isLandscape.value = true }
+        compose.runOnIdle {
+            assertEquals("Karta od dołu sprzed obrotu w dopełnieniu kamery", 0, view.cover)
+            assertNotEquals("Kamera sali z oknem sprzed obrotu", portrait, view.roomCamera)
         }
     }
 
