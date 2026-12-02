@@ -10,7 +10,6 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,7 +36,7 @@ private const val BUTTON_BAR = 96
 class AttributionOverNavigationTest : CampusMapScreenFixture() {
     /** Wiersz: poziom, nawigacja gestami → podpis OSM w tej samej odległości od dołu co bez paska systemu. */
     @Test
-    fun keepsAttributionLowOverGestureBar() {
+    fun staysLowOverGestureBar() {
         compose.setContent { Screen() }
         compose.waitForIdle()
         val plain = attributionGap()
@@ -49,7 +48,7 @@ class AttributionOverNavigationTest : CampusMapScreenFixture() {
 
     /** Wiersz: poziom, przyciski nawigacji systemu na dole → podpis OSM nad nimi. */
     @Test
-    fun liftsAttributionOverButtonBar() {
+    fun liftsOverButtonBar() {
         compose.setContent { Screen() }
         compose.waitForIdle()
         val plain = attributionGap()
