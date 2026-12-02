@@ -152,6 +152,8 @@ Przy widocznym planie piętra tło i kontur budynku z OpenStreetMap są ukryte. 
 
 Barwy znaków wejść i barier (`znak_…`) też są w sekcji `mapa`. Aplikacja rysuje te znaki jako obrazy mapy i legendy, a nie przez motyw Material 3. Para każdej barwy z jej symbolem ma co najmniej 3:1 w obu motywach.
 
+Wspólną geometrię rodziny znaków na mapie ustala sekcja `mapa.znaki`: siatkę `24 × 24`, szerokość obwódki `papier` (`4,2`), kontur `tusz` (`1,4`) oraz grubość linii i zaokrąglenie kwadratu planu. Rozmiary wszystkich znaków mapy podają tokeny `ikony` oraz progi powiększenia `mapa.plan.znak_dp` i `mapa.pochylnia.znak_dp`. Całość opisuje [słownik użytkownika](slownik-uzytkownika.md#rodzina-znakow-mapy).
+
 Te pary mają te same progi (napisy 7:1, kontury i znaczniki 3:1) i spełniają je także po symulacji daltonizmu. Skrypt strony sprawdza je razem z parami interfejsu, ale nie pokazuje ich w tabelach. Mapę nieba na C1 rysuje aplikacja, więc używa tylko ról z pliku, a system satelity rozróżnia kształt i podpis (US6.5).
 
 ## Typografia
@@ -223,6 +225,11 @@ Odstępy leżą na siatce 4 dp [5], a skrypt sprawdza wielokrotność. Cel dotyk
 | Ikony        | `ikony.rozmiar`               | 24 dp   | znak oznaczenia wejścia w tekście (ten sam co na mapie), ikona chipu, przycisku i paska dolnego, zawsze z napisem obok | NFR-21, słownik użytkownika (Metafory i ikony)           |
 | Ikony        | `ikony.znak_mapy`             | 28 dp   | znak wejścia „Dostępne” i „Niedostępne” na mapie V1                                                                    | US1.4, US2.1, NFR-21                                     |
 | Ikony        | `ikony.znak_mapy_brak_danych` | 20 dp   | znak wejścia „Brak danych” na mapie V1; w legendzie ma rozmiar zwykłego znaku, a w tekście `ikony.rozmiar`             | US1.4, US2.1, NFR-16, NFR-21                             |
+| Ikony        | `ikony.bariera`               | 32 dp   | znak uciążliwości bariery na mapie V1 i w legendzie                                                                    | US1.3, NFR-21                                            |
+| Ikony        | `ikony.bariera_bez_pietra`    | 40 dp   | znak bariery bez podanego piętra na planie piętra                                                                      | US16.1, BR-14, NFR-21                                    |
+| Ikony        | `ikony.pinezka_szerokosc`     | 28 dp   | szerokość pinezki zaznaczenia wybranego punktu na mapie V1                                                             | US1.5, US3.3, NFR-21                                     |
+| Ikony        | `ikony.pinezka_wysokosc`      | 40 dp   | wysokość pinezki zaznaczenia wybranego punktu na mapie V1                                                              | US1.5, US3.3, NFR-21                                     |
+| Ikony        | `ikony.krok_planu`            | 32 dp   | średnica kółka numeru kroku do sali na planie piętra                                                                   | US18.2, NFR-17, NFR-21                                   |
 
 <!-- vale on -->
 <!-- wymiary:end -->

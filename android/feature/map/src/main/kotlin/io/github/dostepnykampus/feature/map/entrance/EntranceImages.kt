@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.feature.map.style.ENTRANCE_PIN_IMAGE
@@ -26,12 +27,12 @@ import io.github.dostepnykampus.feature.map.style.labelImage
 import io.github.dostepnykampus.feature.map.style.pointCaptionImage
 import kotlin.math.ceil
 
-private const val PIN_UNIT_DP = 2f
 private const val PIN_WIDTH = 14f
 private const val PIN_HEIGHT = 20f
+private val PIN_UNIT_DP: Float = Ikony.pinezkaWysokosc.value / PIN_HEIGHT
 
 /** Wysokość obrazu pinezki w dp nad punktem znaku. Wymagania: US3.3 */
-internal const val PIN_HEIGHT_DP: Double = (PIN_UNIT_DP * PIN_HEIGHT).toDouble()
+internal val PIN_HEIGHT_DP: Double = Ikony.pinezkaWysokosc.value.toDouble()
 private const val PIN_LEFT = 5f
 private const val PIN_TOP = 2f
 private const val PIN_BODY = "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
