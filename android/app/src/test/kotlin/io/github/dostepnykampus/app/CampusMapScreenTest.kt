@@ -31,7 +31,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -47,7 +46,6 @@ import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapMotion
-import io.github.dostepnykampus.feature.map.overlay.MAP_STATUS_BAR_TAG
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -85,7 +83,7 @@ internal fun dispatchKeyboard(activity: ComponentActivity, isOpen: Boolean, heig
     ViewCompat.dispatchApplyWindowInsets(content.getChildAt(0), insets)
 }
 
-private const val STATUS_BAR_HEIGHT = 96
+internal const val STATUS_BAR_HEIGHT = 96
 private const val TABS_TO_HEADER = 4
 
 /** Podaje ekranowi [activity] systemowy pasek stanu o wysokości [STATUS_BAR_HEIGHT] pikseli w odstępach okna. */
@@ -383,42 +381,6 @@ class CampusMapScreenTest : CampusMapScreenFixture() {
         compose.onNodeWithText("© OpenStreetMap").assertExists()
         sheet = 0.dp
         compose.onNodeWithContentDescription("Pomniejsz").assertExists()
-    }
-
-    /**
-     * Mapa pod arkuszem nie ma nagłówka i sięga pod systemowy pasek stanu: pasek dostaje tło o swojej wysokości,
-     * więc zegar i ikony nie leżą na podkładzie mapy. Z nagłówkiem V1 tła nie ma.
-     *
-     * Wymagania: NFR-16
-     */
-    @Test
-    fun paintsStatusBar() {
-        var sheet by mutableStateOf(200.dp)
-        compose.setContent { Screen(focus = "C-13", sheet = sheet) }
-        compose.runOnUiThread { dispatchStatusBar(compose.activity) }
-        compose.waitForIdle()
-        val bar = compose.onNodeWithTag(MAP_STATUS_BAR_TAG).getBoundsInRoot()
-        val expected = with(compose.density) { STATUS_BAR_HEIGHT.toDp() }
-        assertEquals(0.dp to expected, bar.top to bar.bottom)
-        sheet = 0.dp
-        compose.onNodeWithTag(MAP_STATUS_BAR_TAG).assertDoesNotExist()
-    }
-
-    /**
-     * Scenariusz „Przy karcie budynek jest cały widoczny, a mapą sterują przyciski”: mapa pod arkuszem sięga
-     * pod pasek stanu, ale przyciski mapy stoją pod jego tłem.
-     *
-     * Wymagania: US2.8, NFR-16, NFR-53
-     */
-    @Test
-    @Config(qualifiers = "w360dp-h800dp")
-    fun placesButtonsBelowStatusBar() {
-        compose.setContent { Screen(focus = "C-13", sheet = 400.dp) }
-        compose.runOnUiThread { dispatchStatusBar(compose.activity) }
-        compose.waitForIdle()
-        val bar = compose.onNodeWithTag(MAP_STATUS_BAR_TAG).getBoundsInRoot()
-        val up = compose.onNodeWithContentDescription("Przesuń mapę w górę").getBoundsInRoot()
-        assertEquals(true, bar.bottom > 0.dp && up.top >= bar.bottom)
     }
 
     /**
