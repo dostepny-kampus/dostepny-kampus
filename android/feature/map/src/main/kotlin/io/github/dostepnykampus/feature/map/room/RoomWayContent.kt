@@ -106,7 +106,6 @@ internal fun RoomWay.Steps.wayRows(floor: String): List<WayRow> {
     return listOf(entrance) + liftRows + room
 }
 
-/** Wiersze windy: wjazd na piętrze wejścia z odległością od wejścia i wyjście na piętrze sali [floor]. */
 @Composable
 private fun RoomWay.Lift.liftRows(floor: String): List<WayRow> {
     val text = stringResource(R.string.mapa_sala_droga_jedz, metersFromEntrance, floor.floorWord())
