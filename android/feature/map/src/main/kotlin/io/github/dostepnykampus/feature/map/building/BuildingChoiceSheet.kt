@@ -55,15 +55,16 @@ internal fun BuildingChoiceSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = onClose)
-    MapSheet(modifier = modifier, placement = placement) {
-        MapSheetHeader(
-            title = stringResource(R.string.mapa_ktory_budynek),
-            onClose = onClose,
-            titleStyle = MaterialTheme.typography.titleLarge,
-            titleWeight = null,
-        )
-        content()
-    }
+    val header =
+        @Composable {
+            MapSheetHeader(
+                title = stringResource(R.string.mapa_ktory_budynek),
+                onClose = onClose,
+                titleStyle = MaterialTheme.typography.titleLarge,
+                titleWeight = null,
+            )
+        }
+    MapSheet(header = header, modifier = modifier, placement = placement, content = content)
 }
 
 /**
