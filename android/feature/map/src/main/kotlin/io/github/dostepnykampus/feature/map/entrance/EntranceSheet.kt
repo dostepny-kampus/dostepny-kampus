@@ -129,7 +129,7 @@ internal fun EntranceSheet(
         }
     }
     val bounded = if (placement == SheetPlacement.Bottom) modifier.heightIn(max = halfWindow()) else modifier
-    MapSheet(modifier = bounded, placement = placement, header = header) {
+    MapSheet(header = header, modifier = bounded, placement = placement) {
         Text(
             text = markingLine(entrance),
             style = MaterialTheme.typography.titleMedium,

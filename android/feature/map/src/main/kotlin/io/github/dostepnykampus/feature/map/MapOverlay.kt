@@ -5,14 +5,12 @@
  */
 package io.github.dostepnykampus.feature.map
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -30,16 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
@@ -48,6 +42,7 @@ import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.map.overlay.MapControlsLayout
+import io.github.dostepnykampus.core.map.overlay.OsmAttribution
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -64,7 +59,6 @@ import io.github.dostepnykampus.feature.map.overlay.FullCard
 import io.github.dostepnykampus.feature.map.overlay.LegendContent
 import io.github.dostepnykampus.feature.map.overlay.MapControls
 import io.github.dostepnykampus.feature.map.overlay.MapInfo
-import io.github.dostepnykampus.feature.map.overlay.OSM_COPYRIGHT
 import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.overlay.dataDay
 import io.github.dostepnykampus.feature.map.scene.MapSceneState
@@ -245,39 +239,6 @@ private fun MapAreaSelection(
             )
         }
         if (hasMissingPlan && !isOpen) MissingPlanNotice()
-    }
-}
-
-@Composable
-private fun OsmAttribution(modifier: Modifier = Modifier) {
-    val uriHandler = LocalUriHandler.current
-    val openCopyright = stringResource(R.string.mapa_osm_otworz_prawa)
-    Box(
-        modifier =
-            modifier
-                .padding(horizontal = Odstepy.s)
-                .clickable(onClickLabel = openCopyright, role = Role.Button) { uriHandler.openUri(OSM_COPYRIGHT) }
-                .heightIn(min = CeleDotyku.minimum),
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            shadowElevation = Wysokosci.kontrolkiMapy,
-            border = mapControlBorder(),
-        ) {
-            Text(
-                text = stringResource(R.string.mapa_osm_podpis),
-                modifier = Modifier.padding(horizontal = Odstepy.s),
-                textDecoration = TextDecoration.Underline,
-                style =
-                    MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = Typografia.podpisOsm,
-                        lineHeight = TextUnit.Unspecified,
-                    ),
-            )
-        }
     }
 }
 

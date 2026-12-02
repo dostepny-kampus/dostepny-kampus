@@ -39,12 +39,15 @@ internal fun RoomCardSheet(
     val (card, onClose, onStep) = room
     val found = card.found
     val title = stringResource(R.string.mapa_sala, found.room.number.orEmpty())
-    MapSheet(modifier = modifier, placement = placement) {
-        if (onShowMap == null) {
-            MapSheetHeader(title = title, onClose = onClose)
-        } else {
-            BackHeader(title = title, onBack = onClose, horizontalPadding = 0.dp)
+    val header =
+        @Composable {
+            if (onShowMap == null) {
+                MapSheetHeader(title = title, onClose = onClose)
+            } else {
+                BackHeader(title = title, onBack = onClose, horizontalPadding = 0.dp)
+            }
         }
+    MapSheet(header = header, modifier = modifier, placement = placement) {
         if (card.isStepByStep && onShowMap == null) {
             RoomStepByStep(room = room, onDetails = onDetails)
         } else {

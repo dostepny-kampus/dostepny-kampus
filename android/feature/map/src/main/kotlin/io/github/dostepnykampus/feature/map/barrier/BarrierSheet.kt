@@ -58,14 +58,17 @@ internal fun BarrierSheet(
     modifier: Modifier = Modifier,
     placement: SheetPlacement = SheetPlacement.Bottom,
 ) {
-    MapSheet(modifier = modifier, placement = placement) {
-        val header = remember { FocusRequester() }
-        LaunchedEffect(header) { withFrameMillis { header.requestFocus() } }
-        MapSheetHeader(onClose = exits.onClose) {
-            Box(Modifier.weight(1f).focusRequester(header).focusable()) {
-                SeverityLabel(chosen.barrier.severity)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focus) { withFrameMillis { focus.requestFocus() } }
+    val header =
+        @Composable {
+            MapSheetHeader(onClose = exits.onClose) {
+                Box(Modifier.weight(1f).focusRequester(focus).focusable()) {
+                    SeverityLabel(chosen.barrier.severity)
+                }
             }
         }
+    MapSheet(header = header, modifier = modifier, placement = placement) {
         chosen.building?.let { building ->
             BuildingLink(building.symbol, onClick = { exits.onBuilding(building.symbol) })
         }

@@ -79,8 +79,8 @@ private fun PathSignSheet(
     content: @Composable () -> Unit,
 ) {
     BackHandler(onBack = exits.onBack)
-    MapSheet(modifier = modifier, placement = placement) {
-        MapSheetHeader(title = title, onClose = exits.onClose, back = exits.back)
+    val header = @Composable { MapSheetHeader(title = title, onClose = exits.onClose, back = exits.back) }
+    MapSheet(header = header, modifier = modifier, placement = placement) {
         content()
         Text(
             text = stringResource(R.string.mapa_uwaga_zrodlo),
