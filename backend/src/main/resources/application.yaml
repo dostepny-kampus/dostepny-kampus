@@ -5,6 +5,10 @@ dk:
     secret: ${DK_AUTH_SERVICE_SECRET:}
     send-email: ${DK_AUTH_SEND_EMAIL:false}
     token: ${DK_AUTH_TOKEN_URL:http://localhost:8180/realms/dostepny-kampus/protocol/openid-connect/token}
+  nlp:
+    emotion-timeout: ${DK_NLP_EMOTION_TIMEOUT:150ms}
+    tts-timeout: ${DK_NLP_TTS_TIMEOUT:5s}
+    url: ${DK_NLP_URL:}
   photos:
     access-key: ${DK_PHOTOS_ACCESS_KEY:}
     bucket: ${DK_PHOTOS_BUCKET:zdjecia}

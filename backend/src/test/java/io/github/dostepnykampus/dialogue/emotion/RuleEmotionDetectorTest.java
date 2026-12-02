@@ -18,7 +18,7 @@ final class RuleEmotionDetectorTest {
 
     @Test
     void detectsNeutralIronyFrustrationAndReassuranceTones() {
-        final EmotionDetector detector = new RuleEmotionDetector();
+        final RuleEmotionDetector detector = new RuleEmotionDetector();
         Assertions.assertEquals(
             List.of(
                 new EmotionSignal(ResponseTone.NEUTRAL, false, false),

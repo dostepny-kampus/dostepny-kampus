@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  *
  * @since 0.1.0
  */
-public record RuleEmotionDetector() implements EmotionDetector {
+public record RuleEmotionDetector() {
 
     /** Rozdzielenie wierszy słownika wzorców emocji. */
     private static final Pattern LINES = Pattern.compile("\\R");
@@ -84,7 +84,12 @@ public record RuleEmotionDetector() implements EmotionDetector {
             nie potrafie"""
     );
 
-    @Override
+    /**
+     * Wykrywa frustrację, ironię oraz potrzebę spokojnego wsparcia na podstawie reguł Fazy A.
+     *
+     * @param text Rozpoznany albo wpisany tekst użytkownika
+     * @return Sygnał emocji i proponowany ton odpowiedzi
+     */
     public EmotionSignal detect(final String text) {
         final String clean = new SpeechNormalizer(text).normalized();
         final boolean ironic = RuleEmotionDetector.hasAny(clean, RuleEmotionDetector.POSITIVE)
