@@ -29,7 +29,7 @@ class CandidateMoveTest {
         val last = ShownCamera()
         last.keep(shown = VIEW, inset = MapInset())
         val chosen = checkNotNull(last.reveal(target = VIEW, animationScale = 1f))
-        last.chose(chosen)
+        last.memory.chose(chosen)
 
         val next = last.reveal(target = VIEW, animationScale = 0f)
 
