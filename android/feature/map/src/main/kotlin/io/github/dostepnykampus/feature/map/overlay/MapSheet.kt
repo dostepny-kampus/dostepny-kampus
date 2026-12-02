@@ -42,17 +42,17 @@ import io.github.dostepnykampus.core.designsystem.layout.readableWidth
  *
  * Wymagania: NFR-20, NFR-22, NFR-53
  *
+ * @param header nagłówek z „Zamknij” albo „Wstecz” nad przewijaną treścią, który się z nią nie przewija, a w niskim
+ *  oknie chowa się jak w [HeaderedPane]; każdy arkusz go ma, więc „Zamknij” nie trafia do treści
  * @param modifier położenie i najwyższa wysokość arkusza na mapie
  * @param placement od dołu, z boku albo na cały ekran, z treścią poza paskami systemu
- * @param header nagłówek nad przewijaną treścią, który się z nią nie przewija, a w niskim oknie chowa się jak w
- *  [HeaderedPane]; `null` bez takiego nagłówka
  * @param content treść arkusza
  */
 @Composable
 internal fun MapSheet(
+    header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     placement: SheetPlacement = SheetPlacement.Bottom,
-    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -72,7 +72,7 @@ internal fun MapSheet(
     ) {
         HeaderedPane(
             header = {
-                header?.let { Box(Modifier.padding(start = Odstepy.m, top = Odstepy.m, end = Odstepy.m)) { it() } }
+                Box(Modifier.padding(start = Odstepy.m, top = Odstepy.m, end = Odstepy.m)) { header() }
             },
             modifier =
                 when (placement) {

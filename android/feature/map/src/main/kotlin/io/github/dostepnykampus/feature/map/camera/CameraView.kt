@@ -77,7 +77,8 @@ internal data class CameraView(
  * Zapisywany widok mapy dla [focus]. Nowe wejście zaczyna od nowa, a polecenie budynku kieruje kamerę do
  * punktu podpisu z [layers]. Po wykonaniu polecenia kamera idzie za osobą, także po obrocie ekranu.
  * Tożsamość [MapFocus.Building.command] pozwala ponownie wybrać ten sam budynek. [roomCamera] zapisuje widok
- * od razu po przesunięciu do sali, dzięki czemu zostaje po zamknięciu karty. [signCamera] to widok przy otwartym
+ * od razu po przesunięciu do sali, dzięki czemu zostaje po zamknięciu karty; nowy widok sali przy tym samym poleceniu
+ * (obrót, zmiana czcionki) znów rusza mapę. [signCamera] to widok przy otwartym
  * arkuszu znaku planu, który wyznacza widok niezależnie od zaznaczenia.
  *
  * Wymagania: US3.3, US2.9, US16.1, NFR-53, NFR-22, US1.7
@@ -108,7 +109,7 @@ internal fun rememberCameraView(
     if (waitingRoom != null) SideEffect { kept.keep(waitingRoom) }
     val pendingSign = rememberSignTarget(signCamera = signCamera, kept = kept)
     val visible = pendingSign ?: target.takeIf { isPending } ?: camera
-    val sync: () -> Unit = { show?.let(done::finish) }
+    val sync: () -> Unit = { show?.let { done.finish(show = it, target = target) } }
     return CameraView(
         camera = visible,
         keep = { next ->
@@ -131,18 +132,22 @@ internal fun rememberCameraView(
 }
 
 /**
- * Ostatnie polecenie budynku wykonane na mapie: jego cel już nie czeka. Zapis stanu ekranu zachowuje numer polecenia,
- * więc obrót nie powtarza ruchu. Wymagania: US3.3, NFR-22
+ * Ostatnie polecenie budynku wykonane na mapie i widok sali, do którego doszło: jego cel już nie czeka. Zapis stanu
+ * ekranu zachowuje numer polecenia, więc obrót nie powtarza ruchu; nowy widok sali przy tym samym poleceniu czeka.
+ * Wymagania: US3.3, NFR-22, N7
  */
 private class DoneCommand(command: Long? = null) {
     private var command by mutableStateOf(command)
+    private var room by mutableStateOf<MapCamera?>(null)
 
-    /** Cel [target] polecenia [show] czeka na wykonanie: jest cel, a tego polecenia jeszcze nie wykonano. */
-    fun isWaiting(show: MapFocus.Building?, target: MapCamera?): Boolean = target != null && show?.command != command
+    /** Cel [target] polecenia [show] czeka: nie wykonano tego polecenia albo to nowy widok sali. */
+    fun isWaiting(show: MapFocus.Building?, target: MapCamera?): Boolean =
+        target != null && (show?.command != command || (show?.room != null && target != room))
 
-    /** Zapisuje polecenie [show] jako wykonane. */
-    fun finish(show: MapFocus.Building) {
+    /** Zapisuje polecenie [show] z celem [target] jako wykonane. */
+    fun finish(show: MapFocus.Building, target: MapCamera?) {
         show.command?.let { command = it }
+        if (show.room != null) room = target
     }
 
     companion object {

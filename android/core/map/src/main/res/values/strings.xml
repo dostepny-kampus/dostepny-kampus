@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mapa_informacje">Legenda i źródła mapy</string>
+    <string name="mapa_osm_podpis">© OpenStreetMap</string>
+    <string name="mapa_osm_otworz_prawa">Otwórz stronę praw autorskich OpenStreetMap</string>
 </resources>

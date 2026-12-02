@@ -31,14 +31,12 @@ import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.core.map.overlay.MapInfoButton
+import io.github.dostepnykampus.core.map.overlay.OSM_COPYRIGHT
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.building.AssessmentSource
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.R
 import java.time.LocalDate
-
-/** Strona praw autorskich OpenStreetMap, cel odnośnika w podpisie mapy i w panelu „Źródła danych”. Wymagania: NFR-37 */
-internal const val OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright"
 
 /** Strona projektu OpenFreeMap, dostawcy kafelków podkładu (ADR-0014). */
 internal const val OPENFREEMAP_SITE = "https://openfreemap.org/"

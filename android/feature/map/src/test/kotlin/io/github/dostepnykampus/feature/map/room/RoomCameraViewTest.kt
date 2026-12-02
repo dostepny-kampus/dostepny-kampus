@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.RoomList
+import io.github.dostepnykampus.feature.map.camera.CameraView
 import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.choice.PlanTouchMove
@@ -23,6 +24,7 @@ import io.github.dostepnykampus.feature.map.plan.MapPanel
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.FOUND
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.VIA_LIFT
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +58,25 @@ class RoomCameraViewTest {
 
         compose.runOnIdle { open.value = false }
         compose.runOnIdle { assertEquals("Kamera zostaje nad salą po zamknięciu", target, shown) }
+    }
+
+    /**
+     * Nowy widok sali przy tym samym poleceniu po wykonaniu poprzedniego (obrót przy otwartej karcie) → mapa idzie
+     * do nowego widoku. Wymagania: N7, NFR-22, US18.1
+     */
+    @Test
+    fun followsNewRoomCamera() {
+        val focus =
+            MapFocus.Building(symbol = FOUND.building, command = 1L, floor = FOUND.floor.id, room = FOUND.room.id)
+        val before = MapCamera(center = FOUND.room.labelPoint, zoom = 19.0)
+        val after = before.copy(zoom = 18.0)
+        val target = mutableStateOf(before)
+        lateinit var view: CameraView
+        compose.setContent { view = rememberCameraView(focus = focus, layers = null, roomCamera = target.value) }
+
+        compose.runOnIdle { view.move(before) }
+        compose.runOnIdle { target.value = after }
+        compose.runOnIdle { assertEquals("Mapa została przy widoku sprzed obrotu", after, view.camera) }
     }
 
     /** Karta dotkniętej sali otwarta chwilę po dotknięciu, gdy czeka na drogę, zostawia powiększenie i obraz. */
@@ -92,6 +113,37 @@ class RoomCameraViewTest {
             val camera = view.camera
             assertEquals("Powiększenie się zmieniło", idle.zoom, camera?.zoom ?: 0.0, 1e-9)
             assertEquals("Mapa ruszyła w bok", idle.center.longitude, camera?.run { center.longitude } ?: 0.0, 1e-9)
+        }
+    }
+
+    /**
+     * Obrót przy otwartej karcie sali: mapa niska i szeroka, karta z boku zamiast od dołu → kamera liczy salę od nowa
+     * w odkrytej części nowego okna, a nie z wysokością karty od dołu sprzed obrotu. Wymagania: N7, NFR-22, US18.1
+     */
+    @Test
+    fun replacesRoomOnNewWindow() {
+        val focus =
+            MapFocus.Building(symbol = FOUND.building, command = 1L, floor = FOUND.floor.id, room = FOUND.room.id)
+        val open = OpenRoom(card = RoomCard(found = FOUND, way = VIA_LIFT), onClose = {}, onStep = {})
+        val landscape = mutableStateOf(false)
+        lateinit var view: RoomView
+        compose.setContent {
+            val isWide = landscape.value
+            view =
+                rememberRoomView(
+                    shown = shown,
+                    scene = RoomScene(room = open, isOnMap = true, plan = null, width = if (isWide) 2400 else 1080),
+                    focus = focus,
+                    panel = MapPanel(cover = if (isWide) 0 else 1200, wayCover = if (isWide) 0 else 1200),
+                    height = if (isWide) 1080 else 2400,
+                )
+        }
+        val portrait = compose.runOnIdle { view.roomCamera }
+
+        compose.runOnIdle { landscape.value = true }
+        compose.runOnIdle {
+            assertEquals("Karta od dołu sprzed obrotu w dopełnieniu kamery", 0, view.cover)
+            assertNotEquals("Kamera sali z oknem sprzed obrotu", portrait, view.roomCamera)
         }
     }
 
