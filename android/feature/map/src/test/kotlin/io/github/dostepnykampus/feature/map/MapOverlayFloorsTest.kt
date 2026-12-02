@@ -77,9 +77,9 @@ class MapOverlayFloorsTest {
      * Wymagania: US16.1, NFR-20, NFR-37
      */
     @Test
-    fun movesAttributionBesideTallFloors() {
+    fun placesOsmBesideTallFloors() {
         compose.setContent {
-            Overlay(modifier = Modifier.fillMaxWidth().height(LOW_MAP), floors = Modifier.height(TALL))
+            Overlay(modifier = Modifier.fillMaxWidth().height(LOW_MAP), floorsModifier = Modifier.height(TALL))
         }
         val floors = compose.onNodeWithText(FLOORS).getUnclippedBoundsInRoot()
         val osm = compose.onNodeWithText("© OpenStreetMap").getUnclippedBoundsInRoot()
@@ -98,7 +98,7 @@ class MapOverlayFloorsTest {
     }
 
     @Composable
-    private fun Overlay(modifier: Modifier = Modifier.fillMaxSize(), floors: Modifier = Modifier) {
+    private fun Overlay(modifier: Modifier = Modifier.fillMaxSize(), floorsModifier: Modifier = Modifier) {
         DostepnyKampusTheme {
             MapOverlay(
                 camera = { MapCamera(center = main.bounds.center, zoom = START_ZOOM) },
@@ -108,7 +108,7 @@ class MapOverlayFloorsTest {
                 areas = areas,
                 onAreaShow = {},
                 modifier = modifier,
-                start = { Text(FLOORS, modifier = floors) },
+                start = { Text(FLOORS, modifier = floorsModifier) },
                 content = {},
             )
         }
