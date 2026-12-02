@@ -113,7 +113,8 @@ private fun CutGroup(card: BuildingCardUiState.Ready, shown: Dp) {
                 .wrapContentHeight(align = Alignment.Top, unbounded = true)
                 .clearAndSetSemantics {},
     ) {
-        EntrancesGroup(card = card, withAssessment = false, onShowEntrance = null, onReport = null)
+        val firstRow = if (card.hasOnlyNamelessEntrances()) card else card.copy(entrances = card.entrances.take(1))
+        EntrancesGroup(card = firstRow, withAssessment = false, onShowEntrance = null, onReport = null)
     }
 }
 
