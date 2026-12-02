@@ -165,7 +165,7 @@ Zmiana oznaczenia wejścia to zgłoszenie, więc przechodzi te same statusy co k
 
 | AC | Kryterium | Odwołania |
 | --- | --- | --- |
-| US19.1 | Dialog zgłoszenia działa na V4 i składa to samo zgłoszenie szybkie: zdjęcie z tego samego aparatu, grupę barier i pozycję z V4. Zgłoszenie głosem mają tylko role z dostępem do V4; intencja zgłoszenia z asystenta na V1 kieruje Gościa do logowania, a osobę zalogowaną na V4 z rozpoznanymi polami. | BR-8, NFR-27, US4.1 |
+| US19.1 | Dialog zgłoszenia działa na V4 i składa to samo zgłoszenie szybkie: zdjęcie z aparatu, grupę barier i pozycję z V4. Zgłoszenie głosem mają tylko role z dostępem do V4. Na V1 intencja zgłoszenia kieruje Gościa do logowania, a osobę zalogowaną na V4 z rozpoznanymi polami. | BR-8, NFR-27, US4.1 |
 | US19.2 | Gdy pierwsze zdanie nie podaje grupy barier, aplikacja pyta o nią jednym pytaniem. Grupy podanej w pierwszym zdaniu nie pyta drugi raz. | US4.3 |
 | US19.3 | Przed wysłaniem aplikacja pyta o potwierdzenie i wysyła dopiero po „tak”. Po „nie” wraca do pytania o grupę, a zdjęcie zostaje. | NFR-23 |
 | US19.4 | Słowo „anuluj” w każdym kroku kończy dialog bez wysłania zgłoszenia. | NFR-23 |

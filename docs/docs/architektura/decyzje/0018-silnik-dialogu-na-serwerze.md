@@ -34,7 +34,7 @@ Aplikacja wymienia tury dialogu przez dwa punkty końcowe modułu `dialogue`:
 | `POST /voice/turns/{sessionId}/event` | `application/json` (wybór podpowiedzi, potwierdzenie albo identyfikator zdjęcia) | Zaktualizowana tura w tym samym schemacie |
 
 - Współrzędnych osoby nigdy nie wolno przekazywać w parametrach URL, aby nie trafiały do logów serwera pośredniczącego (`NFR-57`).
-- Punkty `/voice/turns` mają opcjonalną autoryzację (`permitAll()` z odrzuceniem błędnego tokenu `401`). Odczyt mapy z V1 działa także dla Gościa. Zgłoszenie szybkie głosem (`US19.1`, `BR-8`) przysługuje wyłącznie rolom mającym ekran V4: dla Gościa asystent kieruje na ekran logowania (`L1`), a dla osoby zalogowanej otwiera ścieżkę V4 z wstępnie rozpoznanymi polami. Zdjęcie z aparatu V4, źródło pozycji z V4 i jawne potwierdzenie przed wysłaniem pozostają obowiązkowe (`US19.1`, `US19.3`, `BR-8`).
+- Punkty `/voice/turns` mają opcjonalną autoryzację (`permitAll()` z odrzuceniem błędnego tokenu `401`). Odczyt mapy z V1 działa także dla Gościa. Zgłoszenie szybkie głosem (`US19.1`, `BR-8`) przysługuje tylko rolom mającym V4. Gdy intencja zgłoszenia padnie na V1, Gość przechodzi do logowania (`L1`). Osoba zalogowana przechodzi na V4 ze wstępnie rozpoznanymi polami. Zdjęcie z aparatu V4, pozycja z V4 i jawne potwierdzenie zostają obowiązkowe (`US19.1`, `US19.3`, `BR-8`).
 - Anonimowe wywołania `/voice/turns` dostają osobny limit (15–20 żądań na minutę z IP). Wywołania `whisper-server` ogranicza semafor równoległości, który przy przepełnieniu zwraca `503`.
 - Wpisy w `api/openapi.yaml` i reguły w `ApiSecurity` trafiają razem z kontrolerem w #4887, aby zachować parytet tras (`RouteParityIT`).
 
