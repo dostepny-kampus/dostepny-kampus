@@ -192,7 +192,7 @@ class CoverPictureTest {
      */
     @Test
     @Config(qualifiers = LANDSCAPE)
-    fun keepsPictureWhenFocusLeavesBeforeSideCard() {
+    fun keepsPictureOnSideCardBack() {
         showMap()
         change {
             focus = MapFocus.Building(symbol = "A-1")
