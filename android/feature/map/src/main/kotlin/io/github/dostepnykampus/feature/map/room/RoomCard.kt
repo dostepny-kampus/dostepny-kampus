@@ -9,7 +9,7 @@ import androidx.compose.runtime.Immutable
 import io.github.dostepnykampus.core.model.room.FoundRoom
 
 private const val STEPS_WITHOUT_LIFT = 2
-private const val STEPS_WITH_LIFT = 3
+private const val STEPS_WITH_LIFT = 4
 
 /**
  * Stan karty sali: sala, droga do niej i krok wybrany w pokazie drogi. Karta otwiera się bez wybranego kroku;
@@ -24,7 +24,7 @@ private const val STEPS_WITH_LIFT = 3
  */
 @Immutable
 data class RoomCard(val found: FoundRoom, val way: RoomWay?, val step: Int? = null, val isStepByStep: Boolean = false) {
-    /** Liczba kroków drogi: trzy przez windę, dwa na piętrze wejścia, zero bez drogi. */
+    /** Liczba kroków drogi: cztery przez windę, dwa na piętrze wejścia, zero bez drogi. */
     val stepCount: Int
         get() {
             val steps = way as? RoomWay.Steps ?: return 0

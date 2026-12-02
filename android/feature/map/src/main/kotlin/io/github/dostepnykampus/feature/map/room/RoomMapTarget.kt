@@ -22,6 +22,7 @@ fun RoomCard.mapTarget(): RoomMapTarget {
     return when {
         step == 0 && way != null -> RoomMapTarget(floor = way.entranceFloor.id, point = way.entrance.location)
         step == 1 && way?.lift != null -> RoomMapTarget(floor = way.entranceFloor.id, point = way.lift.room.labelPoint)
+        step == 2 && way?.lift != null -> RoomMapTarget(floor = found.floor.id, point = way.lift.exit.labelPoint)
         else -> RoomMapTarget(floor = found.floor.id, point = found.room.labelPoint)
     }
 }

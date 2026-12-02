@@ -62,7 +62,8 @@ class RoomCardSheetTest {
         compose.onNode(hasText("Sala 329") and heading).assertExists()
         compose.onNodeWithText("Jak dojść").assertExists()
         compose.onNodeWithText("Ok. 30 m od wejścia.", substring = true).assertExists()
-        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertExists()
+        compose.onNodeWithText("Wyjście z windy").assertExists()
+        compose.onNodeWithText("Ok. 85 m od windy.").assertExists()
         compose.onNodeWithContentDescription("Budynek A-1").performClick()
         assertEquals("Otwarto inny budynek", listOf("A-1"), opened)
     }
@@ -73,7 +74,7 @@ class RoomCardSheetTest {
         show(VIA_LIFT)
 
         compose.onNodeWithText("Na miejscu").assertExists()
-        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertExists()
+        compose.onNodeWithText("Ok. 85 m od windy.").assertExists()
         assertEquals(
             "Nazwa sali pojawia się tylko w nagłówku",
             1,
@@ -205,15 +206,15 @@ class RoomCardSheetTest {
 
         compose.onNodeWithText("Pokaż po kolei").assertExists()
         compose.onNodeWithText("Ok. 30 m od wejścia.", substring = true).assertExists()
-        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertExists()
-        compose.onNodeWithText("Krok 1 z 3").assertDoesNotExist()
+        compose.onNodeWithText("Ok. 85 m od windy.").assertExists()
+        compose.onNodeWithText("Krok 1 z 4").assertDoesNotExist()
         compose.onNodeWithText("Szczegóły wejścia").assertDoesNotExist()
         assertEquals("Plan sali", RoomMapTarget(floor = SECOND.id, point = FOUND.room.labelPoint), shown.mapTarget())
         assertEquals("Wybrany krok po wyszukaniu", null, shown.step)
     }
 
     /**
-     * Wiersz: „Pokaż po kolei” prowadzi od wejścia przez windę, a „Wszystkie kroki” wraca z krokiem 2.
+     * Wiersz: „Pokaż po kolei” prowadzi od wejścia przez windę i wyjście z niej, a „Wszystkie kroki” wraca z krokiem 3.
      * Scenariusz: szukanie-sali.feature: Pokaż po kolei prowadzi od wejścia do sali
      */
     @Test
@@ -222,15 +223,20 @@ class RoomCardSheetTest {
         showLayer(shown) { shown = it }
 
         compose.onNodeWithText("Pokaż po kolei").performClick()
-        compose.onNodeWithText("Krok 1 z 3").assertExists()
-        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Krok 1 z 4").assertExists()
+        compose.onNodeWithText("Ok. 85 m od windy.").assertDoesNotExist()
         assertEquals("Wejście", RoomMapTarget(floor = GROUND.id, point = ENTRANCE.location), shown.mapTarget())
         compose.onNodeWithText("Dalej").performClick()
-        compose.onNodeWithText("Krok 2 z 3").assertExists()
+        compose.onNodeWithText("Krok 2 z 4").assertExists()
         assertEquals("Winda", RoomMapTarget(floor = GROUND.id, point = lift(GROUND.id).labelPoint), shown.mapTarget())
+        compose.onNodeWithText("Dalej").performClick()
+        compose.onNodeWithText("Krok 3 z 4").assertExists()
+        compose.onNodeWithText("Wyjście z windy").assertExists()
+        val exit = RoomMapTarget(floor = SECOND.id, point = lift(SECOND.id).labelPoint)
+        assertEquals("Wyjście z windy", exit, shown.mapTarget())
         compose.onNodeWithText("Wszystkie kroki").performClick()
         compose.onNodeWithText("Pokaż po kolei").assertExists()
-        assertEquals("Lista bez kroku 2", 1 to false, shown.step to shown.isStepByStep)
+        assertEquals("Lista bez kroku 3", 2 to false, shown.step to shown.isStepByStep)
     }
 
     /**
@@ -247,7 +253,7 @@ class RoomCardSheetTest {
             }
         }
         compose.onNodeWithText("Ok. 30 m od wejścia.", substring = true).assertExists()
-        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertExists()
+        compose.onNodeWithText("Ok. 85 m od windy.").assertExists()
 
         way = VIA_LIFT.copy(lift = null, roomMeters = 115)
         compose.onNodeWithText("ok. 115 m od wejścia.", substring = true).assertExists()
@@ -276,17 +282,21 @@ class RoomCardSheetTest {
         }
 
         compose.onNodeWithText("Pokaż po kolei").performClick()
-        compose.onNodeWithText("Krok 1 z 3").assertExists()
-        compose.onNodeWithText("ok. 85 m od windy.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Krok 1 z 4").assertExists()
+        compose.onNodeWithText("Ok. 85 m od windy.").assertDoesNotExist()
         compose.onNodeWithText("Wstecz").assertIsNotEnabled()
         compose.onNodeWithText("Dalej").performClick()
         compose.onNodeWithText("Szczegóły windy").performClick()
         compose.onNodeWithText("Jedzie na:", substring = true).assertExists()
         compose.onNodeWithContentDescription("Wróć do sali 329").performClick()
 
-        compose.onNodeWithText("Krok 2 z 3").assertExists()
+        compose.onNodeWithText("Krok 2 z 4").assertExists()
         compose.onNodeWithText("Dalej").performClick()
-        compose.onNodeWithText("Krok 3 z 3").assertExists()
+        compose.onNodeWithText("Krok 3 z 4").assertExists()
+        compose.onNodeWithText("Wyjście z windy").assertExists()
+        compose.onNodeWithText("Szczegóły windy").assertExists()
+        compose.onNodeWithText("Dalej").performClick()
+        compose.onNodeWithText("Krok 4 z 4").assertExists()
         compose.onNodeWithText("Na miejscu").assertExists()
         compose.onNodeWithText("Dalej").assertIsNotEnabled()
         compose.onNodeWithText("Wszystkie kroki").performClick()

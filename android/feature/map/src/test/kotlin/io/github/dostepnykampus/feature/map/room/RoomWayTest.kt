@@ -39,6 +39,7 @@ class RoomWayTest {
             RoomWay.Lift(
                 id = "w",
                 room = liftThrough().first().second,
+                exit = liftThrough().last().second,
                 stops = floors.map(Floor::label),
                 metersFromEntrance = 30,
             )
