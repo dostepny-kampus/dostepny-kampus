@@ -72,13 +72,13 @@ import io.github.dostepnykampus.feature.map.scene.rememberAnimatorScale
 import io.github.dostepnykampus.feature.map.style.BUILDINGS_LAYER
 import io.github.dostepnykampus.feature.map.style.Basemap
 import io.github.dostepnykampus.feature.map.style.BesideEntrance
-import io.github.dostepnykampus.feature.map.style.ContourStates
 import io.github.dostepnykampus.feature.map.style.MapImages
 import io.github.dostepnykampus.feature.map.style.MapStyleColors
 import io.github.dostepnykampus.feature.map.style.MapStyleTarget
 import io.github.dostepnykampus.feature.map.style.PLAN_ROOM_NUMBER_ZOOM
 import io.github.dostepnykampus.feature.map.style.ROOM_STEP_OFFSET
 import io.github.dostepnykampus.feature.map.style.SelectionLook
+import io.github.dostepnykampus.feature.map.style.SelectionStyleState
 import io.github.dostepnykampus.feature.map.style.asStyleText
 import io.github.dostepnykampus.feature.map.style.campusMapShell
 import io.github.dostepnykampus.feature.map.style.planPatternImages
@@ -252,7 +252,7 @@ object MapLibreMapView : CampusMapView {
         val currentArea by rememberUpdatedState(area)
         var shown by remember { mutableStateOf<StyleArea?>(null) }
         var styleLoads by remember { mutableIntStateOf(0) }
-        val sent = remember<ContourStates>(map, style, images) { ContourStates() }
+        val sent = remember(map, style, images) { SelectionStyleState() }
         DisposableEffect(map, style, images) {
             loaded = null
             val built = currentArea
