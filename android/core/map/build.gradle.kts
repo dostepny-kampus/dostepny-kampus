@@ -8,6 +8,7 @@ plugins {
     id("dostepnykampus.android.library")
     id("dostepnykampus.android.compose")
     id("dostepnykampus.android.hilt")
+    id("dostepnykampus.android.robolectric")
 }
 
 kotlin {
@@ -26,4 +27,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.maplibre.android)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.junit4)
+    testImplementation(libs.androidx.activity)
+    testImplementation(libs.androidx.compose.ui.test)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric.annotations)
+    testImplementation(libs.androidx.compose.ui.test.manifest)
 }

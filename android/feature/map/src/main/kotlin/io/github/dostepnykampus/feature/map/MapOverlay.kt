@@ -47,6 +47,7 @@ import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
+import io.github.dostepnykampus.core.map.overlay.MapControlsLayout
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.feature.map.area.AreaList
@@ -61,7 +62,6 @@ import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.overlay.FullCard
 import io.github.dostepnykampus.feature.map.overlay.LegendContent
 import io.github.dostepnykampus.feature.map.overlay.MapControls
-import io.github.dostepnykampus.feature.map.overlay.MapControlsLayout
 import io.github.dostepnykampus.feature.map.overlay.MapInfo
 import io.github.dostepnykampus.feature.map.overlay.OSM_COPYRIGHT
 import io.github.dostepnykampus.feature.map.overlay.SideCard

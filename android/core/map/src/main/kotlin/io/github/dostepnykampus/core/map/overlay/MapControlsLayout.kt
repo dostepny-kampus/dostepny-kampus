@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.overlay
+package io.github.dostepnykampus.core.map.overlay
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +19,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
  * Wymagania: NFR-20, NFR-53, US1.7, US16.1
  */
 @Composable
-internal fun MapControlsLayout(
+public fun MapControlsLayout(
     mapControls: @Composable () -> Unit,
     areaSwitch: @Composable () -> Unit,
     floorColumn: @Composable () -> Unit,

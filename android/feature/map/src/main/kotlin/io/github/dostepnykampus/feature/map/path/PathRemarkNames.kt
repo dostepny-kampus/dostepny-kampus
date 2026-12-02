@@ -5,24 +5,16 @@
  */
 package io.github.dostepnykampus.feature.map.path
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.map.overlay.SignNode
+import io.github.dostepnykampus.core.map.overlay.SignNodes
 import io.github.dostepnykampus.feature.map.R
 import io.github.dostepnykampus.feature.map.overlay.asSentence
 
-private val NodeSize = 1.dp
-
 /**
- * Węzły dla TalkBack: natywna mapa nie opisuje znaków, więc każdy znak „Uwaga na ścieżce” z [signs] ma tu nazwę,
+ * Węzły [SignNodes] dla TalkBack: każdy znak „Uwaga na ścieżce” z [signs] ma nazwę,
  * np. „Uwaga na ścieżce: Na ścieżkę wystaje krzak.”, a znak z otwartym arkuszem ([selected]) „Zaznaczona uwaga na
  * ścieżce: …”. Węzły nie leżą w punktach znaków i nic nie rysują. Czynność węzła otwiera arkusz uwagi przez
  * [onOpen] z identyfikatorem odcinka, jak dotknięcie znaku.
@@ -36,14 +28,12 @@ internal fun PathRemarkDescriptions(
     selected: String? = null,
     onOpen: (String) -> Unit = {},
 ) {
-    Column(modifier) {
-        signs.remarks.forEach { remark ->
-            key(remark.id) {
-                val name = if (remark.id == selected) R.string.mapa_zaznaczona_uwaga else R.string.mapa_uwaga_z_trescia
-                SignNode(text = stringResource(name, remark.text.trim().asSentence())) { onOpen(remark.id) }
-            }
+    val nodes =
+        signs.remarks.map {
+            val name = if (it.id == selected) R.string.mapa_zaznaczona_uwaga else R.string.mapa_uwaga_z_trescia
+            SignNode(id = it.id, text = stringResource(name, it.text.trim().asSentence()))
         }
-    }
+    SignNodes(nodes = nodes, modifier = modifier, onOpen = onOpen)
 }
 
 /**
@@ -60,33 +50,18 @@ internal fun RampDescriptions(
     selected: String? = null,
     onOpen: (String) -> Unit = {},
 ) {
-    Column(modifier) {
-        signs.ramps.forEach { ramp ->
-            key(ramp.id) {
-                val isChosen = ramp.id == selected
-                val remarks = ramp.remarks.joinToString(separator = " ") { it.trim().asSentence() }
-                val text =
-                    when {
-                        remarks.isEmpty() && isChosen -> stringResource(R.string.mapa_zaznaczona_pochylnia)
-                        remarks.isEmpty() -> stringResource(R.string.mapa_pochylnia)
-                        isChosen -> stringResource(R.string.mapa_zaznaczona_pochylnia_uwaga, remarks)
-                        else -> stringResource(R.string.mapa_pochylnia_uwaga, remarks)
-                    }
-                SignNode(text = text) { onOpen(ramp.id) }
-            }
+    val nodes =
+        signs.ramps.map { ramp ->
+            val isChosen = ramp.id == selected
+            val remarks = ramp.remarks.joinToString(separator = " ") { it.trim().asSentence() }
+            val text =
+                when {
+                    remarks.isEmpty() && isChosen -> stringResource(R.string.mapa_zaznaczona_pochylnia)
+                    remarks.isEmpty() -> stringResource(R.string.mapa_pochylnia)
+                    isChosen -> stringResource(R.string.mapa_zaznaczona_pochylnia_uwaga, remarks)
+                    else -> stringResource(R.string.mapa_pochylnia_uwaga, remarks)
+                }
+            SignNode(id = ramp.id, text = text)
         }
-    }
-}
-
-@Composable
-private fun SignNode(text: String, onOpen: () -> Unit) {
-    Spacer(
-        Modifier.size(NodeSize).semantics {
-            contentDescription = text
-            onClick {
-                onOpen()
-                true
-            }
-        },
-    )
+    SignNodes(nodes = nodes, modifier = modifier, onOpen = onOpen)
 }
