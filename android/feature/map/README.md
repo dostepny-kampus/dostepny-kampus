@@ -8,6 +8,25 @@ Tekstowe listy, wyszukiwanie i arkusze stosują wspólną kolumnę w szerokim ok
 Krawędzie otworów w planie piętra używają stylu ścian pomieszczeń.
 Węzły dostępności barier są umieszczone w odsłoniętej części mapy.
 
+### Pomiar płynności
+
+Testy JVM sprawdzają jedną klatkę i to, że widok mapy nie zmienia rozmiaru ani nie powstaje od nowa
+(`SideCardTest.keepsMapViewThroughSheets`). Ruch mierzy się na emulatorze z MapLibre, osobno w pionie i w poziomie:
+
+```sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell cmd package compile -m speed -f io.github.dostepnykampus
+adb shell dumpsys gfxinfo io.github.dostepnykampus reset
+adb shell screenrecord --time-limit 10 /sdcard/ruch.mp4 &
+# czynność: karta budynku, „ⓘ”, „Teren na mapie” — otwarcie i zamknięcie; obrót ekranu
+adb shell dumpsys gfxinfo io.github.dostepnykampus | grep -E "Janky frames|percentile"
+adb pull /sdcard/ruch.mp4
+```
+
+Bez `compile -m speed` pierwsze przebiegi idą przez interpreter i pomiar zawyża czasy klatek. Komputer bez innych
+budowań w tle; po trzy przebiegi w każdej orientacji. Pasek klatek z nagrania pokazuje, czy karta i mapa ruszają
+razem, a percentyle `gfxinfo` — czy żadna klatka nie przekracza dwóch odświeżeń ekranu.
+
 ## Pakiety
 
 - `feature.map` — ekran mapy kampusu, jego model widoku, nakładka z odnośnikiem OSM, wyszukiwanie i widok MapLibre.
@@ -43,25 +62,6 @@ Trasa mapy w pakiecie `navigation` i ekran mapy dla `:app`.
 - `:core:geo`
 - `:core:map`
 - `:core:model`
-
-## Pomiar płynności
-
-Testy JVM sprawdzają jedną klatkę i to, że widok mapy nie zmienia rozmiaru ani nie powstaje od nowa
-(`SideCardTest.keepsMapViewThroughSheets`). Ruch mierzy się na emulatorze z MapLibre, osobno w pionie i w poziomie:
-
-```sh
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell cmd package compile -m speed -f io.github.dostepnykampus
-adb shell dumpsys gfxinfo io.github.dostepnykampus reset
-adb shell screenrecord --time-limit 10 /sdcard/ruch.mp4 &
-# czynność: karta budynku, „ⓘ”, „Teren na mapie” — otwarcie i zamknięcie; obrót ekranu
-adb shell dumpsys gfxinfo io.github.dostepnykampus | grep -E "Janky frames|percentile"
-adb pull /sdcard/ruch.mp4
-```
-
-Bez `compile -m speed` pierwsze przebiegi idą przez interpreter i pomiar zawyża czasy klatek. Komputer bez innych
-budowań w tle; po trzy przebiegi w każdej orientacji. Pasek klatek z nagrania pokazuje, czy karta i mapa ruszają
-razem, a percentyle `gfxinfo` — czy żadna klatka nie przekracza dwóch odświeżeń ekranu.
 
 ## Czego moduł nie robi
 
