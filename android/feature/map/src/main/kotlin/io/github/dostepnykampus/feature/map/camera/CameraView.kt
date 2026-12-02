@@ -108,7 +108,7 @@ internal fun rememberCameraView(
     if (waitingRoom != null) SideEffect { kept.keep(waitingRoom) }
     val pendingSign = rememberSignTarget(signCamera = signCamera, kept = kept)
     val visible = pendingSign ?: target.takeIf { isPending } ?: camera
-    val sync: () -> Unit = { done.finish(show) }
+    val sync: () -> Unit = { show?.let(done::finish) }
     return CameraView(
         camera = visible,
         keep = { next ->
@@ -141,8 +141,8 @@ private class DoneCommand(command: Long? = null) {
     fun isWaiting(show: MapFocus.Building?, target: MapCamera?): Boolean = target != null && show?.command != command
 
     /** Zapisuje polecenie [show] jako wykonane. */
-    fun finish(show: MapFocus.Building?) {
-        show?.command?.let { command = it }
+    fun finish(show: MapFocus.Building) {
+        show.command?.let { command = it }
     }
 
     companion object {
