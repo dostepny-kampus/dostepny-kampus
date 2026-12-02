@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.voice
+package io.github.dostepnykampus.feature.voice.speech
 
 /** Dostęp do mikrofonu dla dialogu głosowego; adapter nad uprawnieniem systemu jest w `app`. */
 interface MicrophonePermission {

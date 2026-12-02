@@ -10,8 +10,8 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.annotation.RequiresPermission
-import io.github.dostepnykampus.feature.voice.PcmSource
-import io.github.dostepnykampus.feature.voice.SPEECH_SAMPLE_RATE
+import io.github.dostepnykampus.feature.voice.speech.PcmSource
+import io.github.dostepnykampus.feature.voice.speech.SPEECH_SAMPLE_RATE
 
 /**
  * [PcmSource] nad [AudioRecord]: źródło do rozpoznawania mowy, 16 kHz, mono, 16 bitów. Próbki trafiają tylko

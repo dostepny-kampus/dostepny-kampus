@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.voice
+package io.github.dostepnykampus.feature.voice.speech
 
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -87,7 +87,11 @@ class InMemoryRecordingTest {
 
     @Test
     fun noFileIsCreated() {
-        val places = listOf(File(System.getProperty("java.io.tmpdir")), File(System.getProperty("user.dir")))
+        val places =
+            listOf(
+                File(System.getProperty("java.io.tmpdir").orEmpty()),
+                File(System.getProperty("user.dir").orEmpty()),
+            )
         val before = places.map { it.list().orEmpty().toSet() }
 
         InMemoryRecording(FakePcmSource(ShortArray(1_600) { it.toShort() }), chunkSamples = 1_600).record()

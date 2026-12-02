@@ -10,7 +10,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts
-import io.github.dostepnykampus.feature.voice.MicrophonePermission
+import io.github.dostepnykampus.feature.voice.speech.MicrophonePermission
 import kotlinx.coroutines.CompletableDeferred
 
 /**

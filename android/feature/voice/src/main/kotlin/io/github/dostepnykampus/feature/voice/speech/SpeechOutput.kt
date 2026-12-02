@@ -3,7 +3,7 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.voice
+package io.github.dostepnykampus.feature.voice.speech
 
 /**
  * Odpowiedzi dialogu mową. Adapter nad `TextToSpeech` jest w `app`; aplikacja nie pobiera głosu sama,
