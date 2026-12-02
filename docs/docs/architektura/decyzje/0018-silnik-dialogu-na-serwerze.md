@@ -36,7 +36,7 @@ Aplikacja wymienia tury dialogu w jednym cyklu żądanie–odpowiedź bez przeno
 
 - Współrzędnych osoby nigdy nie wolno przekazywać w parametrach URL, aby nie trafiały do logów serwera pośredniczącego (`NFR-57`).
 - Punkty `/voice/turns` mają opcjonalną autoryzację (`permitAll()` z odrzuceniem błędnego tokenu `401`). Odczyt mapy z V1 działa także dla Gościa. Zgłoszenie szybkie głosem (`US19.1`, `BR-8`) przysługuje tylko rolom mającym V4. Gdy intencja zgłoszenia padnie na V1, Gość przechodzi do logowania (`L1`). Osoba zalogowana przechodzi na V4 ze wstępnie rozpoznanymi polami. Zdjęcie z aparatu V4, pozycja z V4 i jawne potwierdzenie zostają obowiązkowe (`US19.1`, `US19.3`, `BR-8`).
-- Anonimowe wywołania `/voice/turns` dostają osobny limit (20 żądań na minutę z IP). Wywołania `whisper-server` ogranicza semafor równoległości, który przy przepełnieniu zwraca `503`.
+- Punkty `/voice/turns` korzystają z istniejących limitów serwera (`PublicRateLimit` i `AccountRateLimit`, `NFR-34`). Wywołania `whisper-server` ogranicza semafor równoległości, który przy przepełnieniu zwraca `503`.
 - Kontroler `dialogue.web.VoiceTurnsController` pozostaje cienką warstwą HTTP (po jednym wywołaniu serwisu na metodę). Wpisy w `api/openapi.yaml` i reguły w `ApiSecurity` trafiają razem z kontrolerem w #4887, aby zachować parytet tras (`RouteParityIT`).
 
 ### Sesje dialogowe, historia i prywatność

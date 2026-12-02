@@ -58,6 +58,8 @@ tags:
     description: Profil zalogowanej osoby i zaproszenia (moduł serwera identity).
   - name: speech
     description: Rozpoznawanie mowy z nagrań aplikacji (moduł serwera speech).
+  - name: dialogue
+    description: Deterministyczny dialog głosowy i tekstowy asystenta (moduł serwera dialogue).
 
 paths:
   /buildings:
@@ -705,6 +707,74 @@ paths:
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
+  /voice/turns:
+    post:
+      operationId: processVoiceTurn
+      summary: Tura rozmowy głosowej lub tekstowej
+      description: >-
+        Przetwarza jedną turę dialogu (tekst JSON albo multipart audio/wav do 2 MB i 60 s z kontekstem),
+        zwracając w jednym żądaniu odpowiedź, podpowiedzi, czynność klienta i opcjonalne audio WAV z Pipera
+        (US4.2, US4.3, US19.1, NFR-34, NFR-42, NFR-57).
+      tags: [dialogue]
+      security: [{}, {keycloak: []}]
+      requestBody:
+        required: true
+        description: Treść tury tekstowej albo nagranie WAV z opcjonalnym kontekstem.
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VoiceTurnRequest'}
+          multipart/form-data:
+            schema:
+              type: object
+              description: Nagranie WAV z opcjonalnym kontekstem rozmowy.
+              required: [audio]
+              properties:
+                audio: {type: string, contentMediaType: audio/wav, description: "Nagranie WAV PCM 16-bit 16 kHz mono (<= 2 MB, <= 60 s)."}
+                context: {$ref: '#/components/schemas/VoiceTurnRequest'}
+      responses:
+        '200':
+          description: Wynik tury dialogu.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VoiceTurnResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '413':
+          description: Nagranie przekracza limit 2 000 000 bajtów lub 60 sekund.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '503':
+          description: Usługa rozpoznawania mowy jest chwilowo niedostępna.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+  /voice/turns/current:
+    get:
+      operationId: getCurrentDialogue
+      summary: Historia bieżącej rozmowy
+      description: Zwraca bieżącą sesję i ostatnie wymiany rozmowy zalogowanej osoby (US4.2, NFR-57).
+      tags: [dialogue]
+      security: [{}, {keycloak: []}]
+      responses:
+        '200':
+          description: Bieżąca rozmowa albo pusta lista wymian.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DialogueHistory'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+    delete:
+      operationId: resetCurrentDialogue
+      summary: Rozpoczęcie nowej rozmowy
+      description: Czyści bieżącą sesję i historię rozmowy właściciela (US4.2, NFR-29).
+      tags: [dialogue]
+      security: [{}, {keycloak: []}]
+      responses:
+        '204': {description: "Rozmowa została wyczyszczona."}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
 
 components:
   securitySchemes:
@@ -1478,3 +1548,53 @@ components:
       properties:
         speechDetected: {type: boolean, description: "Czy w nagraniu wykryto i rozpoznano mowę."}
         text: {type: string, minLength: 1, description: "Rozpoznany tekst w języku polsku; obecny tylko wtedy, gdy `speechDetected` ma wartość `true`."}
+    VoiceTurnRequest:
+      type: object
+      description: Treść wiadomości tekstowej albo kontekst tury głosowej.
+      properties:
+        sessionId: {type: string, format: uuid, description: "Opcjonalny identyfikator sesji rozmowy."}
+        text: {type: string, minLength: 1, description: "Treść wypowiedzi tekstowej."}
+        screenBuilding: {type: string, description: "Opcjonalny symbol budynku otwartego na ekranie."}
+        wantAudio: {type: boolean, description: "Czy zwrócić zsyntetyzowane audio WAV z Pipera."}
+    VoiceTurnResponse:
+      type: object
+      description: Kompletna odpowiedź tury dialogu.
+      required: [sessionId, transcript, replyText, ttsText, tone, state, chips, action]
+      properties:
+        sessionId: {type: string, format: uuid, description: "Identyfikator sesji dialogu."}
+        transcript: {type: string, description: "Rozpoznany albo wpisany tekst użytkownika."}
+        replyText: {type: string, description: "Odpowiedź wyświetlana w arkuszu rozmowy."}
+        ttsText: {type: string, description: "Odpowiedź znormalizowana do odczytu głosowego."}
+        audioBase64: {type: string, description: "Opcjonalne nagranie WAV z Pipera w Base64."}
+        tone: {type: string, enum: [NEUTRAL, CALM, REASSURING], description: "Dobrany ton odpowiedzi."}
+        state: {type: string, enum: [LISTENING, CONFIRMING_SLOT, DISAMBIGUATING, REPAIR, SIGN_IN_REQUIRED, FALLBACK, COMPLETED], description: "Stan maszyny dialogu."}
+        chips: {type: array, description: "Podpowiedzi szybkiego wyboru.", items: {type: string, description: "Etykieta podpowiedzi."}}
+        action: {$ref: '#/components/schemas/VoiceAction'}
+    VoiceAction:
+      type: object
+      description: Czynność klienta po turze dialogu.
+      required: [type]
+      properties:
+        type: {type: string, enum: [STAY_IN_SHEET, FOCUS_BUILDING, OPEN_BUILDING_CARD, OPEN_ENTRANCE, OPEN_ROOM_CARD, REQUEST_PHOTO, SAVE_QUICK_REPORT, REQUIRE_SIGN_IN, FALLBACK_TO_REPORT_FORM, OPEN_HELP], description: "Typ czynności klienta."}
+        buildingSymbol: {type: string, description: "Symbol budynku."}
+        entranceId: {type: string, description: "Identyfikator wejścia."}
+        roomId: {type: string, description: "Identyfikator sali."}
+        roomNumber: {type: string, description: "Numer sali."}
+        barrierGroup: {type: string, description: "Grupa barier."}
+        note: {type: string, description: "Krótki opis bariery."}
+    DialogueHistory:
+      type: object
+      description: Historia bieżącej rozmowy właściciela.
+      required: [exchanges]
+      properties:
+        sessionId: {type: string, format: uuid, description: "Identyfikator aktywnej sesji."}
+        exchanges:
+          type: array
+          description: Ostatnie pary wypowiedzi bieżącej rozmowy.
+          items:
+            type: object
+            description: Pojedyncza wymiana w rozmowie.
+            required: [user, reply]
+            properties:
+              user: {type: string, description: "Wypowiedź użytkownika."}
+              reply: {type: string, description: "Odpowiedź asystenta."}
