@@ -95,18 +95,7 @@ internal data class WayRow(val title: String, val text: String, val detail: Room
 internal fun RoomWay.Steps.wayRows(floor: String): List<WayRow> {
     val (entranceTitle, entranceText) = entranceLabels()
     val entrance = WayRow(title = entranceTitle, text = entranceText, detail = RoomStepDetail.ENTRANCE)
-    val liftRows =
-        lift?.let { step ->
-            val text = stringResource(R.string.mapa_sala_droga_jedz, step.metersFromEntrance, floor.floorWord())
-            listOf(
-                WayRow(title = stringResource(R.string.karta_winda), text = text, detail = RoomStepDetail.LIFT),
-                WayRow(
-                    title = stringResource(R.string.mapa_sala_droga_wyjscie),
-                    text = "$floor.",
-                    detail = RoomStepDetail.LIFT,
-                ),
-            )
-        }.orEmpty()
+    val liftRows = lift?.liftRows(floor).orEmpty()
     val roomText =
         if (lift == null) {
             stringResource(R.string.mapa_sala_droga_od_wejscia, floor, roomMeters)
@@ -115,6 +104,20 @@ internal fun RoomWay.Steps.wayRows(floor: String): List<WayRow> {
         }
     val room = WayRow(title = stringResource(R.string.mapa_sala_droga_cel), text = roomText, detail = null)
     return listOf(entrance) + liftRows + room
+}
+
+/** Wiersze windy: wjazd na piętrze wejścia z odległością od wejścia i wyjście na piętrze sali [floor]. */
+@Composable
+private fun RoomWay.Lift.liftRows(floor: String): List<WayRow> {
+    val text = stringResource(R.string.mapa_sala_droga_jedz, metersFromEntrance, floor.floorWord())
+    return listOf(
+        WayRow(title = stringResource(R.string.karta_winda), text = text, detail = RoomStepDetail.LIFT),
+        WayRow(
+            title = stringResource(R.string.mapa_sala_droga_wyjscie),
+            text = "$floor.",
+            detail = RoomStepDetail.LIFT,
+        ),
+    )
 }
 
 @Composable

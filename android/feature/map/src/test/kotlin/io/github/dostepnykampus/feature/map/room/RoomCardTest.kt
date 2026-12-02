@@ -39,7 +39,8 @@ class RoomCardTest {
 
         val ends = (0..3).map { card.chosen(it) }.map { it.hasPrevious to it.hasNext }
 
-        assertEquals(listOf(false to true, true to true, true to true, true to false), ends, "Przyciski na złych krokach")
+        val expected = listOf(false to true, true to true, true to true, true to false)
+        assertEquals(expected, ends, "Przyciski na złych krokach")
     }
 
     /** Wiersz: „Dalej” i „Wstecz” przechodzą o jeden krok i nie wychodzą poza kroki drogi. */
