@@ -12,8 +12,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
- * Walidacja nagrania WAV PCM w pamięci: poprawny nagłówek RIFF/WAVE, do 1 000 000 bajtów
- * i do 30 sekund.
+ * Walidacja nagrania WAV PCM w pamięci: poprawny nagłówek RIFF/WAVE, do 2 000 000 bajtów
+ * i do 60 sekund.
  *
  * <p>Wymagania: US4, NFR-34, NFR-57</p>
  *
@@ -43,7 +43,7 @@ public final class ValidatedWav {
      */
     public byte[] bytes() {
         if (this.raw.length > SpeechRecognition.MAX_BYTES) {
-            throw new TooLargeBody("Nagranie przekracza limit 1 000 000 bajtów");
+            throw new TooLargeBody("Nagranie przekracza limit 2 000 000 bajtów");
         }
         if (this.raw.length <= ValidatedWav.HEADER_BYTES) {
             throw new InvalidInput("Puste lub niepełne nagranie WAV");
@@ -55,7 +55,7 @@ public final class ValidatedWav {
         }
         final long payload = (long) this.raw.length - ValidatedWav.HEADER_BYTES;
         if (payload > (long) rate * SpeechRecognition.MAX_SECONDS) {
-            throw new TooLargeBody("Nagranie przekracza limit 30 sekund");
+            throw new TooLargeBody("Nagranie przekracza limit 60 sekund");
         }
         return this.raw.clone();
     }

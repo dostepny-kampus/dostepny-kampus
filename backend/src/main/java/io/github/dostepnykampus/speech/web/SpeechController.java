@@ -60,7 +60,7 @@ public final class SpeechController {
     private static byte[] readBounded(final InputStream input) throws IOException {
         final byte[] chunk = input.readNBytes(SpeechRecognition.MAX_BYTES + 1);
         if (chunk.length > SpeechRecognition.MAX_BYTES) {
-            throw new TooLargeBody("Nagranie przekracza limit 1 000 000 bajtów");
+            throw new TooLargeBody("Nagranie przekracza limit 2 000 000 bajtów");
         }
         return chunk;
     }

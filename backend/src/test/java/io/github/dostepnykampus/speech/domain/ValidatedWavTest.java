@@ -41,7 +41,7 @@ final class ValidatedWavTest {
         Assertions.assertEquals(
             SpeechRecognition.MAX_BYTES + full.length,
             new ValidatedWav(max).bytes().length + new ValidatedWav(full).bytes().length,
-            "Poprawne nagranie w limicie rozmiaru i 30 s powinno zostać przyjęte"
+            "Poprawne nagranie w limicie rozmiaru i 60 s powinno zostać przyjęte"
         );
     }
 
@@ -77,12 +77,12 @@ final class ValidatedWavTest {
     private static Stream<Arguments> tooLargeCases() {
         return Stream.of(
             Arguments.of(
-                "ponad 1 MB",
+                "ponad 2 MB",
                 new byte[SpeechRecognition.MAX_BYTES + 1]
             ),
             Arguments.of(
-                "ponad 30 s przy niskiej przepływności",
-                new WavSample(16_000, 16_000 * 30 + 1).bytes()
+                "ponad 60 s przy niskiej przepływności",
+                new WavSample(16_000, 16_000 * 60 + 1).bytes()
             )
         );
     }
