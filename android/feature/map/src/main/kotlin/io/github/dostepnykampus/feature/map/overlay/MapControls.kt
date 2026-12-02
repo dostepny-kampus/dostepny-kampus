@@ -90,18 +90,22 @@ internal fun MapControls(camera: () -> MapCamera, onCameraChange: (MapCamera) ->
     Column(modifier.padding(Odstepy.s)) {
         Row {
             Spacer(Modifier.size(CeleDotyku.minimum))
-            MapButton(R.string.mapa_przesun_w_gore, ChevronIcons.Up) { move(PanDirection.UP) }
-            MapButton(R.string.mapa_powieksz, MapControlIcons.Plus) { onCameraChange(camera().zoomedIn()) }
+            MapButton(R.string.mapa_przesun_w_gore, ChevronIcons.Up, onClick = { move(PanDirection.UP) })
+            MapButton(R.string.mapa_powieksz, MapControlIcons.Plus, onClick = { onCameraChange(camera().zoomedIn()) })
         }
         Row {
-            MapButton(R.string.mapa_przesun_w_lewo, ChevronIcons.Left) { move(PanDirection.LEFT) }
+            MapButton(R.string.mapa_przesun_w_lewo, ChevronIcons.Left, onClick = { move(PanDirection.LEFT) })
             Spacer(Modifier.size(CeleDotyku.minimum))
-            MapButton(R.string.mapa_przesun_w_prawo, ChevronIcons.Right) { move(PanDirection.RIGHT) }
+            MapButton(R.string.mapa_przesun_w_prawo, ChevronIcons.Right, onClick = { move(PanDirection.RIGHT) })
         }
         Row {
             Spacer(Modifier.size(CeleDotyku.minimum))
-            MapButton(R.string.mapa_przesun_w_dol, ChevronIcons.Down) { move(PanDirection.DOWN) }
-            MapButton(R.string.mapa_pomniejsz, MapControlIcons.Minus) { onCameraChange(camera().zoomedOut()) }
+            MapButton(R.string.mapa_przesun_w_dol, ChevronIcons.Down, onClick = { move(PanDirection.DOWN) })
+            MapButton(
+                R.string.mapa_pomniejsz,
+                MapControlIcons.Minus,
+                onClick = { onCameraChange(camera().zoomedOut()) },
+            )
         }
     }
 }

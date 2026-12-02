@@ -38,8 +38,11 @@ public fun MapInfoButton(
         if (isOpen && panel != null) {
             panel(Modifier.weight(weight = 1f, fill = false).padding(bottom = Odstepy.s))
         }
-        MapButton(name = R.string.mapa_informacje, icon = MapControlIcons.Info, isActive = isOpen) {
-            onOpenChange(!isOpen)
-        }
+        MapButton(
+            name = R.string.mapa_informacje,
+            icon = MapControlIcons.Info,
+            onClick = { onOpenChange(!isOpen) },
+            isActive = isOpen,
+        )
     }
 }
