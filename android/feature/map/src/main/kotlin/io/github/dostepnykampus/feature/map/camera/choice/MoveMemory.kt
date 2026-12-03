@@ -5,8 +5,8 @@
  */
 package io.github.dostepnykampus.feature.map.camera.choice
 
+import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.MapCamera
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
 
 /**
  * Ruch kamery wybrany ostatnio w tabeli zamiarów ([chose]). Ruch do widoku, w którym mapa już stoi po tym ruchu, to

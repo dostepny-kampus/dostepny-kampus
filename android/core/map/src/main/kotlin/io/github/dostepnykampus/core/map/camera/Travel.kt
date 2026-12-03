@@ -3,10 +3,8 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.core.map.camera
 
-import io.github.dostepnykampus.core.map.camera.FreeMap
-import io.github.dostepnykampus.core.map.camera.MapCamera
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.pow
@@ -28,7 +26,7 @@ private const val SAME_PLACE_DP = 1e-6
  *
  * Wymagania: US1.7, NFR-56
  */
-internal fun areaMove(from: MapCamera?, to: MapCamera, free: FreeMap, animationScale: Float): CameraTransition =
+public fun areaMove(from: MapCamera?, to: MapCamera, free: FreeMap, animationScale: Float): CameraTransition =
     travel(from = from, to = to, free = free, animationScale = animationScale, isVisible = false)
 
 /**
@@ -38,7 +36,7 @@ internal fun areaMove(from: MapCamera?, to: MapCamera, free: FreeMap, animationS
  *
  * Wymagania: US2.8, NFR-56
  */
-internal fun travel(
+public fun travel(
     from: MapCamera?,
     to: MapCamera,
     free: FreeMap,

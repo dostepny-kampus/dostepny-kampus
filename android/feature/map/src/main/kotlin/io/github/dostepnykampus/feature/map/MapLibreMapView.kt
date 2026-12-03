@@ -30,8 +30,11 @@ import com.google.gson.JsonObject
 import dagger.hilt.android.EntryPointAccessors
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.map.camera.CameraMotion
+import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.traceSection
 import io.github.dostepnykampus.core.map.rememberNativeMap
 import io.github.dostepnykampus.core.map.tiles.MapTileHttp
 import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
@@ -42,9 +45,7 @@ import io.github.dostepnykampus.feature.map.area.basemapFadeMillis
 import io.github.dostepnykampus.feature.map.area.styleAreaOf
 import io.github.dostepnykampus.feature.map.barrier.barrierImages
 import io.github.dostepnykampus.feature.map.camera.CameraController
-import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.camera.CameraPort
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.CoveredEdges
 import io.github.dostepnykampus.feature.map.camera.MapFrame
@@ -54,7 +55,6 @@ import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.camera.styleColors
 import io.github.dostepnykampus.feature.map.camera.toCamera
 import io.github.dostepnykampus.feature.map.camera.toPosition
-import io.github.dostepnykampus.feature.map.camera.traceSection
 import io.github.dostepnykampus.feature.map.campus.BARRIER_BUILDING
 import io.github.dostepnykampus.feature.map.campus.BARRIER_ENTRANCE
 import io.github.dostepnykampus.feature.map.campus.BARRIER_OFFSET

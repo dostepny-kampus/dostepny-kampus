@@ -5,7 +5,8 @@
  */
 package io.github.dostepnykampus.feature.map.camera.choice
 
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
+import io.github.dostepnykampus.core.map.camera.CameraTransition
+
 
 /**
  * Zamiar ruchu kamery w jednej klatce sceny, nazwany czynnością osoby. Kolejność wartości to pierwszeństwo:
