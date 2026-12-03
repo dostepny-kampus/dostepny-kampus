@@ -33,13 +33,13 @@ kotlin {
 
 dependencies {
     api(project(":core:model"))
+    api(libs.androidx.compose.animation.core)
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.foundation.layout)
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.text)
     implementation(libs.androidx.annotation)
-    implementation(libs.androidx.compose.animation.core)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.runtime.annotation)
     implementation(libs.androidx.compose.runtime.saveable)

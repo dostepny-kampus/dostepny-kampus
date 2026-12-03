@@ -8,7 +8,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 
 ## Pakiety
 
-- `core.designsystem` — motyw, skala czcionki i tokeny wyglądu, w tym progi powiększenia mapy.
+- `core.designsystem` — motyw, skala czcionki i tokeny wyglądu, w tym progi powiększenia mapy oraz czasy i krzywa ruchu interfejsu (`Ruch`).
 - `core.designsystem.account` — nazwy ról pracowniczych.
 - `core.designsystem.bar` — przewijany ekran z wyborem miejsca czynności, które nie stoją przypięte, nagłówek z powrotem, dolny pasek i przypięte przyciski.
 - `core.designsystem.card` — karta pozycji listy, jej czynność, panel informacyjny, grupa z nagłówkiem i jej ramka, wynik czynności pracownika w panelu i przycisk obrysowany w treści ekranu.
