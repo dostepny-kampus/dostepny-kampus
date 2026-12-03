@@ -30,7 +30,9 @@ import com.google.gson.JsonObject
 import dagger.hilt.android.EntryPointAccessors
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.map.camera.CameraController
 import io.github.dostepnykampus.core.map.camera.CameraMotion
+import io.github.dostepnykampus.core.map.camera.CameraPort
 import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.CoveredEdges
 import io.github.dostepnykampus.core.map.camera.MapCamera
@@ -47,8 +49,6 @@ import io.github.dostepnykampus.feature.map.area.StyleArea
 import io.github.dostepnykampus.feature.map.area.basemapFadeMillis
 import io.github.dostepnykampus.feature.map.area.styleAreaOf
 import io.github.dostepnykampus.feature.map.barrier.barrierImages
-import io.github.dostepnykampus.feature.map.camera.CameraController
-import io.github.dostepnykampus.feature.map.camera.CameraPort
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.MapFrame
 import io.github.dostepnykampus.feature.map.camera.TouchSign

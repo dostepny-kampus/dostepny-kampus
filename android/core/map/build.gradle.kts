@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.hilt.core)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.maplibre.android)
+    implementation(libs.timber)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.junit4)
     testImplementation(libs.androidx.activity)

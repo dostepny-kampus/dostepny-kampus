@@ -5,9 +5,9 @@
  */
 package io.github.dostepnykampus.feature.map.area
 
+import io.github.dostepnykampus.core.map.camera.CameraEvents
 import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.model.CampusBounds
-import io.github.dostepnykampus.feature.map.camera.CameraEvents
 import io.github.dostepnykampus.feature.map.style.MapStyleTarget
 import io.github.dostepnykampus.feature.map.style.hideBasemap
 import io.github.dostepnykampus.feature.map.style.revealBasemap
