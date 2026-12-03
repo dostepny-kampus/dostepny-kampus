@@ -21,7 +21,7 @@ $przyciski_obok("Powiększ", "Pomniejsz")
   <b>(0)</b> | . | . | . | .
   [-1] | . | . | . | .
 }
-{ [<&info>] | <u>© OpenStreetMap</u> }
+{ [<&info>] | <u>© OpenMapTiles</u> · <u>© OpenStreetMap</u> }
 }
 $pasek_dolny_konto()
 $ekran_koniec()

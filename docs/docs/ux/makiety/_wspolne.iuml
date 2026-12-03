@@ -402,17 +402,22 @@ $przycisk("Zrób nowe zdjęcie")
 
 ' ---------- Mapa ----------
 
-' Napis o prawach autorskich OpenStreetMap jako odnośnik, zawsze w ramce mapy (NFR-37).
-!procedure $osm($podpis="© OpenStreetMap")
+' Napis o prawach autorskich jako odnośniki, zawsze w ramce mapy (NFR-37). Domyślnie jak w aplikacji:
+' „© OpenMapTiles · © OpenStreetMap”, dwa odnośniki w rogu mapy (ADR-0019); inny $podpis zastępuje oba.
+!procedure $osm($podpis="")
+!if $podpis == ""
+<u>© OpenMapTiles</u> · <u>© OpenStreetMap</u>
+!else
 <u>$podpis</u>
+!endif
 !endprocedure
 
-' Zastępnik mapy na pełną szerokość, z podpisem OpenStreetMap w ramce (NFR-37).
+' Zastępnik mapy na pełną szerokość, z podpisem OpenMapTiles i OpenStreetMap w ramce (NFR-37).
 ' $opis: co widać na mapie. $legenda: przykład oznaczeń na mapie tekstem i ikoną
 ' (NFR-21), np. $blokada() na V1; pusta, gdy mapa nie pokazuje barier.
 ' $kontrolki: "" (bez przycisków), "mapa" (same przyciski mapy)
-' albo "info" (przyciski mapy i „ⓘ” przy podpisie OpenStreetMap, V1 i R1; C1: $punkt_na_srodku).
-!procedure $mapa($opis, $legenda="", $kontrolki="", $podpis="© OpenStreetMap")
+' albo "info" (przyciski mapy i „ⓘ” przy podpisie mapy, V1 i R1; C1: $punkt_na_srodku).
+!procedure $mapa($opis, $legenda="", $kontrolki="", $podpis="")
 $ramka()
 .
 $tekst("[" + $opis + "]", "i")
@@ -426,7 +431,11 @@ $legenda
 $przyciski_mapy()
 !endif
 !if $kontrolki == "info"
+!if $podpis == ""
+{ [<&info>] | <u>© OpenMapTiles</u> · <u>© OpenStreetMap</u> }
+!else
 { [<&info>] | <u>$podpis</u> }
+!endif
 !else
 $osm($podpis)
 !endif

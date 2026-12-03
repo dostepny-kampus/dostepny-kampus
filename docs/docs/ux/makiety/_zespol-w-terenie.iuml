@@ -17,7 +17,7 @@ $przyciski_mapy()
 !if $plan == 1
 { [<&info>] | Źródło: Politechnika Wrocławska }
 !else
-{ [<&info>] | <u>© OpenStreetMap contributors</u> }
+{ [<&info>] | <u>© OpenMapTiles</u> · <u>© OpenStreetMap</u> }
 !endif
 }
 !endprocedure
