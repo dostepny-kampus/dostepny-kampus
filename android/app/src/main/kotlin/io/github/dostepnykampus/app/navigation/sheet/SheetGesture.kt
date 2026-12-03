@@ -7,11 +7,8 @@ package io.github.dostepnykampus.app.navigation.sheet
 
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.ui.unit.Dp
-import io.github.dostepnykampus.app.navigation.AppNavigator
-import io.github.dostepnykampus.app.navigation.cardModeFor
 import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.feature.map.building.CardMode
-import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 
 /**
  * Przesunięcie w dół góry arkusza V2 o wysokości [height] przy przewidywanym geście „Wstecz” o postępie
@@ -93,14 +90,6 @@ internal fun SheetState.cardMode(fit: LayoutFit): CardMode {
     val fullScreen = cardModeFor(fit)
     return if (isExpanded || fullScreen == CardMode.Large) fullScreen else CardMode.Compact
 }
-
-/**
- * Dotknięcie pustej mapy V1: zamyka kartę V2 nad mapą, więc V1 wraca bez zaznaczenia budynku;
- * bez karty na wierzchu historia zostaje bez zmian.
- *
- * Wymagania: US2.8, NFR-17
- */
-internal val closeCardOnEmptyMap: AppNavigator.() -> Unit = { if (current is BuildingRoute) back() }
 
 /** Zdarzenie przewidywanego gestu „Wstecz” nad arkuszem V2. */
 internal sealed interface BackGesture {

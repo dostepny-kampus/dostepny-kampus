@@ -19,7 +19,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.dostepnykampus.app.navigation.sheet.LocalSheetPadding
 import io.github.dostepnykampus.app.navigation.sheet.SheetLayout
 import io.github.dostepnykampus.app.navigation.sheet.SheetSceneStrategy
-import io.github.dostepnykampus.app.navigation.sheet.closeCardOnEmptyMap
 import io.github.dostepnykampus.app.navigation.sheet.isFullOnlySheet
 import io.github.dostepnykampus.app.navigation.sheet.shownFocus
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
@@ -217,3 +216,11 @@ private fun PlanReport.toPlace(): ReportPlace =
 
 private fun FoundRoom.focus(floorId: String? = floor.id): MapFocus.Building =
     MapFocus.Building(symbol = building, command = System.nanoTime(), floor = floorId, room = room.id)
+
+/**
+ * Dotknięcie pustej mapy V1: zamyka kartę V2 nad mapą, więc V1 wraca bez zaznaczenia budynku;
+ * bez karty na wierzchu historia zostaje bez zmian.
+ *
+ * Wymagania: US2.8, NFR-17
+ */
+internal val closeCardOnEmptyMap: AppNavigator.() -> Unit = { if (current is BuildingRoute) back() }

@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import io.github.dostepnykampus.app.navigation.CardWindow
-import io.github.dostepnykampus.app.navigation.placement
+import io.github.dostepnykampus.app.navigation.sheet.CardWindow
+import io.github.dostepnykampus.app.navigation.sheet.placement
 import io.github.dostepnykampus.core.designsystem.layout.LayoutFit
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.testing.inCatalog

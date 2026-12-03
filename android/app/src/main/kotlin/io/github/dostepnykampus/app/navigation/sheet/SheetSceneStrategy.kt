@@ -55,9 +55,6 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventHandler
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import io.github.dostepnykampus.app.navigation.CardWindow
-import io.github.dostepnykampus.app.navigation.currentCardWindow
-import io.github.dostepnykampus.app.navigation.placement
 import io.github.dostepnykampus.core.designsystem.Ruch
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
