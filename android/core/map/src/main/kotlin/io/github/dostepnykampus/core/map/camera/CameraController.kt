@@ -65,7 +65,13 @@ public sealed interface CameraMoveState {
     /** Kamera stoi. */
     public data object Idle : CameraMoveState
 
-    /** Trwa ruch numer [number]; nowy cel daje nowy numer. */
+    /**
+     * Trwa ruch numer [number]; nowy cel daje nowy numer.
+     *
+     * @property number numer ruchu
+     * @property motion rodzaj ruchu
+     * @property durationMillis czas ruchu w ms, ze skalą animacji
+     */
     public data class Moving(val number: Int, val motion: CameraMotion, val durationMillis: Long) : CameraMoveState
 }
 
