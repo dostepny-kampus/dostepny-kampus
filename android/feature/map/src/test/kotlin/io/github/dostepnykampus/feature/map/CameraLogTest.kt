@@ -9,13 +9,13 @@ import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.endLine
+import io.github.dostepnykampus.core.map.camera.pickLine
+import io.github.dostepnykampus.core.map.camera.startLine
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.camera.MapInset
-import io.github.dostepnykampus.feature.map.camera.endLine
-import io.github.dostepnykampus.feature.map.camera.pickLine
-import io.github.dostepnykampus.feature.map.camera.startLine
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

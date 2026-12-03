@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Ruch
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
-import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import kotlin.math.roundToInt
 
 private val BarSlide = Ruch.przesuniecie<Float>()

@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Ruch
 import io.github.dostepnykampus.core.designsystem.Wysokosci
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.camera.MapMotion
 
 /**
  * Napis „Pokazuję teren: Wittigowo · 2 km na południowy wschód” nad podpisem mapy według makiety hi-fi: mapa

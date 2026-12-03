@@ -50,7 +50,7 @@ import io.github.dostepnykampus.app.navigation.sheet.isExpanded
 import io.github.dostepnykampus.app.navigation.sheet.sceneStrategies
 import io.github.dostepnykampus.app.navigation.sheet.sheetBackOffset
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
-import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import org.junit.Assert.assertArrayEquals

@@ -20,12 +20,12 @@ import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.byControl
 import io.github.dostepnykampus.core.map.camera.distanceDp
 import io.github.dostepnykampus.core.map.camera.isSameView
+import io.github.dostepnykampus.core.map.camera.reframed
 import io.github.dostepnykampus.feature.map.camera.CameraView
-import io.github.dostepnykampus.feature.map.camera.MapInset
-import io.github.dostepnykampus.feature.map.camera.reframed
 
 /**
  * Ostatni widok podany mapie i krawędzie mapy: początek ruchu do następnego wybranego budynku, a dla

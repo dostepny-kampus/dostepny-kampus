@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

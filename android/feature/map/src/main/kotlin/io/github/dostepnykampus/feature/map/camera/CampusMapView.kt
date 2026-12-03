@@ -16,7 +16,9 @@ import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.core.map.style.BasemapColors
 import io.github.dostepnykampus.core.map.style.PathColors
 import io.github.dostepnykampus.core.model.CampusBounds
@@ -145,15 +147,6 @@ internal fun MapColors.styleColors(fontScale: Float = 1f): MapStyleColors =
     )
 
 internal fun Color.hex(): String = "#%06X".format(Locale.ROOT, toArgb() and RGB_MASK)
-
-/**
- * Krawędzie mapy zasłonięte w pikselach: [top] przez górny pasek, [bottom] przez arkusz V2, [end] przez arkusz
- * z boku przy prawej krawędzi. Ruch kamery stawia swój punkt w środku części odkrytej
- * ([CoveredEdges]), a kamera MapLibre nie ma dopełnienia.
- *
- * Wymagania: US2.8, NFR-51, NFR-56
- */
-data class MapInset(val top: Double = 0.0, val bottom: Double = 0.0, val end: Double = 0.0)
 
 /** Rozmiar części mapy pod zasłoniętą górą [top] w pikselach. */
 internal fun IntSize.belowTop(top: Double): IntSize = IntSize(width, (height - top).toInt().coerceAtLeast(0))

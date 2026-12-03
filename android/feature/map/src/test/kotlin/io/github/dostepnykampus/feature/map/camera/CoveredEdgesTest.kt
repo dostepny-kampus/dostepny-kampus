@@ -5,7 +5,10 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.map.camera.CoveredEdges
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
+import io.github.dostepnykampus.core.map.camera.edges
 import io.github.dostepnykampus.core.map.camera.shiftedEast
 import io.github.dostepnykampus.core.map.camera.shiftedNorth
 import io.github.dostepnykampus.core.model.CampusBounds

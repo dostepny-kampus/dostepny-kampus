@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.core.map.camera
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -22,38 +22,38 @@ import androidx.compose.ui.MotionDurationScale
 import kotlinx.coroutines.withContext
 
 /** Najdłuższe czekanie elementu nad mapą na ruch mapy, zanim ruszy sam. */
-const val MOVE_WAIT_MILLIS: Long = 150L
+public const val MOVE_WAIT_MILLIS: Long = 150L
 
 /**
- * Prawdziwy ruch kamery mapy, który zgłasza [CameraController]: liczba ruchów [moves], czas ostatniego
+ * Prawdziwy ruch kamery mapy, który zgłasza sterownik kamery: liczba ruchów [moves], czas ostatniego
  * [durationMillis] i czy kamera jest w ruchu [isMoving]. Ruch wznowiony to kolejny ruch, a kamera stoi dopiero
  * po ostatnim. Karta V2, górny pasek i napis o terenie ruszają się w tym samym czasie i po krzywej [Easing], co mapa.
  *
  * Wymagania: NFR-56, US2.8
  */
 @Stable
-class MapMotion {
+public class MapMotion {
     /** Liczba ruchów kamery od utworzenia; rośnie o 1 przy każdym starcie ruchu. */
-    var moves: Int by mutableIntStateOf(0)
+    public var moves: Int by mutableIntStateOf(0)
         private set
 
     /** Czas ostatniego ruchu w ms, już ze skalą animacji systemu; 0 to od razu stan końcowy. */
-    var durationMillis: Long by mutableLongStateOf(0L)
+    public var durationMillis: Long by mutableLongStateOf(0L)
         private set
 
     /** Czy kamera jest w ruchu: od startu ruchu do spoczynku, także po wznowieniu przerwanego ruchu. */
-    var isMoving: Boolean by mutableStateOf(false)
+    public var isMoving: Boolean by mutableStateOf(false)
         private set
 
     /** Start ruchu kamery trwającego [durationMillis] ms; zgłasza go sterownik kamery. */
-    fun start(durationMillis: Long) {
+    public fun start(durationMillis: Long) {
         this.durationMillis = durationMillis
         moves += 1
         isMoving = true
     }
 
     /** Kamera stoi: ruch doszedł do celu albo przerwała go osoba; zgłasza to sterownik kamery. */
-    fun end() {
+    public fun end() {
         isMoving = false
     }
 
@@ -63,7 +63,7 @@ class MapMotion {
      * zegara klatek przesuwa po [fallback]. Czas ruchu ma już skalę animacji systemu, więc nie jest skalowany
      * drugi raz; ruch bez czasu stawia [value] od razu w [target].
      */
-    suspend fun slide(
+    public suspend fun slide(
         value: Animatable<Float, AnimationVector1D>,
         target: Float,
         after: Int,
@@ -85,7 +85,7 @@ class MapMotion {
      * czeka), także po wznowieniu przerwanego ruchu; bez ruchu w ciągu [MOVE_WAIT_MILLIS] zegara klatek kończy
      * od razu.
      */
-    suspend fun awaitEnd(after: Int) {
+    public suspend fun awaitEnd(after: Int) {
         if (moves > after || awaitMove(after)) {
             while (isMoving) withFrameMillis {}
         }
@@ -100,9 +100,9 @@ class MapMotion {
     }
 
     /** Krzywa przesunięcia mapy. */
-    companion object {
+    public companion object {
         /** Krzywa przesunięcia MapLibre, cubic-bezier(0; 0; 0,25; 1). */
-        val Easing: Easing = CubicBezierEasing(a = 0f, b = 0f, c = 0.25f, d = 1f)
+        public val Easing: Easing = CubicBezierEasing(a = 0f, b = 0f, c = 0.25f, d = 1f)
     }
 }
 

@@ -20,7 +20,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import io.github.dostepnykampus.app.navigation.sheet.SheetSceneStrategy
 import io.github.dostepnykampus.app.navigation.sheet.sceneStrategies
-import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import org.junit.Assert.assertEquals
