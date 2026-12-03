@@ -10,10 +10,10 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:data"))
     api(project(":core:model"))
     api(libs.androidx.lifecycle.viewmodel)
     api(libs.javax.inject)
     api(libs.kotlinx.coroutines.core)
-    implementation(project(":core:data"))
     testImplementation(libs.kotlinx.coroutines.test)
 }

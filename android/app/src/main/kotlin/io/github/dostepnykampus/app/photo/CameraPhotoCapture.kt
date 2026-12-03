@@ -40,7 +40,7 @@ internal fun interface CameraLauncher {
  * [PhotoCapture] nad aparatem z `feature/capture`: plik w katalogu zdjęć zgłoszeń, przekodowanie jak na C2.
  * Bez gotowego zdjęcia, także po anulowaniu korutyny, plik próby jest usuwany.
  *
- * TODO(#1526): wiązanie w grafie Hilt dla ekranu dialogu.
+ * TODO(#5105): wiązanie w grafie Hilt dla ekranu dialogu.
  *
  * @param camera aplikacja aparatu
  * @param fileFor plik zdjęcia o identyfikatorze z żądania
