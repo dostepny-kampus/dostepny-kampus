@@ -7,6 +7,8 @@ package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.area
@@ -67,6 +70,24 @@ class MapOverlayFloorsTest {
         assertTrue("kolumna nad podpisem OSM", floors.bottom <= osm.top)
     }
 
+    /**
+     * Wiersz: mapa za niska na kolumnę pięter nad podpisem, np. w poziomie pod kartą „brak wyniku”: podpis
+     * OpenStreetMap stoi na prawo od kolumny i nie zasłania wybranego piętra.
+     *
+     * Wymagania: US16.1, NFR-20, NFR-37
+     */
+    @Test
+    fun placesOsmBesideTallFloors() {
+        compose.setContent {
+            Overlay(modifier = Modifier.fillMaxWidth().height(LOW_MAP), floorsModifier = Modifier.height(TALL))
+        }
+        val floors = compose.onNodeWithText(FLOORS).getUnclippedBoundsInRoot()
+        val osm = compose.onNodeWithText("© OpenStreetMap").getUnclippedBoundsInRoot()
+        assertTrue("kolumna wyższa niż miejsce nad podpisem", floors.bottom > osm.top)
+        assertTrue("podpis na prawo od kolumny", osm.left >= floors.right)
+        assertTrue("podpis w mapie", osm.bottom <= LOW_MAP)
+    }
+
     /** Wiersz: V1, przy otwartym panelu terenu kolumny pięter nie ma. Wymagania: US16.1 */
     @Test
     fun hidesFloorsWithAreaPanel() {
@@ -77,7 +98,7 @@ class MapOverlayFloorsTest {
     }
 
     @Composable
-    private fun Overlay() {
+    private fun Overlay(modifier: Modifier = Modifier, floorsModifier: Modifier = Modifier) {
         DostepnyKampusTheme {
             MapOverlay(
                 camera = { MapCamera(center = main.bounds.center, zoom = START_ZOOM) },
@@ -86,8 +107,8 @@ class MapOverlayFloorsTest {
                 onCameraChange = {},
                 areas = areas,
                 onAreaShow = {},
-                modifier = Modifier.fillMaxSize(),
-                start = { Text(FLOORS) },
+                modifier = modifier.fillMaxSize(),
+                start = { Text(FLOORS, modifier = floorsModifier) },
                 content = {},
             )
         }
@@ -95,5 +116,7 @@ class MapOverlayFloorsTest {
 
     private companion object {
         const val FLOORS = "Kolumna pięter"
+        val LOW_MAP = 147.dp
+        val TALL = 120.dp
     }
 }
