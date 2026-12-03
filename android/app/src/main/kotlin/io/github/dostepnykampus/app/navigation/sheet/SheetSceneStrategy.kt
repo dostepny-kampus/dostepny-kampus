@@ -190,7 +190,15 @@ private data class SheetScene(
         val isPending = sheet != null && height == 0.dp
         val cover = rememberHeldWhile(isHeld = isPending, value = if (sheet == null) 0.dp else height)
         val edge = remember { SheetEdge(exit) }
+        val move = rememberPlacementMove(isSide = isSide, isShown = sheet != null)
+        val isTurning = move.turns(isSide = isSide, isShown = sheet != null)
+        val isMoving = sheet != null && move.isMoving(isTurning)
+        val isTowardSide = if (isTurning) isSide else move.isToSide
+        val sidePicture = rememberGraphicsLayer()
+        val sideHidden = { if (isMoving && isTowardSide) move.entering(isTurning) else 0f }
+        val bottomHidden = { if (isMoving && !isTowardSide) move.entering(isTurning) else 0f }
         SideEffect {
+            if (!isSide || isTurning) move.bottomHeight = exit.height
             if (isSide) exit.keep(height = 0, offset = 1f)
             val part = { shift.value + hidden.value }
             edge.keep(cover = with(density) { cover.roundToPx() }, hidden = part.takeIf { sheet != null })
@@ -202,7 +210,11 @@ private data class SheetScene(
             val mapLayout =
                 if (sideCard != null) {
                     SheetLayout(
-                        side = { SideCardContent(sideCard, state.isExpanded) { state = state.copy(isExpanded = it) } },
+                        side = {
+                            MovingSideCard(move = move, picture = sidePicture, hidden = sideHidden) {
+                                SideCardContent(sideCard, state.isExpanded) { state = state.copy(isExpanded = it) }
+                            }
+                        },
                     )
                 } else {
                     SheetLayout(cover = cover, isPending = isPending, shownCover = edge::shown)
@@ -238,7 +250,8 @@ private data class SheetScene(
                             .layout { measurable, constraints ->
                                 val placeable = measurable.measure(constraints)
                                 layout(width = placeable.width, height = placeable.height) {
-                                    val down = sheetBackOffset(shift.value + hidden.value, placeable.height.toDp())
+                                    val part = shift.value + hidden.value + bottomHidden()
+                                    val down = sheetBackOffset(part, placeable.height.toDp())
                                     exit.keep(height = placeable.height, offset = shift.value + hidden.value)
                                     placeable.place(x = 0, y = down.roundToPx())
                                 }
@@ -259,6 +272,14 @@ private data class SheetScene(
                 }
             } else if (sheet == null && (exit.isLeaving || exit.closes(isShown = false))) {
                 ClosingSheet(exit = exit, picture = picture, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+            val leaving = { move.leaving(isTurning) }
+            if (isMoving && isTowardSide) {
+                val bottom = Modifier.align(Alignment.BottomCenter)
+                LeavingBottomCard(move = move, picture = picture, part = leaving, modifier = bottom)
+            } else if (isMoving) {
+                val end = Modifier.align(Alignment.TopEnd)
+                LeavingSideCard(move = move, picture = sidePicture, part = leaving, modifier = end)
             }
         }
     }
