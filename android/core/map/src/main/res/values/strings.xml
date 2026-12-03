@@ -5,4 +5,10 @@
     <string name="mapa_osm_otworz_prawa">Otwórz stronę praw autorskich OpenStreetMap</string>
     <string name="mapa_openmaptiles_podpis">© OpenMapTiles</string>
     <string name="mapa_openmaptiles_otworz">Otwórz stronę licencji OpenMapTiles</string>
+    <string name="mapa_powieksz">Powiększ</string>
+    <string name="mapa_pomniejsz">Pomniejsz</string>
+    <string name="mapa_przesun_w_gore">Przesuń mapę w górę</string>
+    <string name="mapa_przesun_w_dol">Przesuń mapę w dół</string>
+    <string name="mapa_przesun_w_lewo">Przesuń mapę w lewo</string>
+    <string name="mapa_przesun_w_prawo">Przesuń mapę w prawo</string>
 </resources>

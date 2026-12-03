@@ -31,8 +31,8 @@ import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.PanDirection
 import io.github.dostepnykampus.core.map.camera.moved
 import io.github.dostepnykampus.core.map.camera.zoomedIn
+import io.github.dostepnykampus.core.map.overlay.MapControls
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.overlay.MapControls
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

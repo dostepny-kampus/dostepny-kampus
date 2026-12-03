@@ -44,6 +44,7 @@ import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.core.map.overlay.MapAttribution
+import io.github.dostepnykampus.core.map.overlay.MapControls
 import io.github.dostepnykampus.core.map.overlay.MapControlsLayout
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.CampusBounds
@@ -57,7 +58,6 @@ import io.github.dostepnykampus.feature.map.area.rememberNoticeAlpha
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.overlay.FullCard
 import io.github.dostepnykampus.feature.map.overlay.LegendContent
-import io.github.dostepnykampus.feature.map.overlay.MapControls
 import io.github.dostepnykampus.feature.map.overlay.MapInfo
 import io.github.dostepnykampus.feature.map.overlay.SideCard
 import io.github.dostepnykampus.feature.map.overlay.dataDay
