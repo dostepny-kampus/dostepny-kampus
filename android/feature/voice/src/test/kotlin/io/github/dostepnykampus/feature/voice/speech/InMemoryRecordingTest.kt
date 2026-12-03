@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
-import java.io.File
 
 /** Nagranie wypowiedzi w pamięci na fałszywym źródle PCM (emulator w CI nie ma dźwięku). */
 class InMemoryRecordingTest {
@@ -87,15 +86,27 @@ class InMemoryRecordingTest {
 
     @Test
     fun noFileIsCreated() {
-        val places =
+        val type = InMemoryRecording::class.java
+        val references =
+            (listOf(type) + type.declaredClasses).flatMap { nested ->
+                val code = checkNotNull(nested.getResourceAsStream(nested.name.substringAfterLast('.') + ".class"))
+                val text = code.use { String(it.readBytes(), Charsets.ISO_8859_1) }
+                FILE_TYPES.filter { it in text }
+            }
+
+        assertEquals(emptyList<String>(), references, "Nagranie nie sięga do typów zapisujących plik")
+    }
+
+    private companion object {
+        /** Typy zapisu pliku; test szuka ich w kodzie bajtowym, a nie w katalogach wspólnych z innymi testami. */
+        val FILE_TYPES =
             listOf(
-                File(System.getProperty("java.io.tmpdir").orEmpty()),
-                File(System.getProperty("user.dir").orEmpty()),
+                "java/io/File",
+                "java/io/RandomAccessFile",
+                "java/nio/file/",
+                "java/nio/channels/FileChannel",
+                "kotlin/io/FilesKt",
+                "android/content/Context",
             )
-        val before = places.map { it.list().orEmpty().toSet() }
-
-        InMemoryRecording(FakePcmSource(ShortArray(1_600) { it.toShort() }), chunkSamples = 1_600).record()
-
-        assertEquals(before, places.map { it.list().orEmpty().toSet() }, "Nagranie nie tworzy pliku")
     }
 }
