@@ -191,14 +191,14 @@ private data class SheetScene(
         val cover = rememberHeldWhile(isHeld = isPending, value = if (sheet == null) 0.dp else height)
         val edge = remember { SheetEdge(exit) }
         val move = rememberPlacementMove(isSide = isSide, isShown = sheet != null)
-        val turning = move.turns(isSide = isSide, isShown = sheet != null)
-        val isMoving = sheet != null && move.isMoving(turning)
-        val toSide = if (turning) isSide else move.isToSide
+        val isTurning = move.turns(isSide = isSide, isShown = sheet != null)
+        val isMoving = sheet != null && move.isMoving(isTurning)
+        val isTowardSide = if (isTurning) isSide else move.isToSide
         val sidePicture = rememberGraphicsLayer()
-        val sideHidden = { if (isMoving && toSide) move.entering(turning) else 0f }
-        val bottomHidden = { if (isMoving && !toSide) move.entering(turning) else 0f }
+        val sideHidden = { if (isMoving && isTowardSide) move.entering(isTurning) else 0f }
+        val bottomHidden = { if (isMoving && !isTowardSide) move.entering(isTurning) else 0f }
         SideEffect {
-            if (!isSide || turning) move.bottomHeight = exit.height
+            if (!isSide || isTurning) move.bottomHeight = exit.height
             if (isSide) exit.keep(height = 0, offset = 1f)
             val part = { shift.value + hidden.value }
             edge.keep(cover = with(density) { cover.roundToPx() }, hidden = part.takeIf { sheet != null })
@@ -273,8 +273,8 @@ private data class SheetScene(
             } else if (sheet == null && (exit.isLeaving || exit.closes(isShown = false))) {
                 ClosingSheet(exit = exit, picture = picture, modifier = Modifier.align(Alignment.BottomCenter))
             }
-            val leaving = { move.leaving(turning) }
-            if (isMoving && toSide) {
+            val leaving = { move.leaving(isTurning) }
+            if (isMoving && isTowardSide) {
                 val bottom = Modifier.align(Alignment.BottomCenter)
                 LeavingBottomCard(move = move, picture = picture, part = leaving, modifier = bottom)
             } else if (isMoving) {

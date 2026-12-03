@@ -82,7 +82,8 @@ class CardRotationTest {
         assertTrue("karta od dołu czeka pod dolną krawędzią: $entering", entering >= Portrait.height - 1.dp)
         compose.mainClock.advanceTimeBy(MOVE_MILLIS)
 
-        assertTrue("karta z boku wyjechała", compose.onAllNodesWithTag(CLOSING_SIDE_TAG).fetchSemanticsNodes().isEmpty())
+        val leaving = compose.onAllNodesWithTag(CLOSING_SIDE_TAG).fetchSemanticsNodes()
+        assertTrue("karta z boku wyjechała", leaving.isEmpty())
         val shown = compose.onNodeWithText(CARD).getUnclippedBoundsInRoot().top
         assertTrue("karta od dołu na miejscu: $shown", shown < Portrait.height - 1.dp)
     }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,11 +53,11 @@ private val StepEasing = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f)
  * Wymagania: N7, NFR-22, NFR-54
  */
 internal class PlacementMove {
-    private var lastSide: Boolean? = null
+    private var isLastSide: Boolean? = null
     private var isStarting by mutableStateOf(false)
 
     /** Numer ostatniej zmiany miejsca; każda nowa uruchamia ruch. */
-    var turn: Int by mutableStateOf(0)
+    var turn: Int by mutableIntStateOf(0)
         private set
     private val progress = Animatable(STEPS)
 
@@ -71,7 +72,7 @@ internal class PlacementMove {
     var sideWidth: Int = 0
 
     /** Otwarta karta ([isShown]) zmienia teraz miejsce na bok ([isSide]) albo na dół. */
-    fun turns(isSide: Boolean, isShown: Boolean): Boolean = isShown && lastSide != null && lastSide != isSide
+    fun turns(isSide: Boolean, isShown: Boolean): Boolean = isShown && isLastSide != null && isLastSide != isSide
 
     /** Czy stara karta jeszcze wychodzi albo nowa wchodzi. */
     fun isMoving(turning: Boolean): Boolean = turning || isStarting || progress.value < STEPS
@@ -83,16 +84,17 @@ internal class PlacementMove {
             isToSide = isSide
             turn += 1
         }
-        lastSide = isSide.takeIf { isShown }
+        isLastSide = isSide.takeIf { isShown }
     }
 
     /** Część starej karty schowana za krawędzią: od 0 do 1 w pierwszym kroku. */
-    fun leaving(turning: Boolean): Float =
-        if (turning || isStarting) 0f else StepEasing.transform(progress.value.coerceIn(0f, 1f))
+    fun leaving(turning: Boolean): Float = if (turning || isStarting) 0f else stepPart(progress.value)
 
     /** Część nowej karty schowana za krawędzią: 1 do końca pierwszego kroku, potem do 0. */
-    fun entering(turning: Boolean): Float =
-        if (turning || isStarting) 1f else 1f - StepEasing.transform((progress.value - 1f).coerceIn(0f, 1f))
+    fun entering(turning: Boolean): Float = if (turning || isStarting) 1f else 1f - stepPart(progress.value - 1f)
+
+    private fun stepPart(value: Float): Float =
+        StepEasing.transform(value.coerceIn(minimumValue = 0f, maximumValue = 1f))
 
     suspend fun run() {
         if (!isStarting) return
