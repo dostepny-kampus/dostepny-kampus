@@ -12,19 +12,25 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.building.BuildingFloors
 import io.github.dostepnykampus.core.data.location.BuildingLookup
 import io.github.dostepnykampus.core.data.location.QuickLocationLookup
+import io.github.dostepnykampus.core.data.location.locateQuick
 import io.github.dostepnykampus.core.data.location.quickLocationUpdates
 import io.github.dostepnykampus.core.data.network.NetworkStatus
 import io.github.dostepnykampus.core.location.LocationSwitch
+import io.github.dostepnykampus.core.location.PositionFix
 import io.github.dostepnykampus.core.location.PositionSource
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
+import io.github.dostepnykampus.feature.capture.location.PickerBuildings
 import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
 import io.github.dostepnykampus.feature.capture.report.ReportSaver
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -34,12 +40,15 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5_000L
+private const val PICK_OFFER_DELAY_MS = 10_000L
+private const val PICKED_POINT_ACCURACY_M = 1.0
 
 /** Etap kroku 3 V4. Wymagania: US4.1, US4.4 */
 enum class QuickSendStage {
@@ -86,9 +95,9 @@ sealed interface QuickLookup {
  * Pozycja w krokach 1–2 V4 i krok 3: bieżąca pozycja i „Wyślij”. Krok 2 pomija pytanie o piętro,
  * gdy pozycja jest już znana i leży poza konturem, a w budynku szczegółowym pokazuje jego piętra z serwera.
  * Pozycja to pierwszy odczyt ze znaną dokładnością, a budynek z konturu w katalogu bez sieci decyduje, czy piętro
- * idzie do zgłoszenia. Odbiornik nasłuchuje, gdy ekran jest widoczny; „Wyślij” czeka na pozycję bez
- * limitu czasu. „Brak pozycji” wywołuje zdarzenie odbiornika albo wyłączenie lokalizacji, nie upływ czasu;
- * „Spróbuj ponownie” ustala pozycję od nowa. Pozycja poza terenem PWr nie trafia do zgłoszenia.
+ * idzie do zgłoszenia. Odbiornik nasłuchuje, gdy ekran jest widoczny; „Wyślij” czeka na pozycję bez limitu czasu.
+ * Po 10 s ustalania, przy „Brak pozycji” i poza terenem PWr można wskazać miejsce na mapie; „Spróbuj ponownie”
+ * wraca do pozycji z telefonu. Pozycja poza terenem PWr nie trafia do zgłoszenia.
  *
  * Wymagania: US4.1, NFR-27, US4.5, BR-14, BR-G2, NFR-23, US4.9, BR-G5
  */
@@ -124,9 +133,28 @@ class QuickSendViewModel
                     ?: attempts.flatMapLatest { whenLocationOn() }
             }
 
-        /** Bieżąca pozycja, jej ustalanie, „Brak pozycji” albo pozycja poza terenem PWr. */
+        private val picked = MutableStateFlow<QuickLookup?>(null)
+
+        /** Pozycja wskazana na mapie albo bieżąca, jej ustalanie, „Brak pozycji” lub pozycja poza terenem PWr. */
         val lookup: StateFlow<QuickLookup> =
-            lookups.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), QuickLookup.Locating)
+            combine(lookups, picked) { current, chosen -> chosen ?: current }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), QuickLookup.Locating)
+
+        /** Czy krok 3 proponuje „Wybierz miejsce na mapie”: po 10 s ustalania, przy braku pozycji albo poza terenem. */
+        val pickOffered: StateFlow<Boolean> =
+            lookup
+                .transformLatest { current ->
+                    emit(current == QuickLookup.Lost || current == QuickLookup.Outside || picked.value != null)
+                    if (current == QuickLookup.Locating) {
+                        delay(PICK_OFFER_DELAY_MS)
+                        emit(true)
+                    }
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
+        /** Budynki katalogu do mapy wyboru miejsca; `null` do wczytania katalogu. */
+        val pickerBuildings: StateFlow<PickerBuildings?> =
+            flow { emit(PickerBuildings(buildingLookup.withBuildings { it })) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
         /** Piętra budynku z pozycji od najniższego; pusta lista to budynek podstawowy albo pozycja nieznana. */
         val floorChoices: StateFlow<List<Floor>> =
@@ -147,8 +175,23 @@ class QuickSendViewModel
             origins.value = QuickOrigin(entranceId, place)
         }
 
+        /** Miejsce wskazane na mapie: budynek z konturu albo poza terenem PWr; zastępuje pozycję z telefonu. */
+        fun pick(point: GeoPoint) {
+            viewModelScope.launch {
+                val fix = PositionFix(point = point, accuracyMeters = PICKED_POINT_ACCURACY_M, elapsedMillis = 0L)
+                val result = buildingLookup.locateQuick(fix).toQuickLookup()
+                picked.value =
+                    if (result is QuickLookup.Found) {
+                        result.copy(position = result.position.asPicked())
+                    } else {
+                        result
+                    }
+            }
+        }
+
         /** „Spróbuj ponownie” po „Brak pozycji” albo poza terenem PWr: ustalanie od nowa; zdjęcie i grupa zostają. */
         fun retry() {
+            picked.value = null
             attempts.value++
         }
 
@@ -193,6 +236,8 @@ class QuickSendViewModel
                 is QuickLocationLookup.Found -> QuickLookup.Found(location.toQuickPosition())
             }
     }
+
+internal fun QuickPosition.asPicked(): QuickPosition = copy(accuracyMeters = null, isPicked = true)
 
 /** Wejście albo obiekt planu, od którego zgłoszenie bierze miejsce; oba `null` to bieżąca pozycja. */
 private data class QuickOrigin(val entranceId: String?, val place: ReportPlace?)

@@ -37,6 +37,7 @@ import io.github.dostepnykampus.core.designsystem.step.StepProgress
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionGate
+import io.github.dostepnykampus.feature.capture.location.PlaceAction
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
 import io.github.dostepnykampus.feature.capture.navigation.ReportStep
 import kotlinx.coroutines.flow.StateFlow
@@ -276,8 +277,11 @@ private fun QuickSendStep(
     val lookup by viewModel.lookup.collectAsStateWithLifecycle()
     val stage by viewModel.stage.collectAsStateWithLifecycle()
     QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
+    val isPickOffered by viewModel.pickOffered.collectAsStateWithLifecycle()
+    val buildings by viewModel.pickerBuildings.collectAsStateWithLifecycle()
     if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
         MainButton(text = stringResource(R.string.formularz_sprobuj_ponownie), onClick = viewModel::retry)
+        if (isPickOffered) PlaceAction(buildings = buildings, onPick = viewModel::pick)
         OutlinedAction(onClick = onGiveUp, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)) {
             Text(stringResource(R.string.szybkie_zrezygnuj))
         }
@@ -288,6 +292,7 @@ private fun QuickSendStep(
             onClick = { viewModel.send(report) },
             isEnabled = lookup is QuickLookup.Found && stage != QuickSendStage.SENDING,
         )
+        if (isPickOffered) PlaceAction(buildings = buildings, onPick = viewModel::pick)
     }
 }
 

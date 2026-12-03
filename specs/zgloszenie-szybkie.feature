@@ -118,6 +118,17 @@ Funkcja: Zgłoszenie szybkie
     Wtedy zgłoszenie zostaje wysłane z tym samym zdjęciem, grupą barier i bieżącą pozycją
     Oraz Odwiedzający widzi potwierdzenie, że zgłoszenie trafi do weryfikacji
 
+  @US4.1 @NFR-23 @aplikacja
+  Scenariusz: Bez pozycji przez 10 s osoba wskazuje miejsce na mapie i wysyła zgłoszenie
+    Zakładając, że Odwiedzający jest zalogowany z rolą Odwiedzającego
+    Oraz zrobił zdjęcie bariery i wybrał grupę barier „toalety”
+    Oraz telefon nie ustala bieżącej pozycji od 10 s
+    Jeżeli widzi przycisk „Wybierz miejsce na mapie”
+    Oraz wskaże na mapie miejsce w konturze budynku
+    Oraz wyśle zgłoszenie
+    Wtedy zgłoszenie ma wskazane miejsce w konturze tego budynku
+    Oraz zgłoszenie ma to samo zdjęcie i grupę barier
+
   @BR-14 @aplikacja @serwer
   Szablon scenariusza: Budynek zgłoszenia szybkiego przypisuje system, a przy grupie „inne” piętro zostaje puste
     Zakładając, że Odwiedzający jest zalogowany z rolą Odwiedzającego

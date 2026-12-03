@@ -9,7 +9,7 @@ Ekrany z paskiem czynności korzystają ze wspólnego pomiaru wysokości; nagł�
 ## Pakiety
 
 - `feature.capture.conflict` — widok i model widoku wyboru jednej z dwóch wersji zgłoszenia po konflikcie wersji.
-- `feature.capture.location` — zgoda na lokalizację.
+- `feature.capture.location` — zgoda na lokalizację i okno z mapą konturów budynków do wskazania miejsca zgłoszenia, gdy telefon nie ustalił pozycji.
 - `feature.capture.measure` — ekran dokładnego pomiaru położenia z mapą nieba i wyborem budynku zgłoszenia.
 - `feature.capture.mine` — lista moich zgłoszeń z kartami, statusami i potwierdzeniem zapisu bez internetu.
 - `feature.capture.navigation` — trasy ekranów zgłoszeń.
@@ -32,11 +32,12 @@ Trasy pomiaru, formularza, poprawki, zmiany oznaczenia wejścia, listy zgłosze�
 - `:core:designsystem`
 - `:core:geo`
 - `:core:location`
+- `:core:map`
 - `:core:model`
 
 ## Czego moduł nie robi
 
-Nie wysyła zgłoszeń sam; zapis i kolejka wysyłki są w `:core:data`. Nie pokazuje mapy kampusu.
+Nie wysyła zgłoszeń sam; zapis i kolejka wysyłki są w `:core:data`. Nie pokazuje mapy kampusu; mapa wyboru miejsca ma tylko kontury budynków.
 
 ## Kiedy dodawać tutaj
 

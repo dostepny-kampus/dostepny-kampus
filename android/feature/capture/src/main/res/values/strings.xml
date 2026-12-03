@@ -97,6 +97,17 @@
     <string name="szybkie_parter">Parter</string>
     <string name="zgloszenie_numer_pietra">%1$d piętro</string>
     <string name="szybkie_dolaczymy_miejsce">Dołączymy miejsce, w którym teraz stoisz.</string>
+    <string name="szybkie_miejsce_z_mapy">Dołączymy miejsce wskazane na mapie.</string>
+    <string name="szybkie_wybierz_na_mapie">Wybierz miejsce na mapie</string>
+    <string name="wybor_miejsca_tytul">Przesuń mapę tak, aby znacznik był w miejscu bariery</string>
+    <string name="wybor_miejsca_mapa">Mapa kampusu z konturami budynków. Znacznik w środku wskazuje miejsce bariery.</string>
+    <string name="wybor_miejsca_zatwierdz">Wybierz to miejsce</string>
+    <string name="wybor_miejsca_w_gore">Przesuń mapę w górę</string>
+    <string name="wybor_miejsca_w_dol">Przesuń mapę w dół</string>
+    <string name="wybor_miejsca_w_lewo">Przesuń mapę w lewo</string>
+    <string name="wybor_miejsca_w_prawo">Przesuń mapę w prawo</string>
+    <string name="wybor_miejsca_powieksz">Powiększ</string>
+    <string name="wybor_miejsca_pomniejsz">Pomniejsz</string>
     <string name="szybkie_ustalamy_miejsce">Ustalamy, gdzie jesteś…</string>
     <string name="szybkie_dziekujemy">Dziękujemy. Sprawdzimy zdjęcie, a jeśli bariera się potwierdzi, pokażemy ją na mapie.</string>
     <string name="szybkie_naglowek">Zgłoś barierę</string>

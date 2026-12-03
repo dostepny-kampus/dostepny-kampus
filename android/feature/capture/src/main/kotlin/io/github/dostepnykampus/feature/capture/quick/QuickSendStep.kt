@@ -46,7 +46,7 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
             is QuickLookup.Found -> {
                 val entrance = lookup.position.entrance
                 val place = lookup.position.place
-                val current = stringResource(R.string.szybkie_dolaczymy_miejsce)
+                val current = stringResource(lookup.position.currentLine())
                 Text(
                     when {
                         entrance != null -> entranceLine(entrance)
@@ -70,6 +70,9 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
         }
     }
 }
+
+private fun QuickPosition.currentLine(): Int =
+    if (isPicked) R.string.szybkie_miejsce_z_mapy else R.string.szybkie_dolaczymy_miejsce
 
 /**
  * Potwierdzenie po „Wyślij”: zgłoszenie trafi do weryfikacji, dalszego statusu Odwiedzający nie widzi.

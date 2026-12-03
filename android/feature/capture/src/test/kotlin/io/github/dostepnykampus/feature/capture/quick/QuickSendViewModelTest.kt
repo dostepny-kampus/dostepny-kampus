@@ -28,12 +28,15 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.IOException
@@ -330,7 +333,97 @@ class QuickSendViewModelTest {
             assertEquals("node/6", position.entrance?.id)
         }
 
+    /**
+     * Punkt wskazany na mapie w konturze budynku daje pozycję z budynkiem i trafia do zgłoszenia jak pozycja
+     * z telefonu.
+     * Scenariusz (częściowo): zgloszenie-szybkie.feature: Bez pozycji przez 10 s osoba wskazuje miejsce na mapie
+     *   i wysyła zgłoszenie
+     *
+     * Wymagania: US4.1, BR-G2
+     */
+    @Test
+    fun picksPlaceInsideBuilding() =
+        runTest(dispatcher) {
+            watch()
+            viewModel.pick(INSIDE_A1)
+            runCurrent()
+            val position = (viewModel.lookup.value as QuickLookup.Found).position
+            assertEquals("A-1", position.buildingSymbol, "budynek z konturu")
+            assertTrue(position.isPicked, "miejsce z mapy")
+            viewModel.send(report)
+            runCurrent()
+            assertEquals(listOf(INSIDE_A1), saved.map { it.location }, "punkt z mapy")
+            assertEquals(listOf(SubmissionFloor(number = 1)), saved.map { it.floor }, "piętro w konturze")
+            assertEquals(listOf(null), saved.map { it.accuracyMeters }, "bez dokładności pomiaru")
+        }
+
+    /** Punkt wskazany poza terenem PWr daje „poza terenem” i nie trafia do zgłoszenia. Wymagania: US4.9, BR-G5 */
+    @Test
+    fun refusesPickedPlaceOutside() =
+        runTest(dispatcher) {
+            isOnGrounds = false
+            watch()
+            viewModel.pick(OUTSIDE)
+            runCurrent()
+            assertEquals(QuickLookup.Outside, viewModel.lookup.value, "poza terenem PWr")
+            viewModel.send(report)
+            runCurrent()
+            assertEquals(emptyList<SubmissionContent>(), saved, "bez zapisu poza terenem")
+        }
+
+    /** „Spróbuj ponownie” po wskazaniu miejsca wraca do ustalania pozycji z telefonu. Wymagania: NFR-23 */
+    @Test
+    fun retryDropsPickedPlace() =
+        runTest(dispatcher) {
+            watch()
+            viewModel.pick(INSIDE_A1)
+            runCurrent()
+            viewModel.retry()
+            runCurrent()
+            assertEquals(QuickLookup.Locating, viewModel.lookup.value, "znów ustalanie z telefonu")
+            fix(OUTSIDE)
+            assertEquals(OUTSIDE, (viewModel.lookup.value as QuickLookup.Found).position.point, "pozycja z telefonu")
+        }
+
+    /**
+     * Po 10 s ustalania pozycji krok 3 proponuje wybór miejsca na mapie; wcześniej i przy pozycji z telefonu nie.
+     *
+     * Wymagania: NFR-23
+     */
+    @Test
+    fun offersPickAfterTenSeconds() =
+        runTest(dispatcher) {
+            watchOffer()
+            advanceTimeBy(9_999L)
+            runCurrent()
+            assertFalse(viewModel.pickOffered.value, "przed upływem 10 s")
+            advanceTimeBy(1L)
+            runCurrent()
+            assertTrue(viewModel.pickOffered.value, "po 10 s")
+            fix(INSIDE_A1)
+            assertFalse(viewModel.pickOffered.value, "pozycja z telefonu")
+        }
+
+    /** „Brak pozycji” i pozycja poza terenem PWr proponują wybór miejsca od razu, bez 10 s. Wymagania: UC7, US4.9 */
+    @Test
+    fun offersPickWhenLostOrOutside() =
+        runTest(dispatcher) {
+            source = flow { throw SecurityException("brak zgody") }
+            watchOffer()
+            assertTrue(viewModel.pickOffered.value, "brak pozycji")
+            source = fixes
+            viewModel.retry()
+            runCurrent()
+            assertFalse(viewModel.pickOffered.value, "ponowne ustalanie")
+            isOnGrounds = false
+            fix(OUTSIDE)
+            assertTrue(viewModel.pickOffered.value, "poza terenem PWr")
+        }
+
     private fun TestScope.watch() = backgroundScope.launch { viewModel.lookup.collect {} }.also { runCurrent() }
+
+    private fun TestScope.watchOffer() =
+        backgroundScope.launch { viewModel.pickOffered.collect {} }.also { runCurrent() }
 
     private fun TestScope.fix(point: GeoPoint) {
         backgroundScope.launch { fixes.emit(PositionFix(point, 6.0, 0L)) }

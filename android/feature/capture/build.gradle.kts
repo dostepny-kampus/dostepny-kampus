@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:geo"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:map"))
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.annotation)

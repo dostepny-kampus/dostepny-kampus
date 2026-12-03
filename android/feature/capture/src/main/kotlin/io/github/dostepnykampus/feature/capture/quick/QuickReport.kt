@@ -49,6 +49,7 @@ data class QuickReport(
  * @property buildingSymbol budynek, w którego konturze leży pozycja, albo budynek wejścia
  * @property entrance wejście, od którego pochodzi miejsce; `null` przy bieżącej pozycji
  * @property place obiekt planu, od którego pochodzi miejsce; `null` przy bieżącej pozycji
+ * @property isPicked czy miejsce wskazano na mapie, bo telefon nie ustalił pozycji
  */
 data class QuickPosition(
     val point: GeoPoint,
@@ -57,6 +58,7 @@ data class QuickPosition(
     val buildingSymbol: String? = null,
     val entrance: Entrance? = null,
     val place: ReportPlace? = null,
+    val isPicked: Boolean = false,
 )
 
 /** Pozycja z `:core:data` jako miejsce zgłoszenia szybkiego V4 bez wybranego wejścia ani obiektu planu. */
