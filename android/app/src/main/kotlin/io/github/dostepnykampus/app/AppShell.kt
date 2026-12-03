@@ -50,12 +50,12 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.dostepnykampus.app.navigation.AppNavigator
 import io.github.dostepnykampus.app.navigation.AppScreen
-import io.github.dostepnykampus.app.navigation.SheetSceneStrategy
 import io.github.dostepnykampus.app.navigation.TopLevel
-import io.github.dostepnykampus.app.navigation.currentCardWindow
 import io.github.dostepnykampus.app.navigation.isCaptureRoute
-import io.github.dostepnykampus.app.navigation.sceneStrategies
 import io.github.dostepnykampus.app.navigation.selectedItem
+import io.github.dostepnykampus.app.navigation.sheet.SheetSceneStrategy
+import io.github.dostepnykampus.app.navigation.sheet.currentCardWindow
+import io.github.dostepnykampus.app.navigation.sheet.sceneStrategies
 import io.github.dostepnykampus.app.navigation.showsLoginExpired
 import io.github.dostepnykampus.app.navigation.signInFromBanner
 import io.github.dostepnykampus.app.navigation.startBackStack
