@@ -27,10 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
-import io.github.dostepnykampus.app.navigation.CLOSING_SHEET_TAG
-import io.github.dostepnykampus.app.navigation.CLOSING_SIDE_TAG
-import io.github.dostepnykampus.app.navigation.LocalSheetPadding
-import io.github.dostepnykampus.app.navigation.SheetSceneStrategy
+import io.github.dostepnykampus.app.navigation.sheet.CLOSING_SHEET_TAG
+import io.github.dostepnykampus.app.navigation.sheet.CLOSING_SIDE_TAG
+import io.github.dostepnykampus.app.navigation.sheet.LocalSheetPadding
+import io.github.dostepnykampus.app.navigation.sheet.SheetSceneStrategy
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.feature.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
