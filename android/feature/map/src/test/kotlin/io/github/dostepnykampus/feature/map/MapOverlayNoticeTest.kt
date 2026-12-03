@@ -24,11 +24,11 @@ import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.core.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.area
 import io.github.dostepnykampus.feature.map.MapAreaFixtures.twoAreas
 import io.github.dostepnykampus.feature.map.area.center
-import io.github.dostepnykampus.feature.map.camera.MapMotion
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

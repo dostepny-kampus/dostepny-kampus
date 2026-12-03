@@ -6,12 +6,12 @@
 package io.github.dostepnykampus.feature.map
 
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
+import io.github.dostepnykampus.core.map.camera.reframed
 import io.github.dostepnykampus.core.map.camera.shiftedNorth
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
 import io.github.dostepnykampus.feature.map.camera.choice.closingView
-import io.github.dostepnykampus.feature.map.camera.reframed
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

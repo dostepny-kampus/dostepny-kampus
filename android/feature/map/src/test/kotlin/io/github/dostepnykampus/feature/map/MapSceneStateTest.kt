@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.map
 import androidx.compose.runtime.mutableStateOf
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.MapLimits
 import io.github.dostepnykampus.core.map.camera.START_ZOOM
 import io.github.dostepnykampus.core.map.camera.byControl
@@ -15,7 +16,6 @@ import io.github.dostepnykampus.core.map.camera.zoomedOut
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.camera.MapFrame
-import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.scene.MapCover
 import io.github.dostepnykampus.feature.map.scene.MapPicking

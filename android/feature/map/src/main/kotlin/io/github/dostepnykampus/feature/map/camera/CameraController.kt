@@ -10,9 +10,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.map.camera.CameraTransition
+import io.github.dostepnykampus.core.map.camera.CoveredEdges
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.MapMotion
+import io.github.dostepnykampus.core.map.camera.edges
+import io.github.dostepnykampus.core.map.camera.endLine
 import io.github.dostepnykampus.core.map.camera.isSameView
+import io.github.dostepnykampus.core.map.camera.startLine
+import io.github.dostepnykampus.core.map.camera.stayLine
 import timber.log.Timber
 
 private const val RESUME_MILLIS = 300L

@@ -13,13 +13,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.geo.allRings
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.dpPerDegree
 import io.github.dostepnykampus.core.map.camera.mercatorY
 import io.github.dostepnykampus.core.map.camera.shiftedNorth
 import io.github.dostepnykampus.core.model.GeoArea
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.room.FoundRoom
-import io.github.dostepnykampus.feature.map.camera.MapInset
 import io.github.dostepnykampus.feature.map.camera.choice.PlanTouchMove
 import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
 import io.github.dostepnykampus.feature.map.campus.ShownPlan

@@ -20,7 +20,7 @@ import io.github.dostepnykampus.app.navigation.sheet.LocalSheetPadding
 import io.github.dostepnykampus.app.navigation.sheet.SheetSceneStrategy
 import io.github.dostepnykampus.app.navigation.sheet.sceneStrategies
 import io.github.dostepnykampus.app.navigation.sheet.shownFocus
-import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.navigation.MapRoute

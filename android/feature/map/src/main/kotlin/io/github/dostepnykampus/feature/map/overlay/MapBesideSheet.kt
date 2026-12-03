@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Ruch
-import io.github.dostepnykampus.feature.map.camera.MapMotion
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import kotlin.math.roundToInt
 
 /** Znacznik testowy obrazu zamkniętego arkusza z boku, który zjeżdża za prawą krawędź. */
