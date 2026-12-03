@@ -16,6 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.dostepnykampus.app.navigation.sheet.LocalSheetPadding
+import io.github.dostepnykampus.app.navigation.sheet.SheetLayout
+import io.github.dostepnykampus.app.navigation.sheet.SheetSceneStrategy
+import io.github.dostepnykampus.app.navigation.sheet.closeCardOnEmptyMap
+import io.github.dostepnykampus.app.navigation.sheet.isFullOnlySheet
+import io.github.dostepnykampus.app.navigation.sheet.shownFocus
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
