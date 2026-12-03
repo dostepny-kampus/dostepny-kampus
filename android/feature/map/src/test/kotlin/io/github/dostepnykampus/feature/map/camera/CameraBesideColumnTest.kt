@@ -8,7 +8,6 @@ package io.github.dostepnykampus.feature.map.camera
 import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.START_ZOOM
 import io.github.dostepnykampus.core.map.camera.besideStart
-import io.github.dostepnykampus.core.map.camera.dpPerDegree
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import org.junit.jupiter.api.Assertions.assertEquals
