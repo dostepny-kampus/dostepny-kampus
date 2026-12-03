@@ -6,10 +6,10 @@
 package io.github.dostepnykampus.app
 
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.app.navigation.BackGesture.Cancelled
-import io.github.dostepnykampus.app.navigation.BackGesture.Completed
-import io.github.dostepnykampus.app.navigation.BackGesture.Progressed
-import io.github.dostepnykampus.app.navigation.BackGesture.Started
+import io.github.dostepnykampus.app.navigation.sheet.BackGesture.Cancelled
+import io.github.dostepnykampus.app.navigation.sheet.BackGesture.Completed
+import io.github.dostepnykampus.app.navigation.sheet.BackGesture.Progressed
+import io.github.dostepnykampus.app.navigation.sheet.BackGesture.Started
 import io.github.dostepnykampus.app.navigation.sheet.SheetState
 import io.github.dostepnykampus.app.navigation.sheet.after
 import io.github.dostepnykampus.app.navigation.sheet.cardMode
