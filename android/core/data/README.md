@@ -26,13 +26,14 @@ Wysyłka obejmuje wpisy bieżącego konta. Pierwsze zalogowanie po migracji przy
 - `core.data.server` — wynik żądania do serwera bez typów klienta HTTP.
 - `core.data.start` — pierwsze uruchomienie aplikacji.
 - `core.data.submission.conflict` — dwie wersje zgłoszenia po odmowie 409 i wybór jednej z nich.
+- `core.data.submission.content` — treść zgłoszenia szybkiego z grupy barier, zdjęć, miejsca i piętra, wspólna dla zgłoszenia szybkiego i dialogu głosowego.
 - `core.data.submission.own` — własne zgłoszenia w telefonie i ich statusy.
 - `core.data.submission.pending` — poprawki zgłoszeń czekających w kolejce na wysłanie.
 - `core.data.submission.sync` — kolejka zgłoszeń z jej wierszami w bazie, wysyłką w tle, wynikami wysyłki i stanem kolejki dla ekranu synchronizacji.
 
 ## API
 
-Repozytoria i przypadki użycia w podpakietach `account`, `barrier`, `building`, `export`, `inspection`, `invitation`, `location`, `review`, `submission` (`conflict`, `own`, `pending`, `sync`), `map`, `network`, `start`; odpowiedź serwera bez typów klienta HTTP (`ServerReply`, `ServerBuildings`, `ServerCard`) w `server`; wiązania Hilt w `di`. Tekst JSON dokumentów kopii w bazie telefonu powstaje i jest czytany tylko w `cache` (`encodeCache`, `decodeCache`); każdą kopię odpowiedzi serwera trzyma `ServerCopy` pod własnym kluczem tabeli `server_copy`. `SubmissionQueue.save` zwraca `SavedSubmission` z identyfikatorem zgłoszenia, bez encji Room. Tabele bazy są za uchwytami `SubmissionStore` i `ServerCopyStore`, które daje Hilt; `:core:database` jest zależnością `implementation`.
+Repozytoria i przypadki użycia w podpakietach `account`, `barrier`, `building`, `export`, `inspection`, `invitation`, `location`, `review`, `submission` (`conflict`, `content`, `own`, `pending`, `sync`), `map`, `network`, `start`; odpowiedź serwera bez typów klienta HTTP (`ServerReply`, `ServerBuildings`, `ServerCard`) w `server`; wiązania Hilt w `di`. Tekst JSON dokumentów kopii w bazie telefonu powstaje i jest czytany tylko w `cache` (`encodeCache`, `decodeCache`); każdą kopię odpowiedzi serwera trzyma `ServerCopy` pod własnym kluczem tabeli `server_copy`. `SubmissionQueue.save` zwraca `SavedSubmission` z identyfikatorem zgłoszenia, bez encji Room. Tabele bazy są za uchwytami `SubmissionStore` i `ServerCopyStore`, które daje Hilt; `:core:database` jest zależnością `implementation`.
 
 Adres realmu logowania to `BuildConfig.LOGIN_REALM_URL`. Debug ma `http://10.0.2.2:8180/realms/dostepny-kampus/`.
 Release bierze adres z właściwości Gradle `dk.loginRealmUrl` albo ze zmiennej `DK_LOGIN_REALM_URL`, z tymi samymi
