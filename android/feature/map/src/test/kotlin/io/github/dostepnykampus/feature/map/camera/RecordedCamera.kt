@@ -23,7 +23,6 @@ import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.MapInset
 import io.github.dostepnykampus.core.map.camera.MapLimits
 import io.github.dostepnykampus.core.map.camera.MapMotion
-import io.github.dostepnykampus.core.map.camera.edges
 import io.github.dostepnykampus.core.map.camera.isSameView
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 
