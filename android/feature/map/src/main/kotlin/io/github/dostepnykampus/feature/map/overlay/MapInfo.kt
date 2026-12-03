@@ -31,6 +31,7 @@ import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.designsystem.text.linkStyles
 import io.github.dostepnykampus.core.designsystem.time.campusDay
 import io.github.dostepnykampus.core.map.overlay.MapInfoButton
+import io.github.dostepnykampus.core.map.overlay.OPENMAPTILES_SITE
 import io.github.dostepnykampus.core.map.overlay.OSM_COPYRIGHT
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.building.AssessmentSource
@@ -40,9 +41,6 @@ import java.time.LocalDate
 
 /** Strona projektu OpenFreeMap, dostawcy kafelków podkładu (ADR-0014). */
 internal const val OPENFREEMAP_SITE = "https://openfreemap.org/"
-
-/** Strona schematu i licencji OpenMapTiles, w którym są kafelki podkładu (ADR-0014). */
-internal const val OPENMAPTILES_SITE = "https://openmaptiles.org/"
 
 /** Dzień stanu danych z importu: najpóźniejszy dzień oznaczenia wejść ze źródła PWr; `null`, gdy takich nie ma. */
 internal fun BuildingCatalog.dataDay(): LocalDate? {
