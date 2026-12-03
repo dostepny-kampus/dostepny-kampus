@@ -404,7 +404,7 @@ $przycisk("Zrób nowe zdjęcie")
 
 ' Podpis mapy jak w aplikacji: „© OpenMapTiles · © OpenStreetMap”, dwa odnośniki w rogu mapy (NFR-37, ADR-0019).
 ' Inny $podpis zastępuje oba odnośniki jednym.
-!function $podpis_mapy($podpis="")
+!function $napis_mapy($podpis="")
 !if $podpis == ""
 !return "<u>© OpenMapTiles</u> · <u>© OpenStreetMap</u>"
 !endif
@@ -413,7 +413,7 @@ $przycisk("Zrób nowe zdjęcie")
 
 ' Napis o prawach autorskich jako odnośniki, zawsze w ramce mapy (NFR-37).
 !procedure $osm($podpis="")
-$podpis_mapy($podpis)
+$napis_mapy($podpis)
 !endprocedure
 
  Zastępnik mapy na pełną szerokość, z podpisem OpenMapTiles i OpenStreetMap w ramce (NFR-37).
@@ -435,7 +435,7 @@ $legenda
 $przyciski_mapy()
 !endif
 !if $kontrolki == "info"
-{ [<&info>] | $podpis_mapy($podpis) }
+{ [<&info>] | $napis_mapy($podpis) }
 !else
 $osm($podpis)
 !endif
