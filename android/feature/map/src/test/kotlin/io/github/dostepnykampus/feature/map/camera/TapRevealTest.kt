@@ -5,8 +5,11 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.map.camera.CameraMotion
+import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.centered
 import io.github.dostepnykampus.core.map.camera.latitudeOf
 import io.github.dostepnykampus.core.map.camera.mercatorY
 import io.github.dostepnykampus.core.model.CampusBounds

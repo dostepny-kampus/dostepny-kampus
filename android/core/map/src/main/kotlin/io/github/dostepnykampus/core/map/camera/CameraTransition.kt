@@ -3,15 +3,10 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.core.map.camera
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import io.github.dostepnykampus.core.map.camera.FreeMap
-import io.github.dostepnykampus.core.map.camera.MapCamera
-import io.github.dostepnykampus.core.map.camera.MapLimits
-import io.github.dostepnykampus.core.map.camera.fitZoom
-import io.github.dostepnykampus.core.map.camera.mercatorY
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlin.math.PI
@@ -22,7 +17,7 @@ private const val WORLD_DP_AT_ZOOM_0 = 512.0
 private const val FULL_TURN_DEGREES = 360.0
 
 /** Czas ruchu po przycisku mapy i ruchu bez arkusza w zasięgu ekranu w ms. */
-internal const val CONTROL_MILLIS = 300L
+public const val CONTROL_MILLIS: Long = 300L
 
 private const val APPROACH_MAX_ZOOM = 19.0
 
@@ -31,7 +26,7 @@ private const val APPROACH_MAX_ZOOM = 19.0
  *
  * Wymagania: US2.8, NFR-56
  */
-enum class CameraMotion {
+public enum class CameraMotion {
     /**
      * Bez ruchu kamery: od razu stan końcowy. Karta i pasek ruszają się w czasie ruchu: 0 przy systemowym
      * „Usuń animacje”, 300 ms po wyborze z listy budynków ([placed]).
@@ -52,7 +47,7 @@ enum class CameraMotion {
  *
  * Wymagania: US2.8, NFR-56
  */
-data class CameraTransition(
+public data class CameraTransition(
     val camera: MapCamera,
     val motion: CameraMotion,
     val durationMillis: Long,
@@ -66,7 +61,7 @@ data class CameraTransition(
  * Wymagania: US2.8, NFR-56
  */
 @Composable
-internal fun rememberAction(move: CameraTransition?): CameraTransition? {
+public fun rememberAction(move: CameraTransition?): CameraTransition? {
     val counter = remember { ActionCounter() }
     val action = remember(move) { counter.next() }
     return move?.copy(action = action)
@@ -79,11 +74,11 @@ private class ActionCounter {
 }
 
 /** Ten sam ruch z widokiem w granicy terenu [limits] dla wolnej części mapy [free]. Wymagania: US1.7, US2.8 */
-internal fun CameraTransition.within(limits: MapLimits?, free: FreeMap): CameraTransition =
+public fun CameraTransition.within(limits: MapLimits?, free: FreeMap): CameraTransition =
     limits?.let { copy(camera = it.clamp(camera, viewWidthDp = free.widthDp, viewHeightDp = free.heightDp)) } ?: this
 
 /** Ruch do widoku po przycisku mapy albo odtworzeniu widoku: przelot w 300 ms. Wymagania: NFR-53 */
-internal fun MapCamera.byControl(): CameraTransition =
+public fun MapCamera.byControl(): CameraTransition =
     CameraTransition(camera = this, motion = CameraMotion.FLIGHT, durationMillis = CONTROL_MILLIS)
 
 /**
@@ -94,7 +89,7 @@ internal fun MapCamera.byControl(): CameraTransition =
  *
  * Wymagania: US2.8, US3.2, NFR-56
  */
-internal fun cameraTransition(
+public fun cameraTransition(
     from: MapCamera,
     outline: CampusBounds,
     free: FreeMap,
@@ -115,11 +110,11 @@ internal fun cameraTransition(
  *
  * Wymagania: US1.7, BR-G5
  */
-internal fun fitted(outline: CampusBounds, free: FreeMap, maxZoom: Double): MapCamera =
+public fun fitted(outline: CampusBounds, free: FreeMap, maxZoom: Double): MapCamera =
     centered(outline = outline, zoom = fittingZoom(outline, free).coerceAtMost(maximumValue = maxZoom), free = free)
 
 /** Powiększenie, przy którym [outline] mieści się w wolnej części [free] z marginesem, poza pasem przycisków. */
-internal fun fittingZoom(outline: CampusBounds, free: FreeMap): Double {
+public fun fittingZoom(outline: CampusBounds, free: FreeMap): Double {
     val width = (free.widthDp - free.endDp - 2 * free.marginDp).coerceAtLeast(minimumValue = 1.0)
     val height = (free.heightDp - 2 * free.marginDp).coerceAtLeast(minimumValue = 1.0)
     return minOf(
@@ -129,7 +124,7 @@ internal fun fittingZoom(outline: CampusBounds, free: FreeMap): Double {
 }
 
 /** Widok w powiększeniu [zoom] z [outline] na środku wolnej części [free], obok pasa przycisków. */
-internal fun centered(outline: CampusBounds, zoom: Double, free: FreeMap): MapCamera {
+public fun centered(outline: CampusBounds, zoom: Double, free: FreeMap): MapCamera {
     val behindControls = free.endDp / 2 / dpPerDegree(zoom)
     val center =
         GeoPoint(
@@ -146,7 +141,7 @@ internal fun centered(outline: CampusBounds, zoom: Double, free: FreeMap): MapCa
  *
  * Wymagania: US16.1, US1.3, US1.4, NFR-17
  */
-internal fun MapCamera.besideStart(outline: CampusBounds, widthDp: Double, startDp: Double): MapCamera {
+public fun MapCamera.besideStart(outline: CampusBounds, widthDp: Double, startDp: Double): MapCamera {
     val perDegree = dpPerDegree(zoom)
     val spare = widthDp - startDp - (outline.east - outline.west) * perDegree
     val westDp = startDp + (spare / 2).coerceAtLeast(minimumValue = 0.0)
@@ -167,7 +162,7 @@ private fun isVisible(outline: CampusBounds, view: MapCamera, free: FreeMap): Bo
 }
 
 /** Odległość w dp między środkami widoków [from] i [to] przy powiększeniu [from]. */
-internal fun distanceDp(from: MapCamera, to: MapCamera): Double {
+public fun distanceDp(from: MapCamera, to: MapCamera): Double {
     val east = (to.center.longitude - from.center.longitude) * dpPerDegree(from.zoom)
     val perRadian = WORLD_DP_AT_ZOOM_0 * 2.0.pow(from.zoom) / (2 * PI)
     val south = (mercatorY(from.center.latitude) - mercatorY(to.center.latitude)) * perRadian
@@ -175,10 +170,10 @@ internal fun distanceDp(from: MapCamera, to: MapCamera): Double {
 }
 
 /** Dp na stopień długości geograficznej przy powiększeniu [zoom]. */
-internal fun dpPerDegree(zoom: Double): Double = WORLD_DP_AT_ZOOM_0 * 2.0.pow(zoom) / FULL_TURN_DEGREES
+public fun dpPerDegree(zoom: Double): Double = WORLD_DP_AT_ZOOM_0 * 2.0.pow(zoom) / FULL_TURN_DEGREES
 
 /** Stała nazwa sekcji śladu ruchu kamery tego rodzaju, bez danych osobowych. Wymagania: NFR-57 */
-internal val CameraMotion.traceSection: String
+public val CameraMotion.traceSection: String
     get() =
         when (this) {
             CameraMotion.NONE -> "Kamera: bez ruchu"

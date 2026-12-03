@@ -8,8 +8,8 @@ package io.github.dostepnykampus.feature.map.area
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.model.CampusBounds
-import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.campus.MapSelection
 import io.github.dostepnykampus.feature.map.rememberMapStyle
 import io.github.dostepnykampus.feature.map.style.Basemap

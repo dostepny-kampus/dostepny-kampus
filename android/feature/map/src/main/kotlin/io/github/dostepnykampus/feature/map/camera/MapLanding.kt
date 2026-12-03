@@ -8,6 +8,8 @@ package io.github.dostepnykampus.feature.map.camera
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.centered
+import io.github.dostepnykampus.core.map.camera.fitted
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.feature.map.style.Basemap
 

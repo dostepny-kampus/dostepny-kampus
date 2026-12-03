@@ -5,16 +5,16 @@
  */
 package io.github.dostepnykampus.feature.map
 
+import io.github.dostepnykampus.core.map.camera.CameraMotion
+import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.camera.START_ZOOM
+import io.github.dostepnykampus.core.map.camera.cameraTransition
+import io.github.dostepnykampus.core.map.camera.fitted
+import io.github.dostepnykampus.core.map.camera.placed
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.camera.CameraMotion
-import io.github.dostepnykampus.feature.map.camera.CameraTransition
-import io.github.dostepnykampus.feature.map.camera.cameraTransition
-import io.github.dostepnykampus.feature.map.camera.fitted
-import io.github.dostepnykampus.feature.map.camera.placed
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
