@@ -42,8 +42,8 @@ import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.overlay.MapAttribution
 import io.github.dostepnykampus.core.map.overlay.MapControlsLayout
-import io.github.dostepnykampus.core.map.overlay.OsmAttribution
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
@@ -84,15 +84,15 @@ private fun NoticeAndAttribution(
             )
         }
         val attributionEndPadding = if (hasInfoButton) CeleDotyku.minimum + Odstepy.s else 0.dp
-        OsmAttribution(modifier = Modifier.padding(end = attributionEndPadding))
+        MapAttribution(modifier = Modifier.padding(end = attributionEndPadding))
     }
 }
 
 /**
- * Nakładka mapy V1: przyciski powiększania i przesuwania, przycisk terenu, „ⓘ” z legendą, podpis OSM, po zmianie
+ * Nakładka mapy V1: przyciski powiększania i przesuwania, przycisk terenu, „ⓘ” z legendą, podpis mapy, po zmianie
  * terenu napis „Pokazuję teren: …” i nad nimi [content]. Otwarty panel zasłania przyciski, które by na nim leżały;
  * dotknięcie mapy obok panelu terenu zamyka go. Otwarty panel jest stanem zapisywanym. Nad małą kartą V2 zostają
- * tylko przyciski powiększania i przesuwania, podpis OSM i napis o zmianie terenu tuż nad kartą.
+ * tylko przyciski powiększania i przesuwania, podpis mapy i napis o zmianie terenu tuż nad kartą.
  *
  * Wymagania: NFR-53, US1.6, US1.7, NFR-37, US1.8, US2.8
  *
