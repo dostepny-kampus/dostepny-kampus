@@ -16,6 +16,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.isSameView
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 
 /**

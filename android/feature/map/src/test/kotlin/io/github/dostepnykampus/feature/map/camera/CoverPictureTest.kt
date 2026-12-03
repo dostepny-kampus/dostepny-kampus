@@ -25,6 +25,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
+import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.shiftedEast
+import io.github.dostepnykampus.core.map.camera.shiftedNorth
 import io.github.dostepnykampus.feature.map.CampusMapScreen
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.room.OpenRoom

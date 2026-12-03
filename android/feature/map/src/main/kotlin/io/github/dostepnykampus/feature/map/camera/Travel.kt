@@ -5,6 +5,8 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.pow

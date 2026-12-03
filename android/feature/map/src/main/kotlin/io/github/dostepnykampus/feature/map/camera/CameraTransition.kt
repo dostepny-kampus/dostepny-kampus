@@ -7,6 +7,11 @@ package io.github.dostepnykampus.feature.map.camera
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.fitZoom
+import io.github.dostepnykampus.core.map.camera.mercatorY
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlin.math.PI

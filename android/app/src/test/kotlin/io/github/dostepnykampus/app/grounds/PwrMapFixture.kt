@@ -17,8 +17,8 @@ import io.github.dostepnykampus.app.TestAppScreen
 import io.github.dostepnykampus.app.TestRoles
 import io.github.dostepnykampus.app.appMapViewModel
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
-import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import org.junit.Before
 import org.junit.Rule

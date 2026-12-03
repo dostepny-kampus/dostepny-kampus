@@ -27,11 +27,11 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.PanDirection
+import io.github.dostepnykampus.core.map.camera.moved
+import io.github.dostepnykampus.core.map.camera.zoomedIn
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.camera.MapCamera
-import io.github.dostepnykampus.feature.map.camera.PanDirection
-import io.github.dostepnykampus.feature.map.camera.moved
-import io.github.dostepnykampus.feature.map.camera.zoomedIn
 import io.github.dostepnykampus.feature.map.overlay.MapControls
 import org.junit.Assert.assertEquals
 import org.junit.Rule

@@ -5,6 +5,13 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.PanDirection
+import io.github.dostepnykampus.core.map.camera.START_ZOOM
+import io.github.dostepnykampus.core.map.camera.mercatorY
+import io.github.dostepnykampus.core.map.camera.moved
+import io.github.dostepnykampus.core.map.camera.zoomedOut
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.campus.campusMapData

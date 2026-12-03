@@ -8,6 +8,9 @@ package io.github.dostepnykampus.feature.map.camera
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.isSameView
 import timber.log.Timber
 
 private const val RESUME_MILLIS = 300L
