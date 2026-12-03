@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.text.ItemTitle
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.Satellite
@@ -52,6 +53,8 @@ private const val RING_STEP_DEGREES = 30
 private const val MAX_MAP_FONT_SCALE = 1.4f
 
 private val MAP_SIZE = 240.dp
+
+private const val SHORT_MAP_SHARE = 0.6f
 
 private val MARK_SIZE = 14.dp
 
@@ -112,6 +115,7 @@ internal fun skyOffset(azimuthDegrees: Double, elevationDegrees: Double, radius:
  * Mapa nieba C1: widoczne satelity na kołach wysokości co 30°, strony świata i legenda kształtów pod mapą.
  * Czytnik ekranu dostaje liczby satelitów według systemów.
  * Napisy na mapie nieba rosną z czcionką najwyżej 1,4 raza (wymagania ekranów, reguła 4).
+ * W niskim oknie mapa ma najwyżej 60% wysokości okna.
  *
  * Wymagania: US6.5, NFR-18, NFR-20
  *
@@ -145,6 +149,8 @@ internal fun SkyMap(sky: Sky, modifier: Modifier = Modifier) {
 private fun Sphere(sky: Sky, description: String) {
     val density = LocalDensity.current
     val mapFontScale = density.fontScale.coerceAtMost(MAX_MAP_FONT_SCALE)
+    val window = currentWindowLayout()
+    val mapSize = if (window.fit.isShortWindow) (window.height * SHORT_MAP_SHARE).coerceAtMost(MAP_SIZE) else MAP_SIZE
     val ring = MaterialTheme.colorScheme.outline
     val color = MaterialTheme.colorScheme.onSurface
     CompositionLocalProvider(
@@ -158,7 +164,7 @@ private fun Sphere(sky: Sky, description: String) {
                     modifier =
                         Modifier
                             .weight(1f, fill = false)
-                            .widthIn(max = MAP_SIZE)
+                            .widthIn(max = mapSize)
                             .aspectRatio(1f)
                             .semantics { contentDescription = description },
                 ) {
