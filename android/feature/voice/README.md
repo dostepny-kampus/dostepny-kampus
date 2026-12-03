@@ -2,13 +2,13 @@
 
 ## Zadanie
 
-Cienki klient asystenta głosowego i tekstowego oraz porty sprzętowe mikrofonu, mowy i aparatu
+Cienki klient asystenta głosowego i tekstowego oraz porty sprzętowe mikrofonu i mowy
 (logika dialogu działa po stronie serwera według ADR-0018).
 
 ## Pakiety
 
 - `feature.voice` — model widoku, stan ekranu, fazy i kody błędów cienkiego klienta asystenta głosowego i tekstowego.
-- `feature.voice.speech` — porty mikrofonu, nagrywania PCM w pamięci, uprawnień, mowy i aparatu.
+- `feature.voice.speech` — porty mikrofonu, nagrywania PCM w pamięci, uprawnień i mowy.
 - `feature.voice.submission` — zgłoszenie szybkie z dialogu: zdjęcie, treść z fabryki V4 i zapis do kolejki zgłoszeń.
 
 ## API
