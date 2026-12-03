@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.core.map.overlay
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -64,15 +63,21 @@ public fun MapAttribution(modifier: Modifier = Modifier) {
             listOf(
                 { AttributionPlate() },
                 {
-                    AttributionLink(R.string.mapa_openmaptiles_podpis, R.string.mapa_openmaptiles_otworz, style) {
-                        uriHandler.openUri(OPENMAPTILES_SITE)
-                    }
+                    AttributionLink(
+                        name = stringResource(R.string.mapa_openmaptiles_podpis),
+                        action = stringResource(R.string.mapa_openmaptiles_otworz),
+                        style = style,
+                        onOpen = { uriHandler.openUri(OPENMAPTILES_SITE) },
+                    )
                 },
                 { Text(text = SEPARATOR, modifier = Modifier.semantics { hideFromAccessibility() }, style = style) },
                 {
-                    AttributionLink(R.string.mapa_osm_podpis, R.string.mapa_osm_otworz_prawa, style) {
-                        uriHandler.openUri(OSM_COPYRIGHT)
-                    }
+                    AttributionLink(
+                        name = stringResource(R.string.mapa_osm_podpis),
+                        action = stringResource(R.string.mapa_osm_otworz_prawa),
+                        style = style,
+                        onOpen = { uriHandler.openUri(OSM_COPYRIGHT) },
+                    )
                 },
             ),
         modifier = modifier.padding(horizontal = Odstepy.s),
@@ -92,17 +97,16 @@ private fun AttributionPlate() {
 }
 
 @Composable
-private fun AttributionLink(@StringRes name: Int, @StringRes action: Int, style: TextStyle, onOpen: () -> Unit) {
-    val label = stringResource(action)
+private fun AttributionLink(name: String, action: String, style: TextStyle, onOpen: () -> Unit) {
     Box(
         modifier =
             Modifier
-                .clickable(onClickLabel = label, role = Role.Button, onClick = onOpen)
+                .clickable(onClickLabel = action, role = Role.Button, onClick = onOpen)
                 .heightIn(min = CeleDotyku.minimum),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(name),
+            text = name,
             modifier = Modifier.padding(horizontal = Odstepy.s),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textDecoration = TextDecoration.Underline,
@@ -116,14 +120,23 @@ private fun AttributionLink(@StringRes name: Int, @StringRes action: Int, style:
  * i obejmuje tylko wiersze tekstu, także złamanego, a cele dotyku 48 dp wystają poza nią.
  */
 private object AttributionLayout : MultiContentMeasurePolicy {
+    private const val PLATE = 0
+    private const val FIRST = 1
+    private const val DOT = 2
+    private const val SECOND = 3
+
     override fun MeasureScope.measure(measurables: List<List<Measurable>>, constraints: Constraints): MeasureResult {
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val dot = measurables[DOT].single().measure(loose)
-        val first = TextBox(measurables[FIRST].single().measure(loose), dot)
-        val second = TextBox(measurables[SECOND].single().measure(loose), dot)
+        val first = TextBox(box = measurables[FIRST].single().measure(loose), line = dot)
+        val second = TextBox(box = measurables[SECOND].single().measure(loose), line = dot)
         val plate = measurables[PLATE].single()
         val isOneLine = first.box.width + dot.width + second.box.width <= constraints.maxWidth
-        return if (isOneLine) oneLine(plate, first, dot, second) else twoLines(plate, first, second)
+        return if (isOneLine) {
+            oneLine(plate = plate, first = first, dot = dot, second = second)
+        } else {
+            twoLines(plate = plate, first = first, second = second)
+        }
     }
 
     private fun MeasureScope.oneLine(
@@ -133,35 +146,30 @@ private object AttributionLayout : MultiContentMeasurePolicy {
         second: TextBox,
     ): MeasureResult {
         val width = first.box.width + dot.width + second.box.width
-        val height = maxOf(first.box.height, second.box.height)
+        val height = maxOf(a = first.box.height, b = second.box.height)
         val firstY = (height - first.box.height) / 2
         val secondY = (height - second.box.height) / 2
-        val top = minOf(firstY + first.top, secondY + second.top)
-        val bottom = maxOf(firstY + first.bottom, secondY + second.bottom)
-        val back = plate.measure(Constraints.fixed(width, bottom - top))
-        return layout(width, height) {
-            back.place(0, top)
-            first.box.place(0, firstY)
-            dot.place(first.box.width, firstY + first.top)
-            second.box.place(first.box.width + dot.width, secondY)
+        val top = minOf(a = firstY + first.top, b = secondY + second.top)
+        val bottom = maxOf(a = firstY + first.bottom, b = secondY + second.bottom)
+        val back = plate.measure(Constraints.fixed(width = width, height = bottom - top))
+        return layout(width = width, height = height) {
+            back.place(x = 0, y = top)
+            first.box.place(x = 0, y = firstY)
+            dot.place(x = first.box.width, y = firstY + first.top)
+            second.box.place(x = first.box.width + dot.width, y = secondY)
         }
     }
 
     private fun MeasureScope.twoLines(plate: Measurable, first: TextBox, second: TextBox): MeasureResult {
-        val width = maxOf(first.box.width, second.box.width)
+        val width = maxOf(a = first.box.width, b = second.box.width)
         val secondY = first.bottom - second.top
-        val back = plate.measure(Constraints.fixed(width, secondY + second.bottom - first.top))
-        return layout(width, maxOf(first.box.height, secondY + second.box.height)) {
-            back.place(0, first.top)
-            first.box.place(0, 0)
-            second.box.place(0, secondY)
+        val back = plate.measure(Constraints.fixed(width = width, height = secondY + second.bottom - first.top))
+        return layout(width = width, height = maxOf(a = first.box.height, b = secondY + second.box.height)) {
+            back.place(x = 0, y = first.top)
+            first.box.place(x = 0, y = 0)
+            second.box.place(x = 0, y = secondY)
         }
     }
-
-    private const val PLATE = 0
-    private const val FIRST = 1
-    private const val DOT = 2
-    private const val SECOND = 3
 }
 
 /**

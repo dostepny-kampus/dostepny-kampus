@@ -42,8 +42,8 @@ import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.layout.SheetPlacement
 import io.github.dostepnykampus.core.designsystem.layout.SideSheetWidth
 import io.github.dostepnykampus.core.map.camera.MapCamera
-import io.github.dostepnykampus.core.map.overlay.MapControlsLayout
 import io.github.dostepnykampus.core.map.overlay.MapAttribution
+import io.github.dostepnykampus.core.map.overlay.MapControlsLayout
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
