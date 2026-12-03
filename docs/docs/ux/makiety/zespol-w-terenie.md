@@ -35,7 +35,7 @@ Czynność główna: „Dalej” — zatwierdzenie miejsca i przejście do C2.
 | „Czy to budynek A-1?” i „Potwierdź”, „Wybierz inny”, „Poza budynkiem” | US6.2, BR-G2 |
 | „Przesuń mapę, aby punkt stał na miejscu bariery.” i punkt bariery na środku mapy | US6.4, NFR-3, decyzja 93 |
 | „Powiększ”, „Pomniejsz” i strzałki w krzyżu zamiast przeciągania; te same na V1 i R1 | US6.4, NFR-3, NFR-15, NFR-53 |
-| „ⓘ” przy „© OpenStreetMap contributors”: legenda znaków tej mapy, źródła i pełna licencja jak na V1 | NFR-37, NFR-40 |
+| „ⓘ” przy podpisie „© OpenMapTiles · © OpenStreetMap”: legenda znaków tej mapy, źródła i pełna licencja jak na V1 | NFR-37, NFR-40 |
 | „Dalej” pogrubione, na pełną szerokość | US6, NFR-21 |
 
 ### Wybór innego budynku
@@ -69,7 +69,7 @@ Czynność główna: „Dalej”. Plan i mapa dzielą jedną powierzchnię, wię
 
 | Wariant bez osobnej makiety | Co widać |
 | --- | --- |
-| Wybrana „Mapa” | w miejscu wyboru piętra, planu i podpisu PWr mapa z tym samym punktem i podpisem „© OpenStreetMap contributors” w ramce (US6.4, NFR-37). Ten blok rysuje makieta „Po pomiarze: podpowiedź budynku”. Punkt zostaje na środku, a przyciski mapy są te same. Wybrane piętro zostaje po powrocie do planu. |
+| Wybrana „Mapa” | w miejscu wyboru piętra, planu i podpisu PWr mapa z tym samym punktem i podpisem „© OpenMapTiles · © OpenStreetMap” w ramce (US6.4, NFR-37). Ten blok rysuje makieta „Po pomiarze: podpowiedź budynku”. Punkt zostaje na środku, a przyciski mapy są te same. Wybrane piętro zostaje po powrocie do planu. |
 
 ### Szukanie satelitów
 
@@ -92,7 +92,7 @@ Czynność główna: „Dalej”.
 | --- | --- |
 | „Bez internetu ·” z ikoną i „Ostatnia synchronizacja: …” | US9.1, NFR-10, NFR-21, decyzja 54 |
 | „Poza budynkiem” bez pytania o budynek i bez komunikatu o błędzie | BR-G4, NFR-49 |
-| Mapa bez mapy ulic: kontury i punkt z danych aplikacji. Podpis OpenStreetMap zostaje, jak na V1 bez internetu. Kontury pochodzą też z OpenStreetMap, a NFR-37 wymaga podpisu na każdym ekranie z mapą. | NFR-4, NFR-37, NFR-39 |
+| Mapa bez mapy ulic: kontury i punkt z danych aplikacji. Podpis mapy zostaje w całości, jak na V1 bez internetu. Kontury pochodzą też z OpenStreetMap, a NFR-37 wymaga podpisu na każdym ekranie z mapą. | NFR-4, NFR-37, NFR-39 |
 | Brak planu piętra; korekta tylko na mapie | US6.4, BR-G4 |
 
 Budynek podstawowy wygląda tak samo, ale zamiast „Poza budynkiem” ma pytanie „Czy to budynek …?” z trzema przyciskami (US6.4, BR-G1). Po potwierdzeniu w miejscu wyboru piętra i planu stoi ten sam napis o braku planu co na V2 (BR-G1).

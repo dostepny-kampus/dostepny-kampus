@@ -31,6 +31,7 @@ Ta część pokazuje, z czego składa się system i dlaczego wybraliśmy takie r
 | [ADR-0016](decyzje/0016-model-zdarzen-kamery.md) | model zdarzeń kamery mapy: polecenie ruchu z numerem czynności, jedna geometria mapy, oczekiwanie na pomiar karty, uzupełnia ADR-0015 | — |
 | [ADR-0017](decyzje/0017-kamera-bez-dopelnienia.md) | kamera mapy bez dopełnienia: ruch podaje punkt i zasłonięte krawędzie, jedno przeliczenie, zastępuje punkt ADR-0015 o dopełnieniu | — |
 | [ADR-0018](decyzje/0018-silnik-dialogu-na-serwerze.md) | silnik dialogu głosowego na serwerze (NLU, 3-strefowy grounding, emocje, normalizator TTS) i cienki klient Android z arkuszem `VoiceSheet` | — |
+| [ADR-0019](decyzje/0019-atrybucja-w-rogu-mapy.md) | podpis „© OpenMapTiles · © OpenStreetMap” w rogu każdej mapy, dwa odnośniki, zastępuje punkt ADR-0014 o atrybucji | — |
 
 ADR nie zmieniamy po przyjęciu. Nową decyzję zapisujemy kolejnym numerem ze statusem „zastępuje ADR-…”.
 

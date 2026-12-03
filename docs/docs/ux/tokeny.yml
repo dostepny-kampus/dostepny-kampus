@@ -243,8 +243,8 @@ kontrast:
 # Typografia — rozmiary w sp, żeby tekst rósł z ustawieniem czcionki (NFR-20, WCAG 1.4.4).
 # Skala stylu „Karta miejsca”: symbol / nazwa / nagłówek grupy / pozycja / treść / podpis.
 # Każdy styl interfejsu ma co najmniej 18 sp. Mniejsze (16 sp) są tylko napisy na mapie,
-# zapisane w sekcji `mapa`. Jedyny wyjątek od `minimum_sp` to podpis „© OpenStreetMap”
-# (`mapa.podpis_osm_sp`).
+# zapisane w sekcji `mapa`. Jedyny wyjątek od `minimum_sp` to podpis mapy
+# „© OpenMapTiles · © OpenStreetMap” (`mapa.podpis_osm_sp`).
 # Interlinia tekstu podstawowego ≈ 1,45 rozmiaru (WCAG 1.4.8, poziom AAA, zaleca 1,5).
 # ---------------------------------------------------------------------------
 typografia:
@@ -253,7 +253,7 @@ typografia:
   # Gdy krój się nie wczyta, aplikacja używa kroju systemowego.
   kroj: Atkinson Hyperlegible Next
   # Żaden tekst w aplikacji nie jest mniejszy (próg zespołu, dotyczy też napisów mapy),
-  # poza podpisem „© OpenStreetMap” (`mapa.podpis_osm_sp`). Skrypt sprawdza każdy styl.
+  # poza podpisem mapy (`mapa.podpis_osm_sp`). Skrypt sprawdza każdy styl.
   minimum_sp: 16
   # Pogrubienie przycisków, oznaczeń wejścia i błędu przy polu.
   wyroznienie_waga: 700
@@ -394,7 +394,7 @@ obramowania:
 zaokraglenia:
   standard:
     dp: 8
-    uzycie: oznaczenie wejścia, chipy, podpis OpenStreetMap na mapie
+    uzycie: oznaczenie wejścia, chipy, podpis OpenMapTiles i OpenStreetMap na mapie
     zrodlo: styl „Karta miejsca” (Material 3, kształt mały)
   srednie:
     dp: 12
@@ -485,8 +485,8 @@ karta_budynku:
 # ---------------------------------------------------------------------------
 mapa:
   napisy_sp: 16
-  # Podpis „© OpenStreetMap” w rogu mapy: wyjątek od `minimum_sp`. To atrybucja wymagana licencją ODbL,
-  # a nie informacja dla osoby; mały napis nie zasłania mapy. Pełne źródła danych są w legendzie
+  # Podpis „© OpenMapTiles · © OpenStreetMap” w rogu mapy: wyjątek od `minimum_sp`. To atrybucja wymagana
+  # licencjami ODbL i OpenMapTiles (ADR-0019), a nie informacja dla osoby; mały napis nie zasłania mapy. Pełne źródła danych są w legendzie
   # pod „ⓘ” stylem bodyLarge (NFR-37). Krój ten sam co w całej aplikacji.
   podpis_osm_sp: 12
   # Wspólna geometria rodziny znaków wejść, barier, planu piętra, pochylni i uwagi na ścieżce na siatce bazowej
