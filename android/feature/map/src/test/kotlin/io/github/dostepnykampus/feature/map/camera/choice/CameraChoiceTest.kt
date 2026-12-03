@@ -5,11 +5,11 @@
  */
 package io.github.dostepnykampus.feature.map.camera.choice
 
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.camera.CONTROL_MILLIS
 import io.github.dostepnykampus.feature.map.camera.CameraMotion
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
-import io.github.dostepnykampus.feature.map.camera.MapCamera
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

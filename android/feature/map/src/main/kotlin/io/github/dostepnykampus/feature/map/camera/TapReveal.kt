@@ -5,6 +5,11 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.mercatorY
+import io.github.dostepnykampus.core.map.camera.shiftedEast
+import io.github.dostepnykampus.core.map.camera.shiftedNorth
 import io.github.dostepnykampus.core.model.CampusBounds
 import kotlin.math.PI
 import kotlin.math.roundToLong

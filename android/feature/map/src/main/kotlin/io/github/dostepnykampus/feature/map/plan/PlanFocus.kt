@@ -8,10 +8,10 @@ package io.github.dostepnykampus.feature.map.plan
 import io.github.dostepnykampus.core.geo.building.BuildingHint
 import io.github.dostepnykampus.core.geo.building.buildingHints
 import io.github.dostepnykampus.core.geo.building.containingBuilding
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
-import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 
 /** Najmniejsze powiększenie, od którego pojawia się plan piętra (R2). */

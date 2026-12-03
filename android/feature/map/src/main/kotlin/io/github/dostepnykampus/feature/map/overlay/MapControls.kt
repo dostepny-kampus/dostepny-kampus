@@ -27,15 +27,15 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.search.SearchFieldLook
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.PanDirection
+import io.github.dostepnykampus.core.map.camera.moved
+import io.github.dostepnykampus.core.map.camera.zoomedIn
+import io.github.dostepnykampus.core.map.camera.zoomedOut
 import io.github.dostepnykampus.core.map.overlay.MapButton
 import io.github.dostepnykampus.core.map.overlay.MapControlIcons
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.camera.MapCamera
-import io.github.dostepnykampus.feature.map.camera.PanDirection
-import io.github.dostepnykampus.feature.map.camera.moved
-import io.github.dostepnykampus.feature.map.camera.zoomedIn
-import io.github.dostepnykampus.feature.map.camera.zoomedOut
 
 @Composable
 @ReadOnlyComposable

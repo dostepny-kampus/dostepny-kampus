@@ -5,10 +5,10 @@
  */
 package io.github.dostepnykampus.feature.map.camera.choice
 
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.camera.CameraMotion
-import io.github.dostepnykampus.feature.map.camera.FreeMap
-import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.camera.MapInset
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

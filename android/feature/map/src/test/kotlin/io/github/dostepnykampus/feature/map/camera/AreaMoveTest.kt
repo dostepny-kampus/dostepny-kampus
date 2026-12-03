@@ -5,6 +5,8 @@
  */
 package io.github.dostepnykampus.feature.map.camera
 
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.GeoPoint
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

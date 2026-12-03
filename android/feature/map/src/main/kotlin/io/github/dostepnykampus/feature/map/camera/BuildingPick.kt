@@ -7,6 +7,9 @@ package io.github.dostepnykampus.feature.map.camera
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapLimits
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 

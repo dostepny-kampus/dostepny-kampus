@@ -5,17 +5,17 @@
  */
 package io.github.dostepnykampus.feature.map.scene
 
+import io.github.dostepnykampus.core.map.camera.ENTRANCE_ZOOM
+import io.github.dostepnykampus.core.map.camera.FreeMap
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapLimits
+import io.github.dostepnykampus.core.map.camera.START_ZOOM
+import io.github.dostepnykampus.core.map.camera.isSameView
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.camera.CameraTransition
 import io.github.dostepnykampus.feature.map.camera.CameraView
-import io.github.dostepnykampus.feature.map.camera.ENTRANCE_ZOOM
-import io.github.dostepnykampus.feature.map.camera.FreeMap
-import io.github.dostepnykampus.feature.map.camera.MapCamera
-import io.github.dostepnykampus.feature.map.camera.MapLimits
-import io.github.dostepnykampus.feature.map.camera.START_ZOOM
 import io.github.dostepnykampus.feature.map.camera.areaMove
 import io.github.dostepnykampus.feature.map.camera.choice.ShownCamera
-import io.github.dostepnykampus.feature.map.camera.isSameView
 
 /**
  * Widok bez arkusza: widok zapisany [shown], a bez niego wejście [entrance] albo widok startowy [start], w granicach

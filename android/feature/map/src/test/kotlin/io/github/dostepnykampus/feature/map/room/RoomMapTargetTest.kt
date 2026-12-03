@@ -6,7 +6,7 @@
 package io.github.dostepnykampus.feature.map.room
 
 import androidx.compose.ui.unit.dp
-import io.github.dostepnykampus.feature.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
 import io.github.dostepnykampus.feature.map.plan.selectedBuilding
 import io.github.dostepnykampus.feature.map.room.RoomCardFixtures.ENTRANCE

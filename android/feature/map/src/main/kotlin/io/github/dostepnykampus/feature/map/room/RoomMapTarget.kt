@@ -7,9 +7,9 @@ package io.github.dostepnykampus.feature.map.room
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.map.camera.ENTRANCE_ZOOM
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.feature.map.camera.ENTRANCE_ZOOM
-import io.github.dostepnykampus.feature.map.camera.MapCamera
 import io.github.dostepnykampus.feature.map.campus.RoomStepMarker
 import io.github.dostepnykampus.feature.map.plan.PLAN_SHOW_ZOOM
 
