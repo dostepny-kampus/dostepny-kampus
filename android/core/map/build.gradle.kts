@@ -18,6 +18,7 @@ kotlin {
 dependencies {
     api(project(":core:designsystem"))
     api(project(":core:model"))
+    api(libs.androidx.compose.animation.core)
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)

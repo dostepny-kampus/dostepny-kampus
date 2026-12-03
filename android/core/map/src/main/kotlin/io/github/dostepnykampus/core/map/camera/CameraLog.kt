@@ -10,8 +10,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Widok w logu: środek (szerokość, długość) i powiększenie, np. „51.10900,17.06000 z18.20”. */
-public fun MapCamera.logText(): String =
-    "%.5f,%.5f z%.2f".format(Locale.ROOT, center.latitude, center.longitude, zoom)
+public fun MapCamera.logText(): String = "%.5f,%.5f z%.2f".format(Locale.ROOT, center.latitude, center.longitude, zoom)
 
 /** Prostokąt w logu: zachód, południe, wschód, północ. */
 public fun CampusBounds.logText(): String = "%.5f,%.5f..%.5f,%.5f".format(Locale.ROOT, west, south, east, north)
