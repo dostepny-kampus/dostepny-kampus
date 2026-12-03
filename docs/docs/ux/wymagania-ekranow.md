@@ -104,7 +104,7 @@ Czubek pinezki stoi w punkcie znaku, także wtedy, gdy znaki się stykają. Znak
 
 Pod znakiem stoi nazwa wejścia (lub „Wejście”), typ bariery albo nazwa znaku na planie. Pinezka i podpis znikają po zamknięciu arkusza oraz po zmianie piętra, jeśli wybrany znak znika z mapy. Kształt i podpis pokazują wybór także bez koloru (NFR-21).
 
-Gdy dotknięcie znaku otwiera arkusz bez karty budynku, powiększenie zostaje. Jeśli punkt był widoczny w odkrytej mapie, a arkusz od dołu go zasłania, mapa przesuwa się w górę. Ruch trwa 300 ms (przy „Usuń animacje” od razu) z krzywą mapy, aż podpis stanie 16 dp nad arkuszem.
+Gdy dotknięcie znaku otwiera arkusz bez karty budynku, powiększenie zostaje. Jeśli punkt był widoczny w odkrytej mapie, a arkusz od dołu go zasłania, mapa przesuwa się w górę. Ruch trwa 300 ms (przy „Usuń animacje” od razu) z krzywą mapy, aż podpis stanie 16 dp nad arkuszem. Czasy i krzywe ruchu zbiera strona [Ruch w aplikacji](ruch.md).
 
 Góra pinezki zostaje co najmniej 16 dp pod górną krawędzią odkrytej mapy. Gdy znak z podpisem już się mieści, przy pełnym arkuszu i przy karcie kamera stoi. Po zamknięciu arkusza kamera też nie wraca (NFR-56).
 
