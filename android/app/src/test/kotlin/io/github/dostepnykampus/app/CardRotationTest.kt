@@ -14,14 +14,13 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.WindowSize
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -63,12 +62,12 @@ class CardRotationTest {
 
         turn(Landscape)
         advanceUntil(CLOSING_SHEET_TAG)
-        val entering = compose.onNodeWithTag(SIDE).getUnclippedBoundsInRoot().left
+        val entering = compose.onNodeWithText(CARD).getUnclippedBoundsInRoot().left
         assertTrue("karta z boku czeka za prawą krawędzią: $entering", entering >= Landscape.width - 1.dp)
         compose.mainClock.advanceTimeBy(MOVE_MILLIS)
 
         assertTrue("dolna karta zjechała", compose.onAllNodesWithTag(CLOSING_SHEET_TAG).fetchSemanticsNodes().isEmpty())
-        val shown = compose.onNodeWithTag(SIDE).getUnclippedBoundsInRoot().left
+        val shown = compose.onNodeWithText(CARD).getUnclippedBoundsInRoot().left
         assertTrue("karta z boku na miejscu: $shown", shown < Landscape.width - 1.dp)
     }
 
@@ -99,7 +98,8 @@ class CardRotationTest {
                         NavEntry(key = route, metadata = SheetSceneStrategy.metadata(route)) {
                             if (route is MapRoute) {
                                 Box(Modifier.fillMaxSize()) {
-                                    LocalSheetPadding.current.side?.let { side -> Box(Modifier.testTag(SIDE)) { side() } }
+                                    val side = LocalSheetPadding.current.side
+                                    if (side != null) Box(Modifier.align(Alignment.TopEnd)) { side() }
                                 }
                             } else {
                                 Text(text = CARD)
@@ -129,7 +129,6 @@ class CardRotationTest {
     }
 
     private companion object {
-        const val SIDE = "karta_z_boku"
         const val CARD = "Karta A-1"
         const val MOVE_MILLIS = 600L
         const val MAX_FRAMES = 5
