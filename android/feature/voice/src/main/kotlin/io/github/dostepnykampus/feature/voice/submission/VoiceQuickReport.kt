@@ -44,7 +44,11 @@ sealed interface VoiceSaveResult {
      */
     data class Saved(val submission: SavedSubmission) : VoiceSaveResult
 
-    /** Dialog doszedł do zapisu bez zrobionego zdjęcia; zgłoszenie wymaga co najmniej jednego (BR-8). */
+    /**
+     * Dialog doszedł do zapisu bez zrobionego zdjęcia; zgłoszenie wymaga co najmniej jednego.
+     *
+     * Wymagania: BR-8
+     */
     data object NoPhoto : VoiceSaveResult
 
     /** Serwer podał grupę barier spoza kontraktu API; aplikacja nie zgaduje grupy. */
@@ -88,9 +92,20 @@ class VoiceQuickReport(
      * @return wynik zapisu
      */
     suspend fun save(action: DialogueAction.SaveQuickReport, location: QuickLocation): VoiceSaveResult {
-        val taken = photo ?: return VoiceSaveResult.NoPhoto
-        val group =
-            BarrierGroup.entries.firstOrNull { it.name == action.barrierGroup } ?: return VoiceSaveResult.UnknownGroup
+        val taken = photo
+        val group = BarrierGroup.entries.firstOrNull { it.name == action.barrierGroup }
+        return when {
+            taken == null -> VoiceSaveResult.NoPhoto
+            group == null -> VoiceSaveResult.UnknownGroup
+            else -> VoiceSaveResult.Saved(saveWith(taken = taken, group = group, location = location))
+        }
+    }
+
+    private suspend fun saveWith(
+        taken: PendingPhotoDraft,
+        group: BarrierGroup,
+        location: QuickLocation,
+    ): SavedSubmission {
         val place =
             QuickPlace(
                 point = location.point,
@@ -100,6 +115,6 @@ class VoiceQuickReport(
         val content = quickContent(group = group, photoIds = listOf(taken.photoId), place = place)
         val saved = queue.save(content = content, photos = listOf(taken))
         photo = null
-        return VoiceSaveResult.Saved(saved)
+        return saved
     }
 }
