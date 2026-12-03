@@ -171,7 +171,7 @@ Napisy paska dolnego mają 18 sp i mogą zawinąć się do dwóch wierszy pod ik
 | Reguła | Wartość | Źródło |
 | --- | --- | --- |
 | Tekst podstawowy | 18 sp; 34 znaki w wierszu na ekranie 360 dp (konwencja makiet) | [konwencje makiet](makiety/index.md#konwencje), NFR-20 |
-| Najmniejszy tekst w aplikacji | 16 sp, tylko napisy na mapie; każdy styl interfejsu ma co najmniej 18 sp (próg zespołu). Wyjątek: podpis „© OpenStreetMap” w rogu mapy, 12 sp (`mapa.podpis_osm_sp`), bo to atrybucja licencji, a pełne źródła są w legendzie | PE-1, PE-3, NFR-37 |
+| Najmniejszy tekst w aplikacji | 16 sp, tylko napisy na mapie; każdy styl interfejsu ma co najmniej 18 sp (próg zespołu). Wyjątek: podpis „© OpenMapTiles · © OpenStreetMap” w rogu mapy, 12 sp (`mapa.podpis_osm_sp`), bo to atrybucja licencji, a pełne źródła są w legendzie | PE-1, PE-3, NFR-37 |
 | Tekst duży według NFR-16 | od 24 sp albo od 19 sp pogrubiony; mimo to wymagamy 7:1 | NFR-16 |
 | Interlinia tekstu podstawowego i podpisu | 28 sp przy 18 sp, czyli 1,56 rozmiaru (zalecane ≥ 1,5) | WCAG 1.4.8 [1], decyzja 50 |
 | Pogrubienie | waga 700 dla przycisków, oznaczeń wejścia i błędu przy polu | styl „Karta miejsca” |
@@ -217,7 +217,7 @@ Odstępy leżą na siatce 4 dp [5], a skrypt sprawdza wielokrotność. Cel dotyk
 | Obramowania  | `obramowania.wybrane`         | 2 dp    | obwódka wybranego piętra w przełączniku, w kolorze `onPrimaryContainer`                                                | styl „Karta miejsca”, NFR-21                             |
 | Obramowania  | `obramowania.fokus`           | 3 dp    | wskaźnik fokusu klawiatury, w kolorze `primary`, 2 dp od elementu; ramkę fokusu TalkBack rysuje system                 | NFR-15 (WCAG 2.4.7), NFR-16                              |
 | Obramowania  | `obramowania.fokus_odstep`    | 2 dp    | odstęp ramki fokusu klawiatury od krawędzi elementu, żeby ramka nie zlewała się z jego obrysem                         | NFR-15 (WCAG 2.4.7)                                      |
-| Zaokrąglenia | `zaokraglenia.standard`       | 8 dp    | oznaczenie wejścia, chipy, podpis OpenStreetMap na mapie                                                               | styl „Karta miejsca” (Material 3, kształt mały)          |
+| Zaokrąglenia | `zaokraglenia.standard`       | 8 dp    | oznaczenie wejścia, chipy, podpis OpenMapTiles i OpenStreetMap na mapie                                                 | styl „Karta miejsca” (Material 3, kształt mały)          |
 | Zaokrąglenia | `zaokraglenia.srednie`        | 12 dp   | plakietka budynku na liście, tło piktogramu udogodnienia                                                               | styl „Karta miejsca” (Material 3, kształt średni)        |
 | Zaokrąglenia | `zaokraglenia.duze`           | 16 dp   | kontenery grup, karty pozycji list, panele informacyjne, legenda, kroki do sali, plakietka „A-1” na arkuszu            | styl „Karta miejsca” (Material 3, kształt duży)          |
 | Zaokrąglenia | `zaokraglenia.kapsula`        | 24 dp   | kontrolki 48 dp, np. „Wstecz” na mapie, przyciski +/−, piętra w przełączniku, segmenty, czynności kart                 | styl „Karta miejsca”                                     |
