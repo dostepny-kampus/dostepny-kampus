@@ -3,23 +3,11 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.camera
+package io.github.dostepnykampus.core.map.camera
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.github.dostepnykampus.core.map.camera.CameraMotion
-import io.github.dostepnykampus.core.map.camera.CameraTransition
-import io.github.dostepnykampus.core.map.camera.CoveredEdges
-import io.github.dostepnykampus.core.map.camera.MapCamera
-import io.github.dostepnykampus.core.map.camera.MapInset
-import io.github.dostepnykampus.core.map.camera.MapLimits
-import io.github.dostepnykampus.core.map.camera.MapMotion
-import io.github.dostepnykampus.core.map.camera.edges
-import io.github.dostepnykampus.core.map.camera.endLine
-import io.github.dostepnykampus.core.map.camera.isSameView
-import io.github.dostepnykampus.core.map.camera.startLine
-import io.github.dostepnykampus.core.map.camera.stayLine
 import timber.log.Timber
 
 private const val RESUME_MILLIS = 300L
@@ -29,28 +17,28 @@ private const val RESUME_MILLIS = 300L
  *
  * Wymagania: US2.8, NFR-56
  */
-internal interface CameraPort {
+public interface CameraPort {
     /** Bieżący widok kamery: środek całego widoku mapy, bez dopełnienia. */
-    val camera: MapCamera
+    public val camera: MapCamera
 
     /** Zdejmuje granice kamery na czas ruchów. */
-    fun lift()
+    public fun lift()
 
     /**
      * Ruch [motion] do widoku [camera] bez dopełnienia w [millis] ms; [CameraMotion.NONE] ustawia widok
      * synchronicznie. [end] dostaje koniec ruchu, także przerwanego; zgłoszenie końca nie mówi, czy kamera doszła
      * do celu.
      */
-    fun move(camera: MapCamera, motion: CameraMotion, millis: Long, end: () -> Unit)
+    public fun move(camera: MapCamera, motion: CameraMotion, millis: Long, end: () -> Unit)
 
     /** Kamera stoi: granice [limits] wracają do mapy (`null` bez granic). */
-    fun rest(limits: MapLimits?)
+    public fun rest(limits: MapLimits?)
 
     /** Zasłonięte krawędzie [edges]: granica gestów trzyma w terenie część mapy odkrytą spod nich. */
-    fun cover(edges: CoveredEdges)
+    public fun cover(edges: CoveredEdges)
 
     /** Wywołuje [block] w następnym obiegu wątku głównego, poza wywołaniem MapLibre. */
-    fun post(block: () -> Unit)
+    public fun post(block: () -> Unit)
 }
 
 /**
@@ -59,12 +47,12 @@ internal interface CameraPort {
  *
  * Wymagania: US1.8, NFR-39
  */
-internal interface CameraEvents {
+public interface CameraEvents {
     /** Start ruchu [motion] przy powiększeniu [zoom], także pierwszego skoku. */
-    fun started(motion: CameraMotion, zoom: Double)
+    public fun started(motion: CameraMotion, zoom: Double)
 
     /** Kamera stoi przy powiększeniu [zoom]: koniec ruchu, także przerwanego, albo nowe granice w spoczynku. */
-    fun rested(zoom: Double)
+    public fun rested(zoom: Double)
 }
 
 /**
@@ -73,12 +61,18 @@ internal interface CameraEvents {
  *
  * Wymagania: US2.8, NFR-56
  */
-internal sealed interface CameraMoveState {
+public sealed interface CameraMoveState {
     /** Kamera stoi. */
-    data object Idle : CameraMoveState
+    public data object Idle : CameraMoveState
 
-    /** Trwa ruch numer [number]; nowy cel daje nowy numer. */
-    data class Moving(val number: Int, val motion: CameraMotion, val durationMillis: Long) : CameraMoveState
+    /**
+     * Trwa ruch numer [number]; nowy cel daje nowy numer.
+     *
+     * @property number numer ruchu
+     * @property motion rodzaj ruchu
+     * @property durationMillis czas ruchu w ms, ze skalą animacji
+     */
+    public data class Moving(val number: Int, val motion: CameraMotion, val durationMillis: Long) : CameraMoveState
 }
 
 /**
@@ -91,14 +85,14 @@ internal sealed interface CameraMoveState {
  *
  * Wymagania: US1.8, US2.8, NFR-51, NFR-56, BR-G5
  */
-internal class CameraController(
+public class CameraController(
     private val port: CameraPort,
     private val motion: MapMotion? = null,
     private val events: CameraEvents? = null,
     private val pxPerDp: Float = 1f,
 ) {
     /** Ruch kamery w tej chwili; zmiana rekomponuje czytających. */
-    var state: CameraMoveState by mutableStateOf(CameraMoveState.Idle)
+    public var state: CameraMoveState by mutableStateOf(CameraMoveState.Idle)
         private set
 
     private var moves = 0
@@ -109,10 +103,10 @@ internal class CameraController(
     private var isByPerson = false
 
     /** Punkt na środku części odkrytej przy bieżącej kamerze i ostatnich krawędziach, np. po geście osoby. */
-    val focus: MapCamera get() = inset.edges(pxPerDp).focusOf(port.camera)
+    public val focus: MapCamera get() = inset.edges(pxPerDp).focusOf(port.camera)
 
     /** Ustawia pierwszy widok: punkt [camera] pod krawędziami [inset], synchronicznym skokiem, w spoczynku. */
-    fun place(camera: MapCamera, inset: MapInset) {
+    public fun place(camera: MapCamera, inset: MapInset) {
         cover(inset)
         val shown = showing(camera)
         goal = shown
@@ -124,7 +118,7 @@ internal class CameraController(
      * Ruch [move] do punktu pod krawędziami [inset]; kamera już w tym widoku stoi, a do [motion] idzie start
      * i koniec z czasem ruchu, więc karta wjeżdża w czasie czynności także bez ruchu mapy.
      */
-    fun move(move: CameraTransition, inset: MapInset) {
+    public fun move(move: CameraTransition, inset: MapInset) {
         isByPerson = false
         isResumed = false
         cover(inset)
@@ -139,18 +133,18 @@ internal class CameraController(
     }
 
     /** Nowe krawędzie zasłonięte [next] dla następnych ruchów i [focus]; obraz mapy stoi. */
-    fun pad(next: MapInset) {
+    public fun pad(next: MapInset) {
         cover(next)
     }
 
     /** Nowe granice terenu [next] (`null` bez granic); w trakcie ruchu czekają na jego koniec. */
-    fun limit(next: MapLimits?) {
+    public fun limit(next: MapLimits?) {
         limits = next
         if (state == CameraMoveState.Idle) rest(next)
     }
 
     /** Osoba ruszyła mapę gestem: przerwany ruch nie wraca do celu. */
-    fun byPerson() {
+    public fun byPerson() {
         isByPerson = true
     }
 
