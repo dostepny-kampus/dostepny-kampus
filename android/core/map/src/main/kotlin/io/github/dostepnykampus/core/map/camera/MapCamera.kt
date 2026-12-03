@@ -18,10 +18,10 @@ import kotlin.math.sinh
 import kotlin.math.tan
 
 /** Powiększenie pierwszego widoku: symbole budynków są czytelne. */
-public const val START_ZOOM = 17.0
+public const val START_ZOOM: Double = 17.0
 
 /** Powiększenie po zaznaczeniu wejścia: pinezka i sąsiednie wejścia są czytelne. Wymagania: US3.3 */
-public const val ENTRANCE_ZOOM = 19.0
+public const val ENTRANCE_ZOOM: Double = 19.0
 
 private const val MAX_ZOOM = 20.0
 private const val QUARTER_VIEW_DEGREES_AT_ZOOM_0 = 70.0
@@ -57,12 +57,7 @@ public fun MapCamera.isSameView(other: MapCamera): Boolean =
  * @property endDp szerokość pasa przy prawym brzegu zajętego przez przyciski mapy; 0 bez przycisków
  * @property marginDp odstęp wpisanego budynku od brzegów wolnej części
  */
-public data class FreeMap(
-    val widthDp: Double,
-    val heightDp: Double,
-    val endDp: Double,
-    val marginDp: Double,
-) {
+public data class FreeMap(val widthDp: Double, val heightDp: Double, val endDp: Double, val marginDp: Double) {
     /** Czy w wolnej części stoją przyciski mapy: mają tam zarezerwowany pas [endDp]. Wymagania: NFR-53 */
     public val hasRoomForControls: Boolean get() = endDp > 0
 
