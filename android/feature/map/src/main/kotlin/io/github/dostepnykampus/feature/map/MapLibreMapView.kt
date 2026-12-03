@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -194,7 +193,8 @@ object MapLibreMapView : CampusMapView {
             area = area,
             owner = owner,
         )
-        AndroidView(factory = { mapView }, modifier = modifier)
+        val fadeMillis = basemapFadeMillis(animatorScale = rememberAnimatorScale()).toInt()
+        CoveredMapView(mapView = mapView, color = colors.lad, fadeMillis = fadeMillis, modifier = modifier)
     }
 
     @Composable

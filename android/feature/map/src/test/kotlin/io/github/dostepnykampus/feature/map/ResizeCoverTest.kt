@@ -22,7 +22,7 @@ class ResizeCoverTest {
         assertFalse(cover.isCovered, "zasłona przy pierwszym pomiarze")
     }
 
-    /** Wiersz: obrót zakrywa mapę, a pełna klatka w nowym rozmiarze ją odsłania. */
+    /** Wiersz: obrót zakrywa mapę, a druga pełna klatka w nowym rozmiarze ją odsłania. */
     @Test
     fun coversUntilFullFrameInNewSize() {
         val cover = ResizeCover()
@@ -35,7 +35,9 @@ class ResizeCoverTest {
         cover.frame(isFull = true, viewSize = PORTRAIT)
         assertTrue(cover.isCovered, "klatka w starym rozmiarze odsłoniła mapę")
         cover.frame(isFull = true, viewSize = LANDSCAPE)
-        assertFalse(cover.isCovered, "pełna klatka nie odsłoniła mapy")
+        assertTrue(cover.isCovered, "pierwsza pełna klatka ze starego bufora odsłoniła mapę")
+        cover.frame(isFull = true, viewSize = LANDSCAPE)
+        assertFalse(cover.isCovered, "druga pełna klatka nie odsłoniła mapy")
     }
 
     /** Wiersz: bez sieci pełnej klatki może nie być; limit czasu odsłania mapę. */
