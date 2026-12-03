@@ -8,13 +8,13 @@ Mapa kampusu MapLibre wspólna dla ekranów z mapą.
 
 - `core.map` — wczytanie biblioteki natywnej MapLibre.
 - `core.map.camera` — widok mapy i jego granice: środek i powiększenie, wolna część mapy, granice terenu, przesunięcie strzałkami, rzut Merkatora oraz ruch kamery do widoku (`CameraTransition`: przesunięcie albo przelot, czas z drogi i skali animacji, dopasowanie konturu budynku), krawędzie zasłonięte arkuszem i paskiem (`MapInset`, `CoveredEdges`), stan ruchu dla elementów nad mapą (`MapMotion`), jedyny sterownik kamery mapy (`CameraController` nad portem `CameraPort`) i linie logu kamery.
-- `core.map.overlay` — elementy nad mapą: układ przycisków mapy, okrągły przycisk mapy z ikonami, przycisk „ⓘ” z panelem ekranu, podpis OpenStreetMap i węzły znaków dla TalkBack.
+- `core.map.overlay` — elementy nad mapą: układ przycisków mapy, przyciski przesunięcia i powiększenia (`MapControls`), okrągły przycisk mapy z ikonami, przycisk „ⓘ” z panelem ekranu, podpis OpenStreetMap i węzły znaków dla TalkBack.
 - `core.map.style` — budowa stylu mapy w JSON: warstwy, wyrażenia, ścieżki dostosowane i punkty mapy w ramce.
 - `core.map.tiles` — klient HTTP kafelków podkładu z nagłówkiem User-Agent aplikacji; kafelki poza prostokątami terenów widocznych map tylko z pamięci podręcznej.
 
 ## API
 
-Wczytanie biblioteki natywnej, funkcje budowy stylu MapLibre w JSON, widok mapy z granicami (`MapCamera`, `MapLimits`, `FreeMap`, `PanDirection`), ruch kamery do widoku (`CameraTransition`, `CameraMotion`, `cameraTransition`, `travel`, `areaMove`, `placed`, `MapInset`, `CoveredEdges`, `MapMotion`, `CameraController`, `CameraPort`, `CameraEvents`, `CameraMoveState`) i klient kafelków z grafu Hilt (`MapTileHttp`, `MapTileHttpEntryPoint`, `MapUserAgent`).
+Wczytanie biblioteki natywnej, funkcje budowy stylu MapLibre w JSON, widok mapy z granicami (`MapCamera`, `MapLimits`, `FreeMap`, `PanDirection`), ruch kamery do widoku (`CameraTransition`, `CameraMotion`, `cameraTransition`, `travel`, `areaMove`, `placed`, `MapInset`, `CoveredEdges`, `MapMotion`, `CameraController`, `CameraPort`, `CameraEvents`, `CameraMoveState`), przyciski mapy (`MapControls`) i klient kafelków z grafu Hilt (`MapTileHttp`, `MapTileHttpEntryPoint`, `MapUserAgent`).
 
 ## Zależności
 
