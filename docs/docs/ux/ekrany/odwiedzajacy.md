@@ -32,6 +32,38 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | --- | --- | --- |
 | [![Wyszukiwanie: w polu wpisano c13, pod polem karta wyniku C-13 Zintegrowane Centrum Studenckie, Budynek C-13, a niżej mapa](obrazy/m-v1-mapa-wyszukiwanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-jasny.webp) | [![To samo wyszukiwanie w motywie ciemnym](obrazy/m-v1-mapa-wyszukiwanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-ciemny.webp) | [![To samo wyszukiwanie przy czcionce 200%: w wyniku znak C-13 nad nazwą, nazwa budynku w trzech wierszach na całą szerokość karty, mapa jest niżej](obrazy/m-v1-mapa-wyszukiwanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-jasny-200.webp) |
 
+### V1: wyszukiwanie sali `A-1 3`
+
+`m-v1-mapa-wyszukiwanie-sali` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-znaleziona-sala) · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US18.1, NFR-17, NFR-18
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Wyszukiwanie sali: w polu wpisano A-1 3, pod polem trzy wiersze sal budynku A-1 w kolejności z serwera: Sala 301 na 2 piętrze, Sala 314 pracownia komputerowa na 2 piętrze, Sala 329 sala wykładowa na 2 piętrze, każdy ze znakiem A-1](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny.webp) | [![Te same wyniki sal w motywie ciemnym](obrazy/m-v1-mapa-wyszukiwanie-sali-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-sali-ciemny.webp) | [![Te same wyniki sal przy czcionce 200%: przycisk Pokaż listę pod tytułem, w wierszach znak A-1 nad numerem sali](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny-200.webp) |
+
+### V1: sam numer sali bez budynku
+
+`m-v1-mapa-sala-dopisz-budynek` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-znaleziona-sala) · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US18.1, NFR-17
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Sam numer sali: w polu wpisano 329, pod polem zdanie Dopisz budynek do numeru sali. Na przykład: A-1 329., bez listy wyników](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny.webp) | [![To samo zdanie w motywie ciemnym](obrazy/m-v1-mapa-sala-dopisz-budynek-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-ciemny.webp) | [![To samo zdanie przy czcionce 200%: tytuł i przycisk Pokaż listę w osobnych wierszach](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny-200.webp) |
+
+### V1: sali nie ma w danych budynku
+
+`m-v1-mapa-sala-brak` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-znaleziona-sala) · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US18.1, NFR-17
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Brak sali: w polu wpisano A-1 999, pod polem zdanie W danych PWr budynku A-1 nie ma sali 999. i wiersz Budynek A-1 ze znakiem budynku, bez wyników sal](obrazy/m-v1-mapa-sala-brak-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-brak-jasny.webp) | [![To samo zdanie i wiersz budynku w motywie ciemnym](obrazy/m-v1-mapa-sala-brak-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-brak-ciemny.webp) | [![To samo zdanie przy czcionce 200%: zdanie w trzech wierszach, w wierszu budynku znak A-1 nad napisem Budynek A-1](obrazy/m-v1-mapa-sala-brak-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-brak-jasny-200.webp) |
+
+### V1: arkusz „Który budynek?”
+
+`m-v1-mapa-ktory-budynek` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-arkusz-ktory-budynek) · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US2, US2.8, NFR-17, NFR-18
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Arkusz Który budynek? na dole mapy: dwa wiersze budynków, C-3 Wydział Chemiczny i C-4, każdy ze znakiem budynku, nazwą i strzałką, oraz przycisk Zamknij](obrazy/m-v1-mapa-ktory-budynek-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-ktory-budynek-jasny.webp) | [![Ten sam arkusz w motywie ciemnym](obrazy/m-v1-mapa-ktory-budynek-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-ktory-budynek-ciemny.webp) | [![Ten sam arkusz przy czcionce 200%: znak budynku znika, napis i strzałka zostają](obrazy/m-v1-mapa-ktory-budynek-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-ktory-budynek-jasny-200.webp) |
+
 ### V1: brak wyniku dla „C-31”
 
 `m-v1-mapa-pusty` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-brak-wyniku)
