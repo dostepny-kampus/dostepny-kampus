@@ -28,7 +28,7 @@ Kontrast nie dotyczy kontrolek nieaktywnych, dekoracji i logo.
 - Przesuwania palcem między elementami w TalkBack nie da się sterować z poziomu adb. Kolejność czytania pochodzi z drzewa dostępności.
 - Dane testowe nie mają wejść z oznaczeniem innym niż „Brak danych”, więc tras do sali i trybu „po kolei” nie dało się zobaczyć. Konflikt wersji C4 wymaga dwóch telefonów i nie był sprawdzany.
 - Czy TalkBack daje fokus odnośnikowi na L2 i pokazuje go w menu odnośników, wymaga przesuwania palcem; sprawdziliśmy tylko, że dotknięcie go otwiera.
-- Strona logowania i rejestracji (NFR-15, kryterium 3.3.8 z WCAG 2.2) nie była częścią przejścia: wersja debug loguje przez przełącznik ról. Sprawdzimy ją osobno (#4408).
+- Strona logowania i rejestracji (NFR-15, kryterium 3.3.8 z WCAG 2.2) nie była częścią przejścia: wersja debug loguje przez przełącznik ról. Sprawdzona osobno, sekcja [Logowanie i rejestracja](#logowanie-i-rejestracja) (#4408).
 
 ## Ustalenia
 
@@ -132,6 +132,20 @@ Te ustalenia wymagają decyzji w wymaganiach ekranów, zanim zmieni się kod.
 | Tytuł opcji w kartach wyboru ma dwa style (#4375). | K2, K3, C2, R2 |
 
 Wszystkie mają wagę niską.
+
+## Logowanie i rejestracja
+
+Sprawdzone 4.12.2026 (#4408) na telefonie OnePlus 8T z Androidem 14: aplikacja otwiera stronę usługi logowania z `infra/` w karcie Chrome. Kod strony pobraliśmy też bez przeglądarki i przejrzeliśmy pola, etykiety i nagłówki. Czcionki 200% nie dało się ustawić z adb (telefon blokuje zmianę ustawień systemu), więc sprawdziliśmy tylko powiększenie strony przez przeglądarkę.
+
+| Kryterium | Wynik |
+| --- | --- |
+| 3.3.8 uwierzytelnianie bez testu funkcji poznawczych | spełnione: pola mają `autocomplete="username"` i `current-password` (przy rejestracji `new-password`), wklejanie działa, nie ma CAPTCHA, „Pokaż hasło” ma nazwę |
+| 1.3.1, 3.3.2 etykiety i nagłówek | spełnione: każde pole ma etykietę, gwiazdka przy polach wymaganych, jeden nagłówek strony |
+| 3.1.1 język strony | spełnione: `lang="pl"` |
+| 1.4.10 poziom i powiększenie | spełnione: w poziomie formularz przewija się w całości; `viewport` nie blokuje powiększenia |
+| 1.4.3 kontrast | spełnione: tekst czarny na białym, odnośnik „Rejestracja” i przycisk „Logowanie” w barwie #0066CC z białym tłem lub tekstem mają ok. 5,6:1 |
+| 2.4.2 tytuł strony | niespełnione na rejestracji: tytuł karty „Zaloguj się do Dostępny Kampus…”, nagłówek „Rejestracja” (#5146) |
+| 1.3.5 cel pola | niespełnione na rejestracji: „Imię” i „Nazwisko” bez `autocomplete`, „E-mail” jako `type="text"` (#5147) |
 
 ## Ponowne sprawdzenie
 
