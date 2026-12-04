@@ -17,10 +17,12 @@ import io.github.dostepnykampus.feature.capture.photo.PhotoTranscoder
  * @property entrances wejście z „Zgłoś barierę przy wejściu” do kroku 1
  * @property send pozycja i zapis w kroku 3
  * @property offline wiek danych mapy do linii „Bez internetu” na potwierdzeniu
+ * @property map kontury budynków dla mapy wyboru miejsca
  */
 data class QuickReportModels(
     val photoTranscoder: PhotoTranscoder? = null,
     val entrances: QuickEntranceViewModel? = null,
     val send: QuickSendViewModel? = null,
     val offline: QuickOfflineViewModel? = null,
+    val map: QuickMapViewModel? = null,
 )

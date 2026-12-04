@@ -112,6 +112,9 @@
     <string name="szybkie_wroc_do_zdjecia">Wróć do zdjęcia</string>
     <string name="szybkie_brak_pozycji">Telefon nie ustalił, gdzie jesteś. Podejdź do okna albo wyjdź na zewnątrz i spróbuj ponownie.</string>
     <string name="szybkie_poza_terenem">Jesteś poza terenem PWr. Zdjęcie bariery wyślesz tylko na terenie Politechniki.</string>
+    <string name="szybkie_wybierz_na_mapie">Wybierz miejsce na mapie</string>
+    <string name="szybkie_zatwierdz_miejsce">Zatwierdź miejsce</string>
+    <string name="szybkie_mapa_opis">Mapa kampusu PWr. Przesuń mapę, aby ustawić znacznik w wybranym miejscu.</string>
     <string name="szybkie_zrezygnuj">Zrezygnuj</string>
     <string name="szybkie_wejscie">Wejście: %1$s</string>
     <string name="szybkie_wejscie_nazwa">„%1$s”</string>

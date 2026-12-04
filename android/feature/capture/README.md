@@ -32,11 +32,12 @@ Trasy pomiaru, formularza, poprawki, zmiany oznaczenia wejścia, listy zgłosze�
 - `:core:designsystem`
 - `:core:geo`
 - `:core:location`
+- `:core:map`
 - `:core:model`
 
 ## Czego moduł nie robi
 
-Nie wysyła zgłoszeń sam; zapis i kolejka wysyłki są w `:core:data`. Nie pokazuje mapy kampusu.
+Nie wysyła zgłoszeń sam; zapis i kolejka wysyłki są w `:core:data`. Nie pokazuje mapy kampusu z wyszukiwaniem ani kartami budynków.
 
 ## Kiedy dodawać tutaj
 
