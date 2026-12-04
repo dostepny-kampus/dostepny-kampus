@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -89,7 +90,7 @@ class QuickSendViewModelTest {
         Dispatchers.resetMain()
     }
 
-    /** „Wyślij” czeka na pozycję i nie przerywa zgłoszenia upływem czasu. Wymagania: NFR-23 */
+    /** „Wyślij” czeka na pozycję przez pierwsze 10 s ustalania. Wymagania: NFR-23 */
     @Test
     fun waitsForPosition() =
         runTest(dispatcher) {
@@ -330,6 +331,53 @@ class QuickSendViewModelTest {
             assertEquals("node/6", position.entrance?.id)
         }
 
+    /** Bez odczytu pozycji przez 10 s krok 3 pokazuje „Brak pozycji”. Wymagania: NFR-23 */
+    @Test
+    fun losesPositionAfterTimeout() =
+        runTest(dispatcher) {
+            watch()
+            advanceTimeBy(TIMEOUT_MS - 1)
+            assertEquals(QuickLookup.Locating, viewModel.lookup.value, "ustalanie przed upływem 10 s")
+            advanceTimeBy(2)
+            assertEquals(QuickLookup.Lost, viewModel.lookup.value, "brak pozycji po 10 s")
+        }
+
+    /**
+     * Miejsce wskazane na mapie po „Brak pozycji” trafia do zgłoszenia bez dokładności, a „Spróbuj ponownie”
+     * wraca do ustalania pozycji.
+     *
+     * Wymagania: NFR-23, US4.1
+     */
+    @Test
+    fun sendsChosenPoint() =
+        runTest(dispatcher) {
+            source = flow { throw SecurityException("brak zgody") }
+            watch()
+            viewModel.choose(INSIDE_A1)
+            runCurrent()
+            val found = viewModel.lookup.value as QuickLookup.Found
+            assertEquals("A-1", found.position.buildingSymbol, "budynek z konturu wskazanego miejsca")
+            viewModel.send(report)
+            runCurrent()
+            assertEquals(listOf(INSIDE_A1), saved.map { it.location }, "miejsce wskazane na mapie")
+            assertEquals(listOf(null), saved.map { it.accuracyMeters }, "bez dokładności odczytu")
+            source = fixes
+            viewModel.retry()
+            runCurrent()
+            assertEquals(QuickLookup.Locating, viewModel.lookup.value, "ponowne ustalanie pozycji")
+        }
+
+    /** Miejsce wskazane na mapie poza terenem PWr nie trafia do zgłoszenia. Wymagania: US4.9, BR-G5 */
+    @Test
+    fun refusesChosenOutside() =
+        runTest(dispatcher) {
+            isOnGrounds = false
+            watch()
+            viewModel.choose(OUTSIDE)
+            runCurrent()
+            assertEquals(QuickLookup.Outside, viewModel.lookup.value, "miejsce poza terenem PWr")
+        }
+
     private fun TestScope.watch() = backgroundScope.launch { viewModel.lookup.collect {} }.also { runCurrent() }
 
     private fun TestScope.fix(point: GeoPoint) {
@@ -341,5 +389,6 @@ class QuickSendViewModelTest {
         val INSIDE_A1 = GeoPoint(longitude = 17.0605, latitude = 51.1105)
         val OUTSIDE = GeoPoint(longitude = 17.10, latitude = 51.20)
         val ENTRANCE = GeoPoint(longitude = 17.06, latitude = 51.11)
+        const val TIMEOUT_MS = 10_000L
     }
 }

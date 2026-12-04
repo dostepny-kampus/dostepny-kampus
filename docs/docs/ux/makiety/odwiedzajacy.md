@@ -566,7 +566,7 @@ Czynność główna: „Wyślij”.
 
 | Stan bez osobnej makiety | Co się zmienia |
 | --- | --- |
-| Ładowanie: pozycja jeszcze nieznana | zamiast zdania o miejscu „Ustalamy, gdzie jesteś…”; „Wyślij” czeka bez limitu czasu (NFR-23, PW-9) |
+| Ładowanie: pozycja jeszcze nieznana | zamiast zdania o miejscu „Ustalamy, gdzie jesteś…”; „Wyślij” czeka na pozycję; po 10 s bez pozycji „Brak pozycji” z wyborem miejsca na mapie (NFR-23, PW-9) |
 
 ### V4: prośba o zgodę na lokalizację
 

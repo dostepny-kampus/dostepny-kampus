@@ -6,19 +6,20 @@
 package io.github.dostepnykampus.core.data.location
 
 import io.github.dostepnykampus.core.geo.building.containingBuilding
-import io.github.dostepnykampus.core.location.PositionFix
 import io.github.dostepnykampus.core.location.PositionSource
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
+
+private val FIRST_FIX_TIMEOUT = 10.seconds
 
 /**
  * Bieżąca pozycja telefonu ustalona do zgłoszenia szybkiego wraz z dopasowaniem do konturu budynku.
@@ -26,13 +27,13 @@ import kotlinx.coroutines.flow.take
  * Wymagania: US4.1, NFR-27, BR-G2
  *
  * @property point punkt w WGS84, w którym stoi osoba
- * @property accuracyMeters szacowana dokładność pozycji w metrach
+ * @property accuracyMeters szacowana dokładność pozycji w metrach; `null` przy miejscu wskazanym na mapie
  * @property isInBuilding czy pozycja leży ściśle w konturze budynku
  * @property buildingSymbol symbol budynku, w którego konturze leży pozycja; `null` poza konturem
  */
 public data class QuickLocation(
     val point: GeoPoint,
-    val accuracyMeters: Double,
+    val accuracyMeters: Double?,
     val isInBuilding: Boolean,
     val buildingSymbol: String? = null,
 )
@@ -42,7 +43,7 @@ public sealed interface QuickLocationLookup {
     /** Trwa czekanie na pierwszy odczyt pozycji ze znaną dokładnością. */
     public data object Locating : QuickLocationLookup
 
-    /** Odbiornik nie ustali pozycji: brak zgody, błąd odbiornika albo wyłączona lokalizacja. */
+    /** Brak pozycji: brak odczytu w 10 s, brak zgody, błąd odbiornika albo wyłączona lokalizacja. */
     public data object Lost : QuickLocationLookup
 
     /** Pozycja leży poza terenem PWr: zgłoszenia nie można wysłać. */
@@ -57,17 +58,18 @@ public sealed interface QuickLocationLookup {
 }
 
 /**
- * Sprawdza, czy odczyt [fix] leży na terenie PWr, i dopasowuje do niego budynek z katalogu.
+ * Sprawdza, czy [point] z odczytu o dokładności [accuracyMeters] albo wskazany na mapie (`null`) leży na terenie PWr,
+ * i dopasowuje do niego budynek z katalogu.
  *
- * Wymagania: US4.1, NFR-27, BR-G2, US4.9, BR-G5
+ * Wymagania: US4.1, NFR-27, BR-G2, US4.9, BR-G5, NFR-23
  */
-public suspend fun BuildingLookup.locateQuick(fix: PositionFix): QuickLocationLookup {
-    if (!isOnGrounds(fix.point)) return QuickLocationLookup.Outside
-    val inside = withBuildings { containingBuilding(fix.point, it) }
+public suspend fun BuildingLookup.locateQuick(point: GeoPoint, accuracyMeters: Double?): QuickLocationLookup {
+    if (!isOnGrounds(point)) return QuickLocationLookup.Outside
+    val inside = withBuildings { containingBuilding(point, it) }
     val location =
         QuickLocation(
-            point = fix.point,
-            accuracyMeters = fix.accuracyMeters,
+            point = point,
+            accuracyMeters = accuracyMeters,
             isInBuilding = inside != null,
             buildingSymbol = inside?.symbol,
         )
@@ -75,8 +77,8 @@ public suspend fun BuildingLookup.locateQuick(fix: PositionFix): QuickLocationLo
 }
 
 /**
- * Strumień ustalania bieżącej pozycji zgłoszenia szybkiego: przy włączonej lokalizacji czeka na pierwszy odczyt
- * ze znaną dokładnością z [positions] i dopasowuje go do terenu PWr oraz budynku w [buildingLookup].
+ * Strumień ustalania bieżącej pozycji zgłoszenia szybkiego: przy włączonej lokalizacji czeka do 10 s na pierwszy
+ * odczyt ze znaną dokładnością z [positions] i dopasowuje go do terenu PWr oraz budynku w [buildingLookup].
  *
  * Wymagania: US4.1, NFR-27, NFR-23, UC7, US4.9, BR-G5
  */
@@ -93,13 +95,11 @@ public fun quickLocationUpdates(
         }
 
 private fun locateFirstFix(positions: PositionSource, buildingLookup: BuildingLookup): Flow<QuickLocationLookup> =
-    positions
-        .fixes()
-        .filter { it.hasAccuracy }
-        .take(1)
-        .map { fix -> buildingLookup.locateQuick(fix) }
-        .onStart { emit(QuickLocationLookup.Locating) }
-        .catch { cause ->
-            if (cause !is SecurityException && cause !is IllegalArgumentException) throw cause
-            emit(QuickLocationLookup.Lost)
-        }
+    flow {
+        emit(QuickLocationLookup.Locating)
+        val fix = withTimeoutOrNull(FIRST_FIX_TIMEOUT) { positions.fixes().first { it.hasAccuracy } }
+        emit(fix?.let { buildingLookup.locateQuick(it.point, it.accuracyMeters) } ?: QuickLocationLookup.Lost)
+    }.catch { cause ->
+        if (cause !is SecurityException && cause !is IllegalArgumentException) throw cause
+        emit(QuickLocationLookup.Lost)
+    }
