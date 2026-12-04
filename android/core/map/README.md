@@ -14,7 +14,7 @@ Mapa kampusu MapLibre wspólna dla ekranów z mapą.
 
 ## API
 
-Wczytanie biblioteki natywnej, funkcje budowy stylu MapLibre w JSON, widok mapy z granicami (`MapCamera`, `MapLimits`, `FreeMap`, `PanDirection`), ruch kamery do widoku (`CameraTransition`, `CameraMotion`, `cameraTransition`, `travel`, `areaMove`, `placed`, `MapInset`, `CoveredEdges`, `MapMotion`, `CameraController`, `CameraPort`, `CameraEvents`, `CameraMoveState`), przyciski mapy (`MapControls`) i klient kafelków z grafu Hilt (`MapTileHttp`, `MapTileHttpEntryPoint`, `MapUserAgent`).
+Wczytanie biblioteki natywnej (`rememberNativeMap`, `MapView.BindLifecycle`), funkcje budowy stylu MapLibre w JSON, widok mapy z granicami (`MapCamera`, `MapLimits`, `FreeMap`, `PanDirection`), ruch kamery do widoku (`CameraTransition`, `CameraMotion`, `cameraTransition`, `travel`, `areaMove`, `placed`, `MapInset`, `CoveredEdges`, `MapMotion`, `CameraController`, `CameraPort`, `CameraEvents`, `CameraMoveState`), przyciski mapy (`MapControls`) i klient kafelków z grafu Hilt (`MapTileHttp`, `MapTileHttpEntryPoint`, `MapUserAgent`).
 
 ## Zależności
 

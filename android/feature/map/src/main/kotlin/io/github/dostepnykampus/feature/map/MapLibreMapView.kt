@@ -23,13 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.gson.JsonObject
 import dagger.hilt.android.EntryPointAccessors
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.map.BindLifecycle
 import io.github.dostepnykampus.core.map.camera.CameraController
 import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.map.camera.CameraPort
@@ -156,7 +154,11 @@ object MapLibreMapView : CampusMapView {
         val tileAreas = remember(tiles) { tiles.newView() }
         val area = styleAreaOf(selection = selection, basemap = frame.basemap)
         val owner = remember(tileAreas) { MapStyleOwner(first = area, onTileAreas = tileAreas::update) }
-        FollowScreenLifecycle(mapView, tileAreas)
+        mapView.BindLifecycle(
+            key = tileAreas,
+            onVisible = tileAreas::setVisible,
+            onHide = { tileAreas.setVisible(false) },
+        )
         val ready =
             ReadyMap.rememberReady(mapView = mapView, owner = owner, move = move, inset = inset, motion = motion)
         val map = ready?.map
@@ -341,35 +343,6 @@ object MapLibreMapView : CampusMapView {
                 addOnDidFailLoadingMapListener { Timber.w("Mapa: błąd stylu: %s", it) }
             }
         }
-
-    @Composable
-    private fun FollowScreenLifecycle(mapView: MapView, tileAreas: MapTileHttp.ViewAreas) {
-        DisposableEffect(mapView) {
-            mapView.onCreate(null)
-            onDispose { mapView.onDestroy() }
-        }
-        val lifecycle = LocalLifecycleOwner.current.lifecycle
-        DisposableEffect(lifecycle, mapView, tileAreas) {
-            val observer =
-                LifecycleEventObserver { _, event ->
-                    tileAreas.setVisible(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-                    when (event) {
-                        Lifecycle.Event.ON_START -> mapView.onStart()
-                        Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                        Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                        Lifecycle.Event.ON_STOP -> mapView.onStop()
-                        Lifecycle.Event.ON_CREATE, Lifecycle.Event.ON_DESTROY, Lifecycle.Event.ON_ANY -> Unit
-                    }
-                }
-            lifecycle.addObserver(observer)
-            onDispose {
-                lifecycle.removeObserver(observer)
-                tileAreas.setVisible(false)
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) mapView.onPause()
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
-            }
-        }
-    }
 
     private fun MapLibreMap.onTouch(
         tolerance: Float,
