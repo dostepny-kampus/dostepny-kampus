@@ -269,7 +269,12 @@ private fun EntranceFacts(listed: OrderedEntrance, withAssessment: Boolean, modi
         )
         val entrance = listed.entrance
         if (entrance.placeDescription.isNotEmpty()) {
-            Text(text = entrance.placeDescription, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = entrance.placeDescription,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = Typografia.wyroznienieWaga,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
         val secondary = MaterialTheme.colorScheme.onSurfaceVariant
         if (entrance.approach.isNotEmpty()) {
