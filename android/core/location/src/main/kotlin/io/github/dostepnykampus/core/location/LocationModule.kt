@@ -35,6 +35,20 @@ internal object LocationModule {
         @ApplicationContext context: Context,
     ): LocationSwitch = variantLocationSwitch(context)
 
+    /** Odczyty położenia zgłoszenia szybkiego: dostawca łączony albo sieć i GPS. */
+    @Provides
+    @QuickSource
+    fun quickPositions(
+        @ApplicationContext context: Context,
+    ): PositionSource = QuickPositionFixes(context)
+
+    /** Włącznik lokalizacji zgłoszenia szybkiego: lokalizacja włączona w systemie. */
+    @Provides
+    @QuickSource
+    fun quickLocationSwitch(
+        @ApplicationContext context: Context,
+    ): LocationSwitch = QuickLocationSwitch(context)
+
     /** Czas od startu telefonu, ten sam co w odczytach GNSS. */
     @Provides
     fun clock(): ElapsedClock = ElapsedClock(SystemClock::elapsedRealtime)

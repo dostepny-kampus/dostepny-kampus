@@ -34,25 +34,26 @@ private const val NANOS_IN_MILLI = 1_000_000L
  */
 internal class GnssPositionFixes(private val context: Context) : PositionSource {
     /** Odczyty od teraz, aż do przerwania zbierania; czas odczytu z zegara monotonicznego telefonu. */
-    override fun fixes(): Flow<PositionFix> =
-        callbackFlow {
-            val manager = context.getSystemService(LocationManager::class.java)
-            val permission = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-            if (permission == PackageManager.PERMISSION_GRANTED) {
-                val listener = LocationListener { location -> trySend(location.toFix()) }
-                manager.requestLocationUpdates(
-                    LocationManager.GPS_PROVIDER,
-                    INTERVAL_MILLIS,
-                    0f,
-                    listener,
-                    Looper.getMainLooper(),
-                )
-                awaitClose { manager.removeUpdates(listener) }
-            } else {
-                close(SecurityException("Brak zgody na dokładną lokalizację"))
-            }
-        }
+    override fun fixes(): Flow<PositionFix> = context.fixesFrom { listOf(LocationManager.GPS_PROVIDER) }
 }
+
+/**
+ * Odczyty od dostawców wskazanych przez [providersOf], scalone w jeden przepływ, co sekundę. Nasłuch znika razem ze
+ * zbieraniem; bez zgody na dokładną lokalizację przepływ kończy się [SecurityException].
+ */
+internal fun Context.fixesFrom(providersOf: (LocationManager) -> List<String>): Flow<PositionFix> =
+    callbackFlow {
+        val manager = getSystemService(LocationManager::class.java)
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            val listener = LocationListener { location -> trySend(location.toFix()) }
+            providersOf(manager).forEach { provider ->
+                manager.requestLocationUpdates(provider, INTERVAL_MILLIS, 0f, listener, Looper.getMainLooper())
+            }
+            awaitClose { manager.removeUpdates(listener) }
+        } else {
+            close(SecurityException("Brak zgody na dokładną lokalizację"))
+        }
+    }
 
 /** Odczyt bez promienia ufności dostaje dokładność NaN, którą uśrednianie pomija. */
 internal fun Location.toFix(): PositionFix =

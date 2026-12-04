@@ -27,6 +27,12 @@ class LocationModuleTest {
         assertTrue(LocationModule.locationSwitch(app) is GnssLocationSwitch)
     }
 
+    @Test
+    fun takesQuickSources() {
+        assertTrue(LocationModule.quickPositions(app) is QuickPositionFixes)
+        assertTrue(LocationModule.quickLocationSwitch(app) is QuickLocationSwitch)
+    }
+
     /** Zegar pomiaru to czas od startu telefonu, jak `elapsedRealtimeNanos` w odczytach. */
     @Test
     fun usesElapsedClock() {

@@ -17,6 +17,7 @@ import io.github.dostepnykampus.core.data.location.quickLocationUpdates
 import io.github.dostepnykampus.core.data.network.NetworkStatus
 import io.github.dostepnykampus.core.location.LocationSwitch
 import io.github.dostepnykampus.core.location.PositionSource
+import io.github.dostepnykampus.core.location.QuickSource
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
@@ -99,8 +100,8 @@ sealed interface QuickLookup {
 class QuickSendViewModel
     @Inject
     constructor(
-        private val positions: PositionSource,
-        locationSwitch: LocationSwitch,
+        @QuickSource private val positions: PositionSource,
+        @QuickSource locationSwitch: LocationSwitch,
         private val saver: ReportSaver,
         private val networkStatus: NetworkStatus,
         private val buildingFloors: BuildingFloors,
