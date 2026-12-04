@@ -240,8 +240,15 @@ class EntranceBarrierSceneTest {
     private fun signId(sign: TouchSign): List<String> =
         when (sign) {
             TouchSign.BARRIER -> listOf(BLOCKING_ID)
+
             TouchSign.ENTRANCE -> listOf(ENTRANCE_ID)
-            else -> emptyList()
+
+            TouchSign.PLAN,
+            TouchSign.REMARK,
+            TouchSign.RAMP,
+            TouchSign.ROOM_STEP,
+            TouchSign.ROOM,
+            -> emptyList()
         }
 
     private fun startScene(): Pair<CampusMapData, MapSelection> {
@@ -270,11 +277,11 @@ class EntranceBarrierSceneTest {
         }
         compose.waitUntil {
             val current = viewModel.uiState.value
-            val readyBarriers = shownData?.let(::barrierFeatures)?.size == 1
+            val areBarriersReady = shownData?.let { barrierFeatures(it).size } == 1
             current.catalog != null &&
                 current.mapData != null &&
                 current.barriers.size == accepted.size &&
-                readyBarriers &&
+                areBarriersReady &&
                 shownSelection != null
         }
         compose.waitForIdle()
@@ -285,7 +292,9 @@ class EntranceBarrierSceneTest {
         compose.runOnIdle { touchSign(TouchSign.BARRIER, BLOCKING_ID) }
         compose.onNodeWithText("Blokada").assertExists("uciążliwość „Blokada” w arkuszu bariery")
         compose.onNodeWithText("Schody przy wejściu").assertExists("typ bariery w arkuszu bariery")
-        compose.onNodeWithText("Budynek $BUILDING").assertExists("wiersz budynku w arkuszu bariery")
+        compose
+            .onNodeWithText("Budynek $BUILDING", useUnmergedTree = true)
+            .assertExists("wiersz budynku w arkuszu bariery")
         compose.runOnIdle {
             assertEquals("zaznaczona bariera na mapie", BLOCKING_ID, shownSelection?.barrier)
             assertNull("bez pinezki wejścia przy arkuszu bariery", shownSelection?.entrance)
@@ -297,7 +306,9 @@ class EntranceBarrierSceneTest {
     private fun openAndVerifyEntranceSheet() {
         compose.runOnIdle { touchSign(TouchSign.ENTRANCE, ENTRANCE_ID) }
         compose.onNodeWithText("Wejście").assertExists("nagłówek arkusza wejścia")
-        compose.onNodeWithText("Budynek $BUILDING").assertExists("wiersz budynku w arkuszu wejścia")
+        compose
+            .onNodeWithText("Budynek $BUILDING", useUnmergedTree = true)
+            .assertExists("wiersz budynku w arkuszu wejścia")
         compose.onNodeWithText("Niedostępne, wejście główne").assertExists("oznaczenie głównego wejścia w arkuszu")
         compose.onNodeWithText("Wejście główne").assertExists("nazwa głównego wejścia w arkuszu")
         compose.onNodeWithText("Bariery przy tym wejściu").performScrollTo().assertExists("grupa barier przy wejściu")
