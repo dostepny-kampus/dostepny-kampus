@@ -97,6 +97,7 @@
     <string name="szybkie_parter">Parter</string>
     <string name="zgloszenie_numer_pietra">%1$d piętro</string>
     <string name="szybkie_dolaczymy_miejsce">Dołączymy miejsce, w którym teraz stoisz.</string>
+    <string name="szybkie_dolaczymy_wskazane">Dołączymy miejsce wskazane na mapie.</string>
     <string name="szybkie_ustalamy_miejsce">Ustalamy, gdzie jesteś…</string>
     <string name="szybkie_dziekujemy">Dziękujemy. Sprawdzimy zdjęcie, a jeśli bariera się potwierdzi, pokażemy ją na mapie.</string>
     <string name="szybkie_naglowek">Zgłoś barierę</string>

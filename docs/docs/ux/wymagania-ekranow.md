@@ -543,7 +543,7 @@ Dojście, drzwi, windę za drzwiami i bariery przy wejściu pokazuje arkusz wej�
 | Krok 2: pytanie „Czego dotyczy bariera?” i 6 przycisków grup barier na całą szerokość ekranu, każdy co najmniej 48 dp wysokości. Napisy bez ikon: „Wejście i drzwi”, „Schody i windy”, „Przejścia i chodniki”, „Toalety”, „Napisy i oznaczenia”, „Coś innego” | czynność | US4.3, NFR-17, PW-7 | krok 3 albo pytanie o piętro |
 | Krok 2, pytanie o piętro: wybrana grupa, przy pozycji w konturze budynku napis z budynkiem, np. „Budynek A-1”, i pytanie „Na którym piętrze?”. Pod nim przyciski na całą szerokość ekranu: „Nie wiem” i piętra od najniższego. W budynku szczegółowym etykiety z danych PWr, w podstawowym piętra od -1 do 10 w tej samej postaci: „Piwnica”, „Parter”, „1 piętro” … „10 piętro” | czynność | US4.5, BR-14, NFR-17 | krok 3 |
 | Krok 3: miniatura zdjęcia, wybrana grupa oraz piętro albo „Nie wiem”, jeśli było pytanie | dane | US4.1, US4.5 | — |
-| Krok 3: napis „Dołączymy miejsce, w którym teraz stoisz.” Przy wybranym wejściu zamiast niego stoi napis z kroku 1 „Wejście: »nazwa wejścia«” | dane | US4.1, US4.6, NFR-27 | — |
+| Krok 3: napis „Dołączymy miejsce, w którym teraz stoisz.” Przy wybranym wejściu zamiast niego stoi napis z kroku 1 „Wejście: »nazwa wejścia«”, a przy miejscu wskazanym na mapie „Dołączymy miejsce wskazane na mapie.” i przycisk „Zmień miejsce”, który otwiera wybór na mapie | dane | US4.1, US4.6, NFR-27 | — |
 | Krok 3: „Wyślij” | czynność główna | US4.1 | potwierdzenie |
 | Potwierdzenie: „Dziękujemy. Sprawdzimy zdjęcie, a jeśli bariera się potwierdzi, pokażemy ją na mapie.” | dane | US4.4, PW-5 | — |
 | Potwierdzenie: „Wróć do mapy” | czynność | US4.4 | V1 |

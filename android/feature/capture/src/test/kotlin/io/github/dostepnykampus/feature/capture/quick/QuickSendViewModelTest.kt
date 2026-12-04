@@ -357,6 +357,7 @@ class QuickSendViewModelTest {
             runCurrent()
             val found = viewModel.lookup.value as QuickLookup.Found
             assertEquals("A-1", found.position.buildingSymbol, "budynek z konturu wskazanego miejsca")
+            assertEquals(true, found.isChosen, "miejsce oznaczone jako wskazane na mapie")
             viewModel.send(report)
             runCurrent()
             assertEquals(listOf(INSIDE_A1), saved.map { it.location }, "miejsce wskazane na mapie")

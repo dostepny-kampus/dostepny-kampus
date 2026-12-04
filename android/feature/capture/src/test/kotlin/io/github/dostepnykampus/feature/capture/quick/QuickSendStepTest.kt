@@ -12,12 +12,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +42,26 @@ class QuickSendStepTest {
         compose.setContent {
             DostepnyKampusTheme { QuickSendSummary(report = report, isFloorAsked = isFloorAsked, lookup = lookup) }
         }
+    }
+
+    /** Wiersz: V4 krok 3 z miejscem z mapy → inny opis i „Zmień miejsce” otwierające wybór. Wymagania: US4.1 */
+    @Test
+    fun describesChosenPlace() {
+        var changes = 0
+        compose.setContent {
+            DostepnyKampusTheme {
+                val report = QuickReport(photo = photo, group = BarrierGroup.TOILETS, floorNumber = 0)
+                QuickSendSummary(
+                    report = report,
+                    isFloorAsked = false,
+                    lookup = here.copy(isChosen = true),
+                    onChangePlace = { changes++ },
+                )
+            }
+        }
+        compose.onNodeWithText("Dołączymy miejsce wskazane na mapie.").assertIsDisplayed()
+        compose.onNodeWithText("Zmień miejsce").performClick()
+        assertEquals("ponowne otwarcie wyboru na mapie", 1, changes)
     }
 
     /** Wiersz: V4 krok 3 → grupa, piętro i „Dołączymy miejsce, w którym teraz stoisz.”. Wymagania: US4.1, US4.5 */

@@ -129,7 +129,7 @@ Kolumna „Do sprawdzenia w wywiadzie” podaje pytanie, przy którym słuchamy 
 | piętro (pytanie w kroku 2, US4.5) | „Na którym piętrze?” | Odwiedzający | Pytanie zamiast samego słowa „piętro”. | 4.5 |
 | puste piętro (odpowiedź w kroku 2) | „Nie wiem” | Odwiedzający | Odpowiedź na pytanie z ekranu; nie zmusza do zgadywania. | 4.5 |
 | piętro w budynku podstawowym (krok 2 i 3) | „Piwnica”, „Parter”, „1 piętro” … „10 piętro” | Odwiedzający | Osoba starsza nie liczy pięter od zera. Ta sama postać co etykiety z danych PWr w budynku szczegółowym, więc piętro brzmi tak samo na każdym ekranie. | 4.5 |
-| bieżąca pozycja (krok 3) | „Dołączymy miejsce, w którym teraz stoisz.”; przy wybranym wejściu zamiast tego „Wejście: »nazwa wejścia«” | Odwiedzający | Miejscem jest wtedy wejście, więc zdanie o staniu byłoby nieprawdą. | 3.4 |
+| bieżąca pozycja (krok 3) | „Dołączymy miejsce, w którym teraz stoisz.”; przy wybranym wejściu zamiast tego „Wejście: »nazwa wejścia«”, a przy miejscu z mapy „Dołączymy miejsce wskazane na mapie.” | Odwiedzający | Miejscem jest wtedy wejście, więc zdanie o staniu byłoby nieprawdą. | 3.4 |
 | „Wyślij” | „Wyślij” | Odwiedzający | bez zmian | 3.4 |
 | „Anuluj zgłoszenie” | „Zrezygnuj” | Odwiedzający | Bez rzeczownika „zgłoszenie”. | 4.8 |
 | zgoda na lokalizację | „Pozwól na lokalizację”, „Pozwól na dokładną lokalizację” | Odwiedzający, Zbierający | Słowo „lokalizacja” widać w prośbie systemu i w ustawieniach telefonu (hipoteza, do sprawdzenia na telefonie testowym). | 3.2, 3.3 |
