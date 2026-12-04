@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -110,7 +109,11 @@ class EntranceBarrierSceneTest {
         assertEquals(
             "próg warstwy wejść w stylu powyżej powiększenia 16",
             MARKS_MIN_ZOOM,
-            style.layerById(ENTRANCES_LAYER).getValue("minzoom").jsonPrimitive.double,
+            style
+                .layerById(ENTRANCES_LAYER)
+                .getValue("minzoom")
+                .jsonPrimitive
+                .double,
             0.0,
         )
         assertEquals(
@@ -147,7 +150,7 @@ class EntranceBarrierSceneTest {
      * Wymagania: US1.5, US2.2, BR-8, NFR-17
      */
     @Test
-    fun showsBarrierBesideEntranceAtZoom18() {
+    fun showsBarrierBesideEntrance() {
         val (data, selection) = startScene()
         val look = selectionLook(data, selection)
         val style = styleJson(data, selection)
@@ -174,7 +177,11 @@ class EntranceBarrierSceneTest {
         assertTrue(
             "obraz oznaczenia niedostępnego istnieje w warstwie wejść",
             entranceMarkImage(EntranceMarking.INACCESSIBLE) in
-                style.layerById(ENTRANCES_LAYER).obj("layout").getValue("icon-image").toString(),
+                style
+                    .layerById(ENTRANCES_LAYER)
+                    .obj("layout")
+                    .getValue("icon-image")
+                    .toString(),
         )
         assertBarrierBesideWall(data, look)
         assertTouchOnBothSigns()
@@ -264,8 +271,11 @@ class EntranceBarrierSceneTest {
         compose.waitUntil {
             val current = viewModel.uiState.value
             val readyBarriers = shownData?.let(::barrierFeatures)?.size == 1
-            current.catalog != null && current.mapData != null && current.barriers.size == accepted.size &&
-                readyBarriers && shownSelection != null
+            current.catalog != null &&
+                current.mapData != null &&
+                current.barriers.size == accepted.size &&
+                readyBarriers &&
+                shownSelection != null
         }
         compose.waitForIdle()
         return checkNotNull(shownData) to checkNotNull(shownSelection)
