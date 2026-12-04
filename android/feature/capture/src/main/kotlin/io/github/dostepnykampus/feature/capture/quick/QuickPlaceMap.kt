@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.capture.quick
 
-import android.content.Context
 import android.net.Uri
 import android.view.View
 import androidx.compose.foundation.Canvas
@@ -37,13 +36,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.android.EntryPointAccessors.fromApplication
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
@@ -54,6 +50,7 @@ import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.geo.allRings
 import io.github.dostepnykampus.core.geo.toGeometry
+import io.github.dostepnykampus.core.map.BindLifecycle
 import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.map.overlay.MapControls
 import io.github.dostepnykampus.core.map.rememberNativeMap
@@ -94,10 +91,8 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.coroutines.CoroutineContext
 
-private const val START_BUILDING = "A-1"
 private const val PICKER_ZOOM = 16.5
 private const val RGB_MASK = 0xFFFFFF
-private const val STYLE_FILE = "wybor-miejsca-styl.json"
 private val MARKER_SIZE = 28.dp
 private val MARKER_STROKE = 3.dp
 private val MARKER_DOT = 4.dp
@@ -127,12 +122,9 @@ internal fun mapComputeContext(context: CoroutineContext = Dispatchers.Default):
 
 internal fun buildMapState(buildings: List<Building>): QuickMapState {
     val features = buildings.map { Feature(it.outline.toGeometry(), JsonObject(emptyMap())) }
-    val a1 = buildings.firstOrNull { it.symbol == START_BUILDING } ?: buildings.firstOrNull()
-    val rings = a1?.run { outline.allRings().flatten() }.orEmpty()
-    val start =
-        rings.takeIf { it.isNotEmpty() }?.let { pts ->
-            GeoPoint(longitude = pts.mid(GeoPoint::longitude), latitude = pts.mid(GeoPoint::latitude))
-        } ?: DEFAULT_START
+    val a1 = buildings.find { it.symbol == "A-1" } ?: buildings.firstOrNull()
+    val pts = a1?.run { outline.allRings().flatten() }.orEmpty()
+    val start = if (pts.isEmpty()) DEFAULT_START else pts.midPoint()
     return QuickMapState(Json.encodeToJsonElement(FEATURE_CODEC, FeatureCollection(features)), start)
 }
 
@@ -157,10 +149,7 @@ internal fun QuickPlaceMap(onConfirm: (GeoPoint) -> Unit, onBack: () -> Unit, gi
             }
             MapControls(
                 camera = currentCamera,
-                onCameraChange = { moved ->
-                    movedCamera = moved
-                    mapRef?.easeCamera(moved.toUpdate())
-                },
+                onCameraChange = { movedCamera = it.also { moved -> mapRef?.easeCamera(moved.toUpdate()) } },
                 modifier = Modifier.align(Alignment.TopEnd),
             )
         }
@@ -178,68 +167,8 @@ private fun MapLayer(state: QuickMapState, start: MapCamera, onMapReady: (MapLib
     }
     val colors = DostepnyKampusTheme.mapColors
     val context = LocalContext.current
-    val mapView = rememberLifecycleMapView(context, colors.lad.toArgb())
-    val styleUri by produceState<String?>(initialValue = null, colors) {
-        val json: JsonElement =
-            frameMapStyle(frameColors(colors), FrameData(EMPTY_COLLECTION, EMPTY_COLLECTION, points = emptyList()))
-        val file = File(context.cacheDir, STYLE_FILE)
-        withContext(styleIoContext()) { file.writeText(json.toString()) }
-        value = Uri.fromFile(file).toString()
-    }
-    var loadedStyle by remember(mapView) { mutableStateOf<Style?>(null) }
-    DisposableEffect(mapView, styleUri, onMapReady) {
-        mapView.getMapAsync { libreMap ->
-            if (loadedStyle == null) libreMap.moveCamera(start.toUpdate())
-            styleUri?.let { uri -> libreMap.setStyle(Style.Builder().fromUri(uri)) { loadedStyle = it } }
-            onMapReady(libreMap)
-        }
-        onDispose { onMapReady(null) }
-    }
-    DisposableEffect(loadedStyle, state.buildings) {
-        loadedStyle?.getSourceAs<GeoJsonSource>(FRAME_BUILDINGS_SOURCE)?.setGeoJson(state.buildings.toString())
-        onDispose {}
-    }
-    AndroidView(factory = { mapView }, modifier = map)
-}
-
-private fun frameColors(colors: MapColors): FrameColors =
-    FrameColors(
-        land = colors.lad.hex(),
-        building = colors.pwr.hex(),
-        buildingOutline = colors.pwrKontur.hex(),
-        path =
-            PathColors(
-                edge = colors.sciezkaBrzeg.hex(),
-                inside = colors.sciezkaWnetrze.hex(),
-                blocked = colors.tusz.hex(),
-            ),
-        basemap =
-            BasemapColors(
-                green = colors.zielen.hex(),
-                water = colors.woda.hex(),
-                road = colors.droga.hex(),
-                roadCasing = colors.drogaKontur.hex(),
-                rail = colors.tory.hex(),
-                path = colors.chodnik.hex(),
-                building = colors.budynek.hex(),
-                buildingOutline = colors.budynekKontur.hex(),
-                streetName = colors.napisUlica.hex(),
-                waterName = colors.napisWoda.hex(),
-                districtName = colors.napisDzielnica.hex(),
-                halo = colors.obwodka.hex(),
-            ),
-        labelSize = Typografia.napisyMapy.value.toDouble(),
-    )
-
-@Composable
-private fun rememberLifecycleMapView(context: Context, background: Int): MapView {
-    val tileAreas =
-        remember {
-            val tiles =
-                EntryPointAccessors.fromApplication<MapTileHttpEntryPoint>(context.applicationContext).mapTileHttp()
-            tiles.install()
-            tiles.newView().apply { update(listOf(TILE_AREA)) }
-        }
+    val tiles = remember { fromApplication<MapTileHttpEntryPoint>(context.applicationContext).mapTileHttp() }
+    val tileAreas = remember(tiles) { tiles.apply { install() }.newView().apply { update(listOf(TILE_AREA)) } }
     val mapView =
         remember {
             MapLibre.getInstance(context)
@@ -252,33 +181,61 @@ private fun rememberLifecycleMapView(context: Context, background: Int): MapView
                     .attributionEnabled(false)
                     .rotateGesturesEnabled(false)
                     .tiltGesturesEnabled(false)
-                    .foregroundLoadColor(background),
+                    .foregroundLoadColor(colors.lad.toArgb()),
             ).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
         }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle, mapView, tileAreas) {
-        mapView.onCreate(null)
-        val observer =
-            LifecycleEventObserver { _, event ->
-                tileAreas.setVisible(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-                when (event) {
-                    Lifecycle.Event.ON_START -> mapView.onStart()
-                    Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                    Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                    Lifecycle.Event.ON_STOP -> mapView.onStop()
-                    Lifecycle.Event.ON_CREATE, Lifecycle.Event.ON_DESTROY, Lifecycle.Event.ON_ANY -> Unit
-                }
-            }
-        lifecycle.addObserver(observer)
-        onDispose {
-            lifecycle.removeObserver(observer)
-            tileAreas.setVisible(false)
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) mapView.onPause()
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
-            mapView.onDestroy()
-        }
+    mapView.BindLifecycle(
+        key = tileAreas,
+        onVisible = tileAreas::setVisible,
+        onHide = { tileAreas.setVisible(false) },
+    )
+    val empty = FrameData(EMPTY_COLLECTION, EMPTY_COLLECTION, points = emptyList())
+    val styleUri by produceState<String?>(initialValue = null, colors) {
+        val json: JsonElement = frameMapStyle(frameColors(colors), empty)
+        val file = File(context.cacheDir, "wybor-miejsca-styl.json")
+        withContext(styleIoContext()) { file.writeText(json.toString()) }
+        value = Uri.fromFile(file).toString()
     }
-    return mapView
+    var loadedStyle by remember(mapView) { mutableStateOf<Style?>(null) }
+    DisposableEffect(key1 = mapView, key2 = styleUri, key3 = onMapReady) {
+        mapView.getMapAsync { libreMap ->
+            if (loadedStyle == null) libreMap.moveCamera(start.toUpdate())
+            styleUri?.let { uri -> libreMap.setStyle(Style.Builder().fromUri(uri)) { loadedStyle = it } }
+            onMapReady(libreMap)
+        }
+        onDispose { onMapReady(null) }
+    }
+    DisposableEffect(key1 = loadedStyle, key2 = state.buildings) {
+        loadedStyle?.getSourceAs<GeoJsonSource>(FRAME_BUILDINGS_SOURCE)?.setGeoJson(state.buildings.toString())
+        onDispose {}
+    }
+    AndroidView(factory = { mapView }, modifier = map)
+}
+
+private fun frameColors(c: MapColors): FrameColors {
+    val path = PathColors(edge = c.sciezkaBrzeg.hex(), inside = c.sciezkaWnetrze.hex(), blocked = c.tusz.hex())
+    return FrameColors(
+        land = c.lad.hex(),
+        building = c.pwr.hex(),
+        buildingOutline = c.pwrKontur.hex(),
+        path = path,
+        basemap =
+            BasemapColors(
+                green = c.zielen.hex(),
+                water = c.woda.hex(),
+                road = c.droga.hex(),
+                roadCasing = c.drogaKontur.hex(),
+                rail = c.tory.hex(),
+                path = c.chodnik.hex(),
+                building = c.budynek.hex(),
+                buildingOutline = c.budynekKontur.hex(),
+                streetName = c.napisUlica.hex(),
+                waterName = c.napisWoda.hex(),
+                districtName = c.napisDzielnica.hex(),
+                halo = c.obwodka.hex(),
+            ),
+        labelSize = Typografia.napisyMapy.value.toDouble(),
+    )
 }
 
 private fun styleIoContext(context: CoroutineContext = Dispatchers.IO): CoroutineContext = context
@@ -288,7 +245,11 @@ private fun MapLibreMap.toCamera(): MapCamera =
         MapCamera(GeoPoint(longitude = it?.longitude ?: 0.0, latitude = it?.latitude ?: 0.0), cameraPosition.zoom)
     }
 
-private fun List<GeoPoint>.mid(axis: (GeoPoint) -> Double): Double = (minOf(axis) + maxOf(axis)) / 2
+private fun List<GeoPoint>.midPoint(): GeoPoint {
+    val lon = (minOf { it.longitude } + maxOf { it.longitude }) / 2
+    val lat = (minOf { it.latitude } + maxOf { it.latitude }) / 2
+    return GeoPoint(longitude = lon, latitude = lat)
+}
 
 private fun MapCamera.toUpdate() =
     CameraUpdateFactory.newLatLngZoom(LatLng(latitude = center.latitude, longitude = center.longitude), zoom)

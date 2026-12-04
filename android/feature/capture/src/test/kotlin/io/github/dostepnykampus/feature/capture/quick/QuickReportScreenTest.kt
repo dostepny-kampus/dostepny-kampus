@@ -507,7 +507,6 @@ class QuickReportScreenTest {
         assertEquals(1, toMap)
     }
 
-    /** Przy „Brak pozycji” przycisk mapy otwiera ją, a „Wstecz” wraca. Wymagania: NFR-23, US4.9 */
     @Test
     fun showsMapButtonWhenNoFix() {
         openPlacePicker()
@@ -516,7 +515,6 @@ class QuickReportScreenTest {
         compose.onNodeWithText("Wybierz miejsce na mapie").assertIsDisplayed()
     }
 
-    /** Przy pozycji poza terenem PWr jest przycisk wyboru miejsca na mapie. Wymagania: NFR-23, US4.9 */
     @Test
     fun showsMapButtonOutside() {
         show(atSend("/brak/z2.jpg"), PositionSource { flowOf(PositionFix(BEYOND, ACCURACY, 0L)) })
@@ -525,14 +523,13 @@ class QuickReportScreenTest {
 
     /** Zatwierdzenie przesuniętej mapy przekazuje punkt do modelu widoku.
      * Scenariusz: zgloszenie-szybkie.feature: Bez pozycji po 10 s osoba wybiera miejsce na mapie i wysyła zgłoszenie
-     * Wymagania: US4.1, NFR-23, NFR-53
-     */
+     * Wymagania: US4.1, NFR-23, NFR-53 */
     @Test
     fun picksPointOnMapAndSends() {
         openPlacePicker()
         compose.onNodeWithContentDescription("Przesuń mapę w górę").performClick()
         val dirs = listOf("dół", "lewo", "prawo")
-        dirs.forEach { compose.onNodeWithContentDescription("Przesuń mapę w $it").assertIsDisplayed() }
+        for (d in dirs) compose.onNodeWithContentDescription("Przesuń mapę w $d").assertIsDisplayed()
         compose.onNodeWithText("Zatwierdź miejsce").performClick()
         compose.onNodeWithText("Wyślij").assertIsEnabled().performClick()
         compose.waitUntil(timeoutMillis = PREVIEW_MS) { sent.isNotEmpty() }

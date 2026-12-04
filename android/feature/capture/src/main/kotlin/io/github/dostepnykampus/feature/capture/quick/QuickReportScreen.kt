@@ -34,7 +34,6 @@ import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.designsystem.step.StepProgress
-import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionGate
@@ -69,22 +68,26 @@ fun QuickReportScreen(
 ) {
     val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
     var isLeaving by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = isPhotoTaken) { isLeaving = true }
+    val back: () -> Unit = {
+        if (isPhotoTaken) {
+            isLeaving = true
+        } else {
+            actions.onBack()
+        }
+    }
     var isPickingPlace by rememberSaveable { mutableStateOf(false) }
     if (isPickingPlace && route.step == ReportStep.SEND) {
         BackHandler { isPickingPlace = false }
         val send = models.sendModel()
-        val choose = { point: GeoPoint ->
-            send.choose(point)
-            isPickingPlace = false
-        }
-        QuickPlaceMap(choose, { isPickingPlace = false }, models.map)
+        QuickPlaceMap({ send.choose(it).also { isPickingPlace = false } }, { isPickingPlace = false }, models.map)
         return
     }
-    BackHandler(enabled = isPhotoTaken) { isLeaving = true }
     val slot = remember { QuickPinnedSlot() }
+
     ActionScreenFrame(
         title = stringResource(R.string.szybkie_naglowek),
-        onBack = { if (isPhotoTaken) isLeaving = true else actions.onBack() },
+        onBack = back,
         modifier = modifier,
         actions = { slot.content?.let { PinnedActionBar(content = it) } },
     ) {
@@ -285,21 +288,19 @@ private fun QuickSendStep(
 ) {
     val lookup by viewModel.lookup.collectAsStateWithLifecycle()
     val stage by viewModel.stage.collectAsStateWithLifecycle()
-    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
-        if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
-            val outline = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
-            MainButton(text = stringResource(R.string.szybkie_wybierz_na_mapie), onClick = onPickPlace)
-            OutlinedAction(viewModel::retry, outline) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
-            OutlinedAction(onGiveUp, outline) { Text(stringResource(R.string.szybkie_zrezygnuj)) }
-        } else {
-            if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
-            MainButton(
-                text = stringResource(R.string.szybkie_wyslij),
-                onClick = { viewModel.send(report) },
-                isEnabled = lookup is QuickLookup.Found && stage != QuickSendStage.SENDING,
-            )
-        }
+    QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
+    if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
+        val outline = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
+        MainButton(text = stringResource(R.string.szybkie_wybierz_na_mapie), onClick = onPickPlace)
+        OutlinedAction(viewModel::retry, outline) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
+        OutlinedAction(onGiveUp, outline) { Text(stringResource(R.string.szybkie_zrezygnuj)) }
+    } else {
+        if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
+        MainButton(
+            text = stringResource(R.string.szybkie_wyslij),
+            onClick = { viewModel.send(report) },
+            isEnabled = lookup is QuickLookup.Found && stage != QuickSendStage.SENDING,
+        )
     }
 }
 
