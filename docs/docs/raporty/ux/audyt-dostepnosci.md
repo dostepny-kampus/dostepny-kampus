@@ -135,7 +135,11 @@ Wszystkie mają wagę niską.
 
 ## Logowanie i rejestracja
 
-Sprawdzone 4.12.2026 (#4408) na telefonie OnePlus 8T z Androidem 14: aplikacja otwiera stronę usługi logowania z `infra/` w karcie Chrome. Kod strony pobraliśmy też bez przeglądarki i przejrzeliśmy pola, etykiety i nagłówki. Czcionki 200% nie dało się ustawić z adb (telefon blokuje zmianę ustawień systemu), więc sprawdziliśmy tylko powiększenie strony przez przeglądarkę.
+Sprawdzone 4.12.2026 (#4408):
+
+- telefon OnePlus 8T z Androidem 14, strona usługi logowania z `infra/` w karcie Chrome, pionowo i poziomo;
+- kod strony logowania i rejestracji pobrany bez przeglądarki: pola, etykiety, nagłówki;
+- czcionki 200% nie dało się ustawić z adb (telefon blokuje zmianę ustawień systemu), więc sprawdziliśmy tylko powiększenie strony w przeglądarce.
 
 | Kryterium | Wynik |
 | --- | --- |
