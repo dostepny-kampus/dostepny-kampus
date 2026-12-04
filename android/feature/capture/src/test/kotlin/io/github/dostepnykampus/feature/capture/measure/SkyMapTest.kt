@@ -8,10 +8,14 @@ package io.github.dostepnykampus.feature.capture.measure
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.location.GnssSystem
 import io.github.dostepnykampus.core.location.Satellite
@@ -61,6 +65,21 @@ class SkyMapTest {
         compose.onNodeWithContentDescription("Mapa nieba, widoczne satelity: GPS 2, GLONASS 1").assertIsDisplayed()
     }
 
+    /**
+     * Mapa nieba w niskim oknie ma najwyżej 60% wysokości okna, w zwykłym oknie pionowym 240 dp.
+     * Wymagania: NFR-22, NFR-53
+     */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun limitsMapHeightInShortWindow() {
+        assertEquals("Mapa nieba w oknie 360 dp ma 216 dp (60%)", 216f, mapHeight().value, DELTA)
+    }
+
+    @Test
+    fun keepsMapHeightInTallWindow() {
+        assertEquals("Mapa nieba w oknie pionowym ma 240 dp", 240.dp.value, mapHeight().value, DELTA)
+    }
+
     @Test
     fun drawsEmptySky() {
         show()
@@ -78,6 +97,11 @@ class SkyMapTest {
         assertEquals(0f, skyOffset(azimuthDegrees = 0.0, elevationDegrees = 90.0, radius = 100f).getDistance(), DELTA)
         assertEquals(-100f, skyOffset(azimuthDegrees = 0.0, elevationDegrees = 0.0, radius = 100f).y, DELTA)
         assertEquals(50f, skyOffset(azimuthDegrees = 90.0, elevationDegrees = 45.0, radius = 100f).x, DELTA)
+    }
+
+    private fun mapHeight(): Dp {
+        show(satellite(GnssSystem.GPS))
+        return compose.onNodeWithContentDescription("Mapa nieba, widoczne satelity: GPS 1").getBoundsInRoot().height
     }
 
     private fun satellite(system: GnssSystem, isUsed: Boolean = true): Satellite =
