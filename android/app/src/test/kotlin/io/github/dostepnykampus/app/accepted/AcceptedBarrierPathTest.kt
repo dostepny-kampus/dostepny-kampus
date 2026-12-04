@@ -21,7 +21,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.work.Configuration
 import androidx.work.WorkManager
@@ -39,9 +38,11 @@ import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
 import io.github.dostepnykampus.app.EXPAND_HANDLE
+import io.github.dostepnykampus.app.FileProviderPathShadow
 import io.github.dostepnykampus.app.MainActivity
 import io.github.dostepnykampus.app.TEST_ACCOUNT
 import io.github.dostepnykampus.app.TestMapListChoice
+import io.github.dostepnykampus.app.forgetFileProviderRoots
 import io.github.dostepnykampus.app.listedBuilding
 import io.github.dostepnykampus.app.sentSubmission
 import io.github.dostepnykampus.core.data.account.AccountSession
@@ -93,9 +94,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.annotation.Implementation
-import org.robolectric.annotation.Implements
-import java.nio.file.Path
 import java.time.Instant
 import java.util.Base64
 import javax.inject.Inject
@@ -115,17 +113,9 @@ import kotlin.coroutines.EmptyCoroutineContext
     application = HiltTestApplication::class,
     qualifiers = "w360dp-h800dp",
     instrumentedPackages = ["androidx.core.content"],
-    shadows = [AcceptedBarrierPathTest.FileProviderPathShadow::class],
+    shadows = [FileProviderPathShadow::class],
 )
 class AcceptedBarrierPathTest {
-    /** FileProvider zakłada separator Androida, a Robolectric używa ścieżek systemu hosta. */
-    @Implements(className = "androidx.core.content.FileProvider\$SimplePathStrategy", isInAndroidSdk = false)
-    class FileProviderPathShadow {
-        @Implementation
-        fun belongsToRoot(filePath: String, rootPath: String): Boolean =
-            Path.of(filePath).let { it != Path.of(rootPath) && it.startsWith(Path.of(rootPath)) }
-    }
-
     /** Źródła danych i współdzielony stan dla pełnej ścieżki zmiany i usunięcia bariery. */
     @Module
     @InstallIn(SingletonComponent::class)
@@ -231,8 +221,7 @@ class AcceptedBarrierPathTest {
         Fakes.isSyncScheduled = false
         Fakes.created.clear()
         Fakes.uploadedPhotos = 0
-        val cache = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
-        (cache.get(null) as MutableMap<*, *>).clear()
+        forgetFileProviderRoots()
         hilt.inject()
         val claims = """{"sub":"$TEST_ACCOUNT","realm_access":{"roles":["COLLECTOR"]}}"""
         val token = "e30.${Base64.getUrlEncoder().withoutPadding().encodeToString(claims.toByteArray())}.e30"
