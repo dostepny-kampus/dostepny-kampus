@@ -135,10 +135,81 @@ class RoomResultsTest {
         assertEquals("Wybrana inna sala", listOf("329"), chosen.map { it.room.number })
     }
 
+    /** Zrzut wyników sal, motyw jasny. */
     @Test
     fun matchesLightMockup() {
         compose.setContent { Search() }
         compose.onNode(hasSetTextAction()).performTextInput("A-1 3")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: wyniki sal, motyw ciemny. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun matchesDarkMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("A-1 3")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: wyniki sal, czcionka 200%. */
+    @Test
+    @Config(fontScale = 2f)
+    fun matchesLargeFontMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("A-1 3")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: prośba o dopisanie budynku, motyw jasny. */
+    @Test
+    fun matchesAskLightMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: prośba o dopisanie budynku, motyw ciemny. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun matchesAskDarkMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: prośba o dopisanie budynku, czcionka 200%. */
+    @Test
+    @Config(fontScale = 2f)
+    fun matchesAskLargeFontMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: brak sali w danych budynku, motyw jasny. */
+    @Test
+    fun matchesMissingLightMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("A-1 999")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: brak sali w danych budynku, motyw ciemny. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun matchesMissingDarkMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("A-1 999")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: brak sali w danych budynku, czcionka 200%. */
+    @Test
+    @Config(fontScale = 2f)
+    fun matchesMissingLargeFontMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("A-1 999")
         compose.onRoot().captureRoboImage()
     }
 
@@ -179,8 +250,8 @@ class RoomResultsTest {
 
         fun searchFor(query: String): BuildingSearch {
             val isMissing = isRoomNumberOnly(query)
-            val rooms = if (isMissing || query.isBlank()) emptyList() else ROOMS
             val missing = MissingRoom(building = BUILDING_A1, number = "999").takeIf { query == "A-1 999" }
+            val rooms = if (isMissing || missing != null || query.isBlank()) emptyList() else ROOMS
             return BuildingSearch(
                 query = query,
                 buildings = emptyList(),

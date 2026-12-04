@@ -82,6 +82,14 @@ class BuildingChoiceSheetTest {
         compose.onRoot().captureRoboImage()
     }
 
+    /** Zrzut arkusza „Który budynek?”, motyw ciemny. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun matchesDarkMockup() {
+        show()
+        compose.onRoot().captureRoboImage()
+    }
+
     /** Zrzut arkusza „Który budynek?” przy czcionce 200%: znak budynku znika, napis i strzałka zostają. */
     @Test
     @Config(fontScale = 2f)
