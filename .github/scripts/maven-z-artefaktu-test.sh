@@ -32,7 +32,7 @@ case "$1 $2" in
     [[ ${ARTIFACT_API:-ok} == ok ]] || exit 6
     for argument; do
       if [[ -n ${WRAPPER_NAME:-} && $argument == "name=$WRAPPER_NAME" ]]; then
-        printf '99\t2099-01-01T00:00:00Z\n98\t2099-01-01T00:00:00Z\n42\t2099-01-01T00:00:00Z\n'
+        printf '%s\t%s\n' 99 2099-01-01T00:00:00Z 98 2099-01-01T00:00:00Z 42 "${WRAPPER_EXPIRY:-2099-01-01T00:00:00Z}"
       elif [[ -n ${REPOSITORY_NAME:-} && $argument == "name=$REPOSITORY_NAME" ]]; then
         printf '43\t2099-01-01T00:00:00Z\n'
       fi
@@ -58,26 +58,36 @@ chmod +x bin/gh
 export PATH="$scratch/bin:$PATH"
 
 script="$root/.github/scripts/maven-z-artefaktu.sh"
-bash "$script" prepare
+bash "$script" plan
 export WRAPPER_NAME WRAPPER_ARCHIVE REPOSITORY_NAME REPOSITORY_ARCHIVE
 WRAPPER_NAME="$(sed -n 's/^wrapper_name=//p' "$GITHUB_OUTPUT")"
-WRAPPER_ARCHIVE="$(sed -n 's/^wrapper_path=//p' "$GITHUB_OUTPUT")"
 REPOSITORY_NAME="$(sed -n 's/^repository_name=//p' "$GITHUB_OUTPUT")"
-REPOSITORY_ARCHIVE="$(sed -n 's/^repository_path=//p' "$GITHUB_OUTPUT")"
-[[ -s $WRAPPER_ARCHIVE && $WRAPPER_NAME == *-wrapper-wrapper-key ]]
-[[ -s $REPOSITORY_ARCHIVE && $REPOSITORY_NAME == *-repository-dependency-key ]]
-
-: >"$GITHUB_OUTPUT"
-bash "$script" prepare
-[[ ! -s $GITHUB_OUTPUT ]]
-MAVEN_REPOSITORY_HASH=updated bash "$script" prepare
-grep -q '^repository_name=.*-repository-updated$' "$GITHUB_OUTPUT"
+[[ $WRAPPER_NAME == *-wrapper-wrapper-key && $REPOSITORY_NAME == *-repository-dependency-key ]]
 [[ $(wc -l <"$GITHUB_OUTPUT") == 2 ]]
+
+: >"$GITHUB_OUTPUT"
+PUBLISH_WRAPPER="$WRAPPER_NAME" PUBLISH_REPOSITORY="$REPOSITORY_NAME" bash "$script" prepare
+WRAPPER_ARCHIVE="$(sed -n 's/^wrapper_path=//p' "$GITHUB_OUTPUT")"
+REPOSITORY_ARCHIVE="$(sed -n 's/^repository_path=//p' "$GITHUB_OUTPUT")"
+[[ -s $WRAPPER_ARCHIVE && -s $REPOSITORY_ARCHIVE ]]
+
+: >"$GITHUB_OUTPUT"
+bash "$script" plan
+[[ ! -s $GITHUB_OUTPUT ]]
+MAVEN_REPOSITORY_HASH=updated bash "$script" plan
+grep -q '^repository_name=.*-repository-updated$' "$GITHUB_OUTPUT"
+[[ $(wc -l <"$GITHUB_OUTPUT") == 1 ]]
 : >"$GITHUB_OUTPUT"
 
-ARTIFACT_API=failed bash "$script" prepare
+WRAPPER_EXPIRY="$(date -u -d '+2 days' +%FT%TZ)" bash "$script" plan
+grep -q '^wrapper_name=.*-wrapper-wrapper-key$' "$GITHUB_OUTPUT"
+[[ $(wc -l <"$GITHUB_OUTPUT") == 1 ]]
+: >"$GITHUB_OUTPUT"
+
+ARTIFACT_API=failed bash "$script" plan
 [[ ! -s $GITHUB_OUTPUT ]]
-GITHUB_EVENT_NAME=pull_request bash "$script" prepare
+GITHUB_EVENT_NAME=pull_request bash "$script" plan
+GITHUB_EVENT_NAME=pull_request PUBLISH_WRAPPER="$WRAPPER_NAME" bash "$script" prepare
 [[ ! -s $GITHUB_OUTPUT ]]
 
 MAVEN_USER_HOME="$scratch/pr" BASE_REF=sprint/8 GITHUB_EVENT_NAME=pull_request bash "$script" restore
