@@ -14,9 +14,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.dostepnykampus.app.AppShell
+import io.github.dostepnykampus.app.FileProviderPathShadow
 import io.github.dostepnykampus.app.TestAppScreen
 import io.github.dostepnykampus.app.TestRoles
 import io.github.dostepnykampus.app.appMapViewModel
+import io.github.dostepnykampus.app.forgetFileProviderRoots
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.feature.capture.navigation.ReportRoute
@@ -26,6 +28,7 @@ import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +38,11 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h800dp")
+@Config(
+    qualifiers = "w360dp-h800dp",
+    instrumentedPackages = ["androidx.core.content"],
+    shadows = [FileProviderPathShadow::class],
+)
 class GuestQuickReportTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -43,6 +50,11 @@ class GuestQuickReportTest {
     private val app = RuntimeEnvironment.getApplication()
     private val roles = TestRoles()
     private val noMap = CampusMapView { _, _, _, _, _, _, _, _, _, _ -> }
+
+    @Before
+    fun resetFileProvider() {
+        forgetFileProviderRoots()
+    }
 
     /**
      * Gość na mapie wybiera „Zgłoś barierę” i dostaje prośbę o logowanie albo założenie konta, a krok ze zdjęciem
