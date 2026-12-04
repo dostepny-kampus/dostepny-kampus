@@ -238,18 +238,7 @@ class EntranceBarrierSceneTest {
         )
 
     private fun signId(sign: TouchSign): List<String> =
-        when (sign) {
-            TouchSign.BARRIER -> listOf(BLOCKING_ID)
-
-            TouchSign.ENTRANCE -> listOf(ENTRANCE_ID)
-
-            TouchSign.PLAN,
-            TouchSign.REMARK,
-            TouchSign.RAMP,
-            TouchSign.ROOM_STEP,
-            TouchSign.ROOM,
-            -> emptyList()
-        }
+        mapOf(TouchSign.BARRIER to listOf(BLOCKING_ID), TouchSign.ENTRANCE to listOf(ENTRANCE_ID))[sign].orEmpty()
 
     private fun startScene(): Pair<CampusMapData, MapSelection> {
         val repository = BuildingCatalogRepository(ioContext = EmptyCoroutineContext) { CATALOG_JSON }
