@@ -9,10 +9,11 @@ import io.github.dostepnykampus.core.geo.building.containingBuilding
 import io.github.dostepnykampus.core.location.PositionSource
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -97,7 +98,10 @@ public fun quickLocationUpdates(
 private fun locateFirstFix(positions: PositionSource, buildingLookup: BuildingLookup): Flow<QuickLocationLookup> =
     flow {
         emit(QuickLocationLookup.Locating)
-        val fix = withTimeoutOrNull(FIRST_FIX_TIMEOUT) { positions.fixes().first { it.hasAccuracy } }
+        val fix =
+            withTimeoutOrNull(FIRST_FIX_TIMEOUT) {
+                positions.fixes().firstOrNull { it.hasAccuracy } ?: awaitCancellation()
+            }
         emit(fix?.let { buildingLookup.locateQuick(it.point, it.accuracyMeters) } ?: QuickLocationLookup.Lost)
     }.catch { cause ->
         if (cause !is SecurityException && cause !is IllegalArgumentException) throw cause
