@@ -523,8 +523,7 @@ class QuickReportScreenTest {
         compose.onNodeWithText("Wybierz miejsce na mapie").assertIsDisplayed()
     }
 
-    /**
-     * Zatwierdzenie przesuniętej mapy przekazuje punkt do modelu widoku.
+    /** Zatwierdzenie przesuniętej mapy przekazuje punkt do modelu widoku.
      * Scenariusz: zgloszenie-szybkie.feature: Bez pozycji po 10 s osoba wybiera miejsce na mapie i wysyła zgłoszenie
      * Wymagania: US4.1, NFR-23, NFR-53
      */

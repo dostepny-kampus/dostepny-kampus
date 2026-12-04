@@ -8,7 +8,6 @@ package io.github.dostepnykampus.feature.capture.quick
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,6 +34,7 @@ import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
 import io.github.dostepnykampus.core.designsystem.step.StepProgress
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
 import io.github.dostepnykampus.feature.capture.R
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionGate
@@ -73,15 +73,11 @@ fun QuickReportScreen(
     if (isPickingPlace && route.step == ReportStep.SEND) {
         BackHandler { isPickingPlace = false }
         val send = models.sendModel()
-        QuickPlaceMap(
-            onConfirm = { point ->
-                send.choose(point)
-                isPickingPlace = false
-            },
-            onBack = { isPickingPlace = false },
-            modifier = modifier,
-            given = models.map,
-        )
+        val choose = { point: GeoPoint ->
+            send.choose(point)
+            isPickingPlace = false
+        }
+        QuickPlaceMap(choose, { isPickingPlace = false }, models.map)
         return
     }
     BackHandler(enabled = isPhotoTaken) { isLeaving = true }
@@ -130,17 +126,15 @@ private fun QuickSteps(
 ) {
     val onBackToMap = if (route.photoPath == null) actions.onBackToMap else onGiveUp
     val step: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-            QuickStep(
-                route = route,
-                actions = actions,
-                models = models,
-                slot = slot,
-                onGiveUp = onGiveUp,
-                onPickPlace = onPickPlace,
-                onBackToMap = onBackToMap,
-            )
-        }
+        QuickStep(
+            route = route,
+            actions = actions,
+            models = models,
+            slot = slot,
+            onGiveUp = onGiveUp,
+            onPickPlace = onPickPlace,
+            onBackToMap = onBackToMap,
+        )
     }
     if (route.isPlaceChosen) {
         step()
@@ -166,7 +160,7 @@ private fun leave(route: ReportRoute, actions: QuickReportActions) {
 }
 
 @Composable
-private fun ColumnScope.QuickStep(
+private fun QuickStep(
     route: ReportRoute,
     actions: QuickReportActions,
     models: QuickReportModels,
@@ -282,7 +276,7 @@ private fun QuickGroupStep(route: ReportRoute, onNext: (ReportRoute) -> Unit, wh
 }
 
 @Composable
-private fun ColumnScope.QuickSendStep(
+private fun QuickSendStep(
     route: ReportRoute,
     report: QuickReport,
     onGiveUp: () -> Unit,
@@ -291,19 +285,21 @@ private fun ColumnScope.QuickSendStep(
 ) {
     val lookup by viewModel.lookup.collectAsStateWithLifecycle()
     val stage by viewModel.stage.collectAsStateWithLifecycle()
-    QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
-    if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
-        val outlineModifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
-        MainButton(text = stringResource(R.string.szybkie_wybierz_na_mapie), onClick = onPickPlace)
-        OutlinedAction(viewModel::retry, outlineModifier) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
-        OutlinedAction(onGiveUp, outlineModifier) { Text(stringResource(R.string.szybkie_zrezygnuj)) }
-    } else {
-        if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
-        MainButton(
-            text = stringResource(R.string.szybkie_wyslij),
-            onClick = { viewModel.send(report) },
-            isEnabled = lookup is QuickLookup.Found && stage != QuickSendStage.SENDING,
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
+        QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
+        if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
+            val outline = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
+            MainButton(text = stringResource(R.string.szybkie_wybierz_na_mapie), onClick = onPickPlace)
+            OutlinedAction(viewModel::retry, outline) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
+            OutlinedAction(onGiveUp, outline) { Text(stringResource(R.string.szybkie_zrezygnuj)) }
+        } else {
+            if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
+            MainButton(
+                text = stringResource(R.string.szybkie_wyslij),
+                onClick = { viewModel.send(report) },
+                isEnabled = lookup is QuickLookup.Found && stage != QuickSendStage.SENDING,
+            )
+        }
     }
 }
 
