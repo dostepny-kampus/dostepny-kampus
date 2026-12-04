@@ -21,6 +21,7 @@ dependencies {
     api(project(":core:model"))
     api(libs.dagger)
     api(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.core)
     implementation(libs.hilt.core)
     debugImplementation(libs.androidx.core)
     testImplementation(libs.junit4)

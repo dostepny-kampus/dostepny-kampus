@@ -9,6 +9,7 @@ import android.Manifest
 import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
+import android.os.SystemClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -58,6 +59,33 @@ class QuickPositionTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals("odczyty z sieci i GPS", listOf(17.0, 4.0), fixes.map { it.accuracyMeters })
             assertEquals("nasłuch sieci i GPS", listOf(0, 1, 1), requestCounts())
+        }
+
+    /** Świeża ostatnia znana pozycja idzie na początek przepływu, przed odczytami na żywo. */
+    @Test
+    fun emitsFreshLastKnownFirst() =
+        runTest {
+            shadowOf(manager).setProviderEnabled(LocationManager.FUSED_PROVIDER, true)
+            shadowOf(manager).simulateLocation(
+                LocationManager.FUSED_PROVIDER,
+                location(accuracy = 30f).apply { elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() },
+            )
+            val fixes = collectFixes()
+            assertEquals("ostatnia znana pozycja", listOf(30.0), fixes.map { it.accuracyMeters })
+        }
+
+    /** Pozycja starsza niż 2 minuty nie trafia do przepływu. */
+    @Test
+    fun ignoresStaleLastKnown() =
+        runTest {
+            shadowOf(manager).setProviderEnabled(LocationManager.FUSED_PROVIDER, true)
+            val old = SystemClock.elapsedRealtimeNanos() - 121_000_000_000L
+            shadowOf(manager).simulateLocation(
+                LocationManager.FUSED_PROVIDER,
+                location(accuracy = 30f).apply { elapsedRealtimeNanos = old },
+            )
+            val fixes = collectFixes()
+            assertEquals("stara pozycja pominięta", emptyList<Double>(), fixes.map { it.accuracyMeters })
         }
 
     /** Włącznik idzie za lokalizacją w systemie, nie za samym GPS. */

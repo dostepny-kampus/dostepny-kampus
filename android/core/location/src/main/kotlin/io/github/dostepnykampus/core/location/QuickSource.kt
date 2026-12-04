@@ -32,7 +32,7 @@ public annotation class QuickSource
  */
 internal class QuickPositionFixes(private val context: Context) : PositionSource {
     /** Odczyty od teraz, aż do przerwania zbierania. */
-    override fun fixes(): Flow<PositionFix> = context.fixesFrom(::quickProviders)
+    override fun fixes(): Flow<PositionFix> = context.fixesFrom(fresh = true, ::quickProviders)
 }
 
 /** Dostawcy odczytów zgłoszenia szybkiego: łączony, a bez niego sieć i GPS, jeśli telefon je ma. */
