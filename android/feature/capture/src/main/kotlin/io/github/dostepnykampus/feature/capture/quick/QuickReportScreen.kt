@@ -288,7 +288,12 @@ private fun QuickSendStep(
 ) {
     val lookup by viewModel.lookup.collectAsStateWithLifecycle()
     val stage by viewModel.stage.collectAsStateWithLifecycle()
-    QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
+    QuickSendSummary(
+        report = report,
+        isFloorAsked = route.isFloorAsked,
+        lookup = lookup,
+        onChangePlace = onPickPlace,
+    )
     if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
         val outline = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
         MainButton(text = stringResource(R.string.szybkie_wybierz_na_mapie), onClick = onPickPlace)

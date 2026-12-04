@@ -7,12 +7,17 @@ package io.github.dostepnykampus.feature.capture.quick
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
+import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.core.designsystem.status.ProblemText
@@ -35,9 +40,15 @@ import io.github.dostepnykampus.feature.capture.report.form.basicFloorLabel
  * @param report zgłoszenie po kroku 2
  * @param isFloorAsked czy krok 2 pytał o piętro
  * @param lookup ustalanie bieżącej pozycji
+ * @param onChangePlace „Zmień miejsce” przy miejscu z mapy: ponownie otwiera wybór na mapie
  */
 @Composable
-internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup: QuickLookup) {
+internal fun QuickSendSummary(
+    report: QuickReport,
+    isFloorAsked: Boolean,
+    lookup: QuickLookup,
+    onChangePlace: () -> Unit = {},
+) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         PhotoPreviews(PhotoPaths(listOf(report.photo.path)))
         Text(stringResource(report.group.quickLabel()))
@@ -46,7 +57,14 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
             is QuickLookup.Found -> {
                 val entrance = lookup.position.entrance
                 val place = lookup.position.place
-                val current = stringResource(R.string.szybkie_dolaczymy_miejsce)
+                val current =
+                    stringResource(
+                        if (lookup.isChosen) {
+                            R.string.szybkie_dolaczymy_wskazane
+                        } else {
+                            R.string.szybkie_dolaczymy_miejsce
+                        },
+                    )
                 Text(
                     when {
                         entrance != null -> entranceLine(entrance)
@@ -54,6 +72,11 @@ internal fun QuickSendSummary(report: QuickReport, isFloorAsked: Boolean, lookup
                         else -> current
                     },
                 )
+                if (lookup.isChosen) {
+                    OutlinedAction(onChangePlace, Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)) {
+                        Text(stringResource(R.string.formularz_zmien_miejsce))
+                    }
+                }
             }
 
             QuickLookup.Locating -> {

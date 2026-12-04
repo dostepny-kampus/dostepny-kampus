@@ -81,8 +81,9 @@ sealed interface QuickLookup {
      * Pozycja do zgłoszenia.
      *
      * @property position bieżąca pozycja albo miejsce wskazane na mapie
+     * @property isChosen czy miejsce wskazano na mapie, a nie ustalono z odbiornika
      */
-    data class Found(val position: QuickPosition) : QuickLookup
+    data class Found(val position: QuickPosition, val isChosen: Boolean = false) : QuickLookup
 }
 
 /**
@@ -193,7 +194,10 @@ class QuickSendViewModel
             flow { buildingLookup.entrance(id)?.let { emit(QuickLookup.Found(entrancePosition(it))) } }
 
         private fun atChosen(point: GeoPoint): Flow<QuickLookup> =
-            flow { emit(buildingLookup.locateQuick(point, accuracyMeters = null).toQuickLookup()) }
+            flow {
+                val lookup = buildingLookup.locateQuick(point, accuracyMeters = null).toQuickLookup()
+                emit(if (lookup is QuickLookup.Found) lookup.copy(isChosen = true) else lookup)
+            }
 
         private fun whenLocationOn(): Flow<QuickLookup> =
             quickLocationUpdates(
