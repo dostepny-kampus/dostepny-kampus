@@ -8,6 +8,7 @@ package io.github.dostepnykampus.feature.capture.quick
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -68,19 +69,26 @@ fun QuickReportScreen(
 ) {
     val isPhotoTaken = route.step == ReportStep.PHOTO && route.photoPath != null
     var isLeaving by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = isPhotoTaken) { isLeaving = true }
-    val back: () -> Unit = {
-        if (isPhotoTaken) {
-            isLeaving = true
-        } else {
-            actions.onBack()
-        }
+    var isPickingPlace by rememberSaveable { mutableStateOf(false) }
+    if (isPickingPlace && route.step == ReportStep.SEND) {
+        BackHandler { isPickingPlace = false }
+        val send = models.sendModel()
+        QuickPlaceMap(
+            onConfirm = { point ->
+                send.choose(point)
+                isPickingPlace = false
+            },
+            onBack = { isPickingPlace = false },
+            modifier = modifier,
+            given = models.map,
+        )
+        return
     }
+    BackHandler(enabled = isPhotoTaken) { isLeaving = true }
     val slot = remember { QuickPinnedSlot() }
-
     ActionScreenFrame(
         title = stringResource(R.string.szybkie_naglowek),
-        onBack = back,
+        onBack = { if (isPhotoTaken) isLeaving = true else actions.onBack() },
         modifier = modifier,
         actions = { slot.content?.let { PinnedActionBar(content = it) } },
     ) {
@@ -101,6 +109,7 @@ fun QuickReportScreen(
                     models = models,
                     slot = slot,
                     onGiveUp = { isLeaving = true },
+                    onPickPlace = { isPickingPlace = true },
                 )
             }
         }
@@ -117,17 +126,21 @@ private fun QuickSteps(
     models: QuickReportModels,
     slot: QuickPinnedSlot,
     onGiveUp: () -> Unit,
+    onPickPlace: () -> Unit,
 ) {
     val onBackToMap = if (route.photoPath == null) actions.onBackToMap else onGiveUp
     val step: @Composable () -> Unit = {
-        QuickStep(
-            route = route,
-            actions = actions,
-            models = models,
-            slot = slot,
-            onGiveUp = onGiveUp,
-            onBackToMap = onBackToMap,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
+            QuickStep(
+                route = route,
+                actions = actions,
+                models = models,
+                slot = slot,
+                onGiveUp = onGiveUp,
+                onPickPlace = onPickPlace,
+                onBackToMap = onBackToMap,
+            )
+        }
     }
     if (route.isPlaceChosen) {
         step()
@@ -153,12 +166,13 @@ private fun leave(route: ReportRoute, actions: QuickReportActions) {
 }
 
 @Composable
-private fun QuickStep(
+private fun ColumnScope.QuickStep(
     route: ReportRoute,
     actions: QuickReportActions,
     models: QuickReportModels,
     slot: QuickPinnedSlot,
     onGiveUp: () -> Unit,
+    onPickPlace: () -> Unit,
     onBackToMap: () -> Unit,
 ) {
     val where = models.sendModel()
@@ -191,6 +205,7 @@ private fun QuickStep(
                     route = route,
                     report = report,
                     onGiveUp = onGiveUp,
+                    onPickPlace = onPickPlace,
                     viewModel = where,
                 )
             }
@@ -267,20 +282,21 @@ private fun QuickGroupStep(route: ReportRoute, onNext: (ReportRoute) -> Unit, wh
 }
 
 @Composable
-private fun QuickSendStep(
+private fun ColumnScope.QuickSendStep(
     route: ReportRoute,
     report: QuickReport,
     onGiveUp: () -> Unit,
+    onPickPlace: () -> Unit,
     viewModel: QuickSendViewModel,
 ) {
     val lookup by viewModel.lookup.collectAsStateWithLifecycle()
     val stage by viewModel.stage.collectAsStateWithLifecycle()
     QuickSendSummary(report = report, isFloorAsked = route.isFloorAsked, lookup = lookup)
     if (lookup == QuickLookup.Lost || lookup == QuickLookup.Outside) {
-        MainButton(text = stringResource(R.string.formularz_sprobuj_ponownie), onClick = viewModel::retry)
-        OutlinedAction(onClick = onGiveUp, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)) {
-            Text(stringResource(R.string.szybkie_zrezygnuj))
-        }
+        val outlineModifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.przycisk)
+        MainButton(text = stringResource(R.string.szybkie_wybierz_na_mapie), onClick = onPickPlace)
+        OutlinedAction(viewModel::retry, outlineModifier) { Text(stringResource(R.string.formularz_sprobuj_ponownie)) }
+        OutlinedAction(onGiveUp, outlineModifier) { Text(stringResource(R.string.szybkie_zrezygnuj)) }
     } else {
         if (stage == QuickSendStage.FAILED) ProblemText(text = stringResource(R.string.formularz_blad_zapisu))
         MainButton(

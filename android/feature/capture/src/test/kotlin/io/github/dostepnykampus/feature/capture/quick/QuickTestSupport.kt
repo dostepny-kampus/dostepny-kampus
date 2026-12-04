@@ -73,6 +73,7 @@ internal fun ComposeContentTestRule.showQuickReport(
             entrances = QuickEntranceViewModel(quickCatalog()),
             send = send,
             offline = QuickOfflineViewModel(catalog = quickCatalog(), barriers = barriers),
+            map = QuickMapViewModel(quickCatalog()),
         )
     setContent {
         DostepnyKampusTheme {

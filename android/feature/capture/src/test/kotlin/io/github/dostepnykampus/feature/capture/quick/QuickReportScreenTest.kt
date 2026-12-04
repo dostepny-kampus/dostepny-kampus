@@ -17,10 +17,13 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarriers
 import io.github.dostepnykampus.core.data.building.BuildingFloors
@@ -49,6 +52,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 
 /**
@@ -501,6 +505,53 @@ class QuickReportScreenTest {
         compose.onNodeWithText("Spróbuj ponownie").assertIsDisplayed()
         compose.onNodeWithText("Wróć do mapy").performClick()
         assertEquals(1, toMap)
+    }
+
+    /** Przy „Brak pozycji” przycisk mapy otwiera ją, a „Wstecz” wraca. Wymagania: NFR-23, US4.9 */
+    @Test
+    fun showsMapButtonWhenNoFix() {
+        openPlacePicker()
+        compose.onNodeWithContentDescription("Mapa kampusu PWr", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Wstecz").performClick()
+        compose.onNodeWithText("Wybierz miejsce na mapie").assertIsDisplayed()
+    }
+
+    /** Przy pozycji poza terenem PWr jest przycisk wyboru miejsca na mapie. Wymagania: NFR-23, US4.9 */
+    @Test
+    fun showsMapButtonOutside() {
+        show(atSend("/brak/z2.jpg"), PositionSource { flowOf(PositionFix(BEYOND, ACCURACY, 0L)) })
+        compose.onNodeWithText("Wybierz miejsce na mapie").assertIsDisplayed()
+    }
+
+    /**
+     * Zatwierdzenie przesuniętej mapy przekazuje punkt do modelu widoku.
+     * Scenariusz: zgloszenie-szybkie.feature: Bez pozycji po 10 s osoba wybiera miejsce na mapie i wysyła zgłoszenie
+     * Wymagania: US4.1, NFR-23, NFR-53
+     */
+    @Test
+    fun picksPointOnMapAndSends() {
+        openPlacePicker()
+        compose.onNodeWithContentDescription("Przesuń mapę w górę").performClick()
+        val dirs = listOf("dół", "lewo", "prawo")
+        dirs.forEach { compose.onNodeWithContentDescription("Przesuń mapę w $it").assertIsDisplayed() }
+        compose.onNodeWithText("Zatwierdź miejsce").performClick()
+        compose.onNodeWithText("Wyślij").assertIsEnabled().performClick()
+        compose.waitUntil(timeoutMillis = PREVIEW_MS) { sent.isNotEmpty() }
+        assertTrue("punkt na północ od A-1", saved.single().location.latitude > INSIDE.latitude)
+        assertEquals("wysłane w sieci", listOf(false), sent)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w390dp-h850dp-xhdpi")
+    fun drawsLightPlacePicker() {
+        openPlacePicker()
+        compose.onRoot().captureRoboImage()
+    }
+
+    private fun openPlacePicker() {
+        show(atSend("/brak/z1.jpg").copy(group = BarrierGroup.OTHER))
+        compose.onNodeWithText("Wybierz miejsce na mapie").performClick()
     }
 
     private fun show(
