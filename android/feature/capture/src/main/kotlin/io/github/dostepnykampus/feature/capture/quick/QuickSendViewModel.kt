@@ -12,10 +12,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.building.BuildingFloors
 import io.github.dostepnykampus.core.data.location.BuildingLookup
 import io.github.dostepnykampus.core.data.location.QuickLocationLookup
+import io.github.dostepnykampus.core.data.location.locateQuick
 import io.github.dostepnykampus.core.data.location.quickLocationUpdates
 import io.github.dostepnykampus.core.data.network.NetworkStatus
 import io.github.dostepnykampus.core.location.LocationSwitch
 import io.github.dostepnykampus.core.location.PositionSource
+import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Floor
 import io.github.dostepnykampus.feature.capture.navigation.ReportPlace
 import io.github.dostepnykampus.feature.capture.report.ReportSaver
@@ -68,7 +70,7 @@ sealed interface QuickLookup {
     /** „Ustalamy, gdzie jesteś…”; „Wyślij” czeka. */
     data object Locating : QuickLookup
 
-    /** Telefon zgłosił, że nie ustali pozycji: błąd odbiornika albo wyłączona lokalizacja. */
+    /** Brak pozycji: brak odczytu w 10 s, błąd odbiornika albo wyłączona lokalizacja. */
     data object Lost : QuickLookup
 
     /** Pozycja poza terenem PWr: zgłoszenia nie da się wysłać, zdjęcie i grupa zostają. Wymagania: US4.9, BR-G5 */
@@ -77,7 +79,7 @@ sealed interface QuickLookup {
     /**
      * Pozycja do zgłoszenia.
      *
-     * @property position bieżąca pozycja
+     * @property position bieżąca pozycja albo miejsce wskazane na mapie
      */
     data class Found(val position: QuickPosition) : QuickLookup
 }
@@ -86,9 +88,9 @@ sealed interface QuickLookup {
  * Pozycja w krokach 1–2 V4 i krok 3: bieżąca pozycja i „Wyślij”. Krok 2 pomija pytanie o piętro,
  * gdy pozycja jest już znana i leży poza konturem, a w budynku szczegółowym pokazuje jego piętra z serwera.
  * Pozycja to pierwszy odczyt ze znaną dokładnością, a budynek z konturu w katalogu bez sieci decyduje, czy piętro
- * idzie do zgłoszenia. Odbiornik nasłuchuje, gdy ekran jest widoczny; „Wyślij” czeka na pozycję bez
- * limitu czasu. „Brak pozycji” wywołuje zdarzenie odbiornika albo wyłączenie lokalizacji, nie upływ czasu;
- * „Spróbuj ponownie” ustala pozycję od nowa. Pozycja poza terenem PWr nie trafia do zgłoszenia.
+ * idzie do zgłoszenia. Odbiornik nasłuchuje, gdy ekran jest widoczny. „Brak pozycji” daje brak odczytu w 10 s,
+ * zdarzenie odbiornika albo wyłączenie lokalizacji; wtedy miejsce można wskazać na mapie, a „Spróbuj ponownie”
+ * ustala pozycję od nowa. Pozycja poza terenem PWr nie trafia do zgłoszenia.
  *
  * Wymagania: US4.1, NFR-27, US4.5, BR-14, BR-G2, NFR-23, US4.9, BR-G5
  */
@@ -117,11 +119,15 @@ class QuickSendViewModel
 
         private val origins = MutableStateFlow<QuickOrigin?>(null)
 
+        private val chosen = MutableStateFlow<GeoPoint?>(null)
+
         private val lookups: Flow<QuickLookup> =
             origins.filterNotNull().flatMapLatest { origin ->
                 origin.place?.let { flowOf(QuickLookup.Found(placePosition(it))) }
                     ?: origin.entranceId?.let(::atEntrance)
-                    ?: attempts.flatMapLatest { whenLocationOn() }
+                    ?: chosen.flatMapLatest { point ->
+                        point?.let(::atChosen) ?: attempts.flatMapLatest { whenLocationOn() }
+                    }
             }
 
         /** Bieżąca pozycja, jej ustalanie, „Brak pozycji” albo pozycja poza terenem PWr. */
@@ -149,7 +155,17 @@ class QuickSendViewModel
 
         /** „Spróbuj ponownie” po „Brak pozycji” albo poza terenem PWr: ustalanie od nowa; zdjęcie i grupa zostają. */
         fun retry() {
-            attempts.value++
+            if (chosen.value == null) attempts.value++ else chosen.value = null
+        }
+
+        /**
+         * „Wybierz miejsce na mapie”: [point] zastępuje bieżącą pozycję, a budynek bierze z konturu; poza terenem PWr
+         * daje [QuickLookup.Outside]. „Spróbuj ponownie” wraca do ustalania pozycji.
+         *
+         * Wymagania: NFR-23, US4.1, US4.9
+         */
+        fun choose(point: GeoPoint) {
+            chosen.value = point
         }
 
         /** „Wyślij”: zapis w kolejce z bieżącą pozycją; bez pozycji i w czasie zapisu nic nie robi. */
@@ -174,6 +190,9 @@ class QuickSendViewModel
 
         private fun atEntrance(id: String): Flow<QuickLookup> =
             flow { buildingLookup.entrance(id)?.let { emit(QuickLookup.Found(entrancePosition(it))) } }
+
+        private fun atChosen(point: GeoPoint): Flow<QuickLookup> =
+            flow { emit(buildingLookup.locateQuick(point, accuracyMeters = null).toQuickLookup()) }
 
         private fun whenLocationOn(): Flow<QuickLookup> =
             quickLocationUpdates(

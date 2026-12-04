@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -91,6 +92,22 @@ class QuickLocationTest {
         }
 
     @Test
+    fun reportsLostAfterTimeout() =
+        runTest(dispatcher) {
+            val seen = collectUpdates()
+            advanceTimeBy(FIRST_FIX_TIMEOUT_MS + 1)
+            assertEquals(listOf(QuickLocationLookup.Locating, QuickLocationLookup.Lost), seen, "brak odczytu w 10 s")
+        }
+
+    @Test
+    fun locatesChosenPoint() =
+        runTest(dispatcher) {
+            val found = lookup.locateQuick(INSIDE_D2, accuracyMeters = null) as QuickLocationLookup.Found
+            assertEquals("D-2", found.location.buildingSymbol, "budynek z konturu wskazanego miejsca")
+            assertNull(found.location.accuracyMeters, "miejsce z mapy bez dokładności")
+        }
+
+    @Test
     fun findsEntranceById() =
         runTest(dispatcher) {
             val entrance = requireNotNull(lookup.entrance("node/9")) { "wejście istnieje w katalogu" }
@@ -120,6 +137,7 @@ class QuickLocationTest {
 
     private companion object {
         val INSIDE_D2 = GeoPoint(longitude = 17.051, latitude = 51.101)
+        const val FIRST_FIX_TIMEOUT_MS = 10_000L
         val OUTSIDE_CONTOUR = GeoPoint(longitude = 17.055, latitude = 51.105)
     }
 }
