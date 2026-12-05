@@ -5,7 +5,8 @@
  */
 
 /**
- * Pomieszczenia z planów PWr: numer, funkcja i kontur oraz piętra wind i toalet.
+ * Pomieszczenia z planów PWr: numer, funkcja i kontur oraz piętra wind i toalet; podział
+ * wspólnego konturu budynków.
  *
  * @since 0.1.0
  */
