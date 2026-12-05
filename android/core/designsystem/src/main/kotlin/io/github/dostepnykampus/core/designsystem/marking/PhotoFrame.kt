@@ -6,10 +6,9 @@
 package io.github.dostepnykampus.core.designsystem.marking
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 
 private const val PHOTO_ASPECT_RATIO = 4f / 3f
 private const val PHOTO_WINDOW_SHARE = 0.4f
@@ -30,8 +29,5 @@ internal fun frameHeightFor(maxWidth: Dp, windowHeight: Dp): Dp =
  * Wymagania: NFR-12
  */
 @Composable
-public fun photoFrameHeight(maxWidth: Dp): Dp {
-    val containerSize = LocalWindowInfo.current.containerSize
-    val windowHeight = with(LocalDensity.current) { containerSize.height.toDp() }
-    return frameHeightFor(maxWidth = maxWidth, windowHeight = windowHeight)
-}
+public fun photoFrameHeight(maxWidth: Dp): Dp =
+    frameHeightFor(maxWidth = maxWidth, windowHeight = currentWindowLayout().height)
