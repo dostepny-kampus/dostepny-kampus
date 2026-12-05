@@ -38,6 +38,7 @@ import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.GroupItemDivider
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.expand.expandStateDescription
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.feature.map.R
 
@@ -117,7 +118,10 @@ private fun FloorHeader(label: String, isExpanded: Boolean?, onToggle: () -> Uni
     Row(
         modifier =
             if (isExpanded != null) {
-                header.clickable(role = Role.Button, onClick = onToggle).semantics { stateDescription = state }
+                header
+                    .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClick = onToggle)
+                    .semantics { stateDescription = state }
             } else {
                 header
             },
@@ -165,6 +169,7 @@ private fun FloorSignRow(sign: FloorSign, onClick: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = CeleDotyku.minimum)
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                 .clickable(onClickLabel = action, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
         verticalAlignment = Alignment.CenterVertically,
