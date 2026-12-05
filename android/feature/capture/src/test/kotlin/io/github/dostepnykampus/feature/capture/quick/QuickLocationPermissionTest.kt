@@ -175,7 +175,7 @@ class QuickLocationPermissionTest {
     }
 }
 
-private class DeniedResultOwner : ActivityResultRegistryOwner {
+internal class DeniedResultOwner : ActivityResultRegistryOwner {
     override val activityResultRegistry: ActivityResultRegistry =
         object : ActivityResultRegistry() {
             override fun <I, O> onLaunch(
