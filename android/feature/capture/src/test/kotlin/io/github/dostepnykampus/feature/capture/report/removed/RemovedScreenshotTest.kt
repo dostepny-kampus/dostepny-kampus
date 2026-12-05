@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
+import io.github.dostepnykampus.core.data.submission.sync.PendingPhotoDraft
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.submission.BarrierType
@@ -82,7 +83,38 @@ class RemovedScreenshotTest {
         capture(RemovedUiState(previous = LIFT, isPhotoMissing = true, stage = RemovedStage.EDITING))
     }
 
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsDarkPhotoMissing() {
+        capture(RemovedUiState(previous = LIFT, isPhotoMissing = true, stage = RemovedStage.EDITING))
+    }
+
+    @Test
+    fun drawsPhotoMissingAtFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture(RemovedUiState(previous = LIFT, isPhotoMissing = true, stage = RemovedStage.EDITING))
+    }
+
+    /** Zapis nie powiódł się: komunikat o miejscu w telefonie i „Spróbuj ponownie”. Wymagania: NFR-7 */
+    @Test
+    fun drawsLightSaveFailed() {
+        capture(RemovedUiState(previous = LIFT, photo = PHOTO, stage = RemovedStage.SAVE_FAILED))
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsDarkSaveFailed() {
+        capture(RemovedUiState(previous = LIFT, photo = PHOTO, stage = RemovedStage.SAVE_FAILED))
+    }
+
+    @Test
+    fun drawsSaveFailedAtFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture(RemovedUiState(previous = LIFT, photo = PHOTO, stage = RemovedStage.SAVE_FAILED))
+    }
+
     private companion object {
+        val PHOTO = PendingPhotoDraft(photoId = "p2", path = "/data/p2.jpg")
         val LIFT =
             AcceptedBarrier(
                 id = "tb9",

@@ -35,9 +35,9 @@ class MySubmissionsScreenshotTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(hasJustSaved: Boolean = false) {
+    private fun capture(hasJustSaved: Boolean = false, items: List<OwnSubmissionItem> = ITEMS) {
         val actions = MySubmissionsActions(onBack = {}, onMeasure = {}, onOpen = {}, onSync = {})
-        val state = MySubmissionsUiState.Ready(MySubmissions(ITEMS), isOnline = !hasJustSaved)
+        val state = MySubmissionsUiState.Ready(MySubmissions(items), isOnline = !hasJustSaved)
         compose.setContent {
             DostepnyKampusTheme {
                 MySubmissionsContent(state = state, actions = actions, hasJustSaved = hasJustSaved)
@@ -71,7 +71,31 @@ class MySubmissionsScreenshotTest {
         capture(hasJustSaved = true)
     }
 
+    /** Zapis usunięcia bariery bez internetu: karta „W telefonie” z „Bariery już nie ma”. Wymagania: US8.4, US9.1 */
+    @Test
+    fun drawsLightRemovalOffline() {
+        capture(hasJustSaved = true, items = REMOVAL)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsDarkRemovalOffline() {
+        capture(hasJustSaved = true, items = REMOVAL)
+    }
+
+    @Test
+    fun drawsRemovalOfflineAtFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture(hasJustSaved = true, items = REMOVAL)
+    }
+
     private companion object {
+        val REMOVAL =
+            listOf(
+                item(id = "r", state = SendState.LOCAL)
+                    .copy(isBarrierRemoved = true, type = BarrierType.BROKEN_LIFT, floorNumber = 1),
+            )
+
         val ITEMS =
             listOf(
                 item(id = "a", state = SendState.LOCAL),
