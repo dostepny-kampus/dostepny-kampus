@@ -386,7 +386,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Niesprawna winda, A-1 Gmach Główny · 1 piętro, odległość od wejścia, data sprawdzenia i ilustracja zamkniętej windy. Sekcja Nowe zdjęcie miejsca z ostrzeżeniem Ważne i Zrób zdjęcie. Na dole przypięte Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny.webp) | [![Formularz usunięcia bariery z ostrzeżeniem przy zdjęciu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-ciemny.webp) | [![Formularz usunięcia bariery przy czcionce 200%, z przyciskiem Wstecz nad nazwą ekranu i przypiętym Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny-200.webp) |
+| [![Zgłoś, że bariery nie ma: Niesprawna winda, Budynek A-1 · 1 piętro, data sprawdzenia, sekcja Nowe zdjęcie miejsca z ostrzeżeniem Ważne i podglądem zdjęcia, przycisk Zrób nowe zdjęcie, zdanie, że bariera zostanie na mapie, i przypięty przycisk Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny.webp) | [![Formularz usunięcia bariery z ostrzeżeniem przy zdjęciu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-ciemny.webp) | [![Formularz usunięcia bariery przy czcionce 200%, z przyciskiem Wstecz nad nazwą ekranu i przypiętym Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-jasny-200.webp) |
 
 ### C7: błąd walidacji
 
@@ -394,7 +394,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Komunikat Dodaj zdjęcie miejsca, aby wysłać zgłoszenie nad przyciskiem Zrób zdjęcie. Wyślij do sprawdzenia w dolnym pasku](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp) | [![Komunikat o brakującym zdjęciu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp) | [![Komunikat o brakującym zdjęciu przy czcionce 200%, nad przyciskiem Zrób zdjęcie](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp) |
+| [![Brak zdjęcia: pod ostrzeżeniem Ważne komunikat Dodaj zdjęcie miejsca, aby wysłać zgłoszenie. nad przyciskiem Zrób zdjęcie, na dole przypięty przycisk Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny.webp) | [![Komunikat o brakującym zdjęciu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-ciemny.webp) | [![Komunikat o brakującym zdjęciu przy czcionce 200%, nad przyciskiem Zrób zdjęcie](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-walidacja-jasny-200.webp) |
 
 ### C7: błąd zapisu
 
@@ -402,7 +402,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie. Pod komunikatem przycisk Spróbuj ponownie. Dalej dane bariery, ilustracje zamkniętej i otwartej windy, Zrób nowe zdjęcie oraz przypięte Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp) | [![Błąd zapisu ze zdjęciem w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp) | [![Błąd zapisu przy czcionce 200%, z przyciskiem Spróbuj ponownie pod komunikatem](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp) |
+| [![Błąd zapisu: u góry komunikat Za mało miejsca w telefonie. Zwolnij miejsce i spróbuj ponownie. z przyciskiem Spróbuj ponownie, niżej dane bariery, ostrzeżenie Ważne, przycisk Zrób nowe zdjęcie i przypięty przycisk Wyślij do sprawdzenia](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny.webp) | [![Błąd zapisu ze zdjęciem w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-ciemny.webp) | [![Błąd zapisu przy czcionce 200%, z przyciskiem Spróbuj ponownie pod komunikatem](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-blad-zapisu-jasny-200.webp) |
 
 ### C7: po wysłaniu bez internetu (C3)
 
@@ -410,7 +410,7 @@ Wymagania: [C7 Usunięcie bariery](../wymagania-ekranow.md#c7-usuniecie-bariery)
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Moje zgłoszenia po wysłaniu bez internetu. Potwierdzenie Zmiana zapisana w telefonie oraz karta W telefonie z napisem Bariery już nie ma](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp) | [![Potwierdzenie zapisu usunięcia bariery bez internetu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp) | [![Potwierdzenie zapisu usunięcia bariery bez internetu przy czcionce 200%](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp) |
+| [![Moje zgłoszenia po wysłaniu bez internetu: pasek Bez internetu, przyciski Czeka na wysłanie i Zmierz i zgłoś barierę, potwierdzenie Zmiana zapisana w telefonie. oraz karta W telefonie z napisem Bariery już nie ma, Niesprawna winda, Budynek A-1, 1 piętro](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny.webp) | [![Potwierdzenie zapisu usunięcia bariery bez internetu w motywie ciemnym](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-ciemny.webp) | [![Potwierdzenie zapisu usunięcia bariery bez internetu przy czcionce 200%](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c7-bariery-nie-ma-brak-sieci-jasny-200.webp) |
 
 ## R1 Kolejka weryfikacji
 
