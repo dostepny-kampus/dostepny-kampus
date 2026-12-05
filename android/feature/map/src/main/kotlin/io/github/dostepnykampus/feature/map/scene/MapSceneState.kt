@@ -202,7 +202,9 @@ internal fun rememberMapSceneState(
     val picks = rememberSaveable(saver = BuildingPick.saver(isUnderCard = isCovered)) { BuildingPick(isCovered) }
     SideEffect { picks.follow(selected) }
     val sight = tapSight(wasCovered = isCoveredBefore, bar = topBefore, card = geometry.card, free = fit)
-    val shot = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
+    val window = IntSize(width = size.width + end, height = size.height)
+    val framed = pickView(from = last.startOr(uncovered), outline = outline, free = fit, limits = limits, scale = scale)
+    val shot = framed?.copy(window = window)
     picks.hidden(isHidden)
     val picked = picks.pick(building = selected, view = shot, keepsZoom = isCoveredBefore, sight = sight)
     val pick = (picked as? PickState.Ready)?.move
@@ -211,8 +213,8 @@ internal fun rememberMapSceneState(
     }
     val goal = ViewGoal(target = uncovered, closed = closed, free = fit, scale = scale)
     val choice = last.choice(overCard = picks.move?.takeIf { isCovered }, goal = goal, view = view, touch = planTouch)
-    val move = rememberAction(choice?.second)?.takeIf { top != null }
     val isAbove = choice?.first == CameraIntent.BUILDING_OVER_CARD
+    val move = rememberAction(choice?.second, round = if (isAbove) picks.round else 0)?.takeIf { top != null }
     val inset =
         cameraInset(held = heldInset, isAbove = isAbove, top = topInset, bottom = geometry.bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }

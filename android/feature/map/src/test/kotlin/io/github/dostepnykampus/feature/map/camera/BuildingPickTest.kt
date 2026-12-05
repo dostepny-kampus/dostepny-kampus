@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.feature.map.camera
 
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.ui.unit.IntSize
 import io.github.dostepnykampus.core.map.camera.CameraMotion
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
@@ -54,6 +55,22 @@ class BuildingPickTest {
         val expected =
             cameraTransition(from = from, outline = outline, free = free, animationScale = 1f, keepsZoom = true)
         assertEquals(expected, pick.move, "ruch według źródła wyboru")
+    }
+
+    /**
+     * Wiersz: V1, karta otwarta, mapa w nowym rozmiarze po obrocie → ruch liczony od nowa w nowej wolnej części.
+     * Wymagania: N7, NFR-56
+     */
+    @Test
+    fun newWindowMovesAgain() {
+        val pick = BuildingPick(isUnderCard = false)
+        val upright = view.copy(window = IntSize(width = 1080, height = 2200))
+        pick.pick(building = "A-1", view = upright, keepsZoom = false, sight = sight)
+        val turned = view.copy(free = free.copy(widthDp = 600.0), window = IntSize(width = 2400, height = 1000))
+        pick.pick(building = "A-1", view = turned, keepsZoom = true, sight = sight)
+        val expected =
+            cameraTransition(from = from, outline = outline, free = turned.free, animationScale = 1f, keepsZoom = true)
+        assertEquals(expected, pick.move, "ruch w nowej wolnej części")
     }
 
     /** Wiersz: V1, wybór z listy budynków → mapa od razu na budynku, bez ruchu na ekranie. Wymagania: US2.8, NFR-19 */

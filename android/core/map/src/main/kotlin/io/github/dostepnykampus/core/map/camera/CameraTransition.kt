@@ -55,15 +55,15 @@ public data class CameraTransition(
 )
 
 /**
- * Ruch [move] z numerem czynności: inny ruch niż w poprzedniej kompozycji dostaje nowy numer, ten sam ruch
- * zachowuje numer. `null` bez ruchu.
+ * Ruch [move] z numerem czynności: inny ruch albo inny numer wyliczenia [round] niż w poprzedniej kompozycji
+ * dostaje nowy numer, ten sam ruch w tym samym wyliczeniu zachowuje numer. `null` bez ruchu.
  *
  * Wymagania: US2.8, NFR-56
  */
 @Composable
-public fun rememberAction(move: CameraTransition?): CameraTransition? {
+public fun rememberAction(move: CameraTransition?, round: Int = 0): CameraTransition? {
     val counter = remember { ActionCounter() }
-    val action = remember(move) { counter.next() }
+    val action = remember(move, round) { counter.next() }
     return move?.copy(action = action)
 }
 
