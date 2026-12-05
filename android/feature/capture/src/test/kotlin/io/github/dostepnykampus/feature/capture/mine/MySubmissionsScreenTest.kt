@@ -312,6 +312,32 @@ class MySubmissionsScreenTest {
         show(item(id = "a", state = SendState.REFUSED).copy(refusal = RefusalReason.NO_PERMISSION))
         compose.onNodeWithText("Dwie wersje: wybierz jedną").assertDoesNotExist()
     }
+
+    /** Wiersz: C3 bez internetu po zapisie usunięcia bariery (C7) potwierdza zgłoszenie. Wymagania: US8.4 */
+    @Test
+    fun confirmsRemovalSavedOffline() {
+        showSaved(isRemoval = true)
+        compose.onNodeWithText("Zgłoszenie zapisane w telefonie.").assertIsDisplayed()
+        compose.onNodeWithText("Wyślemy je, gdy wróci internet.").assertIsDisplayed()
+    }
+
+    /** Wiersz: C3 bez internetu po zmianie oznaczenia (C6) potwierdza zmianę. Wymagania: US8.3 */
+    @Test
+    fun confirmsChangeSavedOffline() {
+        showSaved(isRemoval = false)
+        compose.onNodeWithText("Zmiana zapisana w telefonie.").assertIsDisplayed()
+        compose.onNodeWithText("Wyślemy ją, gdy wróci internet.").assertIsDisplayed()
+    }
+
+    private fun showSaved(isRemoval: Boolean) {
+        val actions = MySubmissionsActions(onBack = {}, onMeasure = {}, onSync = {})
+        val state = MySubmissionsUiState.Ready(MySubmissions(emptyList()), isOnline = false)
+        compose.setContent {
+            DostepnyKampusTheme {
+                MySubmissionsContent(state = state, actions = actions, hasJustSaved = true, isRemovalSaved = isRemoval)
+            }
+        }
+    }
 }
 
 private fun marking(id: String) =

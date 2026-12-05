@@ -42,6 +42,7 @@ import io.github.dostepnykampus.feature.capture.navigation.MarkingRoute
  * @param modifier wymiary nadane przez aplikację
  * @param viewModel lista; w aplikacji z grafu Hilt
  * @param hasJustSaved czy ekran otworzył się po zapisie zgłoszenia
+ * @param isRemovalSaved czy zapisano usunięcie bariery (C7), a nie zmianę oznaczenia
  */
 @Composable
 fun MySubmissionsScreen(
@@ -49,6 +50,7 @@ fun MySubmissionsScreen(
     modifier: Modifier = Modifier,
     viewModel: MySubmissionsViewModel = hiltViewModel(),
     hasJustSaved: Boolean = false,
+    isRemovalSaved: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     MySubmissionsContent(
@@ -57,6 +59,7 @@ fun MySubmissionsScreen(
         modifier = modifier,
         onRetry = viewModel::retry,
         hasJustSaved = hasJustSaved,
+        isRemovalSaved = isRemovalSaved,
     )
 }
 
@@ -71,6 +74,7 @@ fun MySubmissionsScreen(
  * @param modifier wymiary nadane przez aplikację
  * @param onRetry „Spróbuj ponownie” po błędzie sprawdzania statusów
  * @param hasJustSaved czy zgłoszenie właśnie zapisano
+ * @param isRemovalSaved czy zapisano usunięcie bariery (C7), a nie zmianę oznaczenia
  */
 @Composable
 fun MySubmissionsContent(
@@ -79,11 +83,18 @@ fun MySubmissionsContent(
     modifier: Modifier = Modifier,
     onRetry: () -> Unit = {},
     hasJustSaved: Boolean = false,
+    isRemovalSaved: Boolean = false,
 ) {
     CardListScreenFrame(title = stringResource(R.string.moje_naglowek), onBack = actions.onBack, modifier = modifier) {
         if (state is MySubmissionsUiState.Ready) {
             if (!state.isOnline) OfflineLine(syncedAt = null, lastSyncedAt = state.lastSyncedAt)
-            SubmissionList(state = state, actions = actions, onRetry = onRetry, hasJustSaved = hasJustSaved)
+            SubmissionList(
+                state = state,
+                actions = actions,
+                onRetry = onRetry,
+                hasJustSaved = hasJustSaved,
+                isRemovalSaved = isRemovalSaved,
+            )
         }
     }
 }
@@ -98,6 +109,7 @@ private fun SubmissionList(
     actions: MySubmissionsActions,
     onRetry: () -> Unit,
     hasJustSaved: Boolean,
+    isRemovalSaved: Boolean,
 ) {
     CardGrid(spacing = Odstepy.m) {
         cardSection(key = TOP_KEY) {
@@ -107,7 +119,7 @@ private fun SubmissionList(
             StatusCheckLine(check = state.check, onRetry = onRetry)
         }
         if (hasJustSaved && !state.isOnline) {
-            cardSection(key = SAVED_KEY) { OfflineSaveConfirmation() }
+            cardSection(key = SAVED_KEY) { OfflineSaveConfirmation(isRemoval = isRemovalSaved) }
         }
         items(state.list.items, key = { it.id }) { item ->
             val conflict = actions.onConflict.takeIf { item.hasVersionConflict }
@@ -122,10 +134,13 @@ private fun SubmissionList(
 }
 
 @Composable
-private fun OfflineSaveConfirmation() {
+private fun OfflineSaveConfirmation(isRemoval: Boolean) {
     StaffResultMessage(
-        title = stringResource(R.string.moje_zapisano_w_telefonie),
-        message = stringResource(R.string.moje_wyslemy_po_powrocie_sieci),
+        title = stringResource(if (isRemoval) R.string.moje_usuniecie_zapisane else R.string.moje_zapisano_w_telefonie),
+        message =
+            stringResource(
+                if (isRemoval) R.string.moje_wyslemy_je_po_powrocie_sieci else R.string.moje_wyslemy_po_powrocie_sieci,
+            ),
     )
 }
 

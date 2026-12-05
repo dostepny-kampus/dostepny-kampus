@@ -173,6 +173,9 @@ class AppNavigator(
     /** Czy powrót do własnych zgłoszeń nastąpił po zapisie formularza albo oznaczenia wejścia. */
     internal var hasJustSavedReport by mutableStateOf(false)
 
+    /** Czy zapisane właśnie zgłoszenie to usunięcie bariery (C7). */
+    internal var hasJustSavedRemoval by mutableStateOf(false)
+
     /** Ruchy mapy V1 do budynku, z których karta V2 bierze czas wjazdu. Wymagania: NFR-56 */
     internal val mapMotion: MapMotion = MapMotion()
 
