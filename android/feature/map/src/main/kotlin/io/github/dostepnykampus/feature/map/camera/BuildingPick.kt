@@ -7,6 +7,7 @@ package io.github.dostepnykampus.feature.map.camera
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.ui.unit.IntSize
 import io.github.dostepnykampus.core.map.camera.CameraTransition
 import io.github.dostepnykampus.core.map.camera.FreeMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
@@ -32,12 +33,17 @@ internal class BuildingPick(isUnderCard: Boolean) {
     var state: PickState = PickState.None
         private set
 
+    /** Numer wyliczenia ruchu nad kartą; rośnie przy każdym nowym ruchu, także równym poprzedniemu. */
+    var round: Int = 0
+        private set
+
     private var isPlacing = isUnderCard
     private var isHiddenBefore = false
     private var isJustShown = false
     private var tapped: String? = null
     private var selected: String? = null
     private var moved: Pair<String, MapCamera>? = null
+    private var window: IntSize? = null
 
     /** Ruch mapy nad kartą: przelot do widoku osoby po geście, a bez niego ruch gotowego wyboru; inaczej `null`. */
     val move: CameraTransition?
@@ -71,8 +77,9 @@ internal class BuildingPick(isUnderCard: Boolean) {
 
     /**
      * Wybór budynku [building] w kadrze [view] (`null` przed pomiarem mapy albo bez konturu): ruch liczy się raz,
-     * przy pierwszym kadrze po wyborze albo po zniknięciu kadru. Wyszukiwanie przy otwartej karcie trzyma
-     * powiększenie ([keepsZoom]); dotknięcie liczy się od mapy widzianej jak [sight], zob. [tapTransition].
+     * przy pierwszym kadrze po wyborze, po zniknięciu kadru albo w mapie o nowym rozmiarze [PickView.window].
+     * Wyszukiwanie przy otwartej karcie trzyma powiększenie ([keepsZoom]); dotknięcie liczy się od mapy widzianej
+     * jak [sight], zob. [tapTransition].
      */
     fun pick(building: String?, view: PickView?, keepsZoom: Boolean, sight: TapSight): PickState {
         val current = state
@@ -81,9 +88,10 @@ internal class BuildingPick(isUnderCard: Boolean) {
             when {
                 building == null -> PickState.None
                 view == null -> PickState.Waiting(building)
-                current is PickState.Ready && current.building == building -> current
+                current is PickState.Ready && current.building == building && view.window == window -> current
                 else -> PickState.Ready(building, view.transition(building, keepsZoom = keepsZoom, sight = sight))
             }
+        window = view?.window
         return state
     }
 
@@ -97,6 +105,7 @@ internal class BuildingPick(isUnderCard: Boolean) {
         val bounded = move.within(limits, free = free)
         val taken = if (isPlacing || isJustShown) bounded.placed(animationScale = scale) else bounded
         isPlacing = false
+        round += 1
         return taken
     }
 
@@ -153,6 +162,7 @@ internal sealed interface PickState {
  * @property free wolna część mapy nad kartą
  * @property limits granice kamery; `null` przed pomiarem mapy
  * @property scale skala animacji w ustawieniach systemu
+ * @property window rozmiar całej mapy w pikselach
  */
 internal data class PickView(
     val from: MapCamera,
@@ -160,6 +170,7 @@ internal data class PickView(
     val free: FreeMap,
     val limits: MapLimits?,
     val scale: Float,
+    val window: IntSize = IntSize.Zero,
 )
 
 /** Kadr ruchu z [from] do [outline] w [free]; `null` bez konturu, widoku początkowego albo zmierzonej mapy. */
