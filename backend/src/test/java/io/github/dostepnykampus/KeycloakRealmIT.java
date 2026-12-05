@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Spójność plików realmu Keycloaka dla środowiska lokalnego i produkcyjnego.
  *
- * <p>Wymagania: NFR-32, NFR-42</p>
+ * <p>Wymagania: NFR-32, NFR-42, NFR-15</p>
  *
  * @since 0.1.0
  */
@@ -40,6 +40,20 @@ final class KeycloakRealmIT {
                 KeycloakRealmIT.hasServiceUser(root)
             ),
             String.format("Plik %s nie spełnia wymagań ochrony logowania, języka i konta", name)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"realm.json", "realm-produkcja.json"})
+    void usesOwnLoginTheme(final String name) {
+        Assertions.assertEquals(
+            List.of("dostepny-kampus", true),
+            List.of(
+                KeycloakRealmIT.read(name).path("loginTheme").asString(),
+                Path.of("..", "infra", "keycloak", "motyw", "login", "theme.properties")
+                    .toFile().isFile()
+            ),
+            String.format("Plik %s musi używać motywu logowania z infra/keycloak/motyw", name)
         );
     }
 

@@ -70,6 +70,7 @@ services:
       - "127.0.0.1:${DK_AUTH_PORT:-8180}:8180"
     volumes:
       - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./keycloak/motyw:/opt/keycloak/themes/dostepny-kampus:ro
     healthcheck:
       test:
         - CMD-SHELL

@@ -10,6 +10,7 @@
   "internationalizationEnabled": true,
   "supportedLocales": ["pl"],
   "defaultLocale": "pl",
+  "loginTheme": "dostepny-kampus",
   "registrationAllowed": true,
   "groups": [{ "name": "odwiedzajacy", "realmRoles": ["VISITOR"] }],
   "defaultGroups": ["/odwiedzajacy"],
