@@ -634,7 +634,7 @@ Wymagania: [K2 Zaproszenie](../wymagania-ekranow.md#k2-zaproszenie). Nagłówek 
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Zaproszenie: pole Adres e-mail, Rola z wyborem Zbierający, Weryfikator, Koordynator, przycisk Wyślij zaproszenie](obrazy/m-k2-zaproszenie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-jasny.webp) | [![Ten sam formularz w motywie ciemnym](obrazy/m-k2-zaproszenie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, wybory ról na całą szerokość](obrazy/m-k2-zaproszenie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-jasny-200.webp) |
+| [![Zaproś osobę: pole Adres e-mail, wybór Rola z opcjami Zbierający, Weryfikator i Koordynator oraz przypięty przycisk Wyślij zaproszenie](obrazy/m-k2-zaproszenie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-jasny.webp) | [![Ten sam formularz w motywie ciemnym](obrazy/m-k2-zaproszenie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, wybory ról na całą szerokość](obrazy/m-k2-zaproszenie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-jasny-200.webp) |
 
 ### K2: zaproszenie wysłane
 
@@ -642,7 +642,7 @@ Wymagania: [K2 Zaproszenie](../wymagania-ekranow.md#k2-zaproszenie). Nagłówek 
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Sukces: Zaproszenie wysłane na podany adres nad pustym formularzem](obrazy/m-k2-zaproszenie-sukces-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-sukces-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k2-zaproszenie-sukces-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-sukces-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w trzech wierszach](obrazy/m-k2-zaproszenie-sukces-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-sukces-jasny-200.webp) |
+| [![Sukces: komunikat Zaproszenie wysłane na podany adres. nad pustym formularzem i przypięty przycisk Wyślij zaproszenie](obrazy/m-k2-zaproszenie-sukces-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-sukces-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k2-zaproszenie-sukces-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-sukces-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w trzech wierszach](obrazy/m-k2-zaproszenie-sukces-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-sukces-jasny-200.webp) |
 
 ### K2: konto już istnieje
 
@@ -650,7 +650,7 @@ Wymagania: [K2 Zaproszenie](../wymagania-ekranow.md#k2-zaproszenie). Nagłówek 
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Konto już istnieje: To konto już istnieje. Dodaliśmy mu rolę Weryfikatora, dotychczasowe role zostają, pod nim formularz](obrazy/m-k2-zaproszenie-konto-istnieje-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-konto-istnieje-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k2-zaproszenie-konto-istnieje-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-konto-istnieje-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k2-zaproszenie-konto-istnieje-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-konto-istnieje-jasny-200.webp) |
+| [![Konto już istnieje: komunikat To konto już istnieje. Dodaliśmy mu rolę Weryfikatora, dotychczasowe role zostają. nad pustym formularzem](obrazy/m-k2-zaproszenie-konto-istnieje-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-konto-istnieje-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k2-zaproszenie-konto-istnieje-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-konto-istnieje-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k2-zaproszenie-konto-istnieje-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-konto-istnieje-jasny-200.webp) |
 
 ### K2: błąd walidacji
 
@@ -658,7 +658,7 @@ Wymagania: [K2 Zaproszenie](../wymagania-ekranow.md#k2-zaproszenie). Nagłówek 
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Błąd walidacji: przy polu Adres e-mail z wartością anna.nowak.pwr.edu.pl tekst Adres e-mail jest niepełny, np. brakuje znaku @. Popraw go i wyślij ponownie, przy Rola Wybierz rolę; oba z kołem ze znakiem „!”, pogrubione, w kolorze błędu, ramki pola i wyborów też](obrazy/m-k2-zaproszenie-walidacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-walidacja-jasny.webp) | [![Ten sam błąd w motywie ciemnym: teksty i ramki jasnołososiowe](obrazy/m-k2-zaproszenie-walidacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-walidacja-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, tekst błędu przy polu w czterech wierszach](obrazy/m-k2-zaproszenie-walidacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-walidacja-jasny-200.webp) |
+| [![Błąd walidacji: przy polu Adres e-mail z wartością anna.nowak.pwr.edu.pl komunikat Adres e-mail jest niepełny, np. brakuje znaku @. Popraw go i wyślij ponownie., przy wyborze Rola komunikat Wybierz rolę., ramki pól w kolorze błędu](obrazy/m-k2-zaproszenie-walidacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-walidacja-jasny.webp) | [![Ten sam błąd w motywie ciemnym: teksty i ramki jasnołososiowe](obrazy/m-k2-zaproszenie-walidacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-walidacja-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, tekst błędu przy polu w czterech wierszach](obrazy/m-k2-zaproszenie-walidacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k2-zaproszenie-walidacja-jasny-200.webp) |
 
 ## K3 Eksport
 
@@ -670,7 +670,7 @@ Wymagania: [K3 Eksport](../wymagania-ekranow.md#k3-eksport). Nagłówek w aplika
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Eksport: Format pliku z wyborem GeoJSON (WGS84) i CSV (PUWG 1992, EPSG:2180), zaznaczony GeoJSON, napis Plik zawiera tylko obecne, sprawdzone bariery, bez danych autorów, przycisk Pobierz plik](obrazy/m-k3-eksport-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-jasny.webp) | [![Ten sam ekran w motywie ciemnym](obrazy/m-k3-eksport-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, nazwy formatów w dwóch wierszach](obrazy/m-k3-eksport-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-jasny-200.webp) |
+| [![Pobierz eksport: Format pliku z wyborem GeoJSON (WGS84) i CSV (PUWG 1992, EPSG:2180), zaznaczony GeoJSON, napis Plik zawiera tylko obecne, sprawdzone bariery, bez danych autorów. i przypięty przycisk Pobierz plik](obrazy/m-k3-eksport-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-jasny.webp) | [![Ten sam ekran w motywie ciemnym](obrazy/m-k3-eksport-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, nazwy formatów w dwóch wierszach](obrazy/m-k3-eksport-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-jasny-200.webp) |
 
 ### K3: plik zapisany
 
@@ -678,7 +678,7 @@ Wymagania: [K3 Eksport](../wymagania-ekranow.md#k3-eksport). Nagłówek w aplika
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Sukces: Plik zapisany w pobranych plikach nad wyborem formatu](obrazy/m-k3-eksport-sukces-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-sukces-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k3-eksport-sukces-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-sukces-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w dwóch wierszach](obrazy/m-k3-eksport-sukces-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-sukces-jasny-200.webp) |
+| [![Sukces: komunikat Plik zapisany w pobranych plikach. nad wyborem formatu i przypięty przycisk Pobierz plik](obrazy/m-k3-eksport-sukces-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-sukces-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k3-eksport-sukces-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-sukces-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w dwóch wierszach](obrazy/m-k3-eksport-sukces-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-sukces-jasny-200.webp) |
 
 ### K3: błąd serwera
 
@@ -686,7 +686,7 @@ Wymagania: [K3 Eksport](../wymagania-ekranow.md#k3-eksport). Nagłówek w aplika
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Błąd: zaznaczony CSV, pod napisem o zawartości pliku komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut, a w przypiętym pasie zostaje przycisk Pobierz plik jako ponowienie](obrazy/m-k3-eksport-blad-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny.webp) | [![Ten sam błąd w motywie ciemnym](obrazy/m-k3-eksport-blad-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k3-eksport-blad-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny-200.webp) |
+| [![Błąd serwera: zaznaczony CSV, pod opisem zawartości komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut., przypięty przycisk Pobierz plik ponawia pobranie](obrazy/m-k3-eksport-blad-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny.webp) | [![Ten sam błąd w motywie ciemnym](obrazy/m-k3-eksport-blad-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k3-eksport-blad-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-blad-jasny-200.webp) |
 
 ### K3: przygotowanie pliku
 
@@ -694,7 +694,7 @@ Wymagania: [K3 Eksport](../wymagania-ekranow.md#k3-eksport). Nagłówek w aplika
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Ładowanie: wskaźnik i napis Przygotowujemy plik… nad wyborem formatu](obrazy/m-k3-eksport-ladowanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ladowanie-jasny.webp) | [![To samo ładowanie w motywie ciemnym](obrazy/m-k3-eksport-ladowanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ladowanie-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści](obrazy/m-k3-eksport-ladowanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ladowanie-jasny-200.webp) |
+| [![Ładowanie: napis Przygotowujemy plik… nad wyborem formatu i przypięty przycisk Pobierz plik](obrazy/m-k3-eksport-ladowanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ladowanie-jasny.webp) | [![To samo ładowanie w motywie ciemnym](obrazy/m-k3-eksport-ladowanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ladowanie-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści](obrazy/m-k3-eksport-ladowanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-ladowanie-jasny-200.webp) |
 
 ### K3: brak przyjętych barier
 
@@ -702,4 +702,4 @@ Wymagania: [K3 Eksport](../wymagania-ekranow.md#k3-eksport). Nagłówek w aplika
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Pusty: Nie ma jeszcze przyjętych barier. Pobrany plik będzie pusty, niżej wybór formatu i Pobierz plik](obrazy/m-k3-eksport-pusty-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-pusty-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k3-eksport-pusty-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-pusty-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k3-eksport-pusty-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-pusty-jasny-200.webp) |
+| [![Pusty eksport: komunikat Nie ma jeszcze przyjętych barier. Pobrany plik będzie pusty. nad wyborem formatu i przypięty przycisk Pobierz plik](obrazy/m-k3-eksport-pusty-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-pusty-jasny.webp) | [![Ten sam stan w motywie ciemnym](obrazy/m-k3-eksport-pusty-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-pusty-ciemny.webp) | [![Ten sam stan przy czcionce 200%: na górze tylko „Wstecz”, nazwa ekranu w treści, komunikat w kilku wierszach](obrazy/m-k3-eksport-pusty-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k3-eksport-pusty-jasny-200.webp) |
