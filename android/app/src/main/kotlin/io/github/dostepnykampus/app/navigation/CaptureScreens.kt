@@ -59,7 +59,11 @@ private fun AppNavigator.ReportForm(route: ReportFormRoute) {
  */
 @Composable
 internal fun AppNavigator.MySubmissions() {
-    MySubmissionsScreen(actions = mySubmissionsActions(), hasJustSaved = hasJustSavedReport)
+    MySubmissionsScreen(
+        actions = mySubmissionsActions(),
+        hasJustSaved = hasJustSavedReport,
+        isRemovalSaved = hasJustSavedRemoval,
+    )
 }
 
 internal fun AppNavigator.mySubmissionsActions(): MySubmissionsActions =
