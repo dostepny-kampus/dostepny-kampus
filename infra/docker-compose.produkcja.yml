@@ -22,6 +22,7 @@ services:
       JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
     volumes:
       - ./keycloak/realm-produkcja.json:/opt/keycloak/data/import/realm.json:ro
+      - ./keycloak/motyw:/opt/keycloak/themes/dostepny-kampus:ro
     depends_on:
       postgis:
         condition: service_healthy
