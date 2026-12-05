@@ -314,7 +314,7 @@ Wymagania: [C5 Piętra obejrzane](../wymagania-ekranow.md#c5-pietra-obejrzane). 
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![A-1, Obejrzane piętra: 4 z 5. Karta 2 piętra z ikoną i napisem Obejrzane oraz autorem Autor 14. Pytanie o cofnięcie i przyciski Cofnij znacznik oraz Zostaw znacznik](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp) | [![Potwierdzenie cofnięcia znacznika 2 piętra w motywie ciemnym](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp) | [![Potwierdzenie cofnięcia znacznika 2 piętra przy czcionce 200%, z przyciskiem Wstecz nad nazwą ekranu](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp) |
+| [![A-1, Obejrzane piętra: 4 z 5. Karta Piętro 2 z polem Obejrzane i napisem Znacznik: Zbierający, Autor 14, pytanie Cofnąć znacznik piętra 2? oraz przyciski Cofnij znacznik i Zostaw znacznik](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny.webp) | [![Potwierdzenie cofnięcia znacznika 2 piętra w motywie ciemnym](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-ciemny.webp) | [![Potwierdzenie cofnięcia znacznika 2 piętra przy czcionce 200%, z przyciskiem Wstecz nad nazwą ekranu](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-c5-obejrzane-pietra-koordynator-jasny-200.webp) |
 
 ### C5: budynek bez planu (A-6), bez internetu
 
