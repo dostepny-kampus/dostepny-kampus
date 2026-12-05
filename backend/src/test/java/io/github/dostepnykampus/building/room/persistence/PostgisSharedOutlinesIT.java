@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @Transactional
-final class PostgisOutlinesIT {
+final class PostgisSharedOutlinesIT {
 
     /**
      * Wspólny kontur: prostokąt około 70 m na 111 m.
@@ -41,7 +41,7 @@ final class PostgisOutlinesIT {
 
     @Test
     void splitsSharedOutlineIntoDisjointParts(final ApplicationContext context) {
-        final JdbcClient jdbc = PostgisOutlinesIT.shared(context);
+        final JdbcClient jdbc = PostgisSharedOutlinesIT.shared(context);
         context.getBean(SharedOutlines.class).split();
         MatcherAssert.assertThat(
             "Części konturu nie są rozłączne",
@@ -58,7 +58,7 @@ final class PostgisOutlinesIT {
 
     @Test
     void sumsPartsToSharedOutline(final ApplicationContext context) {
-        final JdbcClient jdbc = PostgisOutlinesIT.shared(context);
+        final JdbcClient jdbc = PostgisSharedOutlinesIT.shared(context);
         context.getBean(SharedOutlines.class).split();
         MatcherAssert.assertThat(
             "Suma części nie równa się wspólnemu konturowi",
@@ -68,14 +68,14 @@ final class PostgisOutlinesIT {
                     - ST_Area(ST_GeomFromText(:wkt, 4326)::geography)
                 FROM buildings WHERE symbol IN ('G-961', 'G-962')
                 """
-            ).param("wkt", PostgisOutlinesIT.OUTLINE).query(Double.class).single(),
+            ).param("wkt", PostgisSharedOutlinesIT.OUTLINE).query(Double.class).single(),
             Matchers.closeTo(0, 0.01)
         );
     }
 
     @Test
     void givesEachBuildingPartWithItsOwnRooms(final ApplicationContext context) {
-        final JdbcClient jdbc = PostgisOutlinesIT.shared(context);
+        final JdbcClient jdbc = PostgisSharedOutlinesIT.shared(context);
         context.getBean(SharedOutlines.class).split();
         MatcherAssert.assertThat(
             "Budynek nie dostał części z własnymi pomieszczeniami",
@@ -94,7 +94,7 @@ final class PostgisOutlinesIT {
 
     @Test
     void keepsEntranceNearOwnPartAndOnSharedWallAndLastRow(final ApplicationContext context) {
-        final JdbcClient jdbc = PostgisOutlinesIT.shared(context);
+        final JdbcClient jdbc = PostgisSharedOutlinesIT.shared(context);
         context.getBean(SharedOutlines.class).split();
         MatcherAssert.assertThat(
             "Wejścia po podziale nie zostały przy właściwych budynkach",
@@ -106,22 +106,22 @@ final class PostgisOutlinesIT {
 
     @Test
     void changesNothingOnSecondRun(final ApplicationContext context) {
-        final JdbcClient jdbc = PostgisOutlinesIT.shared(context);
+        final JdbcClient jdbc = PostgisSharedOutlinesIT.shared(context);
         final SharedOutlines outlines = context.getBean(SharedOutlines.class);
         outlines.split();
-        final List<String> first = PostgisOutlinesIT.state(jdbc);
+        final List<String> first = PostgisSharedOutlinesIT.state(jdbc);
         outlines.split();
         MatcherAssert.assertThat(
             "Ponowny podział zmienił kontury albo wejścia",
-            PostgisOutlinesIT.state(jdbc), Matchers.equalTo(first)
+            PostgisSharedOutlinesIT.state(jdbc), Matchers.equalTo(first)
         );
     }
 
     @Test
     void leavesBuildingWithoutRoomsUnchanged(final ApplicationContext context) {
-        final JdbcClient jdbc = PostgisOutlinesIT.shared(context);
+        final JdbcClient jdbc = PostgisSharedOutlinesIT.shared(context);
         new SampleBuilding("G-963", "Budynek bez planu", "DETAILED")
-            .wkt(jdbc, PostgisOutlinesIT.OUTLINE);
+            .wkt(jdbc, PostgisSharedOutlinesIT.OUTLINE);
         context.getBean(SharedOutlines.class).split();
         MatcherAssert.assertThat(
             "Budynek bez pomieszczeń stracił wspólny kontur",
@@ -130,7 +130,7 @@ final class PostgisOutlinesIT {
                 SELECT ST_Equals(outline, ST_GeomFromText(:wkt, 4326)) FROM buildings
                 WHERE symbol = 'G-963'
                 """
-            ).param("wkt", PostgisOutlinesIT.OUTLINE).query(Boolean.class).single(),
+            ).param("wkt", PostgisSharedOutlinesIT.OUTLINE).query(Boolean.class).single(),
             Matchers.is(true)
         );
     }
@@ -147,8 +147,8 @@ final class PostgisOutlinesIT {
 
     private static JdbcClient shared(final ApplicationContext context) {
         final JdbcClient jdbc = context.getBean(JdbcClient.class);
-        PostgisOutlinesIT.building(context, "G-961", 5);
-        PostgisOutlinesIT.building(context, "G-962", 55);
+        PostgisSharedOutlinesIT.building(context, "G-961", 5);
+        PostgisSharedOutlinesIT.building(context, "G-962", 55);
         jdbc.sql(
             """
             INSERT INTO entrances (id, building_symbol, main, location, marking, marking_date,
@@ -167,12 +167,14 @@ final class PostgisOutlinesIT {
         final ApplicationContext context, final String symbol, final double east
     ) {
         new SampleBuilding(symbol, "Budynek ze wspólnym konturem", "DETAILED")
-            .wkt(context.getBean(JdbcClient.class), PostgisOutlinesIT.OUTLINE);
+            .wkt(context.getBean(JdbcClient.class), PostgisSharedOutlinesIT.OUTLINE);
         context.getBean(FloorPlans.class).save(
             new BuildingPlan(
                 symbol, List.of(new PlanFloor("P0", "Parter", 0)),
                 List.of(
-                    new PlanRoom("1", "P0", "101", "Sala dydaktyczna", PostgisOutlinesIT.box(east))
+                    new PlanRoom(
+                        "1", "P0", "101", "Sala dydaktyczna", PostgisSharedOutlinesIT.box(east)
+                    )
                 ),
                 List.of()
             )

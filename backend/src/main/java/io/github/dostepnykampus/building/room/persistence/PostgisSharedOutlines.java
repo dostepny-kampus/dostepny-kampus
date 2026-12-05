@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * @since 0.1.0
  */
 @Component
-public final class PostgisOutlines implements SharedOutlines {
+public final class PostgisSharedOutlines implements SharedOutlines {
 
     /**
      * Dostęp do tabel buildings, rooms i entrances.
@@ -34,7 +34,7 @@ public final class PostgisOutlines implements SharedOutlines {
      *
      * @param jdbc Dostęp do tabel buildings, rooms i entrances
      */
-    public PostgisOutlines(final JdbcClient jdbc) {
+    public PostgisSharedOutlines(final JdbcClient jdbc) {
         this.jdbc = jdbc;
     }
 
