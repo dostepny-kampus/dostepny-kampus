@@ -643,6 +643,48 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  rozmiar-apk:
+    # Informacyjna kontrola PR (wyjątek w joby-bez-kontroli.txt): rozmiar release APK i liczba metod względem ostatniego
+    # wpisu historii z gałęzi danych `dane-wydajnosci`, który zapisuje wydajnosc.yml po przebiegu sprintu. Wzrost ponad
+    # 10% kończy zadanie błędem; nie jest w `needs` ani w grupie kolejki, więc nie blokuje scalania samodzielnie.
+    needs: zmiany
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.zmiany.outputs.pomin != 'true' && (needs.zmiany.result != 'success' || needs.zmiany.outputs.android == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Przygotuj JDK i cache Gradle
+        uses: ./.github/actions/android-gradle
+      - name: Zbuduj release z tymi samymi adresami co pomiar sprintu
+        # Adresy z domeny .invalid jak w wydajnosc.yml, żeby rozmiar był porównywalny z wartością bazową.
+        env:
+          DK_API_URL: https://serwer.invalid/
+          DK_LOGIN_REALM_URL: https://logowanie.invalid/realms/dostepny-kampus/
+        run: ./gradlew :app:assembleRelease --console=plain
+      - name: Zmierz rozmiar APK i liczbę metod
+        run: |
+          apk="$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+          bash ../.github/scripts/rozmiar-apk.sh "$apk" | tee "$RUNNER_TEMP/rozmiar.json"
+      - name: Pobierz historię wydajności z gałęzi danych
+        # Brak gałęzi albo odczytu to pusta historia: kontrola wtedy tylko ostrzega.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw' \
+            "repos/${GITHUB_REPOSITORY}/contents/wydajnosc.jsonl?ref=dane-wydajnosci" \
+            > "$RUNNER_TEMP/historia.jsonl" ||
+            { echo "::warning title=Regresja rozmiaru::Nie odczytano historii z gałęzi dane-wydajnosci."; : > "$RUNNER_TEMP/historia.jsonl"; }
+      - name: Porównaj z wartością bazową
+        run: bash ../.github/scripts/wydajnosc-regresja.sh "$RUNNER_TEMP/rozmiar.json" "$RUNNER_TEMP/historia.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
+
   budowanie:
     needs: [zmiany, testy, apk, emulator, analiza-zaleznosci]
     # always(): także po anulowaniu poprzednich zadań, żeby anulowana część dawała czerwony check, a nie pominięty.
