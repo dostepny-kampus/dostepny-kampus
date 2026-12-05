@@ -13,9 +13,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Trzeci krok importu PWr (ADR-0012): po zapisie planów dzieli kontur wspólny dla budynków
- * szczegółowych z pomieszczeniami na części budynków. Krok nie pobiera danych z usług, więc
- * opcja --budynek go nie ogranicza.
+ * Trzeci krok importu PWr: po zapisie planów dzieli wspólny kontur budynków szczegółowych
+ * z pomieszczeniami na części budynków; opcja --budynek go nie ogranicza.
  *
  * <p>Wymagania: US16.1, NFR-40</p>
  *

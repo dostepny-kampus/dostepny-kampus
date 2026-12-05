@@ -13,9 +13,8 @@ import org.springframework.stereotype.Component;
  * Podział konturu wspólnego dla budynków szczegółowych z pomieszczeniami w jednej instrukcji.
  * Wierzchołki konturów pomieszczeń każdego budynku wyznaczają komórki Woronoja, a część budynku
  * to suma jego komórek przecięta z konturem, więc części są rozłączne i sumują się do konturu.
- * Wierzchołek wspólny dla dwóch budynków dostaje budynek o mniejszym symbolu. Grupa, w której
- * któryś budynek nie dostałby części, zostaje bez zmian. Wiersz wejścia znika, gdy część jego
- * budynku jest dalej niż 2 m od wejścia, chyba że to ostatni wiersz tego wejścia.
+ * Wspólny wierzchołek dostaje budynek o mniejszym symbolu. Grupa, w której budynek nie dostałby
+ * części, zostaje bez zmian. Wiersz wejścia ponad 2 m od części znika, chyba że jest ostatni.
  *
  * <p>Wymagania: US16.1, NFR-40</p>
  *

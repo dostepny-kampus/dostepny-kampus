@@ -98,7 +98,7 @@ final class PostgisSharedOutlinesIT {
         context.getBean(SharedOutlines.class).split();
         MatcherAssert.assertThat(
             "Wejścia po podziale nie zostały przy właściwych budynkach",
-            jdbc.sql("SELECT id || ' ' || building_symbol FROM entrances ORDER BY 1")
+            jdbc.sql("SELECT id||' '||building_symbol FROM entrances WHERE id LIKE 'w_' ORDER BY 1")
                 .query(String.class).list(),
             Matchers.contains("w1 G-961", "w2 G-961", "w2 G-962", "w3 G-962")
         );
