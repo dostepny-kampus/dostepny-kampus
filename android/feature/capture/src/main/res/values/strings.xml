@@ -106,6 +106,8 @@
     <string name="szybkie_zapisane_bez_sieci">Zapisaliśmy zdjęcie w telefonie. Wyślemy je sami, gdy wróci internet. Potem sprawdzimy zdjęcie, a jeśli bariera się potwierdzi, pokażemy ją na mapie.</string>
     <string name="szybkie_lokalizacja_wylaczona">Lokalizacja w telefonie jest wyłączona.</string>
     <string name="szybkie_lokalizacja_wlacz">Włącz ją, aby wysłać zdjęcie bariery.</string>
+    <string name="szybkie_zgoda_tekst">Aby wysłać zdjęcie bariery, potrzebujemy jej miejsca. Sprawdzimy je tylko teraz i nie będziemy Cię śledzić.</string>
+    <string name="szybkie_zgoda_odmowa">Bez lokalizacji nie wyślesz zdjęcia bariery. Możesz ją włączyć w ustawieniach telefonu.</string>
     <string name="szybkie_wroc_do_mapy">Wróć do mapy</string>
     <string name="szybkie_rezygnacja_pytanie">Zrezygnować ze zdjęcia?</string>
     <string name="szybkie_rezygnacja">Jeśli zrezygnujesz, usuniemy zrobione zdjęcie i niczego nie wyślemy. Aby je zachować, wybierz „Wróć do zdjęcia”.</string>

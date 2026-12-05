@@ -62,8 +62,8 @@ class QuickLocationPermissionTest {
 
         expectNotice(
             message =
-                "Aby zapisać miejsce bariery, potrzebujemy lokalizacji. " +
-                    "Sprawdzimy ją tylko teraz i nie będziemy Cię śledzić.",
+                "Aby wysłać zdjęcie bariery, potrzebujemy jej miejsca. " +
+                    "Sprawdzimy je tylko teraz i nie będziemy Cię śledzić.",
             action = ALLOW,
         )
         compose.onRoot().captureRoboImage()
@@ -98,7 +98,7 @@ class QuickLocationPermissionTest {
 
         compose.onNodeWithText(ALLOW).performClick()
         expectNotice(
-            message = "Bez lokalizacji nie zapiszesz miejsca bariery. Możesz ją włączyć w ustawieniach telefonu.",
+            message = "Bez lokalizacji nie wyślesz zdjęcia bariery. Możesz ją włączyć w ustawieniach telefonu.",
             action = SETTINGS,
         )
         compose.onNodeWithText(SETTINGS).performClick()
