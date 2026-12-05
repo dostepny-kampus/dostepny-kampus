@@ -62,7 +62,7 @@ class InspectionScreenshotTest {
     private fun progress() =
         capture {
             ProgressContent(
-                state = ProgressUiState.Ready(buildings = listOf(FLOORS, WHOLE), readAt = READ_AT),
+                state = ProgressUiState.Ready(buildings = listOf(FLOORS, WHOLE), readAt = READ_AT, names = NAMES),
                 actions = ProgressActions(onBack = {}, onOpen = {}),
                 onRefresh = {},
             )
@@ -114,8 +114,133 @@ class InspectionScreenshotTest {
         markers(asking = MARKER_ID)
     }
 
+    private fun gallery(state: ProgressUiState) {
+        if (state == ProgressUiState.Loading) compose.mainClock.autoAdvance = false
+        compose.setContent {
+            DostepnyKampusTheme {
+                ProgressContent(
+                    state = state,
+                    actions = ProgressActions(onBack = {}, onOpen = {}),
+                    onRefresh = {},
+                )
+            }
+        }
+        if (state == ProgressUiState.Loading) compose.mainClock.advanceTimeBy(FRAME_MS) else compose.waitForIdle()
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut K1 do galerii: Base. */
+    @Test
+    fun drawsGalleryBaseLight() {
+        gallery(ProgressUiState.Ready(buildings = listOf(FLOORS, WHOLE), readAt = READ_AT, names = NAMES))
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsGalleryBaseDark() {
+        gallery(ProgressUiState.Ready(buildings = listOf(FLOORS, WHOLE), readAt = READ_AT, names = NAMES))
+    }
+
+    @Test
+    fun drawsGalleryBaseFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        gallery(ProgressUiState.Ready(buildings = listOf(FLOORS, WHOLE), readAt = READ_AT, names = NAMES))
+    }
+
+    /** Zrzut K1 do galerii: A1. */
+    @Test
+    fun drawsGalleryA1Light() {
+        gallery(ProgressUiState.Ready(buildings = listOf(FLOORS), readAt = READ_AT, names = NAMES))
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsGalleryA1Dark() {
+        gallery(ProgressUiState.Ready(buildings = listOf(FLOORS), readAt = READ_AT, names = NAMES))
+    }
+
+    @Test
+    fun drawsGalleryA1Font200() {
+        RuntimeEnvironment.setFontScale(2f)
+        gallery(ProgressUiState.Ready(buildings = listOf(FLOORS), readAt = READ_AT, names = NAMES))
+    }
+
+    /** Zrzut K1 do galerii: Loading. */
+    @Test
+    fun drawsGalleryLoadingLight() {
+        gallery(ProgressUiState.Loading)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsGalleryLoadingDark() {
+        gallery(ProgressUiState.Loading)
+    }
+
+    @Test
+    fun drawsGalleryLoadingFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        gallery(ProgressUiState.Loading)
+    }
+
+    /** Zrzut K1 do galerii: Offline. */
+    @Test
+    fun drawsGalleryOfflineLight() {
+        gallery(ProgressUiState.Offline)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsGalleryOfflineDark() {
+        gallery(ProgressUiState.Offline)
+    }
+
+    @Test
+    fun drawsGalleryOfflineFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        gallery(ProgressUiState.Offline)
+    }
+
+    /** Zrzut K1 do galerii: ServerError. */
+    @Test
+    fun drawsGalleryServerErrorLight() {
+        gallery(ProgressUiState.ServerError)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsGalleryServerErrorDark() {
+        gallery(ProgressUiState.ServerError)
+    }
+
+    @Test
+    fun drawsGalleryServerErrorFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        gallery(ProgressUiState.ServerError)
+    }
+
+    /** Zrzut K1 do galerii: Forbidden. */
+    @Test
+    fun drawsGalleryForbiddenLight() {
+        gallery(ProgressUiState.Forbidden)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsGalleryForbiddenDark() {
+        gallery(ProgressUiState.Forbidden)
+    }
+
+    @Test
+    fun drawsGalleryForbiddenFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        gallery(ProgressUiState.Forbidden)
+    }
+
     private companion object {
+        const val FRAME_MS = 100L
         const val MARKER_ID = "7f0c1c1e-0000-4000-8000-000000000001"
+        val NAMES = mapOf("A-1" to "Gmach Główny", "B-4" to "Budynek B-4 Kampusowy")
         val READ_AT: Instant = Instant.parse("2026-11-15T09:30:00Z")
         val FLOORS =
             BuildingProgress(

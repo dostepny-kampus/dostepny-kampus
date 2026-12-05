@@ -574,7 +574,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Stan z 15.11.2026, 10:30 i przycisk Odśwież pod datą. L-2 Nieobejrzany i C-18 Obejrzany z ikoną. W kartach liczby zgłoszeń oraz Otwórz ze strzałką w prawo](obrazy/m-k1-postep-inwentaryzacji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny.webp) | [![Lista postępu budynków podstawowych w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp) | [![Lista postępu budynków podstawowych przy czcionce 200%, z liczbami zgłoszeń w kartach](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp) |
+| [![Postęp inwentaryzacji: Stan z 15.11.2026, 10:30 i przycisk Odśwież, karta A-1 Gmach Główny z liczbami 4 z 5 pięter 80%, Czeka na sprawdzenie 3, Przyjęte 4 i Wejścia sprawdzone na miejscu 1 z 6, karta B-4 z napisem Obejrzany; w każdej karcie przycisk Otwórz ze strzałką](obrazy/m-k1-postep-inwentaryzacji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny.webp) | [![Lista postępu budynków podstawowych w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ciemny.webp) | [![Lista postępu budynków podstawowych przy czcionce 200%, z liczbami zgłoszeń w kartach](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-jasny-200.webp) |
 
 ### K1 w poziomie: lista budynków
 
@@ -590,7 +590,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Karta A-1 Gmach Główny: 4 z 5 pięter, 80%, 3 zgłoszenia czekają na sprawdzenie, 4 przyjęto i 1 z 6 wejść sprawdzono na miejscu. Pod danymi Otwórz ze strzałką, niżej karta L-2](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp) | [![Postęp szczegółowy A-1 w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp) | [![Postęp szczegółowy A-1 przy czcionce 200%, z liczbami w osobnych wierszach](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp) |
+| [![Lista z jednym budynkiem: karta A-1 Gmach Główny, 4 z 5 pięter, 80%, Czeka na sprawdzenie 3, Przyjęte 4, Wejścia sprawdzone na miejscu 1 z 6 i przycisk Otwórz ze strzałką pod Stan z 15.11.2026, 10:30 i Odśwież](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny.webp) | [![Postęp szczegółowy A-1 w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-ciemny.webp) | [![Postęp szczegółowy A-1 przy czcionce 200%, z liczbami w osobnych wierszach](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-a1-jasny-200.webp) |
 
 ### K1: wczytywanie
 
@@ -598,7 +598,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Wskaźnik ładowania i napis Wczytujemy postęp…](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp) | [![Wczytujemy postęp w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp) | [![Wczytujemy postęp przy czcionce 200%, pod nazwą ekranu](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp) |
+| [![Ładowanie: pod nagłówkiem Postęp inwentaryzacji wskaźnik ładowania i napis Wczytujemy postęp…](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny.webp) | [![Wczytujemy postęp w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-ciemny.webp) | [![Wczytujemy postęp przy czcionce 200%, pod nazwą ekranu](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-ladowanie-jasny-200.webp) |
 
 ### K1: bez internetu
 
@@ -606,7 +606,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Nagłówek Bez internetu, komunikat o potrzebie połączenia i przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp) | [![Brak internetu w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp) | [![Brak internetu przy czcionce 200%, z komunikatem nad przyciskiem Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp) |
+| [![Pasek Bez internetu, zdanie Ta czynność wymaga internetu. Połącz się z internetem i spróbuj ponownie. i przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny.webp) | [![Brak internetu w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-ciemny.webp) | [![Brak internetu przy czcionce 200%, z komunikatem nad przyciskiem Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-sieci-jasny-200.webp) |
 
 ### K1: błąd serwera
 
@@ -614,7 +614,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut oraz przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp) | [![Błąd serwera w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp) | [![Błąd serwera przy czcionce 200%, z przyciskiem Spróbuj ponownie pod komunikatem](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp) |
+| [![Komunikat Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka minut. i przycisk Spróbuj ponownie](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny.webp) | [![Błąd serwera w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-ciemny.webp) | [![Błąd serwera przy czcionce 200%, z przyciskiem Spróbuj ponownie pod komunikatem](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-blad-serwera-jasny-200.webp) |
 
 ### K1: brak uprawnień
 
@@ -622,7 +622,7 @@ Wymagania: [K1 Postęp inwentaryzacji](../wymagania-ekranow.md#k1-postep-inwenta
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Komunikat o utracie uprawnień i zaproszeniu od Koordynatora oraz przycisk Wróć do mapy](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp) | [![Brak uprawnień w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp) | [![Brak uprawnień przy czcionce 200%, z przyciskiem Wróć do mapy poniżej komunikatu](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp) |
+| [![Komunikat Nie masz już uprawnień do tej czynności. Jeśli to pomyłka, poproś Koordynatora o zaproszenie. i przycisk Wróć do mapy](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny.webp) | [![Brak uprawnień w motywie ciemnym](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-ciemny.webp) | [![Brak uprawnień przy czcionce 200%, z przyciskiem Wróć do mapy poniżej komunikatu](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-k1-postep-inwentaryzacji-brak-uprawnien-jasny-200.webp) |
 
 ## K2 Zaproszenie
 
