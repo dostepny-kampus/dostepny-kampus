@@ -36,6 +36,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.Wysokosci
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.map.R
 
 /** Strona praw autorskich OpenStreetMap, cel odnośnika w podpisie mapy i w panelu „Źródła danych”. Wymagania: NFR-37 */
@@ -101,6 +102,7 @@ private fun AttributionLink(name: String, action: String, style: TextStyle, onOp
     Box(
         modifier =
             Modifier
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                 .clickable(onClickLabel = action, role = Role.Button, onClick = onOpen)
                 .heightIn(min = CeleDotyku.minimum),
         contentAlignment = Alignment.Center,

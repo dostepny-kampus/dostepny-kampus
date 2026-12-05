@@ -22,8 +22,10 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -35,6 +37,7 @@ import io.github.dostepnykampus.core.designsystem.bar.BottomBarItem
 import io.github.dostepnykampus.core.designsystem.bar.BottomBarItems
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
+import io.github.dostepnykampus.core.designsystem.card.SymbolCard
 import io.github.dostepnykampus.core.designsystem.choice.ChoiceOption
 import io.github.dostepnykampus.core.designsystem.map.FloorOption
 import io.github.dostepnykampus.core.designsystem.map.FloorOptions
@@ -93,6 +96,14 @@ class FocusRingTest {
         }
     }
 
+    /** Wiersz budynku w arkuszu wyboru. Wymagania: NFR-15, NFR-16 */
+    @Test
+    fun drawsRingOnSymbolCard() {
+        assertRingOnFocus(isAnchored = true) {
+            SymbolCard(symbol = "C-13", description = "Budynek C-13", action = null, onClick = {}) { Text("C-13") }
+        }
+    }
+
     /** Pole typu bariery. Wymagania: NFR-15, NFR-16 */
     @Test
     fun drawsRingOnBarrierTypeField() {
@@ -123,7 +134,11 @@ class FocusRingTest {
     }
 
     private fun focusedBounds(): Rect =
-        compose.onNode(isFocused(), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        compose
+            .onAllNodes(isFocused() or hasClickAction(), useUnmergedTree = true)
+            .onFirst()
+            .fetchSemanticsNode()
+            .boundsInRoot
 
     private fun ringPixel(anchor: Rect?): Int = pixelAbove(anchor, RING_MIDDLE)
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.marking.MapSymbol
 import io.github.dostepnykampus.core.designsystem.marking.MapSymbolIcon
 import io.github.dostepnykampus.core.model.room.RoomCategory
@@ -90,7 +92,12 @@ internal fun FactsShortcut(facts: FloorFacts?, target: BringIntoViewRequester) {
 
 @Composable
 private fun FactChip(label: String, category: RoomCategory, onClick: () -> Unit) {
-    AssistChip(onClick = onClick, label = { Text(label) }, leadingIcon = { FactIcon(category) })
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
+        modifier = Modifier.focusRing(MaterialTheme.colorScheme.primary, AssistChipDefaults.shape),
+        leadingIcon = { FactIcon(category) },
+    )
 }
 
 @Composable

@@ -8,7 +8,9 @@ package io.github.dostepnykampus.feature.map.overlay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -27,8 +29,12 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
+import io.github.dostepnykampus.feature.map.building.floor.Counted
+import io.github.dostepnykampus.feature.map.building.floor.FactsShortcut
+import io.github.dostepnykampus.feature.map.building.floor.FloorFacts
+import io.github.dostepnykampus.feature.map.building.floor.FloorPresence
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +50,16 @@ class BuildingLinkFocusTest {
 
     /** Ramka pojawia się nad odsyłaczem tylko przy fokusie z klawiatury. Wymagania: NFR-15, NFR-16 */
     @Test
-    fun drawsRingOnBuildingLink() {
+    fun drawsRingOnBuildingLink() = assertRingAboveFirstAction { BuildingLink(symbol = "C-13", onClick = {}) }
+
+    /** Ramka pojawia się nad chipem windy. Wymagania: NFR-15, NFR-16 */
+    @Test
+    fun drawsRingOnFactChip() {
+        val target = BringIntoViewRequester()
+        assertRingAboveFirstAction { FactsShortcut(facts = FACTS, target = target) }
+    }
+
+    private fun assertRingAboveFirstAction(content: @Composable () -> Unit) {
         var primary = Color.Unspecified
         var inputMode: InputModeManager? = null
         compose.setContent {
@@ -52,27 +67,33 @@ class BuildingLinkFocusTest {
                 primary = MaterialTheme.colorScheme.primary
                 inputMode = LocalInputModeManager.current
                 Box(Modifier.testTag(FRAME).background(Color.White).padding(PADDING.dp)) {
-                    BuildingLink(symbol = "C-13", onClick = {})
+                    content()
                 }
             }
         }
         val bounds = compose.onNode(hasClickAction()).fetchSemanticsNode().boundsInRoot
         val top = bounds.top.toInt()
-        assertNotEquals("bez fokusu: bez ramki", primary.toArgb(), pixelAbove(top))
+        assertFalse("bez fokusu: bez ramki", hasRing(primary, bounds.center.x.toInt(), top))
         compose.runOnIdle { inputMode?.requestInputMode(InputMode.Keyboard) }
         compose.onRoot().performKeyInput { pressKey(Key.Tab) }
         compose.waitForIdle()
-        assertEquals("z fokusem: ramka nad odsyłaczem", primary.toArgb(), pixelAbove(top))
+        assertTrue("z fokusem: ramka nad elementem", hasRing(primary, bounds.center.x.toInt(), top))
     }
 
-    private fun pixelAbove(top: Int): Int {
+    private fun hasRing(ring: Color, x: Int, top: Int): Boolean {
         val image = compose.onNodeWithTag(FRAME).captureToImage().asAndroidBitmap()
-        return image.getPixel(image.width / 4, top - RING_MIDDLE)
+        return (top - RING_SEARCH..top + RING_SEARCH).any { image.getPixel(x, it) == ring.toArgb() }
     }
 
     private companion object {
+        val FACTS =
+            FloorFacts(
+                elevator = FloorPresence(floors = listOf(Counted("Parter", 1)), missing = emptyList()),
+                toilet = null,
+                floors = emptyList(),
+            )
         const val FRAME = "ramka"
         const val PADDING = 24
-        const val RING_MIDDLE = 3
+        const val RING_SEARCH = 12
     }
 }

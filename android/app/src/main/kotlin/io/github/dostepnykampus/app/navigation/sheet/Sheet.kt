@@ -69,6 +69,7 @@ import io.github.dostepnykampus.app.R
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -428,6 +429,7 @@ private fun Handle(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = CeleDotyku.minimum)
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                 .then(tap)
                 .semantics {
                     contentDescription = label
