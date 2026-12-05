@@ -237,6 +237,18 @@ class InspectionScreenshotTest {
         gallery(ProgressUiState.Forbidden)
     }
 
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawsDarkAsking() {
+        markers(asking = MARKER_ID)
+    }
+
+    @Test
+    fun drawsAskingAtFont200() {
+        RuntimeEnvironment.setFontScale(2f)
+        markers(asking = MARKER_ID)
+    }
+
     private companion object {
         const val FRAME_MS = 100L
         const val MARKER_ID = "7f0c1c1e-0000-4000-8000-000000000001"
