@@ -35,12 +35,21 @@ class MySubmissionsScreenshotTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(hasJustSaved: Boolean = false, items: List<OwnSubmissionItem> = ITEMS) {
+    private fun capture(
+        hasJustSaved: Boolean = false,
+        items: List<OwnSubmissionItem> = ITEMS,
+        isRemovalSaved: Boolean = false,
+    ) {
         val actions = MySubmissionsActions(onBack = {}, onMeasure = {}, onOpen = {}, onSync = {})
         val state = MySubmissionsUiState.Ready(MySubmissions(items), isOnline = !hasJustSaved)
         compose.setContent {
             DostepnyKampusTheme {
-                MySubmissionsContent(state = state, actions = actions, hasJustSaved = hasJustSaved)
+                MySubmissionsContent(
+                    state = state,
+                    actions = actions,
+                    hasJustSaved = hasJustSaved,
+                    isRemovalSaved = isRemovalSaved,
+                )
             }
         }
         compose.waitForIdle()
@@ -74,19 +83,19 @@ class MySubmissionsScreenshotTest {
     /** Zapis usunięcia bariery bez internetu: karta „W telefonie” z „Bariery już nie ma”. Wymagania: US8.4, US9.1 */
     @Test
     fun drawsLightRemovalOffline() {
-        capture(hasJustSaved = true, items = REMOVAL)
+        capture(hasJustSaved = true, items = REMOVAL, isRemovalSaved = true)
     }
 
     @Test
     @Config(qualifiers = "+night")
     fun drawsDarkRemovalOffline() {
-        capture(hasJustSaved = true, items = REMOVAL)
+        capture(hasJustSaved = true, items = REMOVAL, isRemovalSaved = true)
     }
 
     @Test
     fun drawsRemovalOfflineAtFont200() {
         RuntimeEnvironment.setFontScale(2f)
-        capture(hasJustSaved = true, items = REMOVAL)
+        capture(hasJustSaved = true, items = REMOVAL, isRemovalSaved = true)
     }
 
     private companion object {
