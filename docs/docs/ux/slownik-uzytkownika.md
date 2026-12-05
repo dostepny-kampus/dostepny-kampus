@@ -480,7 +480,7 @@ Każdy znak ma tę samą geometrię: siatkę 24 × 24, obwódkę papieru (4,2) w
 
 Kurs „Projektowanie doświadczeń użytkownika” w etapie 4.2 pozwala, by najwyżej 50% metafor było ikonami [7]. Tabela metafor spełnia to wymaganie: ikonami jest 7 z 15 metafor.
 
-Zespół ma też własny, ostrzejszy limit: najwyżej 50% elementów interfejsu z ikoną. Ten udział liczymy tylko na zatwierdzonych makietach hi-fi (decyzja 60). Teraz to 42 stany ekranów partii 1, a po partii 2 cały interfejs.
+Zespół ma też własny, ostrzejszy limit: najwyżej 50% elementów interfejsu z ikoną. Ten udział liczymy tylko na zatwierdzonych makietach hi-fi (decyzja 60). Teraz to 39 stanów ekranów partii 1, a po partii 2 cały interfejs.
 
 Element to miejsce, które osoba czyta albo dotyka osobno: nagłówek, akapit, pozycja listy lub legendy, przycisk, pole albo chip. Element z ikoną ma ikonę w sobie albo tuż obok, a karta budynku z kilkoma znakami to jeden element. Zdjęcie ani rysunek nie są ikoną.
 
@@ -490,12 +490,11 @@ Każdy stan liczymy osobno i w całości, także treść pod krawędzią okna, p
 | --- | --- | --- | --- | --- |
 | V1 Mapa kampusu | 11 | 301 | 143 | 48% |
 | V2 Budynek | 9 | 231 | 147 | 64% |
-| V3 Którędy wejść | 3 | 40 | 26 | 65% |
 | V4 Zgłoś barierę | 11 | 86 | 14 | 16% |
 | V5 Jak korzystać z aplikacji | 2 | 27 | 12 | 44% |
 | L1 Konto (Gość) | 2 | 14 | 3 | 21% |
 | L2 Konto albo Konto i praca | 4 | 64 | 32 | 50% |
-| **Partia 1** | **42** | **763** | **377** | **49%** |
+| **Partia 1** | **39** | **723** | **351** | **49%** |
 
 Partia 1 mieści się w limicie z małym zapasem. Lista budynków V1 to 72 elementy, z czego 10 z ikoną, a bez niej udział wynosi 53%. Gdy partia 2 w hi-fi przekroczy limit, najpierw znikną ikony obok słów, bo słowo niesie znaczenie samo.
 
