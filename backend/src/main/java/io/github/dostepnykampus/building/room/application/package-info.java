@@ -5,7 +5,7 @@
  */
 
 /**
- * Import planów pięter PWr z usługi ArcGIS i jego ustawienia.
+ * Import planów pięter PWr z usługi ArcGIS i jego ustawienia oraz krok dzielący wspólne kontury.
  *
  * @since 0.1.0
  */
