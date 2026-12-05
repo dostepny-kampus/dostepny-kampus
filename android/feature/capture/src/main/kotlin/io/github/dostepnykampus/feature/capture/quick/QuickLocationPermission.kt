@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.feature.capture.quick
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,13 +38,21 @@ internal fun QuickLocationPermission(
 ) {
     val action = state.actionFor(onAllow, onOpenSettings)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Odstepy.m)) {
-        Text(stringResource(state.messageRes))
+        Text(stringResource(state.quickMessageRes()))
         PinnedIn(slot) {
             PinnedButton(text = stringResource(state.actionRes), onClick = action, modifier = Modifier.fillMaxWidth())
         }
         BackToMapButton(onBackToMap)
     }
 }
+
+@StringRes
+private fun LocationPermissionState.quickMessageRes(): Int =
+    when (this) {
+        LocationPermissionState.MISSING -> R.string.szybkie_zgoda_tekst
+        LocationPermissionState.DENIED -> R.string.szybkie_zgoda_odmowa
+        LocationPermissionState.APPROXIMATE -> messageRes
+    }
 
 /** Pokazuje brak włączonej lokalizacji i przypina ustawienia dostawców; [onBackToMap] wraca na mapę. Wymagania: UC7 */
 @Composable
