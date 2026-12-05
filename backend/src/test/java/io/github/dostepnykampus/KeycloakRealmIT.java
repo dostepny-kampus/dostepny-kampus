@@ -46,10 +46,13 @@ final class KeycloakRealmIT {
     @ParameterizedTest
     @ValueSource(strings = {"realm.json", "realm-produkcja.json"})
     void usesOwnLoginTheme(final String name) {
-        final String theme = KeycloakRealmIT.read(name).path("loginTheme").asString();
         Assertions.assertEquals(
             List.of("dostepny-kampus", true),
-            List.of(theme, Path.of("..", "infra", "keycloak", "motyw", "login", "theme.properties").toFile().isFile()),
+            List.of(
+                KeycloakRealmIT.read(name).path("loginTheme").asString(),
+                Path.of("..", "infra", "keycloak", "motyw", "login", "theme.properties")
+                    .toFile().isFile()
+            ),
             String.format("Plik %s musi używać motywu logowania z infra/keycloak/motyw", name)
         );
     }
