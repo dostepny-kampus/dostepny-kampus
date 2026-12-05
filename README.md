@@ -44,6 +44,8 @@ Wersja release łączy się tylko przez HTTPS, z adresami podanymi przy budowie:
 
 Te same adresy można podać zmiennymi `DK_API_URL` i `DK_LOGIN_REALM_URL`. Bez nich albo z adresem `http://` budowa pliku release się zatrzymuje.
 
+Podpis pakietu release konfiguruje się przez zmienne środowiska `DK_KEYSTORE_PATH`, `DK_KEYSTORE_PASSWORD`, `DK_KEY_ALIAS` i `DK_KEY_PASSWORD` (albo właściwości Gradle `dk.keystorePath`, `dk.keystorePassword`, `dk.keyAlias`, `dk.keyPassword`), ewentualnie przez lokalny plik `android/keystore.properties` (poza repozytorium, z kluczami `storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Bez konfiguracji podpisu budowa w CI przechodzi bez błędu i daje niepodpisany APK.
+
 **Serwer:** baza według [`infra/README.md`](infra/README.md), potem `./mvnw verify` w katalogu `backend/`.
 
 ## Jak pracujemy
