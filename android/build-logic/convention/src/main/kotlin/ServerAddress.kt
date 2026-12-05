@@ -7,7 +7,8 @@
 import org.gradle.api.provider.ProviderFactory
 
 /**
- * Adres usługi w polu BuildConfig [field]. Debug ma stały adres [debugUrl]. Release bierze właściwość Gradle
+ * Adres usługi w polu BuildConfig [field]. Debug ma adres [debugUrl] z hostem z właściwości `dk.debugHost`
+ * (domyślnie emulator). Release bierze właściwość Gradle
  * [property] albo zmienną środowiska [variable]; bez nich kompiluje się z adresem [placeholder], a plik APK
  * i pakiet odrzuca [ReleaseAddressCheck].
  */
@@ -37,9 +38,9 @@ enum class ServerAddress(
     ),
     ;
 
-    /** Wartość pola BuildConfig dla debug: tekst Javy w cudzysłowach. */
-    val debugField: String
-        get() = quoted(debugUrl)
+    /** Wartość pola BuildConfig dla debug: [debugUrl] z hostem `-Pdk.debugHost=…`, np. `localhost` przez `adb reverse`. */
+    fun debugField(providers: ProviderFactory): String =
+        quoted(debugUrl.replace(EMULATOR_HOST, providers.gradleProperty(DEBUG_HOST).getOrElse(EMULATOR_HOST)))
 
     /** Adres release z konfiguracji budowania; `null`, gdy nie ustawiono ani właściwości, ani zmiennej. */
     fun release(providers: ProviderFactory): String? =
@@ -59,3 +60,6 @@ enum class ServerAddress(
 
     private fun quoted(url: String): String = "\"$url\""
 }
+
+private const val EMULATOR_HOST = "10.0.2.2"
+private const val DEBUG_HOST = "dk.debugHost"
