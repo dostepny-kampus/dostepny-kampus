@@ -149,7 +149,7 @@ Sprawdzone 4.12.2026 (#4408):
 | 1.4.10 poziom i powiększenie | spełnione: w poziomie formularz przewija się w całości; `viewport` nie blokuje powiększenia |
 | 1.4.3 kontrast | spełnione: tekst czarny na białym, odnośnik „Rejestracja” i przycisk „Logowanie” w barwie #0066CC z białym tłem lub tekstem mają ok. 5,6:1 |
 | 2.4.2 tytuł strony | poprawione: tytuł karty to nagłówek strony i nazwa realmu, np. „Rejestracja – Dostępny Kampus” (#5146) |
-| 1.3.5 cel pola | niespełnione na rejestracji: „Imię” i „Nazwisko” bez `autocomplete`, „E-mail” jako `type="text"` (#5147) |
+| 1.3.5 cel pola | poprawione: „Imię” i „Nazwisko” z `autocomplete` `given-name` i `family-name`, „E-mail” jako `type="email"` (#5147) |
 
 ## Ponowne sprawdzenie
 
@@ -197,6 +197,7 @@ Pierwsze przejście sprawdzało fokus po otwarciu ze zrzutem drzewa, a ten uruch
 | Wskaźnik kroków V5 bez postępu dla TalkBack | #4378 |
 | Wspólne stany pracy (brak sieci, błąd serwera, brak uprawnień) bez nagłówka i ogłoszenia | #4364 |
 | Tytuł karty strony rejestracji „Zaloguj się…” | #5146 |
+| Cel pól imienia, nazwiska i adresu e-mail na rejestracji | #5147 |
 
 ## Źródła
 

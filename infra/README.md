@@ -138,7 +138,7 @@ Polecenie uruchamia po kolei kroki importu (`PwrImportStep`, kolejność `@Order
 
 Keycloak wczytuje przy starcie realm `dostepny-kampus` z pliku `keycloak/realm.json`. Adres realmu to `http://localhost:8180/realms/dostepny-kampus`, jak w kontrakcie API.
 
-Strony logowania i rejestracji używają motywu `dostepny-kampus` z katalogu `keycloak/motyw` (rodzic `keycloak.v2`). Skrypt `login/resources/js/dostepnosc.js` ustawia tytuł karty z nagłówka strony. Motyw działa w obu realmach; realm już zapisany w bazie przyjmie go dopiero po zmianie w konsoli administratora albo ponownym imporcie.
+Strony logowania i rejestracji używają motywu `dostepny-kampus` z katalogu `keycloak/motyw` (rodzic `keycloak.v2`). Skrypt `login/resources/js/dostepnosc.js` ustawia tytuł karty z nagłówka strony oraz cel pól imienia, nazwiska i adresu e-mail. Motyw działa w obu realmach; realm już zapisany w bazie przyjmie go dopiero po zmianie w konsoli administratora albo ponownym imporcie.
 
 Realm jest deweloperski. Ma cztery role z kontraktu, klienta publicznego `dostepny-kampus-android` bez sekretu i po jednym koncie testowym na rolę:
 
