@@ -389,25 +389,25 @@ Zestaw [makiet low-fi V4](../makiety/odwiedzajacy.md#v4-zgoszenie-szybkie).
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Zgłoś barierę przed aparatem: „Aby wysłać zdjęcie bariery, potrzebujemy jej miejsca.”, zapewnienie, że nie będziemy śledzić, przyciski Pozwól na lokalizację i Wróć do mapy](obrazy/m-v4-zgoda-lokalizacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-lokalizacja-jasny.webp) | [![Ta sama prośba w motywie ciemnym](obrazy/m-v4-zgoda-lokalizacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-lokalizacja-ciemny.webp) | [![Ta sama prośba przy czcionce 200%: oba przyciski w treści pod tekstem](obrazy/m-v4-zgoda-lokalizacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-lokalizacja-jasny-200.webp) |
+| [![Zgłoś barierę przed aparatem: „Aby zapisać miejsce bariery, potrzebujemy lokalizacji. Sprawdzimy ją tylko teraz i nie będziemy Cię śledzić.”, przycisk Wróć do mapy obrysowany pod tekstem i przypięty na dole przycisk Pozwól na lokalizację](obrazy/m-v4-zgoda-lokalizacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-lokalizacja-jasny.webp) | [![Ta sama prośba w motywie ciemnym](obrazy/m-v4-zgoda-lokalizacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-lokalizacja-ciemny.webp) | [![Ta sama prośba przy czcionce 200%](obrazy/m-v4-zgoda-lokalizacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-lokalizacja-jasny-200.webp) |
 
 ### V4: tylko przybliżona lokalizacja
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Zgłoś barierę: „Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę.”, przyciski Pozwól na dokładną lokalizację i Wróć do mapy](obrazy/m-v4-zgoda-przyblizona-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-przyblizona-jasny.webp) | [![Ten sam komunikat w motywie ciemnym](obrazy/m-v4-zgoda-przyblizona-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-przyblizona-ciemny.webp) | [![Ten sam komunikat przy czcionce 200%](obrazy/m-v4-zgoda-przyblizona-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-przyblizona-jasny-200.webp) |
+| [![Zgłoś barierę: „Telefon podaje tylko przybliżone miejsce, a to za mało, by wskazać barierę. Pozwól na dokładną lokalizację.”, przycisk Wróć do mapy obrysowany pod tekstem i przypięty na dole przycisk Pozwól na dokładną lokalizację](obrazy/m-v4-zgoda-przyblizona-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-przyblizona-jasny.webp) | [![Ten sam komunikat w motywie ciemnym](obrazy/m-v4-zgoda-przyblizona-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-przyblizona-ciemny.webp) | [![Ten sam komunikat przy czcionce 200%](obrazy/m-v4-zgoda-przyblizona-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-zgoda-przyblizona-jasny-200.webp) |
 
 ### V4: krok 1 z 3, zdjęcie
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Krok 1 z 3 z paskiem postępu: ostrzeżenie Ważne „Nie fotografuj twarzy ani tablic rejestracyjnych.” z dopiskiem, że zdjęcie zobaczą inni, i przypięty na dole przycisk Zrób zdjęcie](obrazy/m-v4-krok-1-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-jasny.webp) | [![Ten sam krok 1 w motywie ciemnym](obrazy/m-v4-krok-1-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-ciemny.webp) | [![Ten sam krok 1 przy czcionce 200%](obrazy/m-v4-krok-1-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-jasny-200.webp) |
+| [![Krok 1 z 3 z paskiem postępu: ostrzeżenie Ważne „Nie fotografuj twarzy ani tablic rejestracyjnych.” z dopiskiem, że zdjęcie zobaczą inni użytkownicy, i przypięty na dole przycisk Zrób zdjęcie](obrazy/m-v4-krok-1-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-jasny.webp) | [![Ten sam krok 1 w motywie ciemnym](obrazy/m-v4-krok-1-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-ciemny.webp) | [![Ten sam krok 1 przy czcionce 200%](obrazy/m-v4-krok-1-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-jasny-200.webp) |
 
 ### V4: krok 1 po zrobieniu zdjęcia
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Krok 1 z 3 po powrocie z kroku 2: zrobione zdjęcie wejścia ze schodami, to samo ostrzeżenie Ważne, przyciski Dalej i Zrób nowe zdjęcie](obrazy/m-v4-krok-1-zdjecie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-zdjecie-jasny.webp) | [![Ten sam krok 1 ze zdjęciem w motywie ciemnym](obrazy/m-v4-krok-1-zdjecie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-zdjecie-ciemny.webp) | [![Ten sam krok 1 ze zdjęciem przy czcionce 200%: Zrób nowe zdjęcie w treści pod ostrzeżeniem, przypięty tylko Dalej](obrazy/m-v4-krok-1-zdjecie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-zdjecie-jasny-200.webp) |
+| [![Krok 1 z 3 po zrobieniu zdjęcia: u góry przypięte przyciski Dalej i obrysowany Zrób nowe zdjęcie, pod nimi pasek postępu, ostrzeżenie Ważne i podgląd zdjęcia](obrazy/m-v4-krok-1-zdjecie-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-zdjecie-jasny.webp) | [![Ten sam krok 1 ze zdjęciem w motywie ciemnym](obrazy/m-v4-krok-1-zdjecie-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-zdjecie-ciemny.webp) | [![Ten sam krok 1 ze zdjęciem przy czcionce 200%: Zrób nowe zdjęcie w treści pod ostrzeżeniem, przypięty tylko Dalej](obrazy/m-v4-krok-1-zdjecie-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-1-zdjecie-jasny-200.webp) |
 
 ### V4: krok 2, czego dotyczy bariera
 
@@ -419,31 +419,31 @@ Zestaw [makiet low-fi V4](../makiety/odwiedzajacy.md#v4-zgoszenie-szybkie).
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Krok 2 z 3 po wyborze Schody i windy: pytanie „Na którym piętrze?”, przycisk Nie wiem i piętra A-1 od najniższego: Piwnica, Parter, 1, 2 i 3 piętro](obrazy/m-v4-krok-2-pietro-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-pietro-jasny.webp) | [![Ten sam wybór piętra w motywie ciemnym](obrazy/m-v4-krok-2-pietro-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-pietro-ciemny.webp) | [![Ten sam wybór piętra przy czcionce 200%](obrazy/m-v4-krok-2-pietro-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-pietro-jasny-200.webp) |
+| [![Krok 2 z 3: wybrana grupa Schody i windy, wiersz Budynek A-1 i pytanie Na którym piętrze? z przyciskami Nie wiem, Piwnica, Parter, 1 piętro, 2 piętro i 3 piętro](obrazy/m-v4-krok-2-pietro-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-pietro-jasny.webp) | [![Ten sam wybór piętra w motywie ciemnym](obrazy/m-v4-krok-2-pietro-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-pietro-ciemny.webp) | [![Ten sam wybór piętra przy czcionce 200%](obrazy/m-v4-krok-2-pietro-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-2-pietro-jasny-200.webp) |
 
 ### V4: krok 3, sprawdzenie i wysłanie
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Krok 3 z 3: miniatura zdjęcia, podsumowanie Schody i windy oraz 2 piętro, zdanie „Dołączymy miejsce, w którym teraz stoisz.” i przypięty przycisk Wyślij](obrazy/m-v4-krok-3-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-3-jasny.webp) | [![Ten sam krok 3 w motywie ciemnym](obrazy/m-v4-krok-3-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-3-ciemny.webp) | [![Ten sam krok 3 przy czcionce 200%](obrazy/m-v4-krok-3-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-3-jasny-200.webp) |
+| [![Krok 3 z 3 z podglądem zdjęcia, grupą Schody i windy, piętrem 2 piętro, zdaniem Dołączymy miejsce, w którym teraz stoisz. i przyciskiem Wyślij](obrazy/m-v4-krok-3-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-3-jasny.webp) | [![Ten sam krok 3 w motywie ciemnym](obrazy/m-v4-krok-3-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-3-ciemny.webp) | [![Ten sam krok 3 przy czcionce 200%](obrazy/m-v4-krok-3-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-krok-3-jasny-200.webp) |
 
 ### V4: telefon nie ustalił miejsca
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Krok 3 z 3 z podsumowaniem i komunikatem „Telefon nie ustalił, gdzie jesteś.”, radą, by podejść do okna albo wyjść na zewnątrz, oraz przyciskami Spróbuj ponownie i Zrezygnuj](obrazy/m-v4-brak-pozycji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-brak-pozycji-jasny.webp) | [![Ten sam komunikat w motywie ciemnym](obrazy/m-v4-brak-pozycji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-brak-pozycji-ciemny.webp) | [![Ten sam komunikat przy czcionce 200%](obrazy/m-v4-brak-pozycji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-brak-pozycji-jasny-200.webp) |
+| [![Krok 3 z 3 z podglądem zdjęcia i komunikatem „Telefon nie ustalił, gdzie jesteś. Podejdź do okna albo wyjdź na zewnątrz i spróbuj ponownie.” z przyciskami Wybierz miejsce na mapie, Spróbuj ponownie i Zrezygnuj](obrazy/m-v4-brak-pozycji-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-brak-pozycji-jasny.webp) | [![Ten sam komunikat w motywie ciemnym](obrazy/m-v4-brak-pozycji-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-brak-pozycji-ciemny.webp) | [![Ten sam komunikat przy czcionce 200%](obrazy/m-v4-brak-pozycji-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-brak-pozycji-jasny-200.webp) |
 
 ### V4: potwierdzenie rezygnacji
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Potwierdzenie rezygnacji: miniatura zdjęcia, które zostanie usunięte, zdanie „Jeśli zrezygnujesz, usuniemy zrobione zdjęcie i niczego nie wyślemy.” i dwa jednakowe przyciski Tak, zrezygnuj oraz Wróć do zdjęcia](obrazy/m-v4-rezygnacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-rezygnacja-jasny.webp) | [![To samo potwierdzenie w motywie ciemnym](obrazy/m-v4-rezygnacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-rezygnacja-ciemny.webp) | [![To samo potwierdzenie przy czcionce 200%](obrazy/m-v4-rezygnacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-rezygnacja-jasny-200.webp) |
+| [![Okno Zrezygnować ze zdjęcia? nad przyciemnionym krokiem 1: zdanie, że zrobione zdjęcie zostanie usunięte i nic nie zostanie wysłane, oraz przyciski Tak, zrezygnuj i Wróć do zdjęcia](obrazy/m-v4-rezygnacja-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-rezygnacja-jasny.webp) | [![To samo potwierdzenie w motywie ciemnym](obrazy/m-v4-rezygnacja-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-rezygnacja-ciemny.webp) | [![To samo potwierdzenie przy czcionce 200%](obrazy/m-v4-rezygnacja-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-rezygnacja-jasny-200.webp) |
 
 ### V4: wysłane
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Po wysłaniu: „Dziękujemy.” i zdanie, że sprawdzimy zdjęcie i pokażemy barierę na mapie, jeśli się potwierdzi, oraz przypięty przycisk Wróć do mapy](obrazy/m-v4-wyslane-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-wyslane-jasny.webp) | [![To samo potwierdzenie w motywie ciemnym](obrazy/m-v4-wyslane-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-wyslane-ciemny.webp) | [![To samo potwierdzenie przy czcionce 200%](obrazy/m-v4-wyslane-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-wyslane-jasny-200.webp) |
+| [![Po wysłaniu: karta „Dziękujemy. Sprawdzimy zdjęcie, a jeśli bariera się potwierdzi, pokażemy ją na mapie.” i przypięty przycisk Wróć do mapy](obrazy/m-v4-wyslane-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v4-wyslane-jasny.webp) | [![To samo potwierdzenie w motywie ciemnym](obrazy/m-v4-wyslane-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v4-wyslane-ciemny.webp) | [![To samo potwierdzenie przy czcionce 200%](obrazy/m-v4-wyslane-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v4-wyslane-jasny-200.webp) |
 
 ### V4: zapisane bez internetu
 
