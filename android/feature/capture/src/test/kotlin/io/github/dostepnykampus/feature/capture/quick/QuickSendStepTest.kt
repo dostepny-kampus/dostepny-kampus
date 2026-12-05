@@ -60,7 +60,8 @@ class QuickSendStepTest {
             }
         }
         compose.onNodeWithText("Dołączymy miejsce wskazane na mapie.").assertIsDisplayed()
-        compose.onNodeWithText("Zmień miejsce").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Zmień miejsce").assertIsDisplayed().performClick()
         assertEquals("ponowne otwarcie wyboru na mapie", 1, changes)
     }
 
