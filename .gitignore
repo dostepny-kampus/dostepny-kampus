@@ -38,5 +38,6 @@ Thumbs.db
 !.env.example
 *.jks
 *.keystore
+keystore.properties
 # Klucz tylko do debug, bez wartości tajnych: ten sam podpis apk-debug w każdym przebiegu CI.
 !android/debug.keystore
