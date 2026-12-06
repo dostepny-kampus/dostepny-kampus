@@ -112,14 +112,17 @@ private fun SelectedFloorPlan(
         value = LoadedPlan(plans.rooms(symbol, floorId))
     }
     val result = loaded ?: return
-    val plan = result.rooms
-    if (plan == null) {
-        Text(stringResource(R.string.pomiar_plan_niedostepny))
-        return
+    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+        val plan = result.rooms
+        if (plan == null) {
+            Text(stringResource(R.string.pomiar_plan_niedostepny))
+        } else {
+            if (state.corrected != null) Text(stringResource(R.string.pomiar_plan_korekta))
+            Text(stringResource(R.string.pomiar_plan_przesun))
+            CorrectionPlan(rooms = plan, point = state.point, onMove = onMove)
+            Text(stringResource(R.string.formularz_zrodlo_pieter, plan.source))
+        }
     }
-    if (state.corrected != null) Text(stringResource(R.string.pomiar_plan_korekta))
-    CorrectionPlan(rooms = plan, point = state.point, onMove = onMove)
-    Text(stringResource(R.string.formularz_zrodlo_pieter, plan.source))
 }
 
 /** Koryguje punkt [point] na planie [rooms] i zgłasza jego nową pozycję przez [onMove]. Wymagania: US6.3, NFR-53 */
@@ -158,7 +161,6 @@ internal fun CorrectionPlan(rooms: RoomList, point: GeoPoint, onMove: (GeoPoint)
                 move(dragged.center)
             }
         }
-    Text(instruction)
     Box(planBox) {
         Canvas(
             Modifier

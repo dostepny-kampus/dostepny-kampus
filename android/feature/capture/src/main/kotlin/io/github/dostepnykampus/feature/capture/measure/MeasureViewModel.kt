@@ -318,7 +318,8 @@ class MeasureViewModel
         private data class Run(val attempt: Int, val finished: MeasureUiState.Finished?)
     }
 
-private suspend fun collectFixes(positions: PositionSource, onFix: suspend (PositionFix) -> Unit): Boolean =
+/** Przekazuje pozycje z [positions] i zwraca fiasko odczytu jako `false`. */
+internal suspend fun collectFixes(positions: PositionSource, onFix: suspend (PositionFix) -> Unit): Boolean =
     try {
         positions.fixes().collect { onFix(it) }
         true
@@ -328,7 +329,8 @@ private suspend fun collectFixes(positions: PositionSource, onFix: suspend (Posi
         false
     }
 
-private fun MeasureUiState.Finished.correctedOnFloor(
+/** Zmienia piętro potwierdzonego budynku albo punkt na bieżącym piętrze. Wymagania: US6.3 */
+internal fun MeasureUiState.Finished.correctedOnFloor(
     symbol: String,
     floorId: String,
     point: GeoPoint?,
@@ -338,7 +340,8 @@ private fun MeasureUiState.Finished.correctedOnFloor(
     return copy(floorId = floorId, corrected = point ?: corrected)
 }
 
-private fun MeasureUiState.Finished.withPlace(next: PlaceChoice): MeasureUiState.Finished {
+/** Zmienia miejsce i usuwa korektę na planie poprzedniego budynku. Wymagania: US6.3 */
+internal fun MeasureUiState.Finished.withPlace(next: PlaceChoice): MeasureUiState.Finished {
     val previousBuilding = (place as? PlaceChoice.Chosen)?.building
     val nextBuilding = (next as? PlaceChoice.Chosen)?.building
     return if (floorId != null && previousBuilding?.symbol != nextBuilding?.symbol) {
