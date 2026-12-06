@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.map.FloorOption
@@ -69,13 +70,13 @@ internal fun MeasureFloorCorrection(
     plans: FloorPlans,
     onCorrection: (String, String, GeoPoint?) -> Unit,
 ) {
-    val symbol = (state.place as? PlaceChoice.Chosen)?.building?.symbol ?: return
+    val symbol = (state.place as? PlaceChoice.Chosen)?.run { building.symbol } ?: return
     key(symbol) {
         val floors by produceState(emptyList<Floor>(), plans) {
             val stored = plans.floors(symbol)
             if (stored == null) plans.download(symbol)
             val available = stored ?: plans.floors(symbol)
-            value = available?.floors ?: emptyList()
+            value = available?.run { floors }.orEmpty()
         }
         if (floors.isNotEmpty()) {
             val floor = floors.firstOrNull { it.id == state.floorId }
@@ -89,7 +90,9 @@ internal fun MeasureFloorCorrection(
                 )
                 if (floor != null) {
                     key(floor.id) {
-                        SelectedFloorPlan(symbol, floor.id, plans, state) { onCorrection(symbol, floor.id, it) }
+                        SelectedFloorPlan(symbol = symbol, floorId = floor.id, plans = plans, state = state) {
+                            onCorrection(symbol, floor.id, it)
+                        }
                     }
                 }
             }
@@ -149,8 +152,8 @@ internal fun CorrectionPlan(rooms: RoomList, point: GeoPoint, onMove: (GeoPoint)
             var dragged = current
             detectDragGestures(onDragStart = { dragged = current }) { change, delta ->
                 change.consume()
-                val east = -delta.x.toDp().value.toDouble()
-                val north = delta.y.toDp().value.toDouble()
+                val east = -delta.x.toDouble() / density
+                val north = delta.y.toDouble() / density
                 dragged = dragged.shiftedEast(east).shiftedNorth(north)
                 move(dragged.center)
             }
@@ -164,15 +167,7 @@ internal fun CorrectionPlan(rooms: RoomList, point: GeoPoint, onMove: (GeoPoint)
                 .then(taps)
                 .then(drags),
         ) {
-            drawPath(planPath(rooms.floorOutline, camera), colors.papier)
-            rooms.rooms.forEach { room ->
-                val path = planPath(room.geometry, camera)
-                drawPath(path, colors.pwr)
-                drawPath(path, colors.pwrKontur, style = Stroke(width = 1.dp.toPx()))
-            }
-            drawCircle(color = colors.papier, radius = 9.dp.toPx())
-            drawCircle(color = colors.tusz, radius = 9.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
-            drawCircle(color = colors.tusz, radius = 3.dp.toPx())
+            drawPlan(rooms, camera, colors)
         }
         MapControls(
             camera = { camera },
@@ -183,6 +178,18 @@ internal fun CorrectionPlan(rooms: RoomList, point: GeoPoint, onMove: (GeoPoint)
             modifier = Modifier.align(Alignment.TopEnd),
         )
     }
+}
+
+private fun DrawScope.drawPlan(rooms: RoomList, camera: MapCamera, colors: MapColors) {
+    drawPath(planPath(rooms.floorOutline, camera), colors.papier)
+    rooms.rooms.forEach { room ->
+        val path = planPath(room.geometry, camera)
+        drawPath(path, colors.pwr)
+        drawPath(path, colors.pwrKontur, style = Stroke(width = 1.dp.toPx()))
+    }
+    drawCircle(color = colors.papier, radius = 9.dp.toPx())
+    drawCircle(color = colors.tusz, radius = 9.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+    drawCircle(color = colors.tusz, radius = 3.dp.toPx())
 }
 
 private fun DrawScope.planPath(area: GeoArea, camera: MapCamera): Path {
