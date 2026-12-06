@@ -1,0 +1,171 @@
+/*
+ * Dostępny Kampus
+ * Author: Vladyslav Yevkov
+ * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
+ */
+package io.github.dostepnykampus.core.map
+
+import android.net.Uri
+import android.view.View
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import dagger.hilt.android.EntryPointAccessors.fromApplication
+import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.designsystem.MapColors
+import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.map.BindLifecycle
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.rememberNativeMap
+import io.github.dostepnykampus.core.map.style.BasemapColors
+import io.github.dostepnykampus.core.map.style.FRAME_BUILDINGS_SOURCE
+import io.github.dostepnykampus.core.map.style.FrameColors
+import io.github.dostepnykampus.core.map.style.FrameData
+import io.github.dostepnykampus.core.map.style.PathColors
+import io.github.dostepnykampus.core.map.style.frameMapStyle
+import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
+import io.github.dostepnykampus.core.model.CampusBounds
+import io.github.dostepnykampus.core.model.GeoPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraUpdate
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.sources.GeoJsonSource
+import java.io.File
+import java.util.Locale
+import kotlin.coroutines.CoroutineContext
+
+private const val RGB_MASK = 0xFFFFFF
+
+/**
+ * Mapa kampusu w ramce ekranu: podkład, budynki PWr i ścieżki ze stylu [frameMapStyle], bez własnych gestów ekranu.
+ * Bez biblioteki natywnej zajmuje miejsce bez rysowania. Styl powstaje raz w pliku [styleFile] pamięci podręcznej,
+ * a kontury [buildings] trafiają do źródła po wczytaniu stylu. Kafelki podkładu tylko z obszaru [tileArea].
+ *
+ * @param buildings kontury budynków jako GeoJSON
+ * @param start początkowy widok kamery
+ * @param tileArea obszar, z którego pobierane są kafelki
+ * @param styleFile nazwa pliku stylu w pamięci podręcznej aplikacji
+ * @param modifier rozmiar i położenie mapy
+ * @param onMapReady mapa po utworzeniu albo `null` po zwolnieniu
+ *
+ * Wymagania: NFR-39, NFR-53
+ */
+@Composable
+public fun FrameMap(
+    buildings: JsonElement,
+    start: MapCamera,
+    tileArea: CampusBounds,
+    styleFile: String,
+    modifier: Modifier = Modifier,
+    onMapReady: (MapLibreMap?) -> Unit = {},
+) {
+    if (!rememberNativeMap()) {
+        Box(modifier = modifier)
+        return
+    }
+    val colors = DostepnyKampusTheme.mapColors
+    val context = LocalContext.current
+    val tiles = remember { fromApplication<MapTileHttpEntryPoint>(context.applicationContext).mapTileHttp() }
+    val tileAreas = remember(tiles) { tiles.apply { install() }.newView().apply { update(listOf(tileArea)) } }
+    val mapView =
+        remember {
+            MapLibre.getInstance(context)
+            MapView(
+                context,
+                MapLibreMapOptions
+                    .createFromAttributes(context)
+                    .textureMode(true)
+                    .logoEnabled(false)
+                    .attributionEnabled(false)
+                    .rotateGesturesEnabled(false)
+                    .tiltGesturesEnabled(false)
+                    .foregroundLoadColor(colors.lad.toArgb()),
+            ).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
+        }
+    mapView.BindLifecycle(
+        key = tileAreas,
+        onVisible = tileAreas::setVisible,
+        onHide = { tileAreas.setVisible(false) },
+    )
+    val styleUri by produceState<String?>(initialValue = null, colors, styleFile) {
+        val empty = FrameData(buildings = buildings, paths = buildings, points = emptyList())
+        val json: JsonElement = frameMapStyle(colors.frameColors(), empty)
+        val file = File(context.cacheDir, styleFile)
+        withContext(styleIoContext()) { file.writeText(json.toString()) }
+        value = Uri.fromFile(file).toString()
+    }
+    var loadedStyle by remember(mapView) { mutableStateOf<Style?>(null) }
+    DisposableEffect(key1 = mapView, key2 = styleUri, key3 = onMapReady) {
+        mapView.getMapAsync { libreMap ->
+            if (loadedStyle == null) libreMap.moveCamera(start.toUpdate())
+            styleUri?.let { uri -> libreMap.setStyle(Style.Builder().fromUri(uri)) { loadedStyle = it } }
+            onMapReady(libreMap)
+        }
+        onDispose { onMapReady(null) }
+    }
+    DisposableEffect(key1 = loadedStyle, key2 = buildings) {
+        loadedStyle?.getSourceAs<GeoJsonSource>(FRAME_BUILDINGS_SOURCE)?.setGeoJson(buildings.toString())
+        onDispose {}
+    }
+    AndroidView(factory = { mapView }, modifier = modifier)
+}
+
+/** Kamera mapy jako [MapCamera]: środek i powiększenie. */
+public fun MapLibreMap.toCamera(): MapCamera =
+    cameraPosition.target.let {
+        MapCamera(GeoPoint(longitude = it?.longitude ?: 0.0, latitude = it?.latitude ?: 0.0), cameraPosition.zoom)
+    }
+
+/** Ruch kamery mapy do widoku [MapCamera]. */
+public fun MapCamera.toUpdate(): CameraUpdate =
+    CameraUpdateFactory.newLatLngZoom(LatLng(latitude = center.latitude, longitude = center.longitude), zoom)
+
+/** Barwy mapy w ramce z tokenów `mapa.kolory` motywu. */
+public fun MapColors.frameColors(): FrameColors {
+    val c = this
+    val path = PathColors(edge = c.sciezkaBrzeg.hex(), inside = c.sciezkaWnetrze.hex(), blocked = c.tusz.hex())
+    return FrameColors(
+        land = c.lad.hex(),
+        building = c.pwr.hex(),
+        buildingOutline = c.pwrKontur.hex(),
+        path = path,
+        basemap =
+            BasemapColors(
+                green = c.zielen.hex(),
+                water = c.woda.hex(),
+                road = c.droga.hex(),
+                roadCasing = c.drogaKontur.hex(),
+                rail = c.tory.hex(),
+                path = c.chodnik.hex(),
+                building = c.budynek.hex(),
+                buildingOutline = c.budynekKontur.hex(),
+                streetName = c.napisUlica.hex(),
+                waterName = c.napisWoda.hex(),
+                districtName = c.napisDzielnica.hex(),
+                halo = c.obwodka.hex(),
+            ),
+        labelSize = Typografia.napisyMapy.value.toDouble(),
+    )
+}
+
+private fun styleIoContext(context: CoroutineContext = Dispatchers.IO): CoroutineContext = context
+
+private fun Color.hex(): String = "#%06X".format(Locale.ROOT, toArgb() and RGB_MASK)
