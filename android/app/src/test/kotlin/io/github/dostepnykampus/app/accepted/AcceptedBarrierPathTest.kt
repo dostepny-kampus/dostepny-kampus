@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.app.accepted
 
+import android.Manifest
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -326,6 +327,65 @@ class AcceptedBarrierPathTest {
         compose.onNodeWithText(LIFT_NAME).performScrollTo().assertIsDisplayed()
     }
 
+    /**
+     * Zbierający dochodzi z mapy przez „Konto i praca” do C3 „Moje zgłoszenia”, a po zgłoszeniu bez internetu
+     * stamtąd przez „Czeka na wysłanie” do C4 „Synchronizacja”.
+     *
+     * Wymagania: US9.1, US9.2, RO-ZBI
+     */
+    @Test
+    fun reachesListAndSync() {
+        Fakes.accepted =
+            listOf(barrier(id = "s-9", type = BarrierType.BROKEN_LIFT, severity = Severity.BLOCKING, floor = 2))
+        openCard()
+        compose.onNodeWithText("Zgłoś, że bariery nie ma").performScrollTo().performClick()
+        compose.waitUntil(WAIT_MS) { hasText("Zrób zdjęcie") }
+        takeCameraPhoto()
+        compose.onNodeWithText("Wyślij do sprawdzenia").performClick()
+        awaitOwnList("Moje zgłoszenia")
+        repeat(BACK_LIMIT) {
+            if (!hasText("praca", substring = true)) {
+                compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+                compose.waitForIdle()
+            }
+        }
+        compose.onNodeWithText("praca", substring = true).performClick()
+        compose.onNodeWithText("Moje zgłoszenia").performClick()
+        awaitOwnList("Czeka na wysłanie: 1")
+        compose.onNodeWithText("Czeka na wysłanie: 1").performClick()
+        awaitOwnList("Synchronizacja")
+    }
+
+    /**
+     * Zbierający dochodzi z karty budynku C-13 przez „Zmień oznaczenie” przy wejściu do C6.
+     *
+     * Wymagania: US17.2, RO-ZBI
+     */
+    @Test
+    fun reachesEntranceMarkingFromCard() {
+        openCard()
+        compose
+            .onAllNodesWithText("Zmień oznaczenie")
+            .onFirst()
+            .performScrollTo()
+            .performClick()
+        awaitOwnList("Zmień oznaczenie wejścia")
+    }
+
+    /**
+     * Zbierający dochodzi z mapy przez „Konto i praca” do C1 „Zmierz i zgłoś barierę” i widzi pomiar pozycji.
+     *
+     * Wymagania: US6.1, RO-ZBI
+     */
+    @Test
+    fun reachesMeasureFromAccount() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        compose.waitUntil(WAIT_MS) { hasText("praca", substring = true) }
+        compose.onNodeWithText("praca", substring = true).performClick()
+        compose.onNodeWithText("Zmierz i zgłoś barierę").performClick()
+        awaitOwnList("Powtórz pomiar")
+    }
+
     private fun openCard() {
         compose.waitUntil(WAIT_MS) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasSetTextAction()).performTextInput(BUILDING)
@@ -359,7 +419,8 @@ class AcceptedBarrierPathTest {
         compose.onNodeWithText(texts.first()).assertIsDisplayed()
     }
 
-    private fun hasText(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    private fun hasText(text: String, substring: Boolean = false) =
+        compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
 
     private fun barrier(id: String, type: BarrierType, severity: Severity, floor: Int = 0) =
         AcceptedBarrier(
@@ -374,6 +435,7 @@ class AcceptedBarrierPathTest {
 
     private companion object {
         const val WAIT_MS = 5_000L
+        const val BACK_LIMIT = 3
         const val PHOTO_SIDE = 4
         const val JPEG_QUALITY = 90
         const val BUILDING = "C-13"
