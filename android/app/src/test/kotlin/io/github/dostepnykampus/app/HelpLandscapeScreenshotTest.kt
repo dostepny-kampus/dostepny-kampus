@@ -37,7 +37,7 @@ private const val CUTOUT_PX = 40
 /** Wcięcia systemowe na ekranie V5 w poziomie. Wymagania: NFR-20, NFR-22 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w800dp-h360dp-land-xhdpi", sdk = [36])
+@Config(qualifiers = "w800dp-h360dp-land-xhdpi")
 class HelpLandscapeScreenshotTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
