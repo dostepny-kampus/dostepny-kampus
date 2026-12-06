@@ -14,6 +14,8 @@ central_error='^\[(ERROR|FATAL)\].*(Could not (find|transfer) artifact|cached in
 central_error+='|^(wget|curl):.*repo\.maven\.apache\.org'
 wrapper_error='^(wget|curl):.*repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/'
 rate_limit='^\[(ERROR|FATAL)\].*HTTP Status: 429'
+rate_limit+='|^HTTP request sent, awaiting response\.\.\. 429([[:space:]]|$)'
+rate_limit+='|^curl: \(22\) The requested URL returned error: 429[[:space:]]*$'
 
 run() {
   ./mvnw "$@" 2>&1 | tee "$log"
