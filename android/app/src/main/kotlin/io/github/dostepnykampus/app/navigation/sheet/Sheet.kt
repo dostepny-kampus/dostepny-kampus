@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.app.R
 import io.github.dostepnykampus.core.designsystem.CeleDotyku
+import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.focus.focusRing
@@ -429,7 +430,7 @@ private fun Handle(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = CeleDotyku.minimum)
-                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small, inset = Odstepy.s)
                 .then(tap)
                 .semantics {
                     contentDescription = label
