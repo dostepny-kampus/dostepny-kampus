@@ -30,6 +30,7 @@ test "$(cat "$GRADLE_USER_HOME/caches/modules-2/activity.aar")" = aar
 test "$(cat "$GRADLE_USER_HOME/caches/jars-9/script.jar")" = jar
 test "$(cat "$GRADLE_USER_HOME/caches/build-cache-1/wynik")" = wynik
 test ! -e "$GRADLE_USER_HOME/caches/modules-2/stare"
+echo 'OK: odtwarza spójny pakiet i zachowuje cache wyników'
 
 printf 'przerwany zapis' >"$pakiet/gradle.tar"
 if bash "$script" odtworz "$pakiet"; then
@@ -37,4 +38,4 @@ if bash "$script" odtworz "$pakiet"; then
   exit 1
 fi
 test "$(cat "$GRADLE_USER_HOME/caches/modules-2/activity.aar")" = aar
-echo 'Wynik: odtworzono spójny pakiet i odrzucono uszkodzony.'
+echo 'OK: odrzuca uszkodzony pakiet i zachowuje działający cache'
