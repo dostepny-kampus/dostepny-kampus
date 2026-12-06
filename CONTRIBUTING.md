@@ -23,6 +23,9 @@ opisy w kodzie), mówi [AGENTS.md](AGENTS.md).
    i architektury, Kover, Roborazzi) i `analiza-statyczna` (lint, detekt);
    `buildHealth` biegnie na PR i w kontroli sprintu (punkt 7), APK i emulatory tylko w kontroli sprintu albo po ręcznym
    uruchomieniu `android.yml` z commitem (`gh workflow run android.yml -f sha=<commit>`); push po scaleniu tylko przekłada cache.
+   PR z gałęzi repozytorium może odtworzyć konfigurację Gradle z poprzedniego udanego przebiegu, osobno dla obu części,
+   jeśli repozytorium udostępnia sekret `GRADLE_ENCRYPTION_KEY`. Pakiet konfiguracji zawiera zależności z tego samego
+   przebiegu. Ustawia go [workflow Androida](.github/workflows/android.yml).
    Serwer w grupie kolejki uruchamia `mvn verify` bez testów mutacyjnych PIT; PIT biegnie na PR i w kontroli sprintu.
    Aby dodać PR do kolejki, użyj przycisku „Merge when ready” lub polecenia `gh pr merge N` po zalogowaniu
    na konto z prawem scalania w repozytorium.

@@ -360,6 +360,29 @@ jobs:
       - name: Przygotuj JDK i cache Gradle
         id: gradle
         uses: ./.github/actions/android-gradle
+      - name: Ustal klucz pakietu konfiguracji Gradle
+        id: konfiguracja
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+        run: |
+          if [[ -z "$GRADLE_ENCRYPTION_KEY" ]]; then
+            echo '::notice title=Cache konfiguracji Gradle::Brak klucza szyfrowania; przebieg bez przenoszenia pakietu.'
+            exit 0
+          fi
+          odcisk="$(printf '%s' "$GRADLE_ENCRYPTION_KEY" | sha256sum | cut -d' ' -f1)"
+          echo "klucz=android-konfiguracja-v1-$odcisk" >> "$GITHUB_OUTPUT"
+      - name: Odtwórz pakiet konfiguracji i zależności Gradle
+        id: cache-konfiguracji
+        if: steps.konfiguracja.outputs.klucz != ''
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle-konfiguracja/
+          key: >-
+            ${{ steps.konfiguracja.outputs.klucz }}-${{ matrix.czesc }}-${{ steps.gradle.outputs.klucz-zaleznosci }}-${{ hashFiles('.github/scripts/cache-konfiguracji-gradle.sh') }}
+      - name: Użyj spójnego pakietu konfiguracji Gradle
+        if: steps.cache-konfiguracji.outputs.cache-hit == 'true'
+        run: bash ../.github/scripts/cache-konfiguracji-gradle.sh odtworz "$RUNNER_TEMP/gradle-konfiguracja"
       - name: Pobierz obrazy Androida dla Robolectric z ponowieniami
         # Robolectric pobiera je w trakcie testu bez ponowienia; błąd sieci czerwienił testy niezwiązane ze zmianą.
         if: matrix.czesc == 'testy'
@@ -367,6 +390,7 @@ jobs:
       - name: Testy, Kover i zrzuty Roborazzi albo lint i detekt
         env:
           CZESC: ${{ matrix.czesc }}
+          GRADLE_ENCRYPTION_KEY: ${{ steps.konfiguracja.outputs.klucz != '' && secrets.GRADLE_ENCRYPTION_KEY || '' }}
           # Wszystkie zadania detekt, które check dołącza: część testy je pomija, część analiza-statyczna uruchamia.
           DETEKT: >-
             detekt detektMain detektTest detektDebug detektDebugUnitTest detektDebugAndroidTest detektRelease
@@ -395,6 +419,7 @@ jobs:
             done < <(grep -rlE --include=build.gradle.kts 'dostepnykampus\.android\.(library|application|feature)"' . |
               grep -v '^./build-logic/' | sort)
           fi
+          if [[ -z $GRADLE_ENCRYPTION_KEY ]]; then unset GRADLE_ENCRYPTION_KEY; fi
           ./gradlew "${zadania[@]}" --continue --profile --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       - name: Sprawdź, czy Robolectric użył tylko obrazów pobranych przed testami
         if: ${{ !cancelled() && matrix.czesc == 'testy' }}
@@ -412,6 +437,15 @@ jobs:
             echo "::error title=Testy jednostkowe::Brak wykonanych testów (łącznie ${liczba}, :app ${liczba_app})."
             exit 1
           fi
+      - name: Spakuj konfigurację Gradle z udanego przebiegu
+        if: steps.konfiguracja.outputs.klucz != '' && steps.cache-konfiguracji.outputs.cache-hit != 'true'
+        run: bash ../.github/scripts/cache-konfiguracji-gradle.sh zapisz "$RUNNER_TEMP/gradle-konfiguracja"
+      - name: Zapisz pakiet konfiguracji Gradle
+        if: steps.konfiguracja.outputs.klucz != '' && steps.cache-konfiguracji.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle-konfiguracja/
+          key: ${{ steps.cache-konfiguracji.outputs.cache-primary-key }}
       - name: Zbierz diagnostykę generowania Hilt i KSP po porażce
         if: ${{ failure() && matrix.czesc == 'testy' }}
         run: |
