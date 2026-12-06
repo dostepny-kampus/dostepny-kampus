@@ -15,10 +15,10 @@ plugins {
 
 android {
     buildFeatures.buildConfig = true
-    /* Adres serwera: debug z emulatora (10.0.2.2 to komputer gospodarza), release z konfiguracji budowania. */
+    /* Adres serwera: debug z emulatora (10.0.2.2 to komputer gospodarza) albo `-Pdk.debugHost`, release z konfiguracji budowania. */
     val address = ServerAddress.API
     buildTypes {
-        getByName("debug") { buildConfigField("String", address.field, address.debugField) }
+        getByName("debug") { buildConfigField("String", address.field, address.debugField(providers)) }
         getByName("release") { buildConfigField("String", address.field, address.releaseField(providers)) }
     }
 }

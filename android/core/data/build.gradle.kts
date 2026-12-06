@@ -15,10 +15,10 @@ val buildingsFile: RegularFile = layout.projectDirectory.file("../../../data/bui
 
 android {
     buildFeatures.buildConfig = true
-    /* Realm Usługi logowania: debug z emulatora (10.0.2.2 to komputer gospodarza), release z konfiguracji budowania. */
+    /* Realm Usługi logowania: debug z emulatora (10.0.2.2 to komputer gospodarza) albo `-Pdk.debugHost`, release z konfiguracji budowania. */
     val address = ServerAddress.LOGIN_REALM
     buildTypes {
-        getByName("debug") { buildConfigField("String", address.field, address.debugField) }
+        getByName("debug") { buildConfigField("String", address.field, address.debugField(providers)) }
         getByName("release") { buildConfigField("String", address.field, address.releaseField(providers)) }
     }
     testOptions.unitTests.all {
