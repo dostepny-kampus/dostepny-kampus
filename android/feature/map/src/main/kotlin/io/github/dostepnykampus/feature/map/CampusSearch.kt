@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldDecorator
@@ -68,6 +69,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.AssistantPillButton
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
@@ -434,7 +436,7 @@ private fun FieldWithHint(isEmpty: Boolean, style: TextStyle, content: @Composab
 
 @Composable
 private fun ClearButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, modifier = Modifier.focusRing(MaterialTheme.colorScheme.primary, CircleShape)) {
         Icon(ClearIcon, contentDescription = stringResource(R.string.mapa_wyczysc_pole))
     }
 }

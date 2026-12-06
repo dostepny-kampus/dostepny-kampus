@@ -42,6 +42,7 @@ import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.card.itemActionName
 import io.github.dostepnykampus.core.designsystem.card.spokenName
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
@@ -92,6 +93,7 @@ internal fun EntrancesPeek(card: BuildingCardUiState, onExpand: () -> Unit) {
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                     .clickable(role = Role.Button, onClick = onExpand)
                     .semantics { contentDescription = title },
         ) {
@@ -233,7 +235,9 @@ internal fun EntranceRow(listed: OrderedEntrance, withAssessment: Boolean, onSho
     val action = stringResource(R.string.wizyta_pokaz)
     val touch =
         onShowEntrance?.let { show ->
-            Modifier.clickable(onClickLabel = action, role = Role.Button) { show(listed.entrance.id) }
+            Modifier
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                .clickable(onClickLabel = action, role = Role.Button) { show(listed.entrance.id) }
         } ?: Modifier.semantics(mergeDescendants = true) {}
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum).then(touch),

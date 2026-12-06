@@ -33,6 +33,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Wysokosci
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
 import io.github.dostepnykampus.core.map.overlay.MapControlIcons
 import io.github.dostepnykampus.core.map.overlay.mapControlBorder
@@ -150,6 +151,7 @@ private fun AreaRow(choice: AreaChoice, onClick: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = CeleDotyku.przycisk)
+                .focusRing(scheme.primary, RoundedCornerShape(Zaokraglenia.srednie))
                 .clip(RoundedCornerShape(Zaokraglenia.srednie))
                 .background(if (isShown) scheme.primaryContainer else scheme.surfaceContainerLowest)
                 .clickable(role = Role.Button, onClick = onClick)

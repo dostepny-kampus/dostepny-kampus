@@ -29,6 +29,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Ikony
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.map.overlay.MapControlIcons
@@ -60,6 +61,7 @@ internal fun BuildingLink(symbol: String, onClick: () -> Unit, modifier: Modifie
                 .fillMaxWidth()
                 .heightIn(min = CeleDotyku.minimum)
                 .then(linkSemantics)
+                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                 .clickable(onClick = onClick)
                 .then(modifier),
         verticalArrangement = Arrangement.Center,

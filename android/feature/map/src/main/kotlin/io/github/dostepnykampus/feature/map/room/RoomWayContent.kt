@@ -37,6 +37,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Zaokraglenia
 import io.github.dostepnykampus.core.designsystem.card.GroupFrame
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.ChevronIcons
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.feature.map.R
@@ -142,6 +143,7 @@ private fun RoomWayRow(
     val row =
         Modifier
             .fillMaxWidth()
+            .focusRing(colors.primary, shape)
             .clip(shape)
             .then(action ?: Modifier)
             .padding(horizontal = Odstepy.s, vertical = Odstepy.xs)

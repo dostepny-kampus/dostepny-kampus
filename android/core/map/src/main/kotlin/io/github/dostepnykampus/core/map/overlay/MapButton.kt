@@ -28,6 +28,7 @@ import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.Obramowania
 import io.github.dostepnykampus.core.designsystem.Wysokosci
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 
 private val ControlCircleSize = 44.dp
@@ -65,7 +66,7 @@ public fun MapButton(
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier =
-            modifier.size(CeleDotyku.minimum).clickable(
+            modifier.size(CeleDotyku.minimum).focusRing(scheme.primary, CircleShape).clickable(
                 interactionSource = interactions,
                 indication = ripple(bounded = false, radius = CeleDotyku.minimum / 2),
                 onClickLabel = null,
