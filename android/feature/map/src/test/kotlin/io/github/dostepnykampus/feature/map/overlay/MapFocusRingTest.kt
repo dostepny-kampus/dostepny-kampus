@@ -29,6 +29,9 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
+import io.github.dostepnykampus.core.map.R
+import io.github.dostepnykampus.core.map.overlay.MapButton
+import io.github.dostepnykampus.core.map.overlay.MapControlIcons
 import io.github.dostepnykampus.feature.map.building.floor.Counted
 import io.github.dostepnykampus.feature.map.building.floor.FactsShortcut
 import io.github.dostepnykampus.feature.map.building.floor.FloorFacts
@@ -41,12 +44,20 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
-/** Ramka fokusu na dotykowym elemencie mapy: odsyłacz do budynku. */
+/** Ramka fokusu na dotykowych elementach mapy: przycisk mapy, odsyłacz do budynku i chip windy. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class BuildingLinkFocusTest {
+class MapFocusRingTest {
     @get:Rule
     val compose = createComposeRule()
+
+    /** Ramka pojawia się nad przyciskiem mapy. Wymagania: NFR-15, NFR-16 */
+    @Test
+    fun drawsRingOnMapButton() {
+        assertRingAboveFirstAction {
+            MapButton(name = R.string.mapa_powieksz, icon = MapControlIcons.Plus, onClick = {})
+        }
+    }
 
     /** Ramka pojawia się nad odsyłaczem tylko przy fokusie z klawiatury. Wymagania: NFR-15, NFR-16 */
     @Test
