@@ -16,6 +16,7 @@ import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
 import io.github.dostepnykampus.core.map.style.PathColors
 import io.github.dostepnykampus.core.map.style.RAMPS_SOURCE
 import io.github.dostepnykampus.core.map.style.REMARKS_SOURCE
+import io.github.dostepnykampus.core.map.style.asStyleText
 import io.github.dostepnykampus.core.map.style.basemapNameLayers
 import io.github.dostepnykampus.core.map.style.basemapShapeLayers
 import io.github.dostepnykampus.core.map.style.basemapSource
@@ -38,7 +39,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import org.maplibre.android.maps.Style
 
 /** Warstwa wypełnienia konturów; widok mapy szuka w niej dotkniętego budynku. */
 internal const val BUILDINGS_LAYER = "budynki"
@@ -156,14 +156,8 @@ fun campusMapStyle(
             val list = layers(look = look, colors = colors, basemap = basemap)
             put(key = "layers", element = list)
         }
-    return style.toString()
+    return style.asStyleText()
 }
-
-/** Tekst JSON fragmentu stylu [this], bo MapLibre przyjmuje wyrażenia warstw tylko jako tekst. */
-internal fun JsonElement.asStyleText(): String = toString()
-
-/** Budowniczy stylu MapLibre z tekstu [style] z [campusMapStyle]; MapLibre przyjmuje styl tylko jako tekst. */
-internal fun styleBuilder(style: String): Style.Builder = Style.Builder().fromJson(style)
 
 /** Nazwa obrazu znaku wejścia o oznaczeniu [marking]. Wymagania: US2.1, NFR-21 */
 internal fun entranceMarkImage(marking: EntranceMarking): String = "wejscie_${marking.name}"
