@@ -36,7 +36,7 @@ Wejścia z `entrance` = `emergency`, `exit` albo `garage` nie są wejściami dla
 
 Przypadki szczególne:
 
-- obiekt OSM z dwoma symbolami (tag `ref` = `C3;C4`) ma `symbols` = `["C-3", "C-4"]`;
+- obiekt OSM z dwoma symbolami (tag `ref` = `C3;C4`) ma `symbols` = `["C-3", "C-4"]`; plik zostawia wspólny kontur, a serwer przy imporcie planów PWr dzieli go na części budynków według ich pomieszczeń (krok `OutlineImport`), więc aplikacja z danymi serwera pokazuje C-3 i C-4 osobno, a bez nich (pierwsze uruchomienie, brak sieci) wspólny kontur;
 - dwa obiekty OSM z tym samym symbolem (np. `H-14`) to dwa kontury z tym samym `symbols`;
 - wejście na wspólnej ścianie sąsiednich budynków ma symbole obu budynków (np. `["C-1", "C-3", "C-4"]`).
 
