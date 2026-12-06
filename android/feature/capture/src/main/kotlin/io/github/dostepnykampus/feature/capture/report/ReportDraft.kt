@@ -73,11 +73,12 @@ private data class DraftFields(
     fun toUiState(form: ReportForm): ReportUiState {
         val restored =
             form.copy(
-                floor = when {
-                    buildingSymbol != form.place.buildingSymbol -> form.floor
-                    form.floor != null && form.floor != measuredFloor -> form.floor
-                    else -> floor
-                },
+                floor =
+                    when {
+                        buildingSymbol != form.place.buildingSymbol -> form.floor
+                        form.floor != null && form.floor != measuredFloor -> form.floor
+                        else -> floor
+                    },
                 barrierType = barrierType,
                 severity = severity,
                 photoIds = photoIds,

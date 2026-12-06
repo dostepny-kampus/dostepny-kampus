@@ -221,10 +221,7 @@ class MeasureViewModel
         /** Wybiera piętro albo przesuwa punkt na wybranym piętrze budynku [symbol]. Wymagania: US6.3 */
         internal fun correctOnPlan(symbol: String, floorId: String, point: GeoPoint? = null) {
             result.update { run ->
-                val finished = run.finished ?: return@update run
-                val building = (finished.place as? PlaceChoice.Chosen)?.building
-                if (building?.symbol != symbol || (point != null && finished.floorId != floorId)) return@update run
-                run.copy(finished = finished.copy(floorId = floorId, corrected = point ?: finished.corrected))
+                run.copy(finished = run.finished?.correctedOnFloor(symbol, floorId, point))
             }
         }
 
@@ -232,17 +229,7 @@ class MeasureViewModel
             result.update { run ->
                 val finished = run.finished
                 val place = finished?.let { change(it.place) }
-                if (finished == null || place == null) return@update run
-                val next = finished.copy(place = place)
-                val previous = (finished.place as? PlaceChoice.Chosen)?.building?.symbol
-                val chosen = (place as? PlaceChoice.Chosen)?.building?.symbol
-                run.copy(
-                    finished = if (finished.floorId != null && previous != chosen) {
-                        next.copy(floorId = null, corrected = null)
-                    } else {
-                        next
-                    },
-                )
+                if (finished == null || place == null) run else run.copy(finished = finished.withPlace(place))
             }
         }
 
@@ -305,7 +292,7 @@ class MeasureViewModel
                         }
                     }
                 val isCollected =
-                    collectFixes { fix ->
+                    collectFixes(positions) { fix ->
                         val current = averaging ?: PositionAveraging(fix.elapsedMillis).takeIf { fix.hasAccuracy }
                         averaging = current?.withFix(fix)
                         publish()
@@ -319,16 +306,6 @@ class MeasureViewModel
                 state !is MeasureUiState.Finished
             }
 
-        private suspend fun collectFixes(onFix: suspend (PositionFix) -> Unit): Boolean =
-            try {
-                positions.fixes().collect { onFix(it) }
-                true
-            } catch (_: SecurityException) {
-                false
-            } catch (_: IllegalArgumentException) {
-                false
-            }
-
         private fun finish(attempt: Int, state: MeasureUiState.Finished) {
             val run = result.value
             if (run.attempt != attempt || run.finished != null) return
@@ -340,6 +317,36 @@ class MeasureViewModel
 
         private data class Run(val attempt: Int, val finished: MeasureUiState.Finished?)
     }
+
+private suspend fun collectFixes(positions: PositionSource, onFix: suspend (PositionFix) -> Unit): Boolean =
+    try {
+        positions.fixes().collect { onFix(it) }
+        true
+    } catch (_: SecurityException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+
+private fun MeasureUiState.Finished.correctedOnFloor(
+    symbol: String,
+    floorId: String,
+    point: GeoPoint?,
+): MeasureUiState.Finished {
+    val selected = (place as? PlaceChoice.Chosen)?.run { building.symbol }
+    if (selected != symbol || (point != null && this.floorId != floorId)) return this
+    return copy(floorId = floorId, corrected = point ?: corrected)
+}
+
+private fun MeasureUiState.Finished.withPlace(next: PlaceChoice): MeasureUiState.Finished {
+    val previousBuilding = (place as? PlaceChoice.Chosen)?.building
+    val nextBuilding = (next as? PlaceChoice.Chosen)?.building
+    return if (floorId != null && previousBuilding?.symbol != nextBuilding?.symbol) {
+        copy(place = next, floorId = null, corrected = null)
+    } else {
+        copy(place = next)
+    }
+}
 
 /** Stan C1 z uśredniania [averaging] i nieba [sky] w chwili [now]. Wymagania: US6.1, US6.5 */
 internal fun stateOf(averaging: PositionAveraging?, sky: List<Satellite>, now: Long): MeasureUiState {

@@ -59,6 +59,7 @@ import io.github.dostepnykampus.feature.capture.R
 
 private const val START_ZOOM = 19.0
 private const val MIN_ZOOM = 16.0
+
 private data class LoadedPlan(val rooms: RoomList?)
 
 /** Pobiera piętra potwierdzonego budynku i przekazuje zmianę piętra albo położenia. Wymagania: US6.3 */
@@ -73,10 +74,11 @@ internal fun MeasureFloorCorrection(
         val floors by produceState(emptyList<Floor>(), plans) {
             val stored = plans.floors(symbol)
             if (stored == null) plans.download(symbol)
-            value = (stored ?: plans.floors(symbol))?.floors.orEmpty()
+            val available = stored ?: plans.floors(symbol)
+            value = available?.floors ?: emptyList()
         }
-        val floor = floors.firstOrNull { it.id == state.floorId }
         if (floors.isNotEmpty()) {
+            val floor = floors.firstOrNull { it.id == state.floorId }
             Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
                 Text(stringResource(R.string.pomiar_plan_pietra), style = MaterialTheme.typography.titleMedium)
                 FloorPicker(
@@ -87,26 +89,34 @@ internal fun MeasureFloorCorrection(
                 )
                 if (floor != null) {
                     key(floor.id) {
-                        val loaded by produceState<LoadedPlan?>(null, plans) {
-                            value = LoadedPlan(plans.rooms(symbol, floor.id))
-                        }
-                        val plan = loaded?.rooms
-                        if (plan != null) {
-                            if (state.corrected != null) Text(stringResource(R.string.pomiar_plan_korekta))
-                            CorrectionPlan(
-                                rooms = plan,
-                                point = state.point,
-                                onMove = { onCorrection(symbol, floor.id, it) },
-                            )
-                            Text(stringResource(R.string.formularz_zrodlo_pieter, plan.source))
-                        } else if (loaded != null) {
-                            Text(stringResource(R.string.pomiar_plan_niedostepny))
-                        }
+                        SelectedFloorPlan(symbol, floor.id, plans, state) { onCorrection(symbol, floor.id, it) }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SelectedFloorPlan(
+    symbol: String,
+    floorId: String,
+    plans: FloorPlans,
+    state: MeasureUiState.Finished,
+    onMove: (GeoPoint) -> Unit,
+) {
+    val loaded by produceState<LoadedPlan?>(null, plans) {
+        value = LoadedPlan(plans.rooms(symbol, floorId))
+    }
+    val result = loaded ?: return
+    val plan = result.rooms
+    if (plan == null) {
+        Text(stringResource(R.string.pomiar_plan_niedostepny))
+        return
+    }
+    if (state.corrected != null) Text(stringResource(R.string.pomiar_plan_korekta))
+    CorrectionPlan(rooms = plan, point = state.point, onMove = onMove)
+    Text(stringResource(R.string.formularz_zrodlo_pieter, plan.source))
 }
 
 /** Koryguje punkt [point] na planie [rooms] i zgłasza jego nową pozycję przez [onMove]. Wymagania: US6.3, NFR-53 */
@@ -119,29 +129,40 @@ internal fun CorrectionPlan(rooms: RoomList, point: GeoPoint, onMove: (GeoPoint)
     val move by rememberUpdatedState(onMove)
     val instruction = stringResource(R.string.pomiar_plan_przesun)
     val height = if (currentLayoutFit().isShortWindow) 160.dp else 240.dp
+    val planBox =
+        Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clipToBounds()
+            .background(colors.lad)
+    val taps =
+        Modifier.pointerInput(rooms) {
+            detectTapGestures { tap ->
+                val east = (tap.x - size.width / 2f).toDp().value.toDouble()
+                val north = (size.height / 2f - tap.y).toDp().value.toDouble()
+                val shifted = current.shiftedEast(east).shiftedNorth(north)
+                move(shifted.center)
+            }
+        }
+    val drags =
+        Modifier.pointerInput(rooms) {
+            var dragged = current
+            detectDragGestures(onDragStart = { dragged = current }) { change, delta ->
+                change.consume()
+                val east = -delta.x.toDp().value.toDouble()
+                val north = delta.y.toDp().value.toDouble()
+                dragged = dragged.shiftedEast(east).shiftedNorth(north)
+                move(dragged.center)
+            }
+        }
     Text(instruction)
-    Box(Modifier.fillMaxWidth().height(height).clipToBounds().background(colors.lad)) {
+    Box(planBox) {
         Canvas(
             Modifier
                 .fillMaxSize()
                 .semantics { contentDescription = instruction }
-                .pointerInput(rooms) {
-                    detectTapGestures { tap ->
-                        val east = (tap.x - size.width / 2f).toDp().value.toDouble()
-                        val north = (size.height / 2f - tap.y).toDp().value.toDouble()
-                        move(current.shiftedEast(east).shiftedNorth(north).center)
-                    }
-                }
-                .pointerInput(rooms) {
-                    var dragged = current
-                    detectDragGestures(onDragStart = { dragged = current }) { change, delta ->
-                        change.consume()
-                        dragged =
-                            dragged.shiftedEast(-delta.x.toDp().value.toDouble())
-                                .shiftedNorth(delta.y.toDp().value.toDouble())
-                        move(dragged.center)
-                    }
-                },
+                .then(taps)
+                .then(drags),
         ) {
             drawPath(planPath(rooms.floorOutline, camera), colors.papier)
             rooms.rooms.forEach { room ->

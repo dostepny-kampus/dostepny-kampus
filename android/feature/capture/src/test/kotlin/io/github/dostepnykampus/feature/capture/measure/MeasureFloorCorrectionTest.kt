@@ -37,20 +37,28 @@ class MeasureFloorCorrectionTest {
     @Test
     fun movesOnSelectedFloor() {
         val point = GeoPoint(longitude = 17.0, latitude = 51.0)
-        val outline = GeoPolygon(listOf(listOf(point, point.copy(longitude = 17.001), point.copy(latitude = 51.001), point)))
+        val ring = listOf(point, point.copy(longitude = 17.001), point.copy(latitude = 51.001), point)
+        val outline = GeoPolygon(listOf(ring))
         val building = Building(symbol = "A-1", name = null, outline = outline)
         val state =
-            mutableStateOf(MeasureUiState.Finished(PositionAverage(point, 5.0, 4), emptyMap(), place = PlaceChoice.Chosen(building)))
+            mutableStateOf(
+                MeasureUiState.Finished(
+                    PositionAverage(point = point, accuracyMeters = 5.0, fixCount = 4),
+                    emptyMap(),
+                    place = PlaceChoice.Chosen(building),
+                ),
+            )
         val plans =
             object : FloorPlans by NoMeasurePlans {
-                override suspend fun floors(symbol: String) = FloorList("PWr", listOf(Floor("P1", "Pierwsze piętro", 1)))
+                override suspend fun floors(symbol: String) =
+                    FloorList("PWr", listOf(Floor(id = "P1", label = "Pierwsze piętro", order = 1)))
 
                 override suspend fun rooms(symbol: String, floor: String) = RoomList("PWr", outline, emptyList())
             }
         compose.setContent {
             DostepnyKampusTheme {
                 MeasureFloorCorrection(state.value, plans) { symbol, floor, moved ->
-                    assertEquals(building.symbol, symbol)
+                    assertEquals("Korekta pozostaje w wybranym budynku", building.symbol, symbol)
                     state.value = state.value.copy(floorId = floor, corrected = moved)
                 }
             }
@@ -59,8 +67,8 @@ class MeasureFloorCorrectionTest {
         compose.onNodeWithText("Pierwsze piętro").performClick()
         compose.onNodeWithContentDescription("Przesuń mapę w prawo").performClick()
         compose.onNodeWithText("Korekta ręczna").assertIsDisplayed()
-        assertEquals("P1", state.value.floorId)
-        assertTrue(state.value.point.longitude > point.longitude)
+        assertEquals("Korekta pozostaje na wybranym piętrze", "P1", state.value.floorId)
+        assertTrue("Przycisk przesuwa punkt na wschód", state.value.point.longitude > point.longitude)
     }
 }
 
