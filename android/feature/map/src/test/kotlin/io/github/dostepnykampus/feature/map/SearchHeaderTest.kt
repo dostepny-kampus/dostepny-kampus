@@ -54,7 +54,7 @@ private val ScreenName = SemanticsMatcher.expectValue(SemanticsProperties.PaneTi
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w800dp-h360dp-xhdpi", sdk = [36])
+@Config(qualifiers = "w800dp-h360dp-xhdpi")
 class SearchHeaderTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
