@@ -23,6 +23,7 @@ import io.github.dostepnykampus.core.location.PositionSource
 import io.github.dostepnykampus.core.location.Satellite
 import io.github.dostepnykampus.core.location.SatelliteSource
 import io.github.dostepnykampus.core.location.countsInFix
+import io.github.dostepnykampus.core.map.frameBuildings
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Building
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5_000L
@@ -164,6 +166,15 @@ class MeasureViewModel
          */
         val buildings: StateFlow<List<BuildingHint>> = nearby
 
+        private val outlinesOnMap = MutableStateFlow(frameBuildings(emptyList()))
+
+        /**
+         * Kontury budynków katalogu jako GeoJSON dla mapy korekty; puste, dopóki pomiar się nie skończy.
+         *
+         * Wymagania: US6.4
+         */
+        val mapBuildings: StateFlow<JsonElement> = outlinesOnMap
+
         private val interrupted = MutableStateFlow(false)
 
         /**
@@ -235,10 +246,14 @@ class MeasureViewModel
 
         private fun locate(attempt: Int, point: GeoPoint) {
             viewModelScope.launch {
-                val (buildings, hints) =
-                    buildingLookup.withBuildings { MeasuredBuildings(it, buildingHints(point, it)) }
+                val (buildings, hints, outlines) =
+                    buildingLookup.withBuildings { catalog ->
+                        val outlines = frameBuildings(catalog.map { building -> building.outline })
+                        MeasuredBuildings(catalog, buildingHints(point, catalog), outlines)
+                    }
                 if (result.value.attempt == attempt) {
                     catalogBuildings.value = buildings
+                    outlinesOnMap.value = outlines
                     nearby.value = hints.nearby
                     val place = hints.suggested?.let(PlaceChoice::Suggested) ?: PlaceChoice.Outside
                     result.update { run ->
@@ -371,5 +386,6 @@ internal fun stateOf(averaging: PositionAveraging?, sky: List<Satellite>, now: L
  *
  * @property catalog budynki dostępne przy ręcznym wyborze
  * @property hints dopasowanie obliczone z tego katalogu
+ * @property outlines kontury budynków katalogu jako GeoJSON dla mapy korekty
  */
-internal data class MeasuredBuildings(val catalog: List<Building>, val hints: BuildingHints)
+internal data class MeasuredBuildings(val catalog: List<Building>, val hints: BuildingHints, val outlines: JsonElement)

@@ -32,6 +32,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -375,6 +377,15 @@ class MeasureViewModelTest {
             viewModel.repeat()
             finish()
             assertEquals(MOVED to A1_POINT, moved to (viewModel.uiState.value as MeasureUiState.Finished).point)
+        }
+
+    /** Po pomiarze mapa korekty dostaje kontury budynków katalogu. Wymagania: US6.4 */
+    @Test
+    fun outlinesCatalogForMap() =
+        runTest(dispatcher) {
+            finish()
+            val collection = viewModel.mapBuildings.value.jsonObject
+            assertEquals(2, collection.getValue("features").jsonArray.size, "kontur każdego budynku katalogu")
         }
 
     /** Dalej niż 50 m od konturu: bez podpowiedzi, od razu „poza budynkiem”. Wymagania: BR-G4 */

@@ -46,7 +46,6 @@ dependencies {
     implementation(libs.hilt.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.android)
-    implementation(libs.spatialk.geojson)
     implementation(libs.timber)
     testImplementation(libs.coil.core)
     testImplementation(libs.coil.singleton)
