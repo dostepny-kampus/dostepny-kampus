@@ -158,3 +158,6 @@ z odnośnikiem do jobu.
 - Uruchom lokalnie testy skryptów, które zmieniasz, np. `bash .github/scripts/pr-od-issue-test.sh`.
 - Testy, analizę i pełną budowę aplikacji i serwera wykonuje CI; wynik bierz z zadań PR ([AGENTS.md](AGENTS.md), punkt 8).
 - Wypchnij gałąź i otwórz PR do `sprint/N`; szablon opisu uzupełnia się sam.
+- Każdy ekran z `docs/docs/ux/wymagania-ekranow.md` ma w `:app` test dojścia: od ekranu startowego, w roli, która go używa,
+  samymi kliknięciami i na prawdziwych ekranach (zastępnik wolno dać tylko za mapę z V1). Test, który zaczyna na trasie
+  ekranu, się nie liczy.
