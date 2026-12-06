@@ -101,7 +101,7 @@ class ReportFormViewModel
                 loadBuilding(form.place)
             } else if (this.draft !== draft) {
                 this.draft = draft
-                if (current.stage !in StagesWithoutNewDraft) draft.keep(current)
+                if (current.stage !in StagesWithoutNewDraft) draft.keep(current, measuredFloor = initial?.floor)
             }
         }
 
@@ -183,7 +183,7 @@ class ReportFormViewModel
         }
 
         private fun keep(current: ReportUiState) {
-            draft.keep(current)
+            draft.keep(current, measuredFloor = initial?.floor)
             state.value = current
         }
 

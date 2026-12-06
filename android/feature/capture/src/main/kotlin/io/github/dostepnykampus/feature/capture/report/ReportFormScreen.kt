@@ -10,12 +10,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import io.github.dostepnykampus.feature.capture.measure.place
+import io.github.dostepnykampus.feature.capture.measure.measuredForm
 import io.github.dostepnykampus.feature.capture.navigation.ReportFormRoute
 import io.github.dostepnykampus.feature.capture.photo.PhotoTranscoder
 import io.github.dostepnykampus.feature.capture.photo.rememberPhotoCamera
 import io.github.dostepnykampus.feature.capture.report.form.ReportEdit
-import io.github.dostepnykampus.feature.capture.report.form.ReportForm
 
 /**
  * C2 Opisz barierę z miejscem z [route]. „Wstecz” w nagłówku i wstecz telefonu bez zmian wychodzą od razu,
@@ -42,7 +41,7 @@ fun ReportFormScreen(
     draft: ReportDraft = remember { ReportDraft() },
     photoTranscoder: PhotoTranscoder = hiltViewModel(),
 ) {
-    SideEffect { viewModel.open(ReportForm(place = route.place()), draft) }
+    SideEffect { viewModel.open(route.measuredForm(), draft) }
     val camera =
         rememberPhotoCamera(onPhoto = { viewModel.edit(ReportEdit.Photo(it)) }, transcoder = photoTranscoder)
     val exits = ReportEditExits(onLeave = onLeave, onSave = onSave, onChangePlace = onLeave)

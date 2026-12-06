@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.dostepnykampus.core.data.location.BuildingLookup
+import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.geo.building.BuildingHint
 import io.github.dostepnykampus.core.geo.building.BuildingHints
 import io.github.dostepnykampus.core.geo.building.buildingHints
@@ -87,6 +88,7 @@ sealed interface MeasureUiState {
      * @property sky widoczne satelity na koniec pomiaru
      * @property place budynek zgłoszenia: podpowiedź albo decyzja Zbierającego
      * @property corrected punkt przesunięty przez Zbierającego po pomiarze albo `null` bez korekty
+     * @property floorId wybrane piętro potwierdzonego budynku albo `null` bez wyboru
      */
     data class Finished(
         val average: PositionAverage,
@@ -94,6 +96,7 @@ sealed interface MeasureUiState {
         val sky: List<Satellite> = emptyList(),
         val place: PlaceChoice = PlaceChoice.Locating,
         val corrected: GeoPoint? = null,
+        val floorId: String? = null,
     ) : MeasureUiState {
         /** Punkt bariery: po korekcie przesunięty, bez niej średnia z pomiaru. Wymagania: US6.4 */
         val point: GeoPoint get() = corrected ?: average.point
@@ -146,6 +149,7 @@ class MeasureViewModel
         private val clock: ElapsedClock,
         private val locationSwitch: LocationSwitch,
         private val buildingLookup: BuildingLookup,
+        internal val floorPlans: FloorPlans,
     ) : ViewModel() {
         private val result = MutableStateFlow(Run(attempt = 0, finished = null))
         private val catalogBuildings = MutableStateFlow(emptyList<Building>())
@@ -211,14 +215,34 @@ class MeasureViewModel
          * @param point nowe położenie punktu bariery
          */
         fun movePoint(point: GeoPoint) {
-            result.update { run -> run.copy(finished = run.finished?.copy(corrected = point)) }
+            result.update { run -> run.copy(finished = run.finished?.copy(corrected = point, floorId = null)) }
+        }
+
+        /** Wybiera piętro albo przesuwa punkt na wybranym piętrze budynku [symbol]. Wymagania: US6.3 */
+        internal fun correctOnPlan(symbol: String, floorId: String, point: GeoPoint? = null) {
+            result.update { run ->
+                val finished = run.finished ?: return@update run
+                val building = (finished.place as? PlaceChoice.Chosen)?.building
+                if (building?.symbol != symbol || (point != null && finished.floorId != floorId)) return@update run
+                run.copy(finished = finished.copy(floorId = floorId, corrected = point ?: finished.corrected))
+            }
         }
 
         private fun choose(change: (PlaceChoice) -> PlaceChoice?) {
             result.update { run ->
                 val finished = run.finished
                 val place = finished?.let { change(it.place) }
-                if (finished != null && place != null) run.copy(finished = finished.copy(place = place)) else run
+                if (finished == null || place == null) return@update run
+                val next = finished.copy(place = place)
+                val previous = (finished.place as? PlaceChoice.Chosen)?.building?.symbol
+                val chosen = (place as? PlaceChoice.Chosen)?.building?.symbol
+                run.copy(
+                    finished = if (finished.floorId != null && previous != chosen) {
+                        next.copy(floorId = null, corrected = null)
+                    } else {
+                        next
+                    },
+                )
             }
         }
 

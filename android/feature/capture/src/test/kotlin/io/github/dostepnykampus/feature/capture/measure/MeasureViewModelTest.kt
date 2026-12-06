@@ -66,6 +66,7 @@ class MeasureViewModelTest {
     private val clock = ElapsedClock { BOOT + dispatcher.scheduler.currentTime }
     private val viewModel by lazy {
         MeasureViewModel(
+            floorPlans = NoMeasurePlans,
             positions = PositionSource { failure?.let { error -> flow { throw error } } ?: fixes },
             satellites = SatelliteSource { satellites },
             clock = clock,

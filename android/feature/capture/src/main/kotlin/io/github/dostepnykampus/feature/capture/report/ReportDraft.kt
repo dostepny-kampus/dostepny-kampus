@@ -20,8 +20,8 @@ import kotlinx.serialization.Serializable
 class ReportDraft {
     private var saved: DraftFields? = null
 
-    internal fun keep(state: ReportUiState) {
-        saved = DraftFields(state)
+    internal fun keep(state: ReportUiState, measuredFloor: ReportFloor? = null) {
+        saved = DraftFields(state, measuredFloor)
     }
 
     internal fun restore(form: ReportForm, photos: List<PendingPhotoDraft> = emptyList()): ReportUiState =
@@ -54,8 +54,9 @@ private data class DraftFields(
     val replacesSubmissionId: String?,
     val edited: DraftEdit?,
     val isSaveAttempted: Boolean,
+    val measuredFloor: ReportFloor? = null,
 ) {
-    constructor(state: ReportUiState) : this(
+    constructor(state: ReportUiState, measuredFloor: ReportFloor?) : this(
         buildingSymbol = state.form.place.buildingSymbol,
         floor = state.form.floor,
         barrierType = state.form.barrierType,
@@ -66,12 +67,17 @@ private data class DraftFields(
         replacesSubmissionId = state.form.replacesSubmissionId,
         edited = state.form.editedSubmission?.let { DraftEdit(it.id, it.baseVersion) },
         isSaveAttempted = state.isSaveAttempted,
+        measuredFloor = measuredFloor,
     )
 
     fun toUiState(form: ReportForm): ReportUiState {
         val restored =
             form.copy(
-                floor = floor.takeIf { buildingSymbol == form.place.buildingSymbol },
+                floor = when {
+                    buildingSymbol != form.place.buildingSymbol -> form.floor
+                    form.floor != null && form.floor != measuredFloor -> form.floor
+                    else -> floor
+                },
                 barrierType = barrierType,
                 severity = severity,
                 photoIds = photoIds,

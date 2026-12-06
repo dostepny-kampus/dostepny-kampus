@@ -64,6 +64,7 @@ class MeasurePathTest {
         )
     private val viewModel by lazy {
         MeasureViewModel(
+            floorPlans = NoMeasurePlans,
             positions = PositionSource { fixes.filterNotNull() },
             satellites = SatelliteSource { MutableStateFlow(sky) },
             clock = ElapsedClock { dispatcher.scheduler.currentTime },

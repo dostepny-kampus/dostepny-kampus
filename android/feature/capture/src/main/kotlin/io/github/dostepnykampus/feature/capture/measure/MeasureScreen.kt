@@ -80,6 +80,9 @@ fun MeasureScreen(
             buildings = Buildings(buildings),
             placeActions = PlaceActions(viewModel::confirm, viewModel::choose, viewModel::outside),
             connection = connection,
+            floorCorrection = { finished ->
+                MeasureFloorCorrection(finished, viewModel.floorPlans, viewModel::correctOnPlan)
+            },
         )
     }
 }
@@ -98,6 +101,7 @@ fun MeasureScreen(
  * @param placeActions czynności wyboru budynku po pomiarze
  * @param isRestarted pomiar przerwano i zaczął się od nowa
  * @param connection połączenie; bez internetu nad treścią stoi [OfflineLine] z ostatnią synchronizacją
+ * @param floorCorrection wybór piętra i korekta położenia dla zakończonego pomiaru
  */
 @Composable
 fun MeasureContent(
@@ -110,6 +114,7 @@ fun MeasureContent(
     placeActions: PlaceActions = PlaceActions.None,
     isRestarted: Boolean = false,
     connection: MeasureConnection = MeasureConnection(),
+    floorCorrection: @Composable (MeasureUiState.Finished) -> Unit = {},
 ) {
     MeasureFrame(
         onBack = onBack,
@@ -123,6 +128,7 @@ fun MeasureContent(
             placeActions = placeActions,
             onRepeat = onRepeat,
             isRestarted = isRestarted,
+            floorCorrection = floorCorrection,
         )
     }
 }
@@ -134,6 +140,7 @@ private fun MeasureBody(
     placeActions: PlaceActions,
     onRepeat: () -> Unit,
     isRestarted: Boolean,
+    floorCorrection: @Composable (MeasureUiState.Finished) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (isRestarted && (state == MeasureUiState.Searching || state is MeasureUiState.Measuring)) {
@@ -169,6 +176,7 @@ private fun MeasureBody(
                 Headline(stringResource(R.string.pomiar_zakonczony), isAnnounced = true)
                 Result(state.average, resources.satellitesLine(state.satellites), onRepeat = onRepeat)
                 PlaceSection(place = state.place, buildings = buildings, actions = placeActions)
+                floorCorrection(state)
                 SkyMap(Sky(state.sky))
             }
         }
