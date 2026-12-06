@@ -6,7 +6,7 @@ Mapa kampusu MapLibre wspólna dla ekranów z mapą.
 
 ## Pakiety
 
-- `core.map` — wczytanie biblioteki natywnej MapLibre.
+- `core.map` — wczytanie biblioteki natywnej MapLibre i mapa kampusu w ramce ekranu.
 - `core.map.camera` — widok mapy i jego granice: środek i powiększenie, wolna część mapy, granice terenu, przesunięcie strzałkami, rzut Merkatora oraz ruch kamery do widoku (`CameraTransition`: przesunięcie albo przelot, czas z drogi i skali animacji, dopasowanie konturu budynku), krawędzie zasłonięte arkuszem i paskiem (`MapInset`, `CoveredEdges`), stan ruchu dla elementów nad mapą (`MapMotion`), jedyny sterownik kamery mapy (`CameraController` nad portem `CameraPort`) i linie logu kamery.
 - `core.map.overlay` — elementy nad mapą: układ przycisków mapy, przyciski przesunięcia i powiększenia (`MapControls`), okrągły przycisk mapy z ikonami, przycisk „ⓘ” z panelem ekranu, podpis OpenStreetMap i węzły znaków dla TalkBack.
 - `core.map.style` — budowa stylu mapy w JSON: warstwy, wyrażenia, ścieżki dostosowane i punkty mapy w ramce.
@@ -14,7 +14,7 @@ Mapa kampusu MapLibre wspólna dla ekranów z mapą.
 
 ## API
 
-Wczytanie biblioteki natywnej (`rememberNativeMap`, `MapView.BindLifecycle`), funkcje budowy stylu MapLibre w JSON, widok mapy z granicami (`MapCamera`, `MapLimits`, `FreeMap`, `PanDirection`), ruch kamery do widoku (`CameraTransition`, `CameraMotion`, `cameraTransition`, `travel`, `areaMove`, `placed`, `MapInset`, `CoveredEdges`, `MapMotion`, `CameraController`, `CameraPort`, `CameraEvents`, `CameraMoveState`), przyciski mapy (`MapControls`) i klient kafelków z grafu Hilt (`MapTileHttp`, `MapTileHttpEntryPoint`, `MapUserAgent`).
+Wczytanie biblioteki natywnej (`rememberNativeMap`, `MapView.BindLifecycle`), funkcje budowy stylu MapLibre w JSON, widok mapy z granicami (`MapCamera`, `MapLimits`, `FreeMap`, `PanDirection`), ruch kamery do widoku (`CameraTransition`, `CameraMotion`, `cameraTransition`, `travel`, `areaMove`, `placed`, `MapInset`, `CoveredEdges`, `MapMotion`, `CameraController`, `CameraPort`, `CameraEvents`, `CameraMoveState`), mapę kampusu w ramce ekranu (`FrameMap`, `toCamera`, `toUpdate`, `frameColors`), przyciski mapy (`MapControls`) i klient kafelków z grafu Hilt (`MapTileHttp`, `MapTileHttpEntryPoint`, `MapUserAgent`).
 
 ## Zależności
 
