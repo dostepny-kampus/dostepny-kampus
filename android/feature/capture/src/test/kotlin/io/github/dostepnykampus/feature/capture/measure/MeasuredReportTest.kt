@@ -54,6 +54,7 @@ class MeasuredReportTest {
     private val saved = mutableListOf<SubmissionContent>()
     private val measure by lazy {
         MeasureViewModel(
+            floorPlans = NoMeasurePlans,
             positions = PositionSource { fixes },
             satellites = SatelliteSource { emptyFlow() },
             clock = ElapsedClock { dispatcher.scheduler.currentTime },

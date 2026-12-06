@@ -20,6 +20,7 @@ import kotlinx.serialization.Serializable
  * @property buildingSymbol budynek potwierdzony albo wybrany na C1; `null` to „poza budynkiem”
  * @property buildingName nazwa budynku obok symbolu albo `null`, gdy dane jej nie mają
  * @property isManualCorrection Zbierający przesunął punkt na mapie po pomiarze
+ * @property floorId piętro wybrane na planie albo `null`, gdy nie wybrano piętra
  */
 @Serializable
 data class ReportFormRoute(
@@ -29,4 +30,5 @@ data class ReportFormRoute(
     val buildingSymbol: String?,
     val buildingName: String? = null,
     val isManualCorrection: Boolean = false,
+    val floorId: String? = null,
 ) : NavKey

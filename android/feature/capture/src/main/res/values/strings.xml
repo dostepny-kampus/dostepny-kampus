@@ -55,6 +55,10 @@
     <string name="formularz_uciazliwosc">Uciążliwość</string>
     <string name="formularz_pietro">Piętro</string>
     <string name="formularz_zrodlo_pieter">Źródło: %1$s.</string>
+    <string name="pomiar_plan_pietra">Plan piętra</string>
+    <string name="pomiar_plan_przesun">Przesuń mapę, aby punkt stał na miejscu bariery.</string>
+    <string name="pomiar_plan_niedostepny">Plan wybranego piętra jest niedostępny.</string>
+    <string name="pomiar_plan_korekta">Korekta ręczna</string>
     <string name="formularz_pietro_bez_planu">Nie mamy planu pięter tego budynku. Wpisz numer piętra, 0 to parter.</string>
     <string name="formularz_numer_pietra">Numer piętra</string>
     <string name="formularz_numer_pietra_blad">Wpisz liczbę całkowitą, np. 0 albo -1.</string>

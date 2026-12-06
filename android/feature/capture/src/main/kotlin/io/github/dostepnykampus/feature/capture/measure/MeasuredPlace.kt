@@ -7,6 +7,8 @@ package io.github.dostepnykampus.feature.capture.measure
 
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.capture.navigation.ReportFormRoute
+import io.github.dostepnykampus.feature.capture.report.form.ReportFloor
+import io.github.dostepnykampus.feature.capture.report.form.ReportForm
 import io.github.dostepnykampus.feature.capture.report.form.ReportPlace
 
 /**
@@ -29,6 +31,7 @@ fun MeasureUiState.reportFormRoute(): ReportFormRoute? {
                 buildingSymbol = place.building.symbol,
                 buildingName = place.building.name,
                 isManualCorrection = isCorrected,
+                floorId = finished.floorId,
             )
         }
 
@@ -57,3 +60,7 @@ fun ReportFormRoute.place(): ReportPlace =
         isManualCorrection = isManualCorrection,
         buildingName = buildingName,
     )
+
+/** Formularz z miejscem i piętrem wybranym w trakcie pomiaru. Wymagania: US6.3 */
+internal fun ReportFormRoute.measuredForm(): ReportForm =
+    ReportForm(place = place(), floor = floorId?.takeIf { buildingSymbol != null }?.let(ReportFloor::Planned))
