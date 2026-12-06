@@ -11,6 +11,7 @@ import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Looper
 import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
@@ -38,6 +39,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
+import io.github.dostepnykampus.app.BuildConfig
 import io.github.dostepnykampus.app.EXPAND_HANDLE
 import io.github.dostepnykampus.app.FileProviderPathShadow
 import io.github.dostepnykampus.app.MainActivity
@@ -86,6 +88,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -95,6 +98,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 import java.time.Instant
 import java.util.Base64
 import javax.inject.Inject
@@ -373,17 +377,28 @@ class AcceptedBarrierPathTest {
     }
 
     /**
-     * Zbierający dochodzi z mapy przez „Konto i praca” do C1 „Zmierz i zgłoś barierę” i widzi pomiar pozycji.
+     * Zbierający dochodzi z mapy przez „Konto i praca” do C1, po pomiarze trasy pokazu przez „Dalej” do C2.
      *
-     * Wymagania: US6.1, RO-ZBI
+     * Wymagania: US6.1, US7.1, RO-ZBI
      */
     @Test
-    fun reachesMeasureFromAccount() {
+    fun reachesFormAfterMeasure() {
+        assumeTrue("trasa pokazu istnieje tylko w wariancie debug", BuildConfig.DEBUG)
+        val prefs = app.getSharedPreferences("tryb_pokazu", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("wlaczony", true).commit()
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         compose.waitUntil(WAIT_MS) { hasText("praca", substring = true) }
         compose.onNodeWithText("praca", substring = true).performClick()
         compose.onNodeWithText("Zmierz i zgłoś barierę").performClick()
-        awaitOwnList("Powtórz pomiar")
+        repeat(MEASURE_SECONDS) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            compose.mainClock.advanceTimeByFrame()
+        }
+        compose.waitForIdle()
+        awaitOwnList("Pomiar zakończony")
+        compose.onNodeWithText("Potwierdź").performClick()
+        compose.onNodeWithText("Dalej").performClick()
+        awaitOwnList("Opisz barierę")
     }
 
     private fun openCard() {
@@ -436,6 +451,7 @@ class AcceptedBarrierPathTest {
     private companion object {
         const val WAIT_MS = 5_000L
         const val BACK_LIMIT = 3
+        const val MEASURE_SECONDS = 40
         const val PHOTO_SIDE = 4
         const val JPEG_QUALITY = 90
         const val BUILDING = "C-13"
