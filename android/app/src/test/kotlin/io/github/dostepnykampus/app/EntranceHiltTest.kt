@@ -20,6 +20,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
+import io.github.dostepnykampus.core.data.account.AccountSession
 import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.data.building.ServerEntrances
 import io.github.dostepnykampus.core.data.di.DataModule
@@ -28,6 +29,8 @@ import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.data.submission.sync.SubmissionQueue
 import io.github.dostepnykampus.core.data.submission.sync.SubmissionStore
 import io.github.dostepnykampus.core.data.submission.sync.SubmissionSyncScheduler
+import io.github.dostepnykampus.core.model.StaffRole
+import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +39,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.util.Base64
+import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -90,6 +95,8 @@ class EntranceHiltTest {
     @get:Rule(order = 0)
     val hilt = HiltAndroidRule(this)
 
+    @Inject lateinit var session: AccountSession
+
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
@@ -121,5 +128,56 @@ class EntranceHiltTest {
         compose.waitForIdle()
         compose.onNode(hasText("Zamknij")).assertDoesNotExist()
         compose.onNode(hasContentDescription("Zaznaczone wejście", substring = true)).assertDoesNotExist()
+    }
+
+    /**
+     * Gość: pasek dolny, „Zgłoś barierę” → L1 „Konto” z prośbą o zalogowanie.
+     *
+     * Wymagania: US14.1, RO-GOS
+     */
+    @Test
+    fun guestReachesSignInFromBar() {
+        compose.onNode(hasText("Zgłoś barierę")).performClick()
+        waitFor(hasText("Aby zgłosić barierę, potrzebne jest konto."))
+    }
+
+    /**
+     * Każda rola z wymagań ekranów dochodzi z V1 kliknięciami do V2 i do V5 „Pomoc”, a role z V4 także do zgłoszenia
+     * szybkiego (krok 1).
+     *
+     * Wymagania: US2, US16.1, US18, RO-ODW, RO-ZBI, RO-WER, RO-KOO
+     */
+    @Test
+    fun visitorReachesScreens() = reachesScreens()
+
+    @Test
+    fun collectorReachesScreens() = reachesScreens(StaffRole.COLLECTOR)
+
+    @Test
+    fun verifierReachesScreens() = reachesScreens(StaffRole.VERIFIER)
+
+    @Test
+    fun coordinatorReachesScreens() = reachesScreens(StaffRole.COORDINATOR)
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+    }
+
+    private fun reachesScreens(vararg staff: StaffRole) {
+        val names = staff.joinToString(separator = ",") { "\"${it.name}\"" }
+        val claims = """{"sub":"rola","realm_access":{"roles":[$names]}}"""
+        val token = "e30.${Base64.getUrlEncoder().withoutPadding().encodeToString(claims.toByteArray())}.e30"
+        runBlocking { session.signIn(token) }
+        waitFor(ListedA1)
+        compose.onNode(ListedA1).performClick()
+        waitFor(hasText("Pokaż wejście na mapie"))
+        back()
+        waitFor(hasText("Pomoc"))
+        compose.onNode(hasText("Pomoc")).performClick()
+        waitFor(hasText("Jak korzystać z", substring = true))
+        back()
+        waitFor(hasText("Zgłoś barierę"))
+        compose.onNode(hasText("Zgłoś barierę")).performClick()
+        waitFor(hasText("Pozwól na lokalizację"))
     }
 }
