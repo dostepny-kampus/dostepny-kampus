@@ -12,6 +12,7 @@ import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.feature.capture.navigation.ReportFormRoute
 import io.github.dostepnykampus.feature.capture.report.A1
+import io.github.dostepnykampus.feature.capture.report.form.ReportFloor
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -89,6 +90,18 @@ class MeasuredPlaceTest {
     @Test
     fun passesCorrectedDetailed() {
         assertCorrected(PlaceChoice.Chosen(a1))
+    }
+
+    @Test
+    fun passesFloorAndMovedPoint() {
+        val moved = GeoPoint(longitude = 17.06215, latitude = 51.10790)
+        val route =
+            checkNotNull(finished(PlaceChoice.Chosen(a1)).copy(corrected = moved, floorId = "P1").reportFormRoute())
+        val form = route.measuredForm()
+
+        assertEquals(ReportFloor.Planned("P1"), form.floor)
+        assertEquals(moved, form.place.location)
+        assertEquals(true, form.place.isManualCorrection)
     }
 
     /**
