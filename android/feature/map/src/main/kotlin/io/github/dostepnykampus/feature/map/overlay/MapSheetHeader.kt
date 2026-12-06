@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
+import io.github.dostepnykampus.core.designsystem.focus.focusRing
 import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 
 /**
@@ -95,6 +96,7 @@ internal fun MapSheetHeader(
                 Modifier
                     .weight(1f)
                     .focusRequester(header)
+                    .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                     .focusable()
                     .semantics { heading() },
             style = titleStyle.copy(hyphens = Hyphens.Auto),
