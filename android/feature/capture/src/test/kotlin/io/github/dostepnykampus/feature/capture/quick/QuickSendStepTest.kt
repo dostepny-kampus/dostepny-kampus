@@ -6,6 +6,8 @@
 package io.github.dostepnykampus.feature.capture.quick
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -19,12 +21,14 @@ import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
 import io.github.dostepnykampus.core.model.building.EntranceMarking
 import io.github.dostepnykampus.core.model.submission.BarrierGroup
+import io.github.dostepnykampus.feature.capture.photo.LocalPhotoDecodeContext
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** Krok 3 V4 i potwierdzenie: podsumowanie, zdanie o miejscu i podziękowanie. Wymagania: US4.1, US4.4, US4.5 */
 @RunWith(RobolectricTestRunner::class)
@@ -38,26 +42,30 @@ class QuickSendStepTest {
     private val point = GeoPoint(longitude = 17.06, latitude = 51.11)
     private val here = QuickLookup.Found(QuickPosition(point = point, accuracyMeters = 6.0, isInBuilding = true))
 
-    private fun show(report: QuickReport, isFloorAsked: Boolean, lookup: QuickLookup) {
+    private fun setSummaryContent(content: @Composable () -> Unit) {
         compose.setContent {
-            DostepnyKampusTheme { QuickSendSummary(report = report, isFloorAsked = isFloorAsked, lookup = lookup) }
+            DostepnyKampusTheme {
+                CompositionLocalProvider(LocalPhotoDecodeContext provides EmptyCoroutineContext, content = content)
+            }
         }
+    }
+
+    private fun show(report: QuickReport, isFloorAsked: Boolean, lookup: QuickLookup) {
+        setSummaryContent { QuickSendSummary(report = report, isFloorAsked = isFloorAsked, lookup = lookup) }
     }
 
     /** Wiersz: V4 krok 3 z miejscem z mapy → inny opis i „Zmień miejsce” otwierające wybór. Wymagania: US4.1 */
     @Test
     fun describesChosenPlace() {
         var changes = 0
-        compose.setContent {
-            DostepnyKampusTheme {
-                val report = QuickReport(photo = photo, group = BarrierGroup.TOILETS, floorNumber = 0)
-                QuickSendSummary(
-                    report = report,
-                    isFloorAsked = false,
-                    lookup = here.copy(isChosen = true),
-                    onChangePlace = { changes++ },
-                )
-            }
+        setSummaryContent {
+            val report = QuickReport(photo = photo, group = BarrierGroup.TOILETS, floorNumber = 0)
+            QuickSendSummary(
+                report = report,
+                isFloorAsked = false,
+                lookup = here.copy(isChosen = true),
+                onChangePlace = { changes++ },
+            )
         }
         compose.onNodeWithText("Dołączymy miejsce wskazane na mapie.").assertIsDisplayed()
         compose.waitForIdle()
@@ -69,11 +77,9 @@ class QuickSendStepTest {
     @Test
     fun showsSummaryWithFloor() {
         var floor by mutableIntStateOf(2)
-        compose.setContent {
-            DostepnyKampusTheme {
-                val report = QuickReport(photo = photo, group = BarrierGroup.TOILETS, floorNumber = floor)
-                QuickSendSummary(report = report, isFloorAsked = true, lookup = here)
-            }
+        setSummaryContent {
+            val report = QuickReport(photo = photo, group = BarrierGroup.TOILETS, floorNumber = floor)
+            QuickSendSummary(report = report, isFloorAsked = true, lookup = here)
         }
         compose.onNodeWithText("Toalety").assertIsDisplayed()
         compose.onNodeWithText("2 piętro").assertIsDisplayed()
