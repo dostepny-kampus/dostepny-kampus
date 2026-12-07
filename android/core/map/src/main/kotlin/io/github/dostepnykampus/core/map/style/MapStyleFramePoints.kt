@@ -6,6 +6,7 @@
 package io.github.dostepnykampus.core.map.style
 
 import androidx.compose.runtime.Immutable
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlinx.serialization.json.JsonObject
@@ -13,6 +14,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.math.cos
+import kotlin.math.log2
 
 /** Źródło punktów mapy w ramce. */
 public const val FRAME_POINTS_SOURCE: String = "punkty_ramki"
@@ -26,6 +29,13 @@ public const val FRAME_POINT_ID: String = "id"
 private const val IMAGE = "obraz"
 private const val SELECTED = "wybrany"
 private const val SELECTED_SIZE = 1.25
+private const val FRAME_WIDTH_DP = 320.0
+private const val FRAME_HEIGHT_DP = 340.0
+private const val TILE_DP = 256.0
+private const val DEGREES = 360.0
+private const val MARGIN = 1.6
+private const val MIN_ZOOM = 12.0
+private const val SINGLE_ZOOM = 17.0
 
 /**
  * Punkt mapy w ramce podany przez ekran, np. zgłoszenie do sprawdzenia na R1.
@@ -53,8 +63,8 @@ public fun framePointsSource(points: List<FramePoint>, selected: String?): JsonO
     )
 
 /**
- * Warstwa znaków punktów: obraz z pola punktu, znak wybrany większy i nad pozostałymi, znaki rysują się także
- * wtedy, gdy na siebie nachodzą, żeby żaden punkt nie znikał z mapy.
+ * Warstwa znaków punktów: obraz z pola punktu zakotwiczony dolną krawędzią w punkcie, znak wybrany większy i nad
+ * pozostałymi, znaki rysują się także wtedy, gdy na siebie nachodzą, żeby żaden punkt nie znikał z mapy.
  *
  * Wymagania: NFR-17
  */
@@ -64,6 +74,7 @@ public fun framePointsLayer(): JsonObject =
         source = FRAME_POINTS_SOURCE,
         image = property(IMAGE),
         OVERLAP,
+        "icon-anchor" to JsonPrimitive("bottom"),
         "icon-size" to expression("case", property(SELECTED), JsonPrimitive(SELECTED_SIZE), JsonPrimitive(1.0)),
         "symbol-sort-key" to expression("case", property(SELECTED), JsonPrimitive(1), JsonPrimitive(0)),
     )
@@ -77,6 +88,24 @@ public fun framePointsBounds(points: List<FramePoint>): CampusBounds? =
             east = all.maxOf { it.longitude },
             north = all.maxOf { it.latitude },
         )
+    }
+
+/**
+ * Kamera, która obejmuje wszystkie punkty [points] w ramce 320 × 340 dp z zapasem na znak;
+ * jeden punkt leży pośrodku w powiększeniu 17. `null` bez punktów.
+ *
+ * Wymagania: US10.4
+ */
+public fun framePointsCamera(points: List<FramePoint>): MapCamera? =
+    framePointsBounds(points)?.let { box ->
+        val center =
+            GeoPoint(longitude = (box.west + box.east) / 2, latitude = (box.south + box.north) / 2)
+        val lonSpan = (box.east - box.west) * MARGIN
+        val latSpan = (box.north - box.south) * MARGIN
+        val fitLon = log2(FRAME_WIDTH_DP * DEGREES / (TILE_DP * lonSpan))
+        val fitLat = log2(FRAME_HEIGHT_DP * DEGREES * cos(Math.toRadians(center.latitude)) / (TILE_DP * latSpan))
+        val zoom = listOf(fitLon, fitLat).min().coerceIn(minimumValue = MIN_ZOOM, maximumValue = SINGLE_ZOOM)
+        MapCamera(center = center, zoom = zoom)
     }
 
 private fun FramePoint.feature(isSelected: Boolean): JsonObject =
