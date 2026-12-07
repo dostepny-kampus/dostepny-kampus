@@ -5,6 +5,7 @@
  */
 package io.github.dostepnykampus.core.map.style
 
+import io.github.dostepnykampus.core.map.camera.MapCamera
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import kotlinx.serialization.json.JsonObject
@@ -76,6 +77,25 @@ class FramePointsTest {
             "prostokąt punktów",
         )
         assertNull(framePointsBounds(emptyList()), "prostokąt bez punktów")
+    }
+
+    /** Jeden punkt leży pośrodku w powiększeniu 17, a dwa odległe oddalają kamerę, by oba weszły w ramkę. */
+    @Test
+    fun cameraFitsPoints() {
+        assertEquals(MapCamera(first.location, 17.0), framePointsCamera(listOf(first)), "jeden punkt")
+        val far = first.copy(location = GeoPoint(longitude = 17.09, latitude = 51.10))
+        val wide = framePointsCamera(listOf(first, far))
+        val camera = requireNotNull(wide) { "kamera dla dwóch punktów" }
+        assertEquals(17.07, camera.center.longitude, 1e-9, "środek między punktami")
+        assertEquals(12.78, camera.zoom, 0.01, "oddalenie dla 0,04 stopnia")
+        assertNull(framePointsCamera(emptyList()), "kamera bez punktów")
+    }
+
+    /** Znak stoi na punkcie dolną krawędzią, żeby jego ostrze wskazywało zgłoszenie. Wymagania: US10.4 */
+    @Test
+    fun anchorsSignAtBottom() {
+        val layout = framePointsLayer().getValue("layout").jsonObject
+        assertEquals("bottom", layout.getValue("icon-anchor").jsonPrimitive.content, "kotwica znaku")
     }
 
     private fun JsonObject.features() =

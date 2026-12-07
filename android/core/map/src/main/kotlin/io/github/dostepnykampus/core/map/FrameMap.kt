@@ -5,11 +5,13 @@
  */
 package io.github.dostepnykampus.core.map
 
+import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -29,6 +31,7 @@ import io.github.dostepnykampus.core.map.style.BasemapColors
 import io.github.dostepnykampus.core.map.style.FRAME_BUILDINGS_SOURCE
 import io.github.dostepnykampus.core.map.style.FrameColors
 import io.github.dostepnykampus.core.map.style.FrameData
+import io.github.dostepnykampus.core.map.style.FramePoint
 import io.github.dostepnykampus.core.map.style.PathColors
 import io.github.dostepnykampus.core.map.style.frameMapStyle
 import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
@@ -53,15 +56,26 @@ import kotlin.coroutines.CoroutineContext
 private const val RGB_MASK = 0xFFFFFF
 
 /**
+ * Znaki punktów dla [FrameMap].
+ *
+ * @property points punkty ze znakami
+ * @property images obrazy znaków według nazwy z punktu
+ */
+@Immutable
+public data class FrameSigns(val points: List<FramePoint> = emptyList(), val images: Map<String, Bitmap> = emptyMap())
+
+/**
  * Mapa kampusu w ramce ekranu: podkład, budynki PWr i ścieżki ze stylu [frameMapStyle], bez własnych gestów ekranu.
  * Bez biblioteki natywnej zajmuje miejsce bez rysowania. Styl powstaje raz w pliku [styleFile] pamięci podręcznej,
- * a kontury [buildings] trafiają do źródła po wczytaniu stylu. Kafelki podkładu tylko z obszaru [tileArea].
+ * a kontury [buildings] trafiają do źródła po wczytaniu stylu. Kafelki podkładu tylko z obszaru [tileArea]. Znaki
+ * [signs] stoją na swoich położeniach, a ich obrazy wchodzą do stylu pod nazwami z punktów.
  *
  * @param buildings kontury budynków jako GeoJSON
  * @param start początkowy widok kamery
  * @param tileArea obszar, z którego pobierane są kafelki
  * @param styleFile nazwa pliku stylu w pamięci podręcznej aplikacji
  * @param modifier rozmiar i położenie mapy
+ * @param signs punkty ze znakami
  * @param onMapReady mapa po utworzeniu albo `null` po zwolnieniu
  *
  * Wymagania: NFR-39, NFR-53
@@ -73,6 +87,7 @@ public fun FrameMap(
     tileArea: CampusBounds,
     styleFile: String,
     modifier: Modifier = Modifier,
+    signs: FrameSigns = FrameSigns(),
     onMapReady: (MapLibreMap?) -> Unit = {},
 ) {
     if (!rememberNativeMap()) {
@@ -103,8 +118,8 @@ public fun FrameMap(
         onVisible = tileAreas::setVisible,
         onHide = { tileAreas.setVisible(false) },
     )
-    val styleUri by produceState<String?>(initialValue = null, colors, styleFile) {
-        val empty = FrameData(buildings = buildings, paths = buildings, points = emptyList())
+    val styleUri by produceState<String?>(initialValue = null, key1 = colors, key2 = styleFile, key3 = signs) {
+        val empty = FrameData(buildings = buildings, paths = buildings, points = signs.points)
         val json: JsonElement = frameMapStyle(colors.frameColors(), empty)
         val file = File(context.cacheDir, styleFile)
         withContext(styleIoContext()) { file.writeText(json.toString()) }
@@ -114,7 +129,12 @@ public fun FrameMap(
     DisposableEffect(key1 = mapView, key2 = styleUri, key3 = onMapReady) {
         mapView.getMapAsync { libreMap ->
             if (loadedStyle == null) libreMap.moveCamera(start.toUpdate())
-            styleUri?.let { uri -> libreMap.setStyle(Style.Builder().fromUri(uri)) { loadedStyle = it } }
+            styleUri?.let { uri ->
+                libreMap.setStyle(Style.Builder().fromUri(uri)) { style ->
+                    signs.images.forEach { (name, image) -> style.addImage(name, image) }
+                    loadedStyle = style
+                }
+            }
             onMapReady(libreMap)
         }
         onDispose { onMapReady(null) }
