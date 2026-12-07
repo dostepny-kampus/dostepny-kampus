@@ -59,6 +59,7 @@
     <string name="pomiar_plan_przesun">Przesuń mapę, aby punkt stał na miejscu bariery.</string>
     <string name="pomiar_plan_niedostepny">Plan wybranego piętra jest niedostępny.</string>
     <string name="pomiar_plan_korekta">Korekta ręczna</string>
+    <string name="pomiar_mapa">Mapa</string>
     <string name="pomiar_mapa_opis">Mapa kampusu PWr z punktem bariery na środku. Przesuń mapę, aby punkt stał na miejscu bariery.</string>
     <string name="formularz_pietro_bez_planu">Nie mamy planu pięter tego budynku. Wpisz numer piętra, 0 to parter.</string>
     <string name="formularz_numer_pietra">Numer piętra</string>

@@ -57,10 +57,10 @@ class MeasureFloorCorrectionTest {
             }
         compose.setContent {
             DostepnyKampusTheme {
-                MeasureFloorCorrection(state.value, plans) { symbol, floor, moved ->
+                MeasureCorrection(state.value, plans, { symbol, floor, moved ->
                     assertEquals("Korekta pozostaje w wybranym budynku", building.symbol, symbol)
                     state.value = state.value.copy(floorId = floor, corrected = moved)
-                }
+                }) {}
             }
         }
 
