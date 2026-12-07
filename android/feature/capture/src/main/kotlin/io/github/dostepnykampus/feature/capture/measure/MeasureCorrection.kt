@@ -13,6 +13,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -38,13 +39,13 @@ private enum class CorrectionSurface(val label: Int) {
 }
 
 /**
- * Korekta punktu bariery po pomiarze. W budynku z planem pięter stoi przełącznik między planem piętra a [map],
- * domyślnie plan; w innym budynku i poza budynkiem jest tylko [map]. Pobiera piętra potwierdzonego budynku.
+ * Korekta punktu bariery po pomiarze. W budynku z planem pięter stoi przełącznik między planem piętra a [content],
+ * domyślnie plan; w innym budynku i poza budynkiem jest tylko [content]. Pobiera piętra potwierdzonego budynku.
  *
  * @param state zakończony pomiar
  * @param plans plany pięter
  * @param onCorrection symbol budynku, wybrane piętro i nowe położenie punktu albo `null` przy samej zmianie piętra
- * @param map mapa korekty z tym samym punktem
+ * @param content mapa korekty z tym samym punktem
  *
  * Wymagania: US6.3, US6.4, NFR-21
  */
@@ -53,10 +54,10 @@ internal fun MeasureCorrection(
     state: MeasureUiState.Finished,
     plans: FloorPlans,
     onCorrection: (String, String, GeoPoint?) -> Unit,
-    map: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val symbol = (state.place as? PlaceChoice.Chosen)?.run { building.symbol }
-    val floors by produceState<FloorList?>(null, symbol, plans) {
+    val floors by produceState<FloorList?>(initialValue = null, key1 = symbol, key2 = plans) {
         value = symbol?.let { plans.floors(it) ?: plans.downloaded(it) }
     }
     var surface by rememberSaveable(symbol) { mutableStateOf(CorrectionSurface.PLAN) }
@@ -64,9 +65,15 @@ internal fun MeasureCorrection(
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (available != null) SurfaceSwitch(selected = surface, onSelect = { surface = it })
         if (symbol != null && available != null && surface == CorrectionSurface.PLAN) {
-            FloorPlanCorrection(symbol, available, state, plans, onCorrection)
+            FloorPlanCorrection(
+                symbol = symbol,
+                floors = available,
+                state = state,
+                plans = plans,
+                onCorrection = onCorrection,
+            )
         } else {
-            map()
+            content()
         }
     }
 }
@@ -89,6 +96,7 @@ private fun SurfaceSwitch(selected: CorrectionSurface, onSelect: (CorrectionSurf
 
 /** Wysokość planu i mapy korekty: w niskim oknie najwyżej 60% wysokości okna. Wymagania: NFR-22, NFR-53 */
 @Composable
+@ReadOnlyComposable
 internal fun correctionHeight(): Dp {
     val window = currentWindowLayout()
     return if (window.fit.isShortWindow) {

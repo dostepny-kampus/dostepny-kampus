@@ -134,7 +134,7 @@ class MeasureCorrectionTest {
                         state.value = state.value.copy(floorId = floor, corrected = moved ?: state.value.corrected)
                     },
                 ) {
-                    MeasureMapCorrection(state.value, JsonObject(emptyMap())) {
+                    MeasureMapCorrection(state.value, JsonObject(emptyMap()), JsonObject(emptyMap())) {
                         state.value = state.value.copy(corrected = it)
                     }
                 }
@@ -160,11 +160,8 @@ class MeasureCorrectionTest {
                 override suspend fun rooms(symbol: String, floor: String) = RoomList("PWr", OUTLINE, emptyList())
             }
 
-        fun finished(place: PlaceChoice) =
-            MeasureUiState.Finished(
-                PositionAverage(POINT, accuracyMeters = 5.0, fixCount = 4),
-                emptyMap(),
-                place = place,
-            )
+        val MEASURED = PositionAverage(POINT, accuracyMeters = 5.0, fixCount = 4)
+
+        fun finished(place: PlaceChoice) = MeasureUiState.Finished(MEASURED, emptyMap(), place = place)
     }
 }

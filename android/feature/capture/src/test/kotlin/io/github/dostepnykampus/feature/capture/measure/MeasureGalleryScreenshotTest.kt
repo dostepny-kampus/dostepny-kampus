@@ -155,7 +155,7 @@ class MeasureGalleryScreenshotTest {
                         floorCorrection = { finished ->
                             if (scene == Scene.Correction) {
                                 MeasureCorrection(finished, PLANS, onCorrection = { _, _, _ -> }) {
-                                    MeasureMapCorrection(finished, JsonObject(emptyMap())) {}
+                                    MeasureMapCorrection(finished, JsonObject(emptyMap()), JsonObject(emptyMap())) {}
                                 }
                             }
                         },
