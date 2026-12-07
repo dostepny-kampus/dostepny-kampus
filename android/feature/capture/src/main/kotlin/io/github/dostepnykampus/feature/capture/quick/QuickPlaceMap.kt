@@ -38,13 +38,13 @@ import io.github.dostepnykampus.core.designsystem.bar.BackHeader
 import io.github.dostepnykampus.core.designsystem.bar.PinnedActionBar
 import io.github.dostepnykampus.core.designsystem.bar.PinnedButton
 import io.github.dostepnykampus.core.geo.allRings
-import io.github.dostepnykampus.core.geo.toGeometry
+import io.github.dostepnykampus.core.map.CAMPUS_TILE_AREA
 import io.github.dostepnykampus.core.map.FrameMap
 import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.frameBuildings
 import io.github.dostepnykampus.core.map.overlay.MapControls
 import io.github.dostepnykampus.core.map.toCamera
 import io.github.dostepnykampus.core.map.toUpdate
-import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.feature.capture.R
@@ -54,13 +54,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.spatialk.geojson.Feature
-import org.maplibre.spatialk.geojson.FeatureCollection
-import org.maplibre.spatialk.geojson.Geometry
 import javax.inject.Inject
 import kotlin.coroutines.CoroutineContext
 
@@ -69,9 +64,7 @@ private val MARKER_SIZE = 28.dp
 private val MARKER_STROKE = 3.dp
 private val MARKER_DOT = 4.dp
 private val DEFAULT_START = GeoPoint(longitude = 17.0605, latitude = 51.1105)
-private val TILE_AREA = CampusBounds(west = 17.00, south = 51.07, east = 17.13, north = 51.14)
-private val FEATURE_CODEC = FeatureCollection.serializer(Geometry.serializer(), JsonObject.serializer())
-private val EMPTY_COLLECTION: JsonElement = Json.encodeToJsonElement(FEATURE_CODEC, FeatureCollection(emptyList()))
+private val EMPTY_COLLECTION: JsonElement = frameBuildings(emptyList())
 
 /** Kontury budynków [buildings] jako GeoJSON i punkt początkowy [start] mapy wyboru miejsca V4. */
 data class QuickMapState(val buildings: JsonElement = EMPTY_COLLECTION, val start: GeoPoint = DEFAULT_START)
@@ -93,11 +86,10 @@ class QuickMapViewModel
 internal fun mapComputeContext(context: CoroutineContext = Dispatchers.Default): CoroutineContext = context
 
 internal fun buildMapState(buildings: List<Building>): QuickMapState {
-    val features = buildings.map { Feature(it.outline.toGeometry(), JsonObject(emptyMap())) }
     val a1 = buildings.find { it.symbol == "A-1" } ?: buildings.firstOrNull()
     val pts = a1?.run { outline.allRings().flatten() }.orEmpty()
     val start = if (pts.isEmpty()) DEFAULT_START else pts.midPoint()
-    return QuickMapState(Json.encodeToJsonElement(FEATURE_CODEC, FeatureCollection(features)), start)
+    return QuickMapState(frameBuildings(buildings.map { it.outline }), start)
 }
 
 /** Mapa wyboru miejsca bariery ze znacznikiem w środku. Wymagania: US4.1, NFR-23, NFR-53, NFR-18 */
@@ -135,7 +127,7 @@ private fun MapLayer(state: QuickMapState, start: MapCamera, onMapReady: (MapLib
     FrameMap(
         buildings = state.buildings,
         start = start,
-        tileArea = TILE_AREA,
+        tileArea = CAMPUS_TILE_AREA,
         styleFile = "wybor-miejsca-styl.json",
         modifier = Modifier.fillMaxSize().semantics { contentDescription = label },
         onMapReady = onMapReady,

@@ -10,7 +10,7 @@ Ekrany z paskiem czynności korzystają ze wspólnego pomiaru wysokości; nagł�
 
 - `feature.capture.conflict` — widok i model widoku wyboru jednej z dwóch wersji zgłoszenia po konflikcie wersji.
 - `feature.capture.location` — zgoda na lokalizację.
-- `feature.capture.measure` — pomiar położenia, mapa nieba, wybór budynku i korekta punktu na planie piętra.
+- `feature.capture.measure` — pomiar położenia, mapa nieba, wybór budynku i korekta punktu na planie piętra albo na mapie.
 - `feature.capture.mine` — lista moich zgłoszeń z kartami, statusami i potwierdzeniem zapisu bez internetu.
 - `feature.capture.navigation` — trasy ekranów zgłoszeń.
 - `feature.capture.photo` — aparat, plik, podgląd zdjęcia zgłoszenia i wspólne ostrzeżenie związane ze zdjęciami.
