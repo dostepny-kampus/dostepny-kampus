@@ -17,7 +17,7 @@ Pasek nawigacji z boku uwzględnia wcięcia systemowe przy krawędziach okna.
 - `core.designsystem.layout` — próg szerokiego okna, kolumna czytania o ograniczonej szerokości, lista kart w kolumnach, tryb układu (niskie okno, duża czcionka) oraz nagłówek nad treścią, chowany w niskim oknie, z pasem czynności przypiętym w budżecie 25% wysokości okna.
 - `core.designsystem.status` — wczytywanie, błędy, stan połączenia i wspólne komunikaty ekranów pracownika.
 - `core.designsystem.icon` — budowa ikony ze ścieżki wektorowej.
-- `core.designsystem.map` — wybór piętra na mapie i w formularzach.
+- `core.designsystem.map` — wybór piętra na mapie i w formularzach, znak zgłoszenia do sprawdzenia na mapie.
 - `core.designsystem.search` — wygląd pola wyszukiwania budynku, wspólny dla pola i jego przykładów.
 - `core.designsystem.text` — nagłówki grup i pozycji oraz styl odnośników w tekście.
 - `core.designsystem.time` — zapis dnia i chwili w strefie kampusu.

@@ -23,6 +23,10 @@ public object NavigationIcons {
                 ".99l3-1.01v11.7l-3 1.16V6.46zm14 11.08l-3 1.01V6.86l3-1.16v11.84z",
         )
 
+    /** „Lista”: wiersze z punktorami, przeciwieństwo ikony [Map] przy przełączniku widoku. */
+    public val List: ImageVector =
+        pathIcon("M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z")
+
     /** „Zgłoś barierę”: aparat, bo zgłoszenie zaczyna się od zdjęcia. Wymagania: US4.1 */
     public val Camera: ImageVector =
         pathIcon(
