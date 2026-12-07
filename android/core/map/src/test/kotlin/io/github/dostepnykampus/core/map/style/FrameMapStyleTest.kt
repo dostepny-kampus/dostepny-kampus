@@ -46,6 +46,15 @@ class FrameMapStyleTest {
         assertTrue(ids.indexOf(FRAME_BUILDINGS_LAYER) < ids.indexOf(FRAME_OUTLINES_LAYER), "obrys nad wypełnieniem")
     }
 
+    /** Mapa w ramce ma te same warstwy ścieżek co mapa V1. Wymagania: US1.4 */
+    @Test
+    fun drawsCampusPathLayers() {
+        val colors = colors(basemap = null)
+        val layers = style(colors).getValue("layers").jsonArray
+
+        assertTrue(layers.containsAll(pathLayers(colors.path)), "warstwy ścieżek mapy V1")
+    }
+
     /** Bez barw podkładu mapa nie ma warstw podkładu ani czcionek z sieci. Wymagania: NFR-39 */
     @Test
     fun skipsBasemapOffline() {

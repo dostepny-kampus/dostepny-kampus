@@ -59,23 +59,31 @@ private val MARKER_DOT = 3.dp
  *
  * @param state zakończony pomiar z punktem bariery
  * @param buildings kontury budynków jako GeoJSON
+ * @param paths odcinki ścieżek dostosowanych jako GeoJSON
  * @param onMove nowe położenie punktu bariery
  *
- * Wymagania: US6.4, BR-G1, NFR-3, NFR-53
+ * Wymagania: US6.4, BR-G1, NFR-3, NFR-53, US1.4
  */
 @Composable
-internal fun MeasureMapCorrection(state: MeasureUiState.Finished, buildings: JsonElement, onMove: (GeoPoint) -> Unit) {
+internal fun MeasureMapCorrection(
+    state: MeasureUiState.Finished,
+    buildings: JsonElement,
+    paths: JsonElement,
+    onMove: (GeoPoint) -> Unit,
+) {
     val isDecided = state.place is PlaceChoice.Chosen || state.place == PlaceChoice.Outside
     if (!isDecided || state.floorId != null) return
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (state.corrected != null) Text(stringResource(R.string.pomiar_plan_korekta))
         Text(stringResource(R.string.pomiar_plan_przesun))
-        key(state.average) { CorrectionMap(point = state.point, buildings = buildings, onMove = onMove) }
+        key(state.average) {
+            CorrectionMap(point = state.point, buildings = buildings, paths = paths, onMove = onMove)
+        }
     }
 }
 
 @Composable
-private fun CorrectionMap(point: GeoPoint, buildings: JsonElement, onMove: (GeoPoint) -> Unit) {
+private fun CorrectionMap(point: GeoPoint, buildings: JsonElement, paths: JsonElement, onMove: (GeoPoint) -> Unit) {
     val colors = DostepnyKampusTheme.mapColors
     val label = stringResource(R.string.pomiar_mapa_opis)
     val start = remember { MapCamera(center = point, zoom = MAP_ZOOM) }
@@ -96,6 +104,7 @@ private fun CorrectionMap(point: GeoPoint, buildings: JsonElement, onMove: (GeoP
     Box(frame) {
         FrameMap(
             buildings = buildings,
+            paths = paths,
             start = start,
             tileArea = CAMPUS_TILE_AREA,
             styleFile = "korekta-punktu-styl.json",

@@ -22,6 +22,7 @@ import io.github.dostepnykampus.core.location.PositionSource
 import io.github.dostepnykampus.core.location.Satellite
 import io.github.dostepnykampus.core.location.SatelliteSource
 import io.github.dostepnykampus.core.model.GeoPoint
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +75,7 @@ class MeasurePathTest {
     }
 
     private val offlineModel = MeasureOfflineViewModel(network = { flowOf(true) }, sync = { emptyFlow() })
+    private val pathsModel = MeasurePathsViewModel(source = { PathNetwork.EMPTY })
 
     @Before
     fun main() {
@@ -95,7 +97,13 @@ class MeasurePathTest {
     fun showsThirtySecondAveraging() {
         compose.setContent {
             DostepnyKampusTheme {
-                MeasureScreen(onBack = {}, onNext = {}, viewModel = viewModel, offlineModel = offlineModel)
+                MeasureScreen(
+                    onBack = {},
+                    onNext = {},
+                    viewModel = viewModel,
+                    offlineModel = offlineModel,
+                    pathsModel = pathsModel,
+                )
             }
         }
         compose.waitForIdle()

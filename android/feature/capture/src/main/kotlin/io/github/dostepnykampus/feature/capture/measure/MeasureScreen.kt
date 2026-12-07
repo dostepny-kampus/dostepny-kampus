@@ -56,6 +56,7 @@ private val POLISH = Locale.forLanguageTag("pl-PL")
  * @param modifier wymiary nadane przez aplikację
  * @param viewModel pomiar; w aplikacji z grafu Hilt, w testach ze źródłami testowymi
  * @param offlineModel połączenie do linii „Bez internetu”; w aplikacji z grafu Hilt
+ * @param pathsModel ścieżki dostosowane dla mapy korekty; w aplikacji z grafu Hilt
  */
 @Composable
 fun MeasureScreen(
@@ -64,6 +65,7 @@ fun MeasureScreen(
     modifier: Modifier = Modifier,
     viewModel: MeasureViewModel = hiltViewModel(),
     offlineModel: MeasureOfflineViewModel = hiltViewModel(),
+    pathsModel: MeasurePathsViewModel = hiltViewModel(),
 ) {
     WithLocationPermission(onBack = onBack) {
         val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -82,8 +84,14 @@ fun MeasureScreen(
             connection = connection,
             floorCorrection = { finished ->
                 val outlines by viewModel.mapBuildings.collectAsStateWithLifecycle()
+                val paths by pathsModel.paths.collectAsStateWithLifecycle()
                 MeasureFloorCorrection(finished, viewModel.floorPlans, viewModel::correctOnPlan)
-                MeasureMapCorrection(finished, outlines, viewModel::movePoint)
+                MeasureMapCorrection(
+                    state = finished,
+                    buildings = outlines,
+                    paths = paths,
+                    onMove = viewModel::movePoint,
+                )
             },
         )
     }
