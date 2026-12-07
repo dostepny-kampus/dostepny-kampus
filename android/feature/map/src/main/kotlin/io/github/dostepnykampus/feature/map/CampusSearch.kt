@@ -94,8 +94,6 @@ import io.github.dostepnykampus.feature.map.search.releasesSearchOnBlankTap
 import io.github.dostepnykampus.feature.map.search.searchRelease
 import kotlinx.coroutines.flow.drop
 
-private val ListIcon =
-    pathIcon("M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z")
 private val ClearIcon =
     pathIcon("M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z")
 
@@ -337,7 +335,7 @@ private fun TitleRow(isList: Boolean, onListChange: (Boolean) -> Unit, onAssista
 private fun ViewButton(isList: Boolean, hasIcon: Boolean, onListChange: (Boolean) -> Unit) {
     TextAction(onClick = { onListChange(!isList) }) {
         if (hasIcon) {
-            Icon(imageVector = if (isList) NavigationIcons.Map else ListIcon, contentDescription = null)
+            Icon(imageVector = if (isList) NavigationIcons.Map else NavigationIcons.List, contentDescription = null)
             Spacer(Modifier.width(Odstepy.s))
         }
         Text(
