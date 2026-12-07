@@ -47,26 +47,24 @@ import kotlinx.serialization.json.JsonElement
 import org.maplibre.android.maps.MapLibreMap
 
 private const val MAP_ZOOM = 18.0
-private val MAP_HEIGHT = 240.dp
 private val MARKER_RADIUS = 9.dp
 private val MARKER_STROKE = 2.dp
 private val MARKER_DOT = 3.dp
 
 /**
  * Mapa korekty punktu bariery w C1 poza planem piętra: punkt stoi na środku, a przesunięcie mapy gestem albo
- * przyciskami zgłasza przez [onMove] nowe położenie środka. Pokazuje się po wyborze budynku albo „Poza budynkiem”,
- * gdy nie wybrano piętra.
+ * przyciskami zgłasza przez [onMove] nowe położenie środka. Pokazuje się po wyborze budynku albo „Poza budynkiem”.
  *
  * @param state zakończony pomiar z punktem bariery
  * @param buildings kontury budynków jako GeoJSON
  * @param onMove nowe położenie punktu bariery
  *
- * Wymagania: US6.4, BR-G1, NFR-3, NFR-53
+ * Wymagania: US6.4, BR-G1, NFR-3, NFR-22, NFR-53
  */
 @Composable
 internal fun MeasureMapCorrection(state: MeasureUiState.Finished, buildings: JsonElement, onMove: (GeoPoint) -> Unit) {
     val isDecided = state.place is PlaceChoice.Chosen || state.place == PlaceChoice.Outside
-    if (!isDecided || state.floorId != null) return
+    if (!isDecided) return
     Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
         if (state.corrected != null) Text(stringResource(R.string.pomiar_plan_korekta))
         Text(stringResource(R.string.pomiar_plan_przesun))
@@ -90,7 +88,7 @@ private fun CorrectionMap(point: GeoPoint, buildings: JsonElement, onMove: (GeoP
     val frame =
         Modifier
             .fillMaxWidth()
-            .height(MAP_HEIGHT)
+            .height(correctionHeight())
             .clipToBounds()
             .background(colors.lad)
     Box(frame) {

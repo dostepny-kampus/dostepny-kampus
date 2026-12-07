@@ -226,7 +226,7 @@ class MeasureViewModel
          * @param point nowe położenie punktu bariery
          */
         fun movePoint(point: GeoPoint) {
-            result.update { run -> run.copy(finished = run.finished?.copy(corrected = point, floorId = null)) }
+            result.update { run -> run.copy(finished = run.finished?.copy(corrected = point)) }
         }
 
         /** Wybiera piętro albo przesuwa punkt na wybranym piętrze budynku [symbol]. Wymagania: US6.3 */

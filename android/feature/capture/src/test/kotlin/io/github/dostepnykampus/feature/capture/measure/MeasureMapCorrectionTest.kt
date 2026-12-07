@@ -10,7 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,7 +44,7 @@ class MeasureMapCorrectionTest {
         compose.setContent {
             DostepnyKampusTheme {
                 MeasureMapCorrection(state.value, JsonObject(emptyMap())) { moved ->
-                    state.value = state.value.copy(corrected = moved, floorId = null)
+                    state.value = state.value.copy(corrected = moved)
                 }
             }
         }
@@ -55,18 +54,5 @@ class MeasureMapCorrectionTest {
         compose.onNodeWithText("Korekta ręczna").assertIsDisplayed()
         assertTrue("Przycisk przesuwa punkt na północ", state.value.point.latitude > point.latitude)
         assertEquals("Długość geograficzna bez zmian", point.longitude, state.value.point.longitude, 1e-9)
-    }
-
-    @Test
-    fun hidesMapOnFloorPlan() {
-        val point = GeoPoint(longitude = 17.0, latitude = 51.0)
-        val measured = PositionAverage(point = point, accuracyMeters = 5.0, fixCount = 4)
-        val state = MeasureUiState.Finished(measured, emptyMap(), place = PlaceChoice.Outside).copy(floorId = "P1")
-        compose.setContent {
-            DostepnyKampusTheme { MeasureMapCorrection(state, JsonObject(emptyMap())) {} }
-        }
-
-        val arrows = compose.onAllNodesWithContentDescription("Przesuń mapę w górę").fetchSemanticsNodes()
-        assertEquals("Bez mapy przy wybranym piętrze", 0, arrows.size)
     }
 }

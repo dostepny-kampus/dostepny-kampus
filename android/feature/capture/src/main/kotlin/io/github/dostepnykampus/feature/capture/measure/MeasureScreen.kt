@@ -82,8 +82,9 @@ fun MeasureScreen(
             connection = connection,
             floorCorrection = { finished ->
                 val outlines by viewModel.mapBuildings.collectAsStateWithLifecycle()
-                MeasureFloorCorrection(finished, viewModel.floorPlans, viewModel::correctOnPlan)
-                MeasureMapCorrection(finished, outlines, viewModel::movePoint)
+                MeasureCorrection(finished, viewModel.floorPlans, viewModel::correctOnPlan) {
+                    MeasureMapCorrection(finished, outlines, viewModel::movePoint)
+                }
             },
         )
     }
