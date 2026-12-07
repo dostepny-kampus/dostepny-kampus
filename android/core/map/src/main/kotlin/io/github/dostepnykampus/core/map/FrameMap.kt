@@ -32,11 +32,13 @@ import io.github.dostepnykampus.core.map.style.FRAME_BUILDINGS_SOURCE
 import io.github.dostepnykampus.core.map.style.FrameColors
 import io.github.dostepnykampus.core.map.style.FrameData
 import io.github.dostepnykampus.core.map.style.FramePoint
+import io.github.dostepnykampus.core.map.style.PATHS_SOURCE
 import io.github.dostepnykampus.core.map.style.PathColors
 import io.github.dostepnykampus.core.map.style.frameMapStyle
 import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
 import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
+import io.github.dostepnykampus.core.model.path.PathNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -55,6 +57,8 @@ import kotlin.coroutines.CoroutineContext
 
 private const val RGB_MASK = 0xFFFFFF
 
+private val NO_PATHS: JsonElement = framePaths(PathNetwork.EMPTY)
+
 /**
  * Znaki punktów dla [FrameMap].
  *
@@ -67,8 +71,8 @@ public data class FrameSigns(val points: List<FramePoint> = emptyList(), val ima
 /**
  * Mapa kampusu w ramce ekranu: podkład, budynki PWr i ścieżki ze stylu [frameMapStyle], bez własnych gestów ekranu.
  * Bez biblioteki natywnej zajmuje miejsce bez rysowania. Styl powstaje raz w pliku [styleFile] pamięci podręcznej,
- * a kontury [buildings] trafiają do źródła po wczytaniu stylu. Kafelki podkładu tylko z obszaru [tileArea]. Znaki
- * [signs] stoją na swoich położeniach, a ich obrazy wchodzą do stylu pod nazwami z punktów.
+ * a kontury [buildings] i odcinki [paths] trafiają do źródeł po wczytaniu stylu. Kafelki podkładu tylko z obszaru
+ * [tileArea]. Znaki [signs] stoją na swoich położeniach, a ich obrazy wchodzą do stylu pod nazwami z punktów.
  *
  * @param buildings kontury budynków jako GeoJSON
  * @param start początkowy widok kamery
@@ -76,6 +80,7 @@ public data class FrameSigns(val points: List<FramePoint> = emptyList(), val ima
  * @param styleFile nazwa pliku stylu w pamięci podręcznej aplikacji
  * @param modifier rozmiar i położenie mapy
  * @param signs punkty ze znakami
+ * @param paths odcinki ścieżek dostosowanych jako GeoJSON z [framePaths]; bez ścieżek, gdy pominięte
  * @param onMapReady mapa po utworzeniu albo `null` po zwolnieniu
  *
  * Wymagania: NFR-39, NFR-53
@@ -88,6 +93,7 @@ public fun FrameMap(
     styleFile: String,
     modifier: Modifier = Modifier,
     signs: FrameSigns = FrameSigns(),
+    paths: JsonElement = NO_PATHS,
     onMapReady: (MapLibreMap?) -> Unit = {},
 ) {
     if (!rememberNativeMap()) {
@@ -119,7 +125,7 @@ public fun FrameMap(
         onHide = { tileAreas.setVisible(false) },
     )
     val styleUri by produceState<String?>(initialValue = null, key1 = colors, key2 = styleFile, key3 = signs) {
-        val empty = FrameData(buildings = buildings, paths = buildings, points = signs.points)
+        val empty = FrameData(buildings = buildings, paths = NO_PATHS, points = signs.points)
         val json: JsonElement = frameMapStyle(colors.frameColors(), empty)
         val file = File(context.cacheDir, styleFile)
         withContext(styleIoContext()) { file.writeText(json.toString()) }
@@ -141,6 +147,10 @@ public fun FrameMap(
     }
     DisposableEffect(key1 = loadedStyle, key2 = buildings) {
         loadedStyle?.getSourceAs<GeoJsonSource>(FRAME_BUILDINGS_SOURCE)?.setGeoJson(buildings.toString())
+        onDispose {}
+    }
+    DisposableEffect(key1 = loadedStyle, key2 = paths) {
+        loadedStyle?.getSourceAs<GeoJsonSource>(PATHS_SOURCE)?.setGeoJson(paths.toString())
         onDispose {}
     }
     AndroidView(factory = { mapView }, modifier = modifier)

@@ -54,4 +54,4 @@ private fun geometry(type: String, coordinates: JsonArray): JsonObject =
 
 private fun GeoPolygon.coordinates(): JsonArray = JsonArray(rings.map { ring -> JsonArray(ring.map { it.position() }) })
 
-private fun GeoPoint.position(): JsonArray = JsonArray(listOf(JsonPrimitive(longitude), JsonPrimitive(latitude)))
+internal fun GeoPoint.position(): JsonArray = JsonArray(listOf(JsonPrimitive(longitude), JsonPrimitive(latitude)))

@@ -44,7 +44,7 @@ class MeasureMapCorrectionTest {
             )
         compose.setContent {
             DostepnyKampusTheme {
-                MeasureMapCorrection(state.value, JsonObject(emptyMap())) { moved ->
+                MeasureMapCorrection(state.value, JsonObject(emptyMap()), JsonObject(emptyMap())) { moved ->
                     state.value = state.value.copy(corrected = moved, floorId = null)
                 }
             }
@@ -63,7 +63,7 @@ class MeasureMapCorrectionTest {
         val measured = PositionAverage(point = point, accuracyMeters = 5.0, fixCount = 4)
         val state = MeasureUiState.Finished(measured, emptyMap(), place = PlaceChoice.Outside).copy(floorId = "P1")
         compose.setContent {
-            DostepnyKampusTheme { MeasureMapCorrection(state, JsonObject(emptyMap())) {} }
+            DostepnyKampusTheme { MeasureMapCorrection(state, JsonObject(emptyMap()), JsonObject(emptyMap())) {} }
         }
 
         val arrows = compose.onAllNodesWithContentDescription("Przesuń mapę w górę").fetchSemanticsNodes()
