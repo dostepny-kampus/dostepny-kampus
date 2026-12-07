@@ -9,8 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
-import io.github.dostepnykampus.core.model.submission.SubmissionStatus
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,22 +47,7 @@ class ReviewQueueScreenshotTest {
     }
 
     private fun capture() {
-        val state =
-            ReviewQueueUiState.Ready(
-                waiting = listOf(queued(id = "a", day = 27), queued(id = "b", day = 28)),
-                mine = listOf(queued(id = "c", day = 26).copy(status = SubmissionStatus.IN_REVIEW)),
-            )
-        compose.setContent {
-            DostepnyKampusTheme {
-                ReviewQueueContent(
-                    state = state,
-                    onBack = {},
-                    onOpen = {},
-                    onClaim = {},
-                    onRetry = {},
-                )
-            }
-        }
+        compose.setQueueContent()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage()
     }
