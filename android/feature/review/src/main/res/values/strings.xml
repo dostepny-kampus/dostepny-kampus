@@ -6,6 +6,17 @@
     <string name="kolejka_wez">Weź do sprawdzenia</string>
     <string name="kolejka_otworz">Otwórz</string>
     <string name="kolejka_wyslane">Wysłane %1$s</string>
+    <string name="kolejka_widok_mapy">Pokaż mapę</string>
+    <string name="kolejka_pokaz_liste">Pokaż listę</string>
+    <string name="kolejka_znak_nazwa">Zgłoszenie do sprawdzenia: %1$s, budynek %2$s</string>
+    <string name="kolejka_znak_poza">Zgłoszenie do sprawdzenia: %1$s, poza budynkiem</string>
+    <plurals name="kolejka_mapa_opis">
+        <item quantity="one">Mapa kampusu z %1$d zgłoszeniem do sprawdzenia. Te same zgłoszenia są w widoku Lista.</item>
+        <item quantity="few">Mapa kampusu z %1$d zgłoszeniami do sprawdzenia. Te same zgłoszenia są w widoku Lista.</item>
+        <item quantity="many">Mapa kampusu z %1$d zgłoszeniami do sprawdzenia. Te same zgłoszenia są w widoku Lista.</item>
+        <item quantity="other">Mapa kampusu z %1$d zgłoszeniami do sprawdzenia. Te same zgłoszenia są w widoku Lista.</item>
+    </plurals>
+    <string name="kolejka_mapa_legenda">Kartka z ostrzem to zgłoszenie do sprawdzenia. Ostrze wskazuje miejsce zgłoszenia.</string>
     <string name="kolejka_pusta">Nie ma zgłoszeń do sprawdzenia. Zajrzyj tu później.</string>
     <string name="kolejka_wczytujemy">Wczytujemy zgłoszenia…</string>
     <string name="kolejka_zajete">Ktoś inny wziął już to zgłoszenie.</string>

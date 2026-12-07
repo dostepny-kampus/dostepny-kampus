@@ -2,7 +2,7 @@
 
 ## Zadanie
 
-Sprawdzanie zgłoszeń przez Weryfikatora: kolejka weryfikacji (R1) z „Wziętymi przeze mnie” i sprawdzenie zgłoszenia (R2).
+Sprawdzanie zgłoszeń przez Weryfikatora: kolejka weryfikacji (R1) z „Wziętymi przeze mnie”, listą albo mapą „Do sprawdzenia” i sprawdzenie zgłoszenia (R2).
 
 Ekran zasłaniania zdjęcia korzysta ze wspólnego pomiaru wysokości nagłówka i czynności.
 Zasłonę można dodać na środku zdjęcia i przesuwać o 5% wymiaru zdjęcia w granicach obrazu.
@@ -12,7 +12,7 @@ Zasłonę można dodać na środku zdjęcia i przesuwać o 5% wymiaru zdjęcia w
 - `feature.review.check` — ekran, stan, ViewModel i decyzja sprawdzenia zgłoszenia.
 - `feature.review.photo` — zasłony twarzy i tablic na zdjęciu zgłoszenia, ich wypalenie w pikselach, stan i ekran zasłaniania.
 - `feature.review.navigation` — trasy kolejki weryfikacji, sprawdzenia zgłoszenia i zasłaniania zdjęcia.
-- `feature.review.queue` — ekran, stan i ViewModel kolejki weryfikacji.
+- `feature.review.queue` — ekran, stan i ViewModele kolejki weryfikacji oraz mapa „Do sprawdzenia” ze znakami zgłoszeń.
 
 ## API
 
@@ -24,6 +24,7 @@ jego czynności i ViewModel w pakiecie `check`; ekran zasłaniania zdjęcia, jeg
 
 - `:core:data`
 - `:core:designsystem`
+- `:core:map`
 - `:core:model`
 
 ## Czego moduł nie robi
