@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.geo.building.BuildingHint
 import io.github.dostepnykampus.core.location.GnssSystem
@@ -19,8 +20,14 @@ import io.github.dostepnykampus.core.location.Satellite
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.GeoPolygon
 import io.github.dostepnykampus.core.model.building.Building
+import io.github.dostepnykampus.core.model.building.Floor
+import io.github.dostepnykampus.core.model.building.FloorList
+import io.github.dostepnykampus.core.model.room.Room
+import io.github.dostepnykampus.core.model.room.RoomCategory
+import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionContent
 import io.github.dostepnykampus.feature.capture.location.LocationPermissionState
+import kotlinx.serialization.json.JsonObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,7 +121,19 @@ class MeasureGalleryScreenshotTest {
     @Config(fontScale = 2f)
     fun drawsNoConsentFont200() = capture(Scene.NoConsent)
 
-    private enum class Scene { Searching, Measuring, Suggested, Chosen, Outside, Picking, NoConsent }
+    @Test
+    @Config(qualifiers = TALL)
+    fun drawsCorrectionLight() = capture(Scene.Correction)
+
+    @Test
+    @Config(qualifiers = "w390dp-h1400dp-night-xhdpi")
+    fun drawsCorrectionDark() = capture(Scene.Correction)
+
+    @Test
+    @Config(qualifiers = TALL, fontScale = 2f)
+    fun drawsCorrectionFont200() = capture(Scene.Correction)
+
+    private enum class Scene { Searching, Measuring, Suggested, Chosen, Outside, Picking, NoConsent, Correction }
 
     private fun capture(scene: Scene) {
         compose.setContent {
@@ -133,6 +152,13 @@ class MeasureGalleryScreenshotTest {
                         onBack = {},
                         buildings = NEAREST,
                         connection = if (scene == Scene.Outside) OFFLINE else MeasureConnection(),
+                        floorCorrection = { finished ->
+                            if (scene == Scene.Correction) {
+                                MeasureCorrection(finished, PLANS, onCorrection = { _, _, _ -> }) {
+                                    MeasureMapCorrection(finished, JsonObject(emptyMap())) {}
+                                }
+                            }
+                        },
                     )
                 }
             }
@@ -149,7 +175,10 @@ class MeasureGalleryScreenshotTest {
             Scene.Suggested, Scene.Picking -> finished(PlaceChoice.Suggested(NEAREST.items.first()))
             Scene.Chosen -> finished(PlaceChoice.Chosen(A6))
             Scene.Outside, Scene.NoConsent -> finished(PlaceChoice.Outside)
+            Scene.Correction -> corrected()
         }
+
+    private fun corrected() = finished(PlaceChoice.Chosen(A1)).copy(floorId = "A-1/p2", corrected = AVERAGE.point)
 
     private fun measuring() =
         MeasureUiState.Measuring(remainingSeconds = REMAINING, average = AVERAGE, satellites = SATELLITES, sky = SKY)
@@ -159,6 +188,9 @@ class MeasureGalleryScreenshotTest {
 
     private companion object {
         const val REMAINING = 12
+        const val STEP = 4e-5
+        const val SOURCE = "Politechnika Wrocławska"
+        const val TALL = "w390dp-h1400dp-xhdpi"
         val AVERAGE = PositionAverage(GeoPoint(longitude = 17.06, latitude = 51.11), 0.8, fixCount = 30)
         val SATELLITES = mapOf(GnssSystem.GPS to 7, GnssSystem.GALILEO to 5, GnssSystem.GLONASS to 4)
         val SKY =
@@ -204,6 +236,57 @@ class MeasureGalleryScreenshotTest {
                 ),
             )
         val OFFLINE = MeasureConnection(isOnline = false, lastSyncedAt = Instant.parse("2026-10-29T15:20:00Z"))
+
+        val PLAN_CORNER = GeoPoint(longitude = 17.06 - 4.5 * STEP, latitude = 51.11 - 2 * STEP)
+        val ROOMS =
+            listOf(
+                room("101", RoomCategory.LECTURE_HALL, rectangle(east = 0.0..2.5, north = 0.0..4.0)),
+                room(null, RoomCategory.CORRIDOR, rectangle(east = 2.5..6.0, north = 1.5..2.5)),
+                room("102", RoomCategory.CLASSROOM, rectangle(east = 2.5..6.0, north = 2.5..4.0)),
+                room("103", RoomCategory.CLASSROOM, rectangle(east = 2.5..6.0, north = 0.0..1.5)),
+            )
+        val PLANS =
+            object : FloorPlans by NoMeasurePlans {
+                override suspend fun floors(symbol: String) =
+                    FloorList(
+                        source = SOURCE,
+                        floors = listOf(1, 2, 3).map { Floor(id = "A-1/p$it", label = "$it piętro", order = it) },
+                    )
+
+                override suspend fun rooms(symbol: String, floor: String) =
+                    RoomList(
+                        source = SOURCE,
+                        floorOutline = rectangle(east = 0.0..6.0, north = 0.0..4.0),
+                        rooms = ROOMS,
+                    )
+            }
+
+        fun rectangle(east: ClosedRange<Double>, north: ClosedRange<Double>): GeoPolygon {
+            val corners =
+                listOf(
+                    east.start to north.start,
+                    east.endInclusive to north.start,
+                    east.endInclusive to north.endInclusive,
+                    east.start to north.endInclusive,
+                ).map { (x, y) ->
+                    GeoPoint(longitude = PLAN_CORNER.longitude + x * STEP, latitude = PLAN_CORNER.latitude + y * STEP)
+                }
+            return GeoPolygon(listOf(corners))
+        }
+
+        fun room(number: String?, category: RoomCategory, area: GeoPolygon) =
+            Room(
+                id = number ?: "korytarz",
+                number = number,
+                function = category.name,
+                category = category,
+                geometry = area,
+                labelPoint =
+                    area.rings.first().run {
+                        GeoPoint(longitude = map { it.longitude }.average(), latitude = map { it.latitude }.average())
+                    },
+                isLabelled = number != null,
+            )
 
         fun building(symbol: String, name: String?) =
             Building(
