@@ -669,3 +669,4 @@
 {"sha": "783fb322630d975bc95ea5d744cbe650e6284363", "data": "2026-12-07", "zadania": 6000, "bledy": 0, "p50_ms": 34.8, "p90_ms": 50.2, "p99_ms": 72.8}
 {"sha": "4633a675dbdeebd657faaa857c99cb630a673892", "data": "2026-12-07", "zadania": 6000, "bledy": 0, "p50_ms": 30.2, "p90_ms": 44.7, "p99_ms": 63.2}
 {"sha": "de2aef73d6c7d5a272ab57561782a48e572053b3", "data": "2026-12-07", "zadania": 6000, "bledy": 0, "p50_ms": 47.0, "p90_ms": 66.4, "p99_ms": 89.8}
+{"sha": "6a3efa61b5dfcc50168ec1c8e9a87601e73e3015", "data": "2026-12-07", "zadania": 6000, "bledy": 0, "p50_ms": 47.8, "p90_ms": 68.3, "p99_ms": 90.2}
