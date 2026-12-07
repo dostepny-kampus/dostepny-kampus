@@ -6,12 +6,19 @@
 package io.github.dostepnykampus.feature.review.queue
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -21,6 +28,7 @@ import io.github.dostepnykampus.core.designsystem.bar.CardListScreenFrame
 import io.github.dostepnykampus.core.designsystem.card.StaffResultMessage
 import io.github.dostepnykampus.core.designsystem.layout.CardGrid
 import io.github.dostepnykampus.core.designsystem.layout.cardSection
+import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.status.FocusedResult
 import io.github.dostepnykampus.core.designsystem.status.LoadingMessage
 import io.github.dostepnykampus.core.designsystem.status.StaffProblem
@@ -29,6 +37,8 @@ import io.github.dostepnykampus.core.designsystem.text.SectionTitle
 import io.github.dostepnykampus.core.model.submission.Submission
 import io.github.dostepnykampus.feature.review.R
 import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * R1 „Zgłoszenia do sprawdzenia” ze stanem z modelu widoku.
@@ -40,6 +50,7 @@ import io.github.dostepnykampus.feature.review.navigation.ReviewDecision
  * @param modifier wymiary nadane przez aplikację
  * @param decided werdykt zapisany właśnie na R2; `null` bez komunikatu o nim
  * @param viewModel stan kolejki; w aplikacji z grafu Hilt
+ * @param mapModel kontury budynków dla mapy; w aplikacji z grafu Hilt
  */
 @Composable
 fun ReviewQueueScreen(
@@ -48,6 +59,7 @@ fun ReviewQueueScreen(
     modifier: Modifier = Modifier,
     decided: ReviewDecision? = null,
     viewModel: ReviewQueueViewModel = hiltViewModel(),
+    mapModel: QueueMapViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReviewQueueContent(
@@ -58,6 +70,7 @@ fun ReviewQueueScreen(
         onRetry = viewModel::refresh,
         modifier = modifier,
         decided = decided,
+        buildings = mapModel.buildings.collectAsStateWithLifecycle().value,
     )
 }
 
@@ -73,6 +86,7 @@ fun ReviewQueueScreen(
  * @param onRetry „Spróbuj ponownie”
  * @param modifier wymiary nadane przez aplikację
  * @param decided werdykt zapisany właśnie na R2; nad kolejką stoi wtedy komunikat o nim z fokusem
+ * @param buildings kontury budynków jako GeoJSON dla mapy „Do sprawdzenia”
  */
 @Composable
 fun ReviewQueueContent(
@@ -83,14 +97,29 @@ fun ReviewQueueContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     decided: ReviewDecision? = null,
+    buildings: JsonElement = NO_BUILDINGS,
 ) {
     CardListScreenFrame(title = stringResource(R.string.kolejka_naglowek), onBack = onBack, modifier = modifier) {
         when (state) {
-            ReviewQueueUiState.Loading -> LoadingMessage(stringResource(R.string.kolejka_wczytujemy))
-            is ReviewQueueUiState.Ready -> Queue(state = state, decided = decided, onOpen = onOpen, onClaim = onClaim)
-            ReviewQueueUiState.Offline -> StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
-            ReviewQueueUiState.ServerError -> StaffProblemMessage(StaffProblem.SERVER, onRetry)
-            ReviewQueueUiState.Forbidden -> StaffProblemMessage(StaffProblem.FORBIDDEN, onBack)
+            ReviewQueueUiState.Loading -> {
+                LoadingMessage(stringResource(R.string.kolejka_wczytujemy))
+            }
+
+            is ReviewQueueUiState.Ready -> {
+                Queue(state = state, decided = decided, buildings = buildings, onOpen = onOpen, onClaim = onClaim)
+            }
+
+            ReviewQueueUiState.Offline -> {
+                StaffProblemMessage(StaffProblem.OFFLINE, onRetry)
+            }
+
+            ReviewQueueUiState.ServerError -> {
+                StaffProblemMessage(StaffProblem.SERVER, onRetry)
+            }
+
+            ReviewQueueUiState.Forbidden -> {
+                StaffProblemMessage(StaffProblem.FORBIDDEN, onBack)
+            }
         }
     }
 }
@@ -98,14 +127,35 @@ fun ReviewQueueContent(
 private const val DECISION_KEY = "decyzja"
 private const val REFUSAL_KEY = "odmowa"
 private const val EMPTY_KEY = "pusta"
+private const val MAP_KEY = "mapa"
+private val NO_BUILDINGS: JsonElement = JsonObject(emptyMap())
+
+@Composable
+private fun WaitingHeader(isMap: Boolean, onChange: () -> Unit) {
+    val hasIcon = !currentLayoutFit().isLargeText
+    val title = @Composable { SectionTitle(stringResource(R.string.kolejka_do_sprawdzenia)) }
+    if (hasIcon) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { title() }
+            QueueViewSwitch(isMap = isMap, hasIcon = true, onChange = onChange)
+        }
+    } else {
+        Column {
+            title()
+            QueueViewSwitch(isMap = isMap, hasIcon = false, onChange = onChange)
+        }
+    }
+}
 
 @Composable
 private fun Queue(
     state: ReviewQueueUiState.Ready,
     decided: ReviewDecision?,
+    buildings: JsonElement,
     onOpen: (String) -> Unit,
     onClaim: (String) -> Unit,
 ) {
+    var isMap by remember { mutableStateOf(false) }
     CardGrid(spacing = Odstepy.m) {
         decided?.let { decision -> cardSection(key = DECISION_KEY) { DecisionMessage(decision) } }
         state.refusal?.let { refusal ->
@@ -123,8 +173,15 @@ private fun Queue(
                 Text(stringResource(R.string.kolejka_pusta), style = MaterialTheme.typography.bodyLarge)
             }
         } else {
-            section(R.string.kolejka_do_sprawdzenia, state.waiting) { waiting ->
-                QueueCard(waiting, isMine = false) { onClaim(waiting.id) }
+            cardSection(key = R.string.kolejka_do_sprawdzenia) {
+                WaitingHeader(isMap = isMap, onChange = { isMap = !isMap })
+            }
+            if (isMap) {
+                cardSection(key = MAP_KEY) { QueueMap(state = state, buildings = buildings) }
+            } else {
+                items(state.waiting, key = { it.id }) { waiting ->
+                    QueueCard(waiting, isMine = false) { onClaim(waiting.id) }
+                }
             }
         }
     }
