@@ -33,6 +33,7 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.bar.NavigationIcons
 import io.github.dostepnykampus.core.designsystem.card.TextAction
+import io.github.dostepnykampus.core.designsystem.layout.currentWindowLayout
 import io.github.dostepnykampus.core.designsystem.map.mapReportSignImage
 import io.github.dostepnykampus.core.map.CAMPUS_TILE_AREA
 import io.github.dostepnykampus.core.map.FrameMap
@@ -55,6 +56,7 @@ import kotlinx.serialization.json.JsonElement
 import org.maplibre.android.maps.MapLibreMap
 
 private val MAP_HEIGHT = 340.dp
+private const val SHORT_MAP_SHARE = 0.6f
 private const val REPORT_IMAGE = "zgloszenie"
 private const val STYLE_FILE = "mapa-kolejki.json"
 private val FALLBACK = MapCamera(center = GeoPoint(longitude = 17.0605, latitude = 51.1105), zoom = 15.5)
@@ -108,9 +110,12 @@ internal fun QueueMap(state: ReviewQueueUiState.Ready, buildings: JsonElement, m
     val start = remember(points) { framePointsCamera(points) ?: FALLBACK }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var isInfoOpen by remember { mutableStateOf(false) }
+    val window = currentWindowLayout()
+    val height =
+        if (window.fit.isShortWindow) (window.height * SHORT_MAP_SHARE).coerceAtMost(MAP_HEIGHT) else MAP_HEIGHT
     val count = submissions.size
     val description = pluralStringResource(id = R.plurals.kolejka_mapa_opis, count = count, count)
-    Box(modifier.fillMaxWidth().height(MAP_HEIGHT).semantics { contentDescription = description }) {
+    Box(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
         FrameMap(
             buildings = buildings,
             start = start,
