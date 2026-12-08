@@ -75,7 +75,7 @@ class MeasurePathTest {
     }
 
     private val offlineModel = MeasureOfflineViewModel(network = { flowOf(true) }, sync = { emptyFlow() })
-    private val pathsModel = MeasurePathsViewModel(source = { PathNetwork.EMPTY })
+    private val pathsModel = MeasurePathsViewModel(source = { PathNetwork.EMPTY }, barriers = { emptyList() })
 
     @Before
     fun main() {
