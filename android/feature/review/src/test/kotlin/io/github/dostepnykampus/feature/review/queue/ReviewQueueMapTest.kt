@@ -7,12 +7,14 @@ package io.github.dostepnykampus.feature.review.queue
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -67,6 +69,26 @@ class ReviewQueueMapTest {
         compose.onNodeWithText("Pokaż mapę").performClick()
         compose.onNodeWithContentDescription(MAP_NAME).assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Zgłoszenie do sprawdzenia: Próg, budynek C-13").assertCountEquals(2)
+    }
+
+    /** Mapa w niskim oknie ma najwyżej 60% wysokości okna. Wymagania: NFR-22, NFR-53 */
+    @Test
+    @Config(qualifiers = "w800dp-h360dp")
+    fun limitsMapHeightInShortWindow() {
+        showMap()
+        compose.onNodeWithContentDescription(MAP_NAME).assertHeightIsEqualTo(216.dp)
+    }
+
+    /** Mapa w oknie pionowym ma 340 dp. Wymagania: NFR-53 */
+    @Test
+    fun keepsMapHeightInPortraitWindow() {
+        showMap()
+        compose.onNodeWithContentDescription(MAP_NAME).assertHeightIsEqualTo(340.dp)
+    }
+
+    private fun showMap() {
+        show(ReviewQueueUiState.Ready(waiting = listOf(queued("a", 27), queued("b", 26)), mine = emptyList()))
+        compose.onNodeWithText("Pokaż mapę").performClick()
     }
 
     private fun show(state: ReviewQueueUiState) {
