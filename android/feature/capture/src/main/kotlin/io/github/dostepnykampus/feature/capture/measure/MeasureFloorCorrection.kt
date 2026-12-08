@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +40,6 @@ import io.github.dostepnykampus.core.data.room.FloorPlans
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.designsystem.MapColors
 import io.github.dostepnykampus.core.designsystem.Odstepy
-import io.github.dostepnykampus.core.designsystem.layout.currentLayoutFit
 import io.github.dostepnykampus.core.designsystem.map.FloorOption
 import io.github.dostepnykampus.core.designsystem.map.FloorOptions
 import io.github.dostepnykampus.core.designsystem.map.FloorPicker
@@ -54,7 +52,7 @@ import io.github.dostepnykampus.core.map.camera.shiftedNorth
 import io.github.dostepnykampus.core.map.overlay.MapControls
 import io.github.dostepnykampus.core.model.GeoArea
 import io.github.dostepnykampus.core.model.GeoPoint
-import io.github.dostepnykampus.core.model.building.Floor
+import io.github.dostepnykampus.core.model.building.FloorList
 import io.github.dostepnykampus.core.model.room.RoomList
 import io.github.dostepnykampus.feature.capture.R
 
@@ -63,37 +61,27 @@ private const val MIN_ZOOM = 16.0
 
 private data class LoadedPlan(val rooms: RoomList?)
 
-/** Pobiera piętra potwierdzonego budynku i przekazuje zmianę piętra albo położenia. Wymagania: US6.3 */
+/** Wybór piętra z [floors] budynku [symbol] i plan wybranego piętra z korektą punktu. Wymagania: US6.3 */
 @Composable
-internal fun MeasureFloorCorrection(
+internal fun FloorPlanCorrection(
+    symbol: String,
+    floors: FloorList,
     state: MeasureUiState.Finished,
     plans: FloorPlans,
     onCorrection: (String, String, GeoPoint?) -> Unit,
 ) {
-    val symbol = (state.place as? PlaceChoice.Chosen)?.run { building.symbol } ?: return
-    key(symbol) {
-        val floors by produceState(emptyList<Floor>(), plans) {
-            val stored = plans.floors(symbol)
-            if (stored == null) plans.download(symbol)
-            val available = stored ?: plans.floors(symbol)
-            value = available?.run { floors }.orEmpty()
-        }
-        if (floors.isNotEmpty()) {
-            val floor = floors.firstOrNull { it.id == state.floorId }
-            Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-                Text(stringResource(R.string.pomiar_plan_pietra), style = MaterialTheme.typography.titleMedium)
-                FloorPicker(
-                    options = FloorOptions(floors.map { FloorOption(key = it.id, label = it.label) }),
-                    selectedKey = floor?.id,
-                    onSelect = { onCorrection(symbol, it.key, null) },
-                    layout = FloorPickerLayout.CHIPS,
-                )
-                if (floor != null) {
-                    key(floor.id) {
-                        SelectedFloorPlan(symbol = symbol, floorId = floor.id, plans = plans, state = state) {
-                            onCorrection(symbol, floor.id, it)
-                        }
-                    }
+    val floor = floors.floors.firstOrNull { it.id == state.floorId }
+    Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
+        FloorPicker(
+            options = FloorOptions(floors.floors.map { FloorOption(key = it.id, label = it.label) }),
+            selectedKey = floor?.id,
+            onSelect = { onCorrection(symbol, it.key, null) },
+            layout = FloorPickerLayout.CHIPS,
+        )
+        if (floor != null) {
+            key(floor.id) {
+                SelectedFloorPlan(symbol = symbol, floorId = floor.id, plans = plans, state = state) {
+                    onCorrection(symbol, floor.id, it)
                 }
             }
         }
@@ -134,7 +122,7 @@ internal fun CorrectionPlan(rooms: RoomList, point: GeoPoint, onMove: (GeoPoint)
     val current by rememberUpdatedState(camera)
     val move by rememberUpdatedState(onMove)
     val instruction = stringResource(R.string.pomiar_plan_przesun)
-    val height = if (currentLayoutFit().isShortWindow) 160.dp else 240.dp
+    val height = correctionHeight()
     val planBox =
         Modifier
             .fillMaxWidth()
