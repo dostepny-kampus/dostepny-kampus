@@ -83,11 +83,11 @@ class FramePointsTest {
     @Test
     fun cameraFitsPoints() {
         assertEquals(MapCamera(first.location, 17.0), framePointsCamera(listOf(first)), "jeden punkt")
-        val far = first.copy(location = GeoPoint(longitude = 17.09, latitude = 51.10))
+        val far = first.copy(location = GeoPoint(longitude = 17.07, latitude = 51.10))
         val wide = framePointsCamera(listOf(first, far))
         val camera = requireNotNull(wide) { "kamera dla dwóch punktów" }
-        assertEquals(17.07, camera.center.longitude, 1e-9, "środek między punktami")
-        assertEquals(12.78, camera.zoom, 0.01, "oddalenie dla 0,04 stopnia")
+        assertEquals(17.06, camera.center.longitude, 1e-9, "środek między punktami")
+        assertEquals(12.78, camera.zoom, 0.01, "oddalenie dla 0,02 stopnia w świecie 512 dp")
         assertNull(framePointsCamera(emptyList()), "kamera bez punktów")
     }
 
