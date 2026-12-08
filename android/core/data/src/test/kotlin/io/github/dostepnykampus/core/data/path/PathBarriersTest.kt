@@ -35,7 +35,7 @@ class PathBarriersTest {
      * Wymagania: US1.3, US1.4, NFR-19
      */
     @Test
-    fun blocksOnlyPathsWithBlockingBarrier() {
+    fun blocksOnlyByBlockingBarrier() {
         val blocking = barrier(id = "blokada", symbol = null)
         val lighter = barrier(id = "utrudnienie", symbol = null, severity = Severity.ONLY_WITH_HELP)
 
