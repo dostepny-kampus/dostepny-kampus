@@ -13,13 +13,14 @@ import io.github.dostepnykampus.core.data.building.BuildingCatalogRepository
 import io.github.dostepnykampus.core.data.di.ComputeContext
 import io.github.dostepnykampus.core.data.map.MapListChoice
 import io.github.dostepnykampus.core.data.network.NetworkStatus
+import io.github.dostepnykampus.core.data.path.barrierPaths
+import io.github.dostepnykampus.core.data.path.blockedPaths
 import io.github.dostepnykampus.core.data.server.ServerReply
 import io.github.dostepnykampus.core.geo.building.buildingBeforeRoom
 import io.github.dostepnykampus.core.geo.building.searchBuildings
 import io.github.dostepnykampus.core.model.building.Building
 import io.github.dostepnykampus.core.model.building.BuildingCatalog
 import io.github.dostepnykampus.core.model.path.PathNetwork
-import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.feature.map.barrier.KnownBarriers
 import io.github.dostepnykampus.feature.map.building.BuildingSearch
 import io.github.dostepnykampus.feature.map.building.MissingRoom
@@ -30,7 +31,6 @@ import io.github.dostepnykampus.feature.map.campus.MapServer
 import io.github.dostepnykampus.feature.map.campus.NO_SERVER
 import io.github.dostepnykampus.feature.map.campus.withBarriers
 import io.github.dostepnykampus.feature.map.path.PathSigns
-import io.github.dostepnykampus.feature.map.path.barrierPaths
 import io.github.dostepnykampus.feature.map.path.signs
 import io.github.dostepnykampus.feature.map.path.withPaths
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -242,8 +242,7 @@ class CampusMapViewModel(
         val barrierPaths: Map<String, String> = network.barrierPaths(barriers)
 
         /** Odcinki, do których należy przyjęta „Blokada”. */
-        val blockedPaths: Set<String> =
-            barriers.filter { it.severity == Severity.BLOCKING }.mapNotNullTo(mutableSetOf()) { barrierPaths[it.id] }
+        val blockedPaths: Set<String> = network.blockedPaths(barriers)
     }
 
     /** Zapamiętuje widok: listę przy [isList], inaczej mapę. Wymagania: NFR-19 */

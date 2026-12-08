@@ -3,7 +3,7 @@
  * Author: Vladyslav Yevkov
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map.path
+package io.github.dostepnykampus.core.data.path
 
 import io.github.dostepnykampus.core.data.barrier.AcceptedBarrier
 import io.github.dostepnykampus.core.model.GeoPoint
@@ -22,19 +22,32 @@ class PathBarriersTest {
      */
     @Test
     fun linksOnlyOutdoorBarriers() {
-        val network = PathNetwork(paths = listOf(AccessiblePath(id = "p-1", line = LINE)), ramps = emptyList())
         val outside = barrier(id = "poza", symbol = null)
         val inside = barrier(id = "w-budynku", symbol = "A-1")
 
-        val linked = network.barrierPaths(listOf(outside, inside))
+        val linked = NETWORK.barrierPaths(listOf(outside, inside))
         assertEquals(mapOf("poza" to "p-1"), linked, "tylko bariera poza budynkiem należy do odcinka")
     }
 
-    private fun barrier(id: String, symbol: String?): AcceptedBarrier =
+    /**
+     * Odcinek z „Blokadą” poza budynkiem jest zablokowany, a odcinek z barierą o mniejszej uciążliwości nie.
+     *
+     * Wymagania: US1.3, US1.4, NFR-19
+     */
+    @Test
+    fun blocksOnlyPathsWithBlockingBarrier() {
+        val blocking = barrier(id = "blokada", symbol = null)
+        val lighter = barrier(id = "utrudnienie", symbol = null, severity = Severity.ONLY_WITH_HELP)
+
+        assertEquals(setOf("p-1"), NETWORK.blockedPaths(listOf(blocking, lighter)), "odcinek z blokadą")
+        assertEquals(emptySet<String>(), NETWORK.blockedPaths(listOf(lighter)), "bez blokady odcinek przejezdny")
+    }
+
+    private fun barrier(id: String, symbol: String?, severity: Severity = Severity.BLOCKING): AcceptedBarrier =
         AcceptedBarrier(
             id = id,
             location = GeoPoint(longitude = LON, latitude = LAT + NORTH_METERS / METERS_PER_DEGREE),
-            severity = Severity.BLOCKING,
+            severity = severity,
             type = null,
             buildingSymbol = symbol,
             verifiedAt = null,
@@ -50,5 +63,6 @@ class PathBarriersTest {
                 GeoPoint(longitude = LON - 0.0005, latitude = LAT),
                 GeoPoint(longitude = LON + 0.0005, latitude = LAT),
             )
+        val NETWORK = PathNetwork(paths = listOf(AccessiblePath(id = "p-1", line = LINE)), ramps = emptyList())
     }
 }
