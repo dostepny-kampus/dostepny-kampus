@@ -39,6 +39,8 @@ import io.github.dostepnykampus.core.map.camera.MapLimits
 import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.core.map.camera.traceSection
 import io.github.dostepnykampus.core.map.rememberNativeMap
+import io.github.dostepnykampus.core.map.style.asStyleText
+import io.github.dostepnykampus.core.map.style.styleBuilder
 import io.github.dostepnykampus.core.map.tiles.MapTileHttp
 import io.github.dostepnykampus.core.map.tiles.MapTileHttpEntryPoint
 import io.github.dostepnykampus.core.model.CampusBounds
@@ -78,7 +80,6 @@ import io.github.dostepnykampus.feature.map.style.PLAN_ROOM_NUMBER_ZOOM
 import io.github.dostepnykampus.feature.map.style.ROOM_STEP_OFFSET
 import io.github.dostepnykampus.feature.map.style.SelectionLook
 import io.github.dostepnykampus.feature.map.style.SelectionStyleState
-import io.github.dostepnykampus.feature.map.style.asStyleText
 import io.github.dostepnykampus.feature.map.style.campusMapShell
 import io.github.dostepnykampus.feature.map.style.planPatternImages
 import io.github.dostepnykampus.feature.map.style.pointCaptionImage
@@ -88,7 +89,6 @@ import io.github.dostepnykampus.feature.map.style.selectionLook
 import io.github.dostepnykampus.feature.map.style.showData
 import io.github.dostepnykampus.feature.map.style.showPlanData
 import io.github.dostepnykampus.feature.map.style.showSelection
-import io.github.dostepnykampus.feature.map.style.styleBuilder
 import io.github.dostepnykampus.feature.map.trace.MapTrace
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
