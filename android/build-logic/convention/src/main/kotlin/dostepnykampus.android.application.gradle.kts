@@ -18,6 +18,16 @@ android {
         versionName = "0.1.0"
     }
     signingConfigs.getByName("debug").useRepositoryDebugKey(rootDir.resolve("debug.keystore"))
+    val releaseKey = ReleaseSigning.resolve(providers, rootProject.layout.projectDirectory)
+    if (releaseKey != null) {
+        signingConfigs.create("release") {
+            storeFile = releaseKey.storeFile
+            storePassword = releaseKey.storePassword
+            keyAlias = releaseKey.keyAlias
+            keyPassword = releaseKey.keyPassword
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
+    }
 }
 
 /* Plik APK i pakiet release powstają tylko z adresami https:// z konfiguracji budowania (ServerAddress). */
