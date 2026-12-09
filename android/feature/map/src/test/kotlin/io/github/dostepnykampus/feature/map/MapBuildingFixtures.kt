@@ -45,7 +45,7 @@ internal fun entranceFeature(symbol: String, id: String, tags: String): String =
 /**
  * Widok zastępczy mapy [view]: budynek [selected], wejście z pinezką [pinned], znak planu z pinezką [planSign],
  * zaznaczona uwaga na ścieżce [remark],
- * ruch [camera], dotknięcia [touchBuildings], [touchSign] i kolejne rozmiary widoku [sizes].
+ * ruch [camera] z historią ruchów [moves], dotknięcia [touchBuildings], [touchSign] i kolejne rozmiary widoku [sizes].
  */
 internal class TouchableMap {
     var selected: String? = null
@@ -58,6 +58,7 @@ internal class TouchableMap {
         private set
     var camera: Pair<CameraTransition, MapInset>? = null
         private set
+    val moves = mutableListOf<Pair<CameraTransition, MapInset>>()
     var touchSign: (TouchSign, String) -> Unit = { _, _ -> }
         private set
     var touchBuildings: (List<String>) -> Unit = {}
@@ -81,6 +82,7 @@ internal class TouchableMap {
             planSign = selection.planSign?.id
             remark = selection.pathSign
             camera = move to inset
+            moves += move to inset
             touchBuildings = onBuildingsTouch
             touchSign = onSignTouch
             Box(modifier.fillMaxSize().onSizeChanged { sizes += it })
