@@ -68,7 +68,7 @@ class CardGroupsByFrameTest {
         compose.waitForIdle()
 
         compose.onNodeWithText("Bariery w budynku").assertExists()
-        assertEquals(scroll.maxValue, scroll.value)
+        assertEquals("przewinięcie zostaje na końcu treści", scroll.maxValue, scroll.value)
     }
 
     private fun show() {
