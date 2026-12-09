@@ -25,7 +25,7 @@ import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
-import io.github.dostepnykampus.feature.map.campus.PlanRenderState
+import io.github.dostepnykampus.feature.map.plan.PlanRenderState
 import io.github.dostepnykampus.feature.map.style.Basemap
 import io.github.dostepnykampus.feature.map.style.MapStyleColors
 import io.github.dostepnykampus.feature.map.style.PlanColors
@@ -82,7 +82,7 @@ class MapFrame internal constructor(
     internal fun restLimits(): MapLimits? = limits.takeIf { isMeasured }
 
     /** Udostępnia widokowi stan potwierdzenia planu [state] przy tej samej geometrii mapy. */
-    internal fun withPlanRender(state: PlanRenderState?): MapFrame = MapFrame(limits, basemap, isMeasured, state)
+    internal fun withPlanRender(state: PlanRenderState?): MapFrame = MapFrame(limits = limits, basemap = basemap, isMeasured = isMeasured, planRender = state)
 }
 
 /**

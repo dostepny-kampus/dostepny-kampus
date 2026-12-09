@@ -15,7 +15,6 @@ import io.github.dostepnykampus.feature.map.barrier.caption
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.campus.MapSelection
-import io.github.dostepnykampus.feature.map.campus.PlanRenderState
 import io.github.dostepnykampus.feature.map.campus.SelectedEntrance
 import io.github.dostepnykampus.feature.map.campus.SelectedSign
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
@@ -51,7 +50,6 @@ internal fun CampusMapView.SceneMap(
     onBuildingClick: (String) -> Unit,
     onEmptyMap: () -> Unit,
     onRoomClick: (FoundRoom) -> Unit,
-    planRender: PlanRenderState?,
 ) {
     val scene = state.scene
     val move = state.move
@@ -65,7 +63,7 @@ internal fun CampusMapView.SceneMap(
         selection = mark.copy(barrierCaption = open.barriers.caption(sheet.signs.barrierId), pathSign = pathSign),
         move = move,
         inset = state.inset,
-        frame = state.frame.withPlanRender(planRender),
+        frame = state.frame.withPlanRender(plan.render),
         motion = motion,
         onCameraIdle = { view ->
             onCameraIdle()

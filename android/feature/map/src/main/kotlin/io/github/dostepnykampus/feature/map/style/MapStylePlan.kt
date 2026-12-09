@@ -127,13 +127,10 @@ data class PlanColors(
 )
 
 /**
- * Obiekty planu pięter [floors] (identyfikator piętra → jego plan): pomieszczenie z właściwościami `floor`, `kind`
- * = `room`, `category` i opcjonalnym symbolem [building], tło piętra (`floor`), ściana zewnętrzna (`outline`)
- * i krawędzie otworów (`hole`).
- * Piętro bez pomieszczeń nie ma ściany. Punkt
- * podpisu pomieszczenia z `labelled` ma `kind` = `number` i nazwę obrazu numeru `image` z [roomNumberImage]. Punkt
- * podpisu windy, toalety dostosowanej i klatki schodowej ma `kind` = `sign`, obraz znaku z [planSignImage]
- * i identyfikator pomieszczenia [PLAN_ROOM_ID].
+ * Obiekty planu pięter [floors] (piętro → plan): pomieszczenie z `floor`, `kind` = `room`, `category` i symbolem
+ * [building] ([PLAN_BUILDING], gdy podany), tło piętra (`floor`), ściana (`outline`, piętro bez pomieszczeń jej nie
+ * ma) i krawędzie otworów (`hole`). Punkt numeru sali z `labelled` ma `kind` = `number` i obraz z [roomNumberImage];
+ * punkt windy, toalety dostosowanej i klatki schodowej ma `kind` = `sign`, obraz z [planSignImage] i [PLAN_ROOM_ID].
  *
  * Wymagania: US16.1
  */
@@ -144,7 +141,10 @@ internal fun planFeatures(floors: Map<String, RoomList>, building: String? = nul
             val rooms =
                 plan.rooms.map { room ->
                     val roomProperties =
-                        part(floor = floor, kind = ROOM, category = room.category, room = room.id, building = building)
+                        JsonObject(
+                            part(floor = floor, kind = ROOM, category = room.category, room = room.id) +
+                                building?.let { mapOf(PLAN_BUILDING to JsonPrimitive(it)) }.orEmpty(),
+                        )
                     val id = room.id.takeIf { room.isLabelled && !room.number.isNullOrBlank() }
                     val properties = id?.let { JsonObject(roomProperties + (PLAN_TAPPABLE_ROOM to JsonPrimitive(it))) }
                     Feature(room.geometry.toGeometry(), properties ?: roomProperties)
@@ -329,7 +329,6 @@ private fun part(
     category: RoomCategory? = null,
     image: String? = null,
     room: String? = null,
-    building: String? = null,
 ): JsonObject =
     buildJsonObject {
         put(key = FLOOR, value = floor)
@@ -337,5 +336,4 @@ private fun part(
         category?.let { put(key = CATEGORY, value = it.name) }
         image?.let { put(key = IMAGE, value = it) }
         room?.let { put(key = PLAN_ROOM_ID, value = it) }
-        building?.let { put(key = PLAN_BUILDING, value = it) }
     }

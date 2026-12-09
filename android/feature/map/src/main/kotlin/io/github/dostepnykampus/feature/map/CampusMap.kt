@@ -25,11 +25,11 @@ import io.github.dostepnykampus.core.model.room.FoundRoom
 import io.github.dostepnykampus.feature.map.area.MapAreas
 import io.github.dostepnykampus.feature.map.barrier.ShownBarriers
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
-import io.github.dostepnykampus.feature.map.campus.PlanRenderState
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.entrance.EntranceActions
 import io.github.dostepnykampus.feature.map.overlay.MapBesideSheet
 import io.github.dostepnykampus.feature.map.overlay.UncoveredMap
+import io.github.dostepnykampus.feature.map.plan.PlanRenderState
 import io.github.dostepnykampus.feature.map.room.OpenRoom
 import io.github.dostepnykampus.feature.map.scene.MapSceneState
 
@@ -61,8 +61,7 @@ internal fun CampusMap(
     content: (@Composable () -> Unit)? = null,
 ) {
     val isKeyboardOpen = rememberKeyboardOpenFlag()
-    val frame = Modifier.fillMaxSize()
-    val planRender = remember(mapView) { if (mapView.hasPlanFrameObserver) PlanRenderState() else null }
+    val link = plan.copy(render = remember(mapView) { PlanRenderState().takeIf { mapView.hasPlanFrameObserver } })
     var free by remember { mutableStateOf(UncoveredMap()) }
     val shownRoom = room.takeIf { hidden.isRoomOnMap(room) && !isKeyboardOpen }
     val open = ui.openSign(sheet = sheet, barriers = barriers, plan = plan.shown, room = shownRoom)
@@ -85,12 +84,12 @@ internal fun CampusMap(
             motion = motion,
             top = top,
             onMapSize = { free = it },
-            modifier = frame.coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList),
+            modifier = Modifier.fillMaxSize().coveredFor(isCovered = sheet.isFullOverMap || hidden.isUnderList),
             scene = {
                 mapView.SceneMap(
                     state = state,
                     open = open,
-                    plan = plan,
+                    plan = link,
                     room = room,
                     rooms = rooms,
                     motion = motion,
@@ -98,7 +97,6 @@ internal fun CampusMap(
                     onBuildingClick = onBuildingClick,
                     onEmptyMap = onEmptyMap,
                     onRoomClick = onRoomClick,
-                    planRender = planRender,
                 )
             },
         ) {
@@ -111,10 +109,7 @@ internal fun CampusMap(
                 isKeyboardOpen = isKeyboardOpen,
                 motion = motion,
                 roomCover = rooms.mapCover,
-                plan = plan.copy(
-                    isHidden = hidden.isUnderList,
-                    isWaitingForFrame = plan.shown?.let { planRender?.isPending(it) } == true,
-                ),
+                plan = link.copy(isHidden = hidden.isUnderList),
                 panel = sheet.link,
                 content = sheets.takeUnless { open.isSide } ?: {},
             )
@@ -135,8 +130,8 @@ private fun signSheets(
 
 /**
  * Plan piętra [shown] przy mapie: [onView] dostaje widok kamery, [onFloor] piętro z kolumny, a [onHide] zejście
- * mapy z ekranu albo pod listę budynków ([isHidden]). [isWaitingForFrame] oznacza, że widok jeszcze nie zgłosił
- * klatki z pomieszczeniami.
+ * mapy z ekranu albo pod listę budynków ([isHidden]). [render] potwierdza klatkę z pomieszczeniami planu;
+ * `null` przy widoku bez obserwatora klatek.
  */
 internal data class PlanLink(
     val shown: ShownPlan?,
@@ -144,8 +139,12 @@ internal data class PlanLink(
     val onFloor: (String, String) -> Unit,
     val onHide: () -> Unit,
     val isHidden: Boolean = false,
-    val isWaitingForFrame: Boolean = false,
-)
+    val render: PlanRenderState? = null,
+) {
+    /** Czy widok jeszcze nie narysował pomieszczeń planu [shown]. */
+    val isWaitingForFrame: Boolean
+        get() = shown?.let { render?.isPending(it) } == true
+}
 
 @Composable
 private fun rememberKeyboardOpenFlag(): Boolean {

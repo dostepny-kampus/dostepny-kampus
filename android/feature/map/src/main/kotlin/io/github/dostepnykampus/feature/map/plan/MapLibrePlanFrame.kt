@@ -3,14 +3,13 @@
  * Author: Yevhenii Lukianenko
  * Copyright (c) 2026 Vladyslav Yevkov, Myroslav Hryniuka, Yevhenii Lukianenko
  */
-package io.github.dostepnykampus.feature.map
+package io.github.dostepnykampus.feature.map.plan
 
 import android.graphics.RectF
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import io.github.dostepnykampus.feature.map.campus.PlanRenderState
 import io.github.dostepnykampus.feature.map.campus.ShownPlan
 import io.github.dostepnykampus.feature.map.style.PLAN_BUILDING
 import io.github.dostepnykampus.feature.map.style.PLAN_ROOMS_LAYER
@@ -21,7 +20,7 @@ import org.maplibre.android.maps.MapView
 @Composable
 internal fun MapLibreMap.FollowPlanFrame(view: MapView, plan: ShownPlan?, render: PlanRenderState) {
     val selected by rememberUpdatedState(plan)
-    DisposableEffect(view, this, plan?.building, render) {
+    DisposableEffect(view, plan?.building, render) {
         val listener =
             MapView.OnDidFinishRenderingFrameListener { _, _, _ ->
                 val current = selected

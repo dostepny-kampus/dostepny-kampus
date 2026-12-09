@@ -5,7 +5,6 @@
  */
 package io.github.dostepnykampus.feature.map.plan
 
-import io.github.dostepnykampus.feature.map.campus.PlanRenderState
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

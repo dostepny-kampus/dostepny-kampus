@@ -123,35 +123,37 @@ private suspend fun AwaitPointerEventScope.isBlankTap(down: PointerInputChange):
  *
  * Wymagania: US3.1, NFR-17
  */
-internal fun CampusMapView.closingSearchFirst(search: SearchFocus): CampusMapView {
-    val view = this
-    return object : CampusMapView by view {
-        @Composable
-        override fun Show(
-            data: CampusMapData,
-            selection: MapSelection,
-            move: CameraTransition,
-            inset: MapInset,
-            frame: MapFrame,
-            motion: MapMotion?,
-            onCameraIdle: (MapCamera) -> Unit,
-            onBuildingsTouch: (List<String>) -> Unit,
-            onSignTouch: (TouchSign, String) -> Unit,
-            modifier: Modifier,
-        ) {
-            view.Show(
-                data = data,
-                selection = selection,
-                move = move,
-                inset = inset,
-                frame = frame,
-                motion = motion,
-                onCameraIdle = onCameraIdle,
-                onBuildingsTouch = onBuildingsTouch,
-                onSignTouch = onSignTouch,
-                modifier = modifier.closesSearchFirst(search),
-            )
-        }
+internal fun CampusMapView.closingSearchFirst(search: SearchFocus): CampusMapView =
+    SearchClosingMapView(view = this, search = search)
+
+/** Widok [view] z dotknięciem zamykającym najpierw pole [search]; pozostałe cechy ma od [view]. Wymagania: US3.1 */
+private class SearchClosingMapView(private val view: CampusMapView, private val search: SearchFocus) :
+    CampusMapView by view {
+    @Composable
+    override fun Show(
+        data: CampusMapData,
+        selection: MapSelection,
+        move: CameraTransition,
+        inset: MapInset,
+        frame: MapFrame,
+        motion: MapMotion?,
+        onCameraIdle: (MapCamera) -> Unit,
+        onBuildingsTouch: (List<String>) -> Unit,
+        onSignTouch: (TouchSign, String) -> Unit,
+        modifier: Modifier,
+    ) {
+        view.Show(
+            data = data,
+            selection = selection,
+            move = move,
+            inset = inset,
+            frame = frame,
+            motion = motion,
+            onCameraIdle = onCameraIdle,
+            onBuildingsTouch = onBuildingsTouch,
+            onSignTouch = onSignTouch,
+            modifier = modifier.closesSearchFirst(search),
+        )
     }
 }
 
