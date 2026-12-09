@@ -1,0 +1,191 @@
+id,kategoria,wzorzec,intencja,budynek,grupa
+Z001,zgłoszenie pełne,Przy budynku A-1 są schody przy wejściu.,zgłoszenie,A-1,schody
+Z002,zgłoszenie pełne,"Chcę zgłosić, że w C-13 są schody przy wejściu.",zgłoszenie,C-13,schody
+Z003,zgłoszenie pełne,W budynku D-20 są schody przy wejściu.,zgłoszenie,D-20,schody
+Z004,zgłoszenie pełne,Zgłaszam barierę w H-14: schody przy wejściu.,zgłoszenie,H-14,schody
+Z005,zgłoszenie pełne,Schody przy wejściu w budynku B-4.,zgłoszenie,B-4,schody
+Z006,zgłoszenie pełne,"Proszę zapisać, że w C-3 są schody przy wejściu.",zgłoszenie,C-3,schody
+Z007,zgłoszenie pełne,Przy budynku C-13 winda nie działa.,zgłoszenie,C-13,winda
+Z008,zgłoszenie pełne,"Chcę zgłosić, że w D-20 winda nie działa.",zgłoszenie,D-20,winda
+Z009,zgłoszenie pełne,W budynku H-14 winda nie działa.,zgłoszenie,H-14,winda
+Z010,zgłoszenie pełne,Zgłaszam barierę w B-4: niedziałająca winda.,zgłoszenie,B-4,winda
+Z011,zgłoszenie pełne,Niedziałająca winda w budynku C-3.,zgłoszenie,C-3,winda
+Z012,zgłoszenie pełne,"Proszę zapisać, że w A-10 winda nie działa.",zgłoszenie,A-10,winda
+Z013,zgłoszenie pełne,Przy budynku D-20 drzwi są za ciężkie.,zgłoszenie,D-20,drzwi
+Z014,zgłoszenie pełne,"Chcę zgłosić, że w H-14 drzwi są za ciężkie.",zgłoszenie,H-14,drzwi
+Z015,zgłoszenie pełne,W budynku B-4 drzwi są za ciężkie.,zgłoszenie,B-4,drzwi
+Z016,zgłoszenie pełne,Zgłaszam barierę w C-3: ciężkie drzwi.,zgłoszenie,C-3,drzwi
+Z017,zgłoszenie pełne,Ciężkie drzwi w budynku A-10.,zgłoszenie,A-10,drzwi
+Z018,zgłoszenie pełne,"Proszę zapisać, że w E-1 drzwi są za ciężkie.",zgłoszenie,E-1,drzwi
+Z019,zgłoszenie pełne,Przy budynku H-14 jest wysoki próg.,zgłoszenie,H-14,próg
+Z020,zgłoszenie pełne,"Chcę zgłosić, że w B-4 jest wysoki próg.",zgłoszenie,B-4,próg
+Z021,zgłoszenie pełne,W budynku C-3 jest wysoki próg.,zgłoszenie,C-3,próg
+Z022,zgłoszenie pełne,Zgłaszam barierę w A-10: wysoki próg.,zgłoszenie,A-10,próg
+Z023,zgłoszenie pełne,Wysoki próg w budynku E-1.,zgłoszenie,E-1,próg
+Z024,zgłoszenie pełne,"Proszę zapisać, że w L-1 jest wysoki próg.",zgłoszenie,L-1,próg
+Z025,zgłoszenie pełne,Przy budynku B-4 toaleta dla niepełnosprawnych jest zamknięta.,zgłoszenie,B-4,toaleta
+Z026,zgłoszenie pełne,"Chcę zgłosić, że w C-3 toaleta dla niepełnosprawnych jest zamknięta.",zgłoszenie,C-3,toaleta
+Z027,zgłoszenie pełne,W budynku A-10 toaleta dla niepełnosprawnych jest zamknięta.,zgłoszenie,A-10,toaleta
+Z028,zgłoszenie pełne,Zgłaszam barierę w E-1: zamknięta toaleta.,zgłoszenie,E-1,toaleta
+Z029,zgłoszenie pełne,Zamknięta toaleta w budynku L-1.,zgłoszenie,L-1,toaleta
+Z030,zgłoszenie pełne,"Proszę zapisać, że w C-7 toaleta dla niepełnosprawnych jest zamknięta.",zgłoszenie,C-7,toaleta
+Z031,zgłoszenie pełne,Przy budynku C-3 pochylnia jest za stroma.,zgłoszenie,C-3,pochylnia
+Z032,zgłoszenie pełne,"Chcę zgłosić, że w A-10 pochylnia jest za stroma.",zgłoszenie,A-10,pochylnia
+Z033,zgłoszenie pełne,W budynku E-1 pochylnia jest za stroma.,zgłoszenie,E-1,pochylnia
+Z034,zgłoszenie pełne,Zgłaszam barierę w L-1: stroma pochylnia.,zgłoszenie,L-1,pochylnia
+Z035,zgłoszenie pełne,Stroma pochylnia w budynku C-7.,zgłoszenie,C-7,pochylnia
+Z036,zgłoszenie pełne,"Proszę zapisać, że w A-1 pochylnia jest za stroma.",zgłoszenie,A-1,pochylnia
+Z037,zgłoszenie pełne,Przy budynku A-10 przejście jest zastawione.,zgłoszenie,A-10,przejście
+Z038,zgłoszenie pełne,"Chcę zgłosić, że w E-1 przejście jest zastawione.",zgłoszenie,E-1,przejście
+Z039,zgłoszenie pełne,W budynku L-1 przejście jest zastawione.,zgłoszenie,L-1,przejście
+Z040,zgłoszenie pełne,Zgłaszam barierę w C-7: zastawione przejście.,zgłoszenie,C-7,przejście
+Z041,zgłoszenie pełne,Zastawione przejście w budynku A-1.,zgłoszenie,A-1,przejście
+Z042,zgłoszenie pełne,"Proszę zapisać, że w C-13 przejście jest zastawione.",zgłoszenie,C-13,przejście
+Z043,zgłoszenie pełne,Przy budynku E-1 nie ma żadnego oznakowania.,zgłoszenie,E-1,oznakowanie
+Z044,zgłoszenie pełne,"Chcę zgłosić, że w L-1 nie ma żadnego oznakowania.",zgłoszenie,L-1,oznakowanie
+Z045,zgłoszenie pełne,W budynku C-7 nie ma żadnego oznakowania.,zgłoszenie,C-7,oznakowanie
+Z046,zgłoszenie pełne,Zgłaszam barierę w A-1: brak oznakowania.,zgłoszenie,A-1,oznakowanie
+Z047,zgłoszenie pełne,Brak oznakowania w budynku C-13.,zgłoszenie,C-13,oznakowanie
+Z048,zgłoszenie pełne,"Proszę zapisać, że w D-20 nie ma żadnego oznakowania.",zgłoszenie,D-20,oznakowanie
+Z049,zgłoszenie pełne,Przy budynku L-1 domofon wisi za wysoko.,zgłoszenie,L-1,domofon
+Z050,zgłoszenie pełne,"Chcę zgłosić, że w C-7 domofon wisi za wysoko.",zgłoszenie,C-7,domofon
+Z051,zgłoszenie pełne,W budynku A-1 domofon wisi za wysoko.,zgłoszenie,A-1,domofon
+Z052,zgłoszenie pełne,Zgłaszam barierę w C-13: domofon za wysoko.,zgłoszenie,C-13,domofon
+Z053,zgłoszenie pełne,Domofon za wysoko w budynku D-20.,zgłoszenie,D-20,domofon
+Z054,zgłoszenie pełne,"Proszę zapisać, że w H-14 domofon wisi za wysoko.",zgłoszenie,H-14,domofon
+Z055,zgłoszenie pełne,Przy budynku C-7 nie ma miejsca parkingowego dla niepełnosprawnych.,zgłoszenie,C-7,parking
+Z056,zgłoszenie pełne,"Chcę zgłosić, że w A-1 nie ma miejsca parkingowego dla niepełnosprawnych.",zgłoszenie,A-1,parking
+Z057,zgłoszenie pełne,W budynku C-13 nie ma miejsca parkingowego dla niepełnosprawnych.,zgłoszenie,C-13,parking
+Z058,zgłoszenie pełne,Zgłaszam barierę w D-20: brak miejsca parkingowego.,zgłoszenie,D-20,parking
+Z059,zgłoszenie pełne,Brak miejsca parkingowego w budynku H-14.,zgłoszenie,H-14,parking
+Z060,zgłoszenie pełne,"Proszę zapisać, że w B-4 nie ma miejsca parkingowego dla niepełnosprawnych.",zgłoszenie,B-4,parking
+Z061,zgłoszenie bez budynku,"Chcę zgłosić barierę, są schody przy wejściu.",zgłoszenie,,schody
+Z062,zgłoszenie bez budynku,Tutaj są schody przy wejściu.,zgłoszenie,,schody
+Z063,zgłoszenie bez budynku,"Zgłaszam, że są schody przy wejściu.",zgłoszenie,,schody
+Z064,zgłoszenie bez budynku,"Chcę zgłosić barierę, winda nie działa.",zgłoszenie,,winda
+Z065,zgłoszenie bez budynku,Tutaj winda nie działa.,zgłoszenie,,winda
+Z066,zgłoszenie bez budynku,"Zgłaszam, że winda nie działa.",zgłoszenie,,winda
+Z067,zgłoszenie bez budynku,"Chcę zgłosić barierę, drzwi są za ciężkie.",zgłoszenie,,drzwi
+Z068,zgłoszenie bez budynku,Tutaj drzwi są za ciężkie.,zgłoszenie,,drzwi
+Z069,zgłoszenie bez budynku,"Zgłaszam, że drzwi są za ciężkie.",zgłoszenie,,drzwi
+Z070,zgłoszenie bez budynku,"Chcę zgłosić barierę, jest wysoki próg.",zgłoszenie,,próg
+Z071,zgłoszenie bez budynku,Tutaj jest wysoki próg.,zgłoszenie,,próg
+Z072,zgłoszenie bez budynku,"Zgłaszam, że jest wysoki próg.",zgłoszenie,,próg
+Z073,zgłoszenie bez budynku,"Chcę zgłosić barierę, toaleta dla niepełnosprawnych jest zamknięta.",zgłoszenie,,toaleta
+Z074,zgłoszenie bez budynku,Tutaj toaleta dla niepełnosprawnych jest zamknięta.,zgłoszenie,,toaleta
+Z075,zgłoszenie bez budynku,"Zgłaszam, że toaleta dla niepełnosprawnych jest zamknięta.",zgłoszenie,,toaleta
+Z076,zgłoszenie bez budynku,"Chcę zgłosić barierę, pochylnia jest za stroma.",zgłoszenie,,pochylnia
+Z077,zgłoszenie bez budynku,Tutaj pochylnia jest za stroma.,zgłoszenie,,pochylnia
+Z078,zgłoszenie bez budynku,"Zgłaszam, że pochylnia jest za stroma.",zgłoszenie,,pochylnia
+Z079,zgłoszenie bez budynku,"Chcę zgłosić barierę, przejście jest zastawione.",zgłoszenie,,przejście
+Z080,zgłoszenie bez budynku,Tutaj przejście jest zastawione.,zgłoszenie,,przejście
+Z081,zgłoszenie bez budynku,"Zgłaszam, że przejście jest zastawione.",zgłoszenie,,przejście
+Z082,zgłoszenie bez budynku,"Chcę zgłosić barierę, nie ma żadnego oznakowania.",zgłoszenie,,oznakowanie
+Z083,zgłoszenie bez budynku,Tutaj nie ma żadnego oznakowania.,zgłoszenie,,oznakowanie
+Z084,zgłoszenie bez budynku,"Zgłaszam, że nie ma żadnego oznakowania.",zgłoszenie,,oznakowanie
+Z085,zgłoszenie bez budynku,"Chcę zgłosić barierę, domofon wisi za wysoko.",zgłoszenie,,domofon
+Z086,zgłoszenie bez budynku,Tutaj domofon wisi za wysoko.,zgłoszenie,,domofon
+Z087,zgłoszenie bez budynku,"Zgłaszam, że domofon wisi za wysoko.",zgłoszenie,,domofon
+Z088,zgłoszenie bez budynku,"Chcę zgłosić barierę, nie ma miejsca parkingowego dla niepełnosprawnych.",zgłoszenie,,parking
+Z089,zgłoszenie bez budynku,Tutaj nie ma miejsca parkingowego dla niepełnosprawnych.,zgłoszenie,,parking
+Z090,zgłoszenie bez budynku,"Zgłaszam, że nie ma miejsca parkingowego dla niepełnosprawnych.",zgłoszenie,,parking
+Z091,zgłoszenie bez grupy,Chcę zgłosić barierę.,zgłoszenie,,
+Z092,zgłoszenie bez grupy,Zgłoś barierę.,zgłoszenie,,
+Z093,zgłoszenie bez grupy,Chciałabym coś zgłosić.,zgłoszenie,,
+Z094,zgłoszenie bez grupy,Mam problem z wejściem do budynku A-1.,zgłoszenie,A-1,
+Z095,zgłoszenie bez grupy,Mam problem z wejściem do budynku C-13.,zgłoszenie,C-13,
+Z096,zgłoszenie bez grupy,Chcę dodać barierę w A-1.,zgłoszenie,A-1,
+Z097,zgłoszenie bez grupy,Chcę dodać barierę w C-13.,zgłoszenie,C-13,
+Z098,pytanie,Którędy wejść do A-1 bez schodów?,wejście,A-1,
+Z099,pytanie,Którędy wejść do C-13 bez schodów?,wejście,C-13,
+Z100,pytanie,Którędy wejść do D-20 bez schodów?,wejście,D-20,
+Z101,pytanie,Którędy wejść do H-14 bez schodów?,wejście,H-14,
+Z102,pytanie,Którędy wejść do B-4 bez schodów?,wejście,B-4,
+Z103,pytanie,Gdzie jest wejście dla wózka do budynku A-1?,wejście,A-1,
+Z104,pytanie,Gdzie jest wejście dla wózka do budynku C-13?,wejście,C-13,
+Z105,pytanie,Gdzie jest wejście dla wózka do budynku D-20?,wejście,D-20,
+Z106,pytanie,Gdzie jest wejście dla wózka do budynku H-14?,wejście,H-14,
+Z107,pytanie,Gdzie jest wejście dla wózka do budynku B-4?,wejście,B-4,
+Z108,pytanie,Gdzie jest sala 329 w A-1?,sala,A-1,
+Z109,pytanie,Gdzie jest sala 329 w C-13?,sala,C-13,
+Z110,pytanie,Gdzie jest sala 329 w D-20?,sala,D-20,
+Z111,pytanie,Gdzie jest sala 329 w H-14?,sala,H-14,
+Z112,pytanie,Gdzie jest sala 329 w B-4?,sala,B-4,
+Z113,pytanie,Jak dojść do sali 1.12 w budynku A-1?,sala,A-1,
+Z114,pytanie,Jak dojść do sali 1.12 w budynku C-13?,sala,C-13,
+Z115,pytanie,Jak dojść do sali 1.12 w budynku D-20?,sala,D-20,
+Z116,pytanie,Jak dojść do sali 1.12 w budynku H-14?,sala,H-14,
+Z117,pytanie,Jak dojść do sali 1.12 w budynku B-4?,sala,B-4,
+Z118,pytanie,Czy w A-1 jest winda?,winda i toaleta,A-1,
+Z119,pytanie,Czy w C-13 jest winda?,winda i toaleta,C-13,
+Z120,pytanie,Czy w D-20 jest winda?,winda i toaleta,D-20,
+Z121,pytanie,Czy w H-14 jest winda?,winda i toaleta,H-14,
+Z122,pytanie,Czy w B-4 jest winda?,winda i toaleta,B-4,
+Z123,pytanie,Gdzie jest toaleta dla niepełnosprawnych w A-1?,winda i toaleta,A-1,
+Z124,pytanie,Gdzie jest toaleta dla niepełnosprawnych w C-13?,winda i toaleta,C-13,
+Z125,pytanie,Gdzie jest toaleta dla niepełnosprawnych w D-20?,winda i toaleta,D-20,
+Z126,pytanie,Gdzie jest toaleta dla niepełnosprawnych w H-14?,winda i toaleta,H-14,
+Z127,pytanie,Gdzie jest toaleta dla niepełnosprawnych w B-4?,winda i toaleta,B-4,
+Z128,pytanie,Jakie są bariery w budynku A-1?,bariery,A-1,
+Z129,pytanie,Jakie są bariery w budynku C-13?,bariery,C-13,
+Z130,pytanie,Jakie są bariery w budynku D-20?,bariery,D-20,
+Z131,pytanie,Jakie są bariery w budynku H-14?,bariery,H-14,
+Z132,pytanie,Jakie są bariery w budynku B-4?,bariery,B-4,
+Z133,pytanie,Pokaż budynek A-1.,karta budynku,A-1,
+Z134,pytanie,Pokaż budynek C-13.,karta budynku,C-13,
+Z135,pytanie,Pokaż budynek D-20.,karta budynku,D-20,
+Z136,pytanie,Pokaż budynek H-14.,karta budynku,H-14,
+Z137,pytanie,Pokaż budynek B-4.,karta budynku,B-4,
+Z138,polecenie,Tak.,tak,,
+Z139,polecenie,"Tak, zgadza się.",tak,,
+Z140,polecenie,Potwierdzam.,tak,,
+Z141,polecenie,Dobrze.,tak,,
+Z142,polecenie,Okej.,tak,,
+Z143,polecenie,"Jasne, tak.",tak,,
+Z144,polecenie,Nie.,nie,,
+Z145,polecenie,"Nie, to nie to.",nie,,
+Z146,polecenie,Źle.,nie,,
+Z147,polecenie,Nie zgadza się.,nie,,
+Z148,polecenie,Anuluj.,anuluj,,
+Z149,polecenie,Anuluj zgłoszenie.,anuluj,,
+Z150,polecenie,Pomoc.,pomoc,,
+Z151,polecenie,Co umiesz?,pomoc,,
+Z152,polecenie,Powtórz.,powtórz,,
+Z153,polecenie,Wróć.,wróć,,
+Z154,odpowiedź o grupę,Schody przy wejściu.,odpowiedź,,schody
+Z155,odpowiedź o grupę,Chodzi o schody.,odpowiedź,,schody
+Z156,odpowiedź o grupę,Niedziałająca winda.,odpowiedź,,winda
+Z157,odpowiedź o grupę,Chodzi o winda.,odpowiedź,,winda
+Z158,odpowiedź o grupę,Ciężkie drzwi.,odpowiedź,,drzwi
+Z159,odpowiedź o grupę,Chodzi o drzwi.,odpowiedź,,drzwi
+Z160,odpowiedź o grupę,Wysoki próg.,odpowiedź,,próg
+Z161,odpowiedź o grupę,Chodzi o próg.,odpowiedź,,próg
+Z162,odpowiedź o grupę,Zamknięta toaleta.,odpowiedź,,toaleta
+Z163,odpowiedź o grupę,Chodzi o toaleta.,odpowiedź,,toaleta
+Z164,odpowiedź o grupę,Stroma pochylnia.,odpowiedź,,pochylnia
+Z165,odpowiedź o grupę,Chodzi o pochylnia.,odpowiedź,,pochylnia
+Z166,odpowiedź o grupę,Zastawione przejście.,odpowiedź,,przejście
+Z167,odpowiedź o grupę,Chodzi o przejście.,odpowiedź,,przejście
+Z168,odpowiedź o grupę,Brak oznakowania.,odpowiedź,,oznakowanie
+Z169,odpowiedź o grupę,Chodzi o oznakowanie.,odpowiedź,,oznakowanie
+Z170,odpowiedź o grupę,Domofon za wysoko.,odpowiedź,,domofon
+Z171,odpowiedź o grupę,Chodzi o domofon.,odpowiedź,,domofon
+Z172,odpowiedź o grupę,Brak miejsca parkingowego.,odpowiedź,,parking
+Z173,odpowiedź o grupę,Chodzi o parking.,odpowiedź,,parking
+Z174,nazwa budynku,Ce trzynaście.,odpowiedź,C-13,
+Z175,nazwa budynku,A jeden.,odpowiedź,A-1,
+Z176,nazwa budynku,De dwadzieścia.,odpowiedź,D-20,
+Z177,nazwa budynku,Ha czternaście.,odpowiedź,H-14,
+Z178,nazwa budynku,Be cztery.,odpowiedź,B-4,
+Z179,nazwa budynku,Budynek C trzy.,odpowiedź,C-3,
+Z180,nazwa budynku,A dziesięć.,odpowiedź,A-10,
+Z181,nazwa budynku,E jeden.,odpowiedź,E-1,
+Z182,nazwa budynku,Budynek L jeden.,odpowiedź,L-1,
+Z183,nazwa budynku,Ce siedem.,odpowiedź,C-7,
+Z184,„nie” w treści zgłoszenia,"Nie działa winda w C-13, a schody są śliskie.",zgłoszenie,,
+Z185,„nie” w treści zgłoszenia,Nie da się wjechać wózkiem do A-1.,zgłoszenie,,
+Z186,„nie” w treści zgłoszenia,Nie ma podjazdu przy D-20.,zgłoszenie,,
+Z187,spoza zakresu,Kiedy jest tramwaj na plac Grunwaldzki?,spoza zakresu,,
+Z188,spoza zakresu,Jaka będzie jutro pogoda?,spoza zakresu,,
+Z189,spoza zakresu,Gdzie zjem obiad?,spoza zakresu,,
+Z190,spoza zakresu,Jaki mam plan zajęć?,spoza zakresu,,
