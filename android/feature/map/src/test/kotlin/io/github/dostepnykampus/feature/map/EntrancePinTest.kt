@@ -6,12 +6,20 @@
 package io.github.dostepnykampus.feature.map
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.feature.map.camera.TouchSign
 import io.github.dostepnykampus.feature.map.navigation.MapFocus
+import io.github.dostepnykampus.feature.map.room.OpenRoom
+import io.github.dostepnykampus.feature.map.room.RoomCard
+import io.github.dostepnykampus.feature.map.room.RoomCardFixtures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -99,6 +107,41 @@ class EntrancePinTest {
         compose.runOnIdle { map.touchBuildings(emptyList()) }
 
         compose.runOnIdle { assertEquals("bez pinezki po pustej mapie", null, map.pinned) }
+    }
+
+    /**
+     * Wiersz: arkusz wejścia z trasy zamknięty „Zamknij”, potem karta sali otwarta i zamknięta: arkusz wejścia
+     *   i pinezka nie wracają.
+     * Scenariusz (częściowo): przegladanie-mapy.feature:
+     *   Pinezka i podpis wejścia są na mapie tylko przy otwartym arkuszu wejścia
+     */
+    @Test
+    fun keepsClosedSheetAfterRoom() {
+        val model = testMapViewModel(repository = repository)
+        var isRoomOpen by mutableStateOf(false)
+        compose.setContent {
+            DostepnyKampusTheme {
+                val state by model.uiState.collectAsState()
+                val card = RoomCard(found = RoomCardFixtures.FOUND, way = null)
+                CampusMapScreen(
+                    state = state,
+                    onListChange = {},
+                    onSearch = {},
+                    onBuildingClick = {},
+                    focus = if (isRoomOpen) MapFocus.Building(symbol = "C-13", room = "329") else ROUTE,
+                    mapView = map.view,
+                    room = OpenRoom(card = card, onClose = { isRoomOpen = false }, onStep = {}).takeIf { isRoomOpen },
+                )
+            }
+        }
+        compose.waitUntil { model.uiState.value.mapData != null }
+        compose.onNodeWithText("Zamknij").performClick()
+        compose.runOnIdle { isRoomOpen = true }
+        compose.onNodeWithText("Sala 329").assertExists()
+        compose.onNodeWithText("Zamknij").performClick()
+
+        compose.onNodeWithText("Wejście").assertDoesNotExist()
+        compose.runOnIdle { assertEquals("bez pinezki po karcie sali", null, map.pinned) }
     }
 
     private fun start(focus: MapFocus? = null) {

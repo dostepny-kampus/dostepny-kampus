@@ -291,7 +291,8 @@ internal data class ScreenSheet(
 /**
  * Arkusz znaku przy zaznaczeniu i zasłonięciu ekranu przez kartę budynku według [card], którą zamyka
  * [onCardClose], a do której arkusz wraca przez [onCardReturn]. Wejście zaznaczone z trasy ma od razu otwarty
- * swój arkusz, raz na zaznaczenie. Sposób pokazania arkuszy dodaje [placed].
+ * swój arkusz, raz na zaznaczenie; zaznaczenie sali ([MapFocus.Building.room]) z karty sali otwartej na chwilę nie
+ * otwiera po jej zamknięciu arkusza zamkniętego wcześniej. Sposób pokazania arkuszy dodaje [placed].
  *
  * Wymagania: US2.1, US2.8, US3.3
  */
@@ -302,12 +303,13 @@ internal fun screenSheet(card: CardLayout, onCardClose: () -> Unit, onCardReturn
     val signs =
         rememberSignSheetState(focus = focus, cover = cover, onCardClose = onCardClose, onCardReturn = onCardReturn)
     val marked = focus as? MapFocus.Entrance
-    val entrance = marked?.id
-    var isOpened by rememberSaveable(entrance) { mutableStateOf(false) }
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    val isRoom = (focus as? MapFocus.Building)?.room != null
     SideEffect {
-        if (marked != null && !isOpened) {
+        if (marked == null && !isRoom) opened = null
+        if (marked != null && marked.id != opened) {
             signs.open(sign = TouchSign.ENTRANCE, id = marked.id, from = marked.buildingSymbol)
-            isOpened = true
+            opened = marked.id
         }
     }
     val layout = signs.cardLayout(card)
