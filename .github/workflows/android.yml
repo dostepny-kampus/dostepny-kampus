@@ -97,7 +97,7 @@ jobs:
     # padały rzadko, a zajmowały najwięcej maszyn; zmianę serwera z aplikacją sprawdza kontrola sprintu.
     if: ${{ !cancelled() && inputs.sha && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     permissions:
       actions: read
       contents: read
@@ -118,6 +118,13 @@ jobs:
         if: matrix.zestaw == 'system'
         with:
           ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        # Testy aplikacji nie budują serwera: wystarczy skrypt startu emulatora.
+        if: matrix.zestaw != 'system'
+        with:
+          ref: ${{ inputs.sha }}
+          sparse-checkout: .github/scripts
           persist-credentials: false
       - uses: ./.github/actions/maven-serwera
         if: matrix.zestaw == 'system'
@@ -144,27 +151,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Uruchom emulator API ${{ matrix.api }}
-        # Pobranie obrazu i start (do 10 min na uruchomienie systemu) mają twardy limit, żeby niewstały emulator nie blokował CI.
-        timeout-minutes: 15
+        # Pobranie pakietów z jednym ponowieniem i dwa starty po 7 min z twardym limitem, żeby niewstały emulator
+        # nie blokował CI (#743).
+        timeout-minutes: 25
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}/avd
           EMULATOR_GPU: ${{ matrix.gpu || 'swiftshader_indirect' }}
+          API: ${{ matrix.api }}
         run: |
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          (yes || true) | "$sdk/sdkmanager" --licenses > /dev/null
-          "$sdk/sdkmanager" emulator platform-tools "$IMAGE" > /dev/null
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$sdk/avdmanager" create avd --force -n kampus -k "$IMAGE"
-          "$ANDROID_HOME/emulator/emulator" -accel-check
-          nohup "$ANDROID_HOME/emulator/emulator" -avd kampus -no-window -no-audio -no-boot-anim \
-            -no-snapshot -gpu "$EMULATOR_GPU" -camera-back none > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          if ! timeout 600 bash -c 'adb wait-for-device && until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 5; done'; then
-            echo "::error title=Emulator::Emulator API ${{ matrix.api }} nie uruchomił się w 10 minut."
-            cat "$RUNNER_TEMP/emulator.log"
-            exit 1
-          fi
+          bash .github/scripts/uruchom-emulator.sh "$API" "$IMAGE" "$EMULATOR_GPU" "$RUNNER_TEMP/emulator.log"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             adb shell settings put global "$scale" 0
           done
@@ -248,7 +245,13 @@ jobs:
         timeout-minutes: 2
         run: |
           mkdir -p "$RUNNER_TEMP/raporty"
-          timeout 60 adb logcat -d > "$RUNNER_TEMP/raporty/logcat.txt" || true
+          # Gdy pobranie pakietów padło, `adb` nie ma jeszcze w PATH ani na dysku (#743).
+          adb="$ANDROID_HOME/platform-tools/adb"
+          if [[ -x $adb ]]; then
+            timeout 60 "$adb" logcat -d > "$RUNNER_TEMP/raporty/logcat.txt" || true
+          else
+            echo "Brak adb: pakiety SDK nie zostały pobrane." > "$RUNNER_TEMP/raporty/logcat.txt"
+          fi
           cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/raporty/" || true
           cp "$RUNNER_TEMP/serwer.log" "$RUNNER_TEMP/raporty/" 2>/dev/null || true
           grep -E 'FATAL EXCEPTION|AndroidRuntime|TestRunner' "$RUNNER_TEMP/raporty/logcat.txt" | head -200 || true
