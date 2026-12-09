@@ -63,7 +63,7 @@ internal fun CampusMapView.SceneMap(
         selection = mark.copy(barrierCaption = open.barriers.caption(sheet.signs.barrierId), pathSign = pathSign),
         move = move,
         inset = state.inset,
-        frame = state.frame,
+        frame = state.frame.withPlanRender(plan.render),
         motion = motion,
         onCameraIdle = { view ->
             onCameraIdle()

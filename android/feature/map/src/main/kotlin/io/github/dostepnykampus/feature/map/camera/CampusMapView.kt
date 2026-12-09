@@ -25,6 +25,7 @@ import io.github.dostepnykampus.core.model.CampusBounds
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.feature.map.campus.CampusMapData
 import io.github.dostepnykampus.feature.map.campus.MapSelection
+import io.github.dostepnykampus.feature.map.plan.PlanRenderState
 import io.github.dostepnykampus.feature.map.style.Basemap
 import io.github.dostepnykampus.feature.map.style.MapStyleColors
 import io.github.dostepnykampus.feature.map.style.PlanColors
@@ -37,6 +38,10 @@ private const val MAPLIBRE_PADDING_SIDES = 4
 
 /** Widok mapy za interfejsem: ekran i jego testy nie zależą od natywnej biblioteki mapy. */
 fun interface CampusMapView {
+    /** Czy widok potwierdza wyrenderowanie planu po przekazaniu mu danych. */
+    val hasPlanFrameObserver: Boolean
+        get() = false
+
     /**
      * Mapa [data] z zaznaczeniem [selection] po ruchu [move] (raz na ruch) do punktu na środku części odkrytej
      * spod krawędzi [inset], których zmiana nie rusza obrazu; granice w spoczynku i podkład z [frame]. Start
@@ -63,7 +68,7 @@ fun interface CampusMapView {
 
 /**
  * Geometria mapy z jednego pomiaru: granice kamery [limits] (`null` bez terenu) i obszar podkładu [basemap]
- * (`null` bez terenu albo przed pomiarem mapy, [isMeasured]).
+ * (`null` bez terenu albo przed pomiarem mapy, [isMeasured]) oraz opcjonalne potwierdzenie planu [planRender].
  *
  * Wymagania: NFR-39, BR-G5
  */
@@ -71,9 +76,14 @@ class MapFrame internal constructor(
     internal val limits: MapLimits?,
     internal val basemap: Basemap?,
     private val isMeasured: Boolean,
+    internal val planRender: PlanRenderState? = null,
 ) {
     /** Granice kamery w spoczynku: [limits] po pomiarze mapy, przed pomiarem `null`. */
     internal fun restLimits(): MapLimits? = limits.takeIf { isMeasured }
+
+    /** Udostępnia widokowi stan potwierdzenia planu [state] przy tej samej geometrii mapy. */
+    internal fun withPlanRender(state: PlanRenderState?): MapFrame =
+        MapFrame(limits = limits, basemap = basemap, isMeasured = isMeasured, planRender = state)
 }
 
 /**

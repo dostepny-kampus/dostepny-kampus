@@ -64,6 +64,8 @@ import io.github.dostepnykampus.feature.map.campus.touchedSymbols
 import io.github.dostepnykampus.feature.map.entrance.entranceImages
 import io.github.dostepnykampus.feature.map.entrance.pointCaption
 import io.github.dostepnykampus.feature.map.path.pathSignImages
+import io.github.dostepnykampus.feature.map.plan.FollowPlanFrame
+import io.github.dostepnykampus.feature.map.plan.PlanRenderState
 import io.github.dostepnykampus.feature.map.plan.planSignImages
 import io.github.dostepnykampus.feature.map.scene.rememberAnimatorScale
 import io.github.dostepnykampus.feature.map.style.BUILDINGS_LAYER
@@ -126,6 +128,9 @@ private const val TOUCH_TOLERANCE_DP = 24f
  * Wymagania: NFR-39, NFR-56
  */
 object MapLibreMapView : CampusMapView {
+    override val hasPlanFrameObserver: Boolean
+        get() = true
+
     @Composable
     override fun Show(
         data: CampusMapData,
@@ -147,7 +152,6 @@ object MapLibreMapView : CampusMapView {
         val styleColors = colors.styleColors(fontScale)
         val look = remember(data, selection) { selectionLook(data, selection) }
         val labelSize = Typografia.napisyMapy.value * density.density * fontScale
-        val tolerance = TOUCH_TOLERANCE_DP * density.density
         val images = rememberMapImages(colors = colors, density = density.density, labelSize = labelSize)
         val tiles = rememberMapTiles(context)
         val mapView = rememberMapView(context, background = colors.lad.toArgb(), tiles = tiles)
@@ -162,22 +166,14 @@ object MapLibreMapView : CampusMapView {
         val ready =
             ReadyMap.rememberReady(mapView = mapView, owner = owner, move = move, inset = inset, motion = motion)
         val map = ready?.map
-        val currentData by rememberUpdatedState(data)
-        val cameraIdle by rememberUpdatedState(onCameraIdle)
-        val buildingsTouch by rememberUpdatedState(onBuildingsTouch)
-        val signTouch by rememberUpdatedState(onSignTouch)
-        val currentLook by rememberUpdatedState(look)
-        DisposableEffect(map) {
-            val controller = ready?.controller
-            if (map != null && controller != null) {
-                map.onPersonIdle { cameraIdle(controller.focus) }
-                val onSign = { touch: MapTouch.Sign -> signTouch(touch.sign, touch.id) }
-                map.onTouch(tolerance = tolerance, look = { currentLook }, onSign = onSign) { hit, near ->
-                    currentData.touchedSymbols(hit, near).also { buildingsTouch(it) }.isNotEmpty()
-                }
-            }
-            onDispose {}
-        }
+        ready.FollowTouch(
+            data = data,
+            look = look,
+            tolerance = TOUCH_TOLERANCE_DP * density.density,
+            onCameraIdle = onCameraIdle,
+            onBuildingsTouch = onBuildingsTouch,
+            onSignTouch = onSignTouch,
+        )
         map.FollowStyle(
             data = data,
             look = look,
@@ -185,7 +181,9 @@ object MapLibreMapView : CampusMapView {
             images = images,
             colors = styleColors,
             owner = owner,
+            planRender = frame.planRender,
         )
+        frame.planRender?.let { render -> map?.FollowPlanFrame(view = mapView, plan = selection.plan, render = render) }
         map.FollowBasemapReveal(mapView = mapView, owner = owner)
         map.FollowEachMoveOnce(
             controller = ready?.controller,
@@ -197,6 +195,33 @@ object MapLibreMapView : CampusMapView {
         )
         val fadeMillis = basemapFadeMillis(animatorScale = rememberAnimatorScale()).toInt()
         CoveredMapView(mapView = mapView, color = colors.lad, fadeMillis = fadeMillis, modifier = modifier)
+    }
+
+    @Composable
+    private fun ReadyMap?.FollowTouch(
+        data: CampusMapData,
+        look: SelectionLook,
+        tolerance: Float,
+        onCameraIdle: (MapCamera) -> Unit,
+        onBuildingsTouch: (List<String>) -> Unit,
+        onSignTouch: (TouchSign, String) -> Unit,
+    ) {
+        val ready = this
+        val currentData by rememberUpdatedState(data)
+        val cameraIdle by rememberUpdatedState(onCameraIdle)
+        val buildingsTouch by rememberUpdatedState(onBuildingsTouch)
+        val signTouch by rememberUpdatedState(onSignTouch)
+        val currentLook by rememberUpdatedState(look)
+        DisposableEffect(ready?.map) {
+            if (ready != null) {
+                ready.map.onPersonIdle { cameraIdle(ready.controller.focus) }
+                val onSign = { touch: MapTouch.Sign -> signTouch(touch.sign, touch.id) }
+                ready.map.onTouch(tolerance = tolerance, look = { currentLook }, onSign = onSign) { hit, near ->
+                    currentData.touchedSymbols(hit, near).also { buildingsTouch(it) }.isNotEmpty()
+                }
+            }
+            onDispose {}
+        }
     }
 
     @Composable
@@ -245,6 +270,7 @@ object MapLibreMapView : CampusMapView {
         images: MapImages,
         colors: MapStyleColors,
         owner: MapStyleOwner,
+        planRender: PlanRenderState?,
     ) {
         val map = this
         val area = owner.shown
@@ -258,6 +284,7 @@ object MapLibreMapView : CampusMapView {
         val sent = remember(map, style, images) { SelectionStyleState() }
         DisposableEffect(map, style, images) {
             loaded = null
+            planRender?.reset()
             val built = currentArea
             style?.let { json ->
                 styleLoads += 1
@@ -280,8 +307,10 @@ object MapLibreMapView : CampusMapView {
         }
         val numbered = remember(loaded) { mutableSetOf<String>() }
         val floors = selection.plan?.rooms.orEmpty()
-        LaunchedEffect(loaded, floors) {
-            loaded?.let { StyleTarget(it).showPlanData(floors, images, numbered) }
+        val building = selection.plan?.building
+        LaunchedEffect(loaded, building, floors) {
+            val target = loaded?.let(::StyleTarget)
+            target?.showPlanData(floors = floors, images = images, numbered = numbered, building = building)
         }
         DisposableEffect(loaded, look) {
             loaded?.updateSelection(look = look, selection = chosen, images = images, sent = sent)

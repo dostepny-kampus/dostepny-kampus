@@ -40,6 +40,9 @@ import kotlin.coroutines.CoroutineContext
 /** Źródło stylu z pomieszczeniami i ścianami wszystkich pięter budynku z planem. Wymagania: US16.1 */
 internal const val PLAN_SOURCE = "plan"
 
+/** Symbol budynku w obiektach pomieszczeń źródła [PLAN_SOURCE]. */
+internal const val PLAN_BUILDING = "building"
+
 /** Warstwa wypełnienia pomieszczeń wybranego piętra kolorem grupy funkcji. Wymagania: US16.1 */
 internal const val PLAN_ROOMS_LAYER = "plan_pomieszczenia"
 
@@ -124,22 +127,24 @@ data class PlanColors(
 )
 
 /**
- * Obiekty planu pięter [floors] (identyfikator piętra → jego plan): pomieszczenie z właściwościami `floor`, `kind`
- * = `room` i `category`, tło piętra (`floor`), ściana zewnętrzna (`outline`) i krawędzie otworów (`hole`).
- * Piętro bez pomieszczeń nie ma ściany. Punkt
- * podpisu pomieszczenia z `labelled` ma `kind` = `number` i nazwę obrazu numeru `image` z [roomNumberImage]. Punkt
- * podpisu windy, toalety dostosowanej i klatki schodowej ma `kind` = `sign`, obraz znaku z [planSignImage]
- * i identyfikator pomieszczenia [PLAN_ROOM_ID].
+ * Obiekty planu pięter [floors] (piętro → plan): pomieszczenie z `floor`, `kind` = `room`, `category` i symbolem
+ * [building] ([PLAN_BUILDING], gdy podany), tło piętra (`floor`), ściana (`outline`, piętro bez pomieszczeń jej nie
+ * ma) i krawędzie otworów (`hole`). Punkt numeru sali z `labelled` ma `kind` = `number` i obraz z [roomNumberImage];
+ * punkt windy, toalety dostosowanej i klatki schodowej ma `kind` = `sign`, obraz z [planSignImage] i [PLAN_ROOM_ID].
  *
  * Wymagania: US16.1
  */
-internal fun planFeatures(floors: Map<String, RoomList>): JsonElement =
+internal fun planFeatures(floors: Map<String, RoomList>, building: String? = null): JsonElement =
     featureCollection(
         floors.flatMap { (floor, plan) ->
             val outline = floorBoundary(floor, plan.floorOutline)
             val rooms =
                 plan.rooms.map { room ->
-                    val roomProperties = part(floor = floor, kind = ROOM, category = room.category, room = room.id)
+                    val roomProperties =
+                        JsonObject(
+                            part(floor = floor, kind = ROOM, category = room.category, room = room.id) +
+                                building?.let { mapOf(PLAN_BUILDING to JsonPrimitive(it)) }.orEmpty(),
+                        )
                     val id = room.id.takeIf { room.isLabelled && !room.number.isNullOrBlank() }
                     val properties = id?.let { JsonObject(roomProperties + (PLAN_TAPPABLE_ROOM to JsonPrimitive(it))) }
                     Feature(room.geometry.toGeometry(), properties ?: roomProperties)
@@ -264,7 +269,8 @@ internal fun MapStyleTarget.showPlanFloor(floor: String?) {
 /**
  * Podaje stylowi z [planLayers] obiekty wszystkich pięter planu [floors] z [planFeatures], a potem dodaje obrazy
  * numerów sal spoza [numbered], ze wszystkich pięter naraz. Tekst danych i obrazy powstają w [worker], poza wątkiem
- * głównym; dane trafiają do stylu przed obrazami, a piętro wybiera potem samo [showPlanFloor].
+ * głównym; dane trafiają do stylu przed obrazami, a piętro wybiera potem samo [showPlanFloor]. Symbol [building]
+ * trafia do obiektów pomieszczeń.
  * Wymagania: US16.1, NFR-10
  */
 internal suspend fun MapStyleTarget.showPlanData(
@@ -272,8 +278,10 @@ internal suspend fun MapStyleTarget.showPlanData(
     images: MapImages,
     numbered: MutableSet<String>,
     worker: CoroutineContext = Dispatchers.Default,
+    building: String? = null,
 ) {
-    data(source = PLAN_SOURCE, geoJson = withContext(worker) { geoJsonText(PLAN_SOURCE) { planFeatures(floors) } })
+    val plan = withContext(worker) { geoJsonText(PLAN_SOURCE) { planFeatures(floors, building) } }
+    data(source = PLAN_SOURCE, geoJson = plan)
     val bitmaps =
         withContext(worker) {
             floors.values

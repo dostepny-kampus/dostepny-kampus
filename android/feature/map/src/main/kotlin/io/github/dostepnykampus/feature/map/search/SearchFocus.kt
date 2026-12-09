@@ -22,7 +22,15 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import io.github.dostepnykampus.core.map.camera.CameraTransition
+import io.github.dostepnykampus.core.map.camera.MapCamera
+import io.github.dostepnykampus.core.map.camera.MapInset
+import io.github.dostepnykampus.core.map.camera.MapMotion
 import io.github.dostepnykampus.feature.map.camera.CampusMapView
+import io.github.dostepnykampus.feature.map.camera.MapFrame
+import io.github.dostepnykampus.feature.map.camera.TouchSign
+import io.github.dostepnykampus.feature.map.campus.CampusMapData
+import io.github.dostepnykampus.feature.map.campus.MapSelection
 
 /**
  * Fokus pola „Szukaj” widziany przez mapę: [isActive], gdy pole ma fokus, czyli klawiaturę albo wyniki pod polem.
@@ -115,9 +123,25 @@ private suspend fun AwaitPointerEventScope.isBlankTap(down: PointerInputChange):
  *
  * Wymagania: US3.1, NFR-17
  */
-internal fun CampusMapView.closingSearchFirst(search: SearchFocus): CampusMapView {
-    val view = this
-    return CampusMapView { data, selection, move, inset, frame, motion, onIdle, onBuildings, onSign, modifier ->
+internal fun CampusMapView.closingSearchFirst(search: SearchFocus): CampusMapView =
+    SearchClosingMapView(view = this, search = search)
+
+/** Widok [view] z dotknięciem zamykającym najpierw pole [search]; pozostałe cechy ma od [view]. Wymagania: US3.1 */
+private class SearchClosingMapView(private val view: CampusMapView, private val search: SearchFocus) :
+    CampusMapView by view {
+    @Composable
+    override fun Show(
+        data: CampusMapData,
+        selection: MapSelection,
+        move: CameraTransition,
+        inset: MapInset,
+        frame: MapFrame,
+        motion: MapMotion?,
+        onCameraIdle: (MapCamera) -> Unit,
+        onBuildingsTouch: (List<String>) -> Unit,
+        onSignTouch: (TouchSign, String) -> Unit,
+        modifier: Modifier,
+    ) {
         view.Show(
             data = data,
             selection = selection,
@@ -125,9 +149,9 @@ internal fun CampusMapView.closingSearchFirst(search: SearchFocus): CampusMapVie
             inset = inset,
             frame = frame,
             motion = motion,
-            onCameraIdle = onIdle,
-            onBuildingsTouch = onBuildings,
-            onSignTouch = onSign,
+            onCameraIdle = onCameraIdle,
+            onBuildingsTouch = onBuildingsTouch,
+            onSignTouch = onSignTouch,
             modifier = modifier.closesSearchFirst(search),
         )
     }
