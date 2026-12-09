@@ -29,7 +29,7 @@ Napisy przycisków i treść komunikatów w cudzysłowie pochodzą ze [słownika
 | K2 | Zaproszenie | „Zaproś osobę” | RO-KOO | US12 | — |
 | K3 | Eksport | „Pobierz eksport” | RO-KOO | US13 | — |
 
-Nazwa robocza służy dokumentom i diagramom, a nagłówek to napis, który osoba czyta w aplikacji (PW-2, PW-14). Symbol „C-13” w nagłówku V2 to przykład. Ekranu V3 „Którędy wejść” nie ma: odpowiedź podaje karta V2, a szczegóły wejścia arkusz wejścia na V1 ([V3](#v3-zaplanuj-wizyte)).
+Nazwa robocza służy dokumentom i diagramom, a nagłówek to napis, który osoba czyta w aplikacji (PW-2, PW-14). Symbol „C-13” w nagłówku V2 to przykład. Rozmowa z asystentem to arkusz nad V1 i V4, nie osobny ekran ([Arkusz asystenta](#arkusz-asystenta)). Ekranu V3 „Którędy wejść” nie ma: odpowiedź podaje karta V2, a szczegóły wejścia arkusz wejścia na V1 ([V3](#v3-zaplanuj-wizyte)).
 
 Odwiedzający ma uprawnienie „Wysyłka po powrocie sieci”, ale nie ma ekranu C4. Jego zgłoszenie szybkie wysyła się w tle, a on widzi tylko potwierdzenie (US4.2, US4.4).
 
@@ -621,6 +621,45 @@ Zostaje jedno przerwanie przy pierwszym zgłoszeniu. Warianty kolejności opisuj
 Zdanie o napisie „Dostępne” objaśnia go raz, bo osoba starsza może odczytać to słowo jako „otwarte” (recenzja B6, spór 19).
 
 Treść instrukcji jest w telefonie, więc ekran nie ma stanu braku sieci. Dostępność i osoby starsze: przejście dalej przyciskiem zamiast przesunięcia palcem (NFR-53); brak automatycznego przewijania (NFR-23).
+
+### Arkusz asystenta {#arkusz-asystenta}
+
+Arkusz rozmowy z asystentem głosowym i tekstowym nad V1, otwierany przyciskiem „Asystent” (TalkBack: „Otwórz asystenta głosowego”) i z V4. To arkusz, nie osobny ekran: stoi tam, gdzie karta V2 (od dołu, na cały ekran albo z boku w szerokim oknie), zasłania pasek wyszukiwania jak karta V2 i zostawia pasek dolny. Przebieg rozmowy opisuje projekt dialogu głosowego (#1455).
+
+| Pole | Treść |
+| --- | --- |
+| Cel | Osoba pyta o budynek, wejście, salę albo zgłasza barierę mową albo tekstem, bez szukania przycisków. |
+| Role | wszystkie; zgłoszenie bariery tylko role z V4, Gość przechodzi do L1 |
+| Realizuje | US19.1–US19.5, US4.1, BR-8 |
+| Czynność główna | przycisk mikrofonu „Mów” |
+
+| Element | Rodzaj | Odwołanie | Dokąd |
+| --- | --- | --- | --- |
+| Nagłówek „Asystent” i przycisk „Zamknij” | dane, czynność | wymagania wspólne | V1 albo V4, z którego otwarto arkusz |
+| Rozmowa: dymki osoby po prawej, dymki asystenta po lewej, najnowszy na dole. Każda odpowiedź asystenta jest tekstem, także gdy asystent mówi (`NFR-18`, `NFR-42`) | dane | US19.1, NFR-18, NFR-42 | — |
+| Podpowiedzi pod rozmową jako przyciski: przed pierwszą turą „Gdzie jest sala 329 w C-1?”, „Wejście do A-1”, „Zgłoś barierę”, „Pomoc”; potem wartości do wyboru i „Tak”, „Nie” zwrócone przez asystenta. Dotknięcie podpowiedzi wysyła ją jak wypowiedź | czynność | US19.2, US19.3, NFR-53 | — |
+| Przycisk mikrofonu „Mów”, w czasie słuchania „Zakończ”; co najmniej 56 dp, w zasięgu kciuka na dole arkusza | czynność główna | US19.1, NFR-19, NFR-53 | — |
+| Pole „Napisz wiadomość” z przyciskiem „Wyślij”: ta sama rozmowa bez mikrofonu | czynność | US19.1, NFR-18 | — |
+| „Powtórz”: odtwarza ostatnią odpowiedź asystenta | czynność | NFR-23 | — |
+| „Nowa rozmowa”: czyści rozmowę i pola rozpoznane do tej pory | czynność | US19.4 | — |
+| Czynność zwrócona przez asystenta: karta V2, arkusz wejścia, karta sali, krok 1 V4 z rozpoznanymi polami, L1, V5. Arkusz zamyka się, zanim otworzy się cel | czynność | US19.1, US19.5, BR-8 | V2, V1 (arkusz wejścia), V4, L1, V5 |
+
+| Stan | Co widać |
+| --- | --- |
+| Gotowy | podpowiedzi i „Mów”; dla TalkBack „Asystent gotowy. Powiedz albo napisz, czego szukasz.” |
+| Słucham | „Słucham…” nad przyciskiem, który ma napis „Zakończ”; poziom głosu jako pasek, bez samego ruchu jako jedynego nośnika (NFR-20). Słuchanie kończy cisza po wypowiedzi albo „Zakończ” |
+| Rozpoznaję | „Chwilę, sprawdzam…”; przycisk mikrofonu nieaktywny, pole tekstu czynne |
+| Pytanie | dymek asystenta z pytaniem i podpowiedzi z odpowiedziami; mikrofon otwiera się dopiero po końcu odpowiedzi mówionej (US19.2) |
+| Nie zrozumiałem | dymek „Nie dosłyszeliśmy dokładnie — powtórz proszę albo wskaż budynek na mapie.”; po drugiej nieudanej próbie krok 1 V4 z rozpoznanymi polami (US19.5) |
+| Zgłoszenie rozpoznane | gdy asystent zna grupę barier, arkusz otwiera krok 1 V4 z budynkiem i grupą; zdjęcie, pozycja i potwierdzenie przed wysłaniem są w V4, nie w arkuszu (US19.1, US19.3, BR-8) |
+| Błąd mikrofonu | brak zgody na mikrofon: „Bez dostępu do mikrofonu możesz pisać. Zgodę zmienisz w ustawieniach telefonu.” i przycisk „Otwórz ustawienia”; pole tekstu czynne |
+| Brak sieci | „Asystent potrzebuje internetu. Barierę zgłosisz bez niego w »Zgłoś barierę«.” i przycisk „Zgłoś barierę” (V4 działa bez sieci, BR-9); „Mów” nieaktywny z tym samym podpisem |
+| Asystent niedostępny | serwer mowy przeciążony albo niedostępny: „Asystent chwilowo nie odpowiada. Spróbuj za chwilę albo zgłoś barierę bez asystenta.”; nagranie za długie: „Wypowiedź jest za długa. Powiedz to krócej.” |
+| Cisza | nic nie powiedziano: „Nic nie usłyszeliśmy. Naciśnij »Mów« i powiedz, czego szukasz.”; nie liczy się jako nieudana próba |
+
+Na V4 krok 1 ma przycisk „Opowiedz o barierze” z ikoną mikrofonu pod „Zrób zdjęcie”. Otwiera ten sam arkusz w trybie zgłoszenia: asystent od razu pyta o grupę barier, a odpowiedź wypełnia krok 2. Zdjęcie i pozycja zostają z V4 (US19.1, BR-8).
+
+TalkBack: asystent nie mówi syntezą, gdy działa czytnik; odpowiedź trafia do regionu aktywnego, a czytnik czyta ją sam, bez dwóch głosów naraz. Mikrofon nie słucha, gdy mówi asystent albo czytnik (`NFR-18`, #1454). Przy czcionce 200% rozmowa przewija się, a przycisk mikrofonu, pole tekstu i podpowiedzi zostają przypięte na dole; podpowiedzi przechodzą do kolejnych wierszy zamiast się przewijać w bok ([Duża czcionka](#duza-czcionka)). W niskim oknie arkusz stoi z boku jak karta V2 ([Niskie i szerokie okno](#niskie-okno)).
 
 ## Logowanie i konto
 
