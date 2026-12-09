@@ -214,7 +214,9 @@ internal fun rememberMapSceneState(
     val goal = ViewGoal(target = uncovered, closed = closed, free = fit, scale = scale)
     val choice = last.choice(overCard = picks.move?.takeIf { isCovered }, goal = goal, view = view, touch = planTouch)
     val isAbove = choice?.first == CameraIntent.BUILDING_OVER_CARD
-    val move = rememberAction(choice?.second, round = if (isAbove) picks.round else 0)?.takeIf { top != null }
+    val aimed = sheet.takeIf { entrance != null && view.camera == null }
+    val round = if (isAbove) picks.round else aimed ?: 0
+    val move = rememberAction(choice?.second, round = round)?.takeIf { top != null }
     val inset =
         cameraInset(held = heldInset, isAbove = isAbove, top = topInset, bottom = geometry.bottomInset, side = side)
     SideEffect { last.keep(shown = move?.camera, inset = inset) }

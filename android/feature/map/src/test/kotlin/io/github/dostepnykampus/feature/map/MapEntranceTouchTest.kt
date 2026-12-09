@@ -135,6 +135,27 @@ class MapEntranceTouchTest {
         assertTrue("najwyżej o odstępy arkusza więcej: $covered", covered <= root.bottom - header.top + SHEET_EDGE)
     }
 
+    /**
+     * Wiersz: wejście zaznaczone z trasy, ruch kamery do wejścia idzie z wysokością arkusza zmierzoną po wczytaniu
+     *   treści, a nie z dołem mapy sprzed pomiaru.
+     * Scenariusz (częściowo): przegladanie-mapy.feature: Pinezka wejścia jest widoczna nad arkuszem wejścia
+     *
+     * Wymagania: US3.3, NFR-53
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun aimsEntranceWithMeasuredSheet() {
+        start(focus = MapFocus.Entrance(id = "node/1", buildingSymbol = "C-13"))
+        compose.onNodeWithText("Wejście").assertExists()
+
+        compose.runOnIdle {
+            val (last, inset) = checkNotNull(map.camera)
+            val aimed = map.moves.first { (move, _) -> move.action == last.action }.second
+            assertTrue("arkusz zmierzony: ${inset.bottom}", inset.bottom > 0.0)
+            assertEquals("ruch z wysokością arkusza", inset.bottom, aimed.bottom, 0.0)
+        }
+    }
+
     /** Wiersz: arkusz wejścia, „Zgłoś barierę przy wejściu” przekazuje to wejście. Wymagania: US4.6 */
     @Test
     fun reportsAtEntranceFromSheet() {
