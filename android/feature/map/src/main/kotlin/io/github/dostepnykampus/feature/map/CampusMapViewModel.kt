@@ -193,8 +193,8 @@ class CampusMapViewModel(
 
     /**
      * Szuka budynku po symbolu [query] w [computeContext], a gdy go nie ma i tekst ma cyfry, sali na serwerze; sam
-     * numer sali bez budynku daje prośbę o budynek zamiast pytania serwera. Wynik przychodzi w
-     * [CampusMapUiState.search].
+     * numer sali bez budynku daje sale o tym numerze ze wszystkich budynków, a prośbę o budynek tylko bez wyników.
+     * Wynik przychodzi w [CampusMapUiState.search].
      *
      * Wymagania: US1.3, US18.1
      */
@@ -210,9 +210,9 @@ class CampusMapViewModel(
             pairs.mapLatest { (catalog, query) ->
                 val found = catalog?.let { withContext(computeContext) { searchBuildings(query, it.buildings) } }
                 val isNoBuilding = found?.isEmpty() == true && query.any(Char::isDigit)
-                val isBuildingMissing = isNoBuilding && isRoomNumberOnly(query)
-                val reply = if (isNoBuilding && !isBuildingMissing) server.rooms.search(query.trim()) else null
+                val reply = if (isNoBuilding) server.rooms.search(query.trim()) else null
                 val rooms = (reply as? ServerReply.Ok)?.value.orEmpty()
+                val isBuildingMissing = isNoBuilding && rooms.isEmpty() && isRoomNumberOnly(query)
                 val isRoomAbsent = reply is ServerReply.Ok && rooms.isEmpty()
                 val missing = catalog?.takeIf { isRoomAbsent }?.let { missingRoomOf(query, it.buildings) }
                 BuildingSearch(

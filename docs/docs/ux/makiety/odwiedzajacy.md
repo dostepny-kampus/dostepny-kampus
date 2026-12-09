@@ -132,7 +132,7 @@ Czynność główna: przeczytanie listy „Jak dojść”. Pokaz drogi zaczyna s
 | Plan piętra | po „Pokaż na planie” na V2: plan bez karty sali |
 | Sala bez drogi | w karcie zamiast listy komunikat „Nie znaleźliśmy w danych wejścia i windy…”; wiersz budynku zostaje (BR-25) |
 | Brak sali | komunikat „Nie znaleźliśmy sali »X« w budynku A-1…”, a pod nim wiersz budynku „Budynek A-1” |
-| Sam numer sali | pod polem „Dopisz budynek do numeru sali. Na przykład: A-1 329.” zamiast wyników (US18.1) |
+| Sam numer sali bez wyników | pod polem „Dopisz budynek do numeru sali. Na przykład: A-1 329.” zamiast wyników (US18.1) |
 | Dotknięcie sali na planie | ta sama karta sali co po wyszukaniu (US18.1) |
 | Duża czcionka | karta na cały ekran z „Wstecz”, bez „Pokaż po kolei”; „Pokaż na mapie” na końcu treści (NFR-20) |
 

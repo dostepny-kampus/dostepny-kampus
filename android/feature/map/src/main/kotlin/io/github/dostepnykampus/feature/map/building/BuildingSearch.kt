@@ -19,7 +19,7 @@ import io.github.dostepnykampus.core.model.room.FoundRoom
  *   się wczytuje
  * @property rooms sale z serwera, gdy żaden budynek nie pasuje, a tekst ma cyfry i symbol budynku; pusta bez sieci
  *   i bez wyniku
- * @property isBuildingMissing czy [query] to sam numer sali bez symbolu budynku; sali bez budynku model nie szuka
+ * @property isBuildingMissing czy [query] to sam numer sali bez symbolu budynku, dla którego serwer nie dał sali
  * @property missingRoom budynek z danych, w którym nie ma sali z [query]; `null`, gdy takiego budynku nie ma
  */
 @Immutable

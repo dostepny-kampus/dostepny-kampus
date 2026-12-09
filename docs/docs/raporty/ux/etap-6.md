@@ -61,7 +61,7 @@ Osoba, która pominęła V5, dostaje pomoc w miejscu, w którym jej potrzebuje. 
 | Sytuacja | Pomoc w aplikacji | Wymaganie |
 | --- | --- | --- |
 | wpisany symbol nie pasuje do żadnego budynku | „Sprawdź zapis, np. C-13, albo wybierz budynek z listy.” | US1.1 |
-| wpisany sam numer sali, np. „329” | „Dopisz budynek do numeru sali. Na przykład: A-1 329.” | US18.1 |
+| wpisany sam numer sali, którego nie ma w żadnym budynku, np. „999” | „Dopisz budynek do numeru sali. Na przykład: A-1 329.” | US18.1 |
 | znak na mapie jest niejasny | panel „Legenda i źródła mapy” z nazwą każdego znaku | US1.4 |
 | telefon nie ma internetu | linia „Bez internetu · dane z …” z datą ostatniego pobrania | NFR-10 |
 | Gość dotyka „Zgłoś barierę” | L1 mówi, po co konto: „Konto chroni mapę przed fałszywymi informacjami.”; „Nie teraz” wraca bez logowania | US14.2 |
