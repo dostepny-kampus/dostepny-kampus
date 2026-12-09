@@ -28,7 +28,7 @@ Zgłoszenie zawsze kończy się jawnym potwierdzeniem w V4 przed wysłaniem (`US
 
 ## Błąd rozpoznania
 
-Po pierwszej nieudanej turze asystent prosi o powtórzenie innymi słowami albo o wskazanie budynku na mapie. Po drugiej nieudanej turze przechodzi do formularza V4 z polami, które zdążył rozpoznać. Liczba prób to 2 (`US19.5`): trzecia prośba o powtórzenie wydłuża zgłoszenie bardziej niż wpisanie pól ręcznie, a osoba starsza po dwóch nieudanych próbach częściej rezygnuje niż próbuje dalej. Tak samo działa serwer (`GroundingGate`).
+Po pierwszej nieudanej turze asystent prosi o powtórzenie innymi słowami albo o wskazanie budynku na mapie. Po drugiej nieudanej turze przechodzi do formularza V4 z polami, które zdążył rozpoznać. Liczba prób to 2 (`US19.5`). Trzecia prośba o powtórzenie wydłuża zgłoszenie bardziej niż wpisanie pól ręcznie. Osoba starsza po dwóch nieudanych próbach częściej rezygnuje, niż próbuje dalej. Tak samo działa serwer (`GroundingGate`).
 
 ## Polecenia globalne
 
