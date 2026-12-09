@@ -32,7 +32,7 @@ Plik [`zdania.csv`](zdania.csv) ma 190 zdań. Zdania pochodzą z projektu dialog
 | Element | Ustalenie |
 | --- | --- |
 | Kto nagrywa | co najmniej 4 osoby, w tym 2 w wieku 60+; każda czyta wszystkie zdania |
-| Zgoda | pisemna zgoda przed nagraniem: cel (pomiar rozpoznawania mowy w projekcie), miejsce przechowywania, czas (do końca projektu) i prawo wycofania; tekst jak w [scenariuszu wywiadu](../../ux/scenariusz-wywiadu.md#4-zgoda-uczestnika-do-odczytania-i-podpisu), z dopiskiem o nagraniu głosu |
+| Zgoda | pisemna zgoda przed nagraniem. Podaje cel (pomiar rozpoznawania mowy w projekcie), miejsce przechowywania, czas (do końca projektu) i prawo wycofania. Tekst jak w [scenariuszu wywiadu](../../ux/scenariusz-wywiadu.md#4-zgoda-uczestnika-do-odczytania-i-podpisu), z dopiskiem o nagraniu głosu |
 | Sprzęt | telefon referencyjny (#1454), mikrofon telefonu trzymanego jak przy mówieniu do asystenta |
 | Format | WAV, 16 kHz, mono, 16 bitów, jak nagranie aplikacji (`InMemoryRecording`) |
 | Warunki | każde zdanie w ciszy; zdania z kategorii „zgłoszenie pełne” także z gwarem korytarza z głośnika (ok. 60 dB) |
