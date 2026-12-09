@@ -28,7 +28,10 @@ Zgłoszenie zawsze kończy się jawnym potwierdzeniem w V4 przed wysłaniem (`US
 
 ## Błąd rozpoznania
 
-Po pierwszej nieudanej turze asystent prosi o powtórzenie innymi słowami albo o wskazanie budynku na mapie. Po drugiej nieudanej turze przechodzi do formularza V4 z polami, które zdążył rozpoznać. Liczba prób to 2 (`US19.5`). Trzecia prośba o powtórzenie wydłuża zgłoszenie bardziej niż wpisanie pól ręcznie. Osoba starsza po dwóch nieudanych próbach częściej rezygnuje, niż próbuje dalej. Tak samo działa serwer (`GroundingGate`).
+- Po pierwszej nieudanej turze asystent prosi o powtórzenie innymi słowami albo o wskazanie budynku na mapie.
+- Po drugiej nieudanej turze przechodzi do formularza V4 z polami, które zdążył rozpoznać.
+
+Liczba prób to 2 (`US19.5`), tak jak na serwerze (`GroundingGate`). Trzecia prośba o powtórzenie wydłuża zgłoszenie bardziej niż wpisanie pól ręcznie. Osoba starsza po dwóch nieudanych próbach częściej rezygnuje, niż próbuje dalej.
 
 ## Polecenia globalne
 
@@ -49,7 +52,7 @@ Gdy wypowiedź brzmi na zdenerwowaną, asystent zaczyna odpowiedź zdaniem uspok
 
 ## Przykładowe rozmowy
 
-**Wszystko w jednym zdaniu, osoba zalogowana**
+### Wszystko w jednym zdaniu, osoba zalogowana
 
 > Osoba: Przy wejściu do C-13 są schody bez podjazdu.
 >
@@ -57,7 +60,7 @@ Gdy wypowiedź brzmi na zdenerwowaną, asystent zaczyna odpowiedź zdaniem uspok
 >
 > (V4 z budynkiem C-13 i grupą „schody”; osoba robi zdjęcie i potwierdza w formularzu.)
 
-**Brakująca grupa barier**
+### Brakująca grupa barier
 
 > Osoba: Chcę zgłosić barierę w A-1.
 >
@@ -67,7 +70,7 @@ Gdy wypowiedź brzmi na zdenerwowaną, asystent zaczyna odpowiedź zdaniem uspok
 >
 > Asystent: Zrób teraz zdjęcie bariery przy budynku A-1.
 
-**Niepewny budynek**
+### Niepewny budynek
 
 > Osoba: Zgłaszam schody w C-3.
 >
@@ -77,7 +80,7 @@ Gdy wypowiedź brzmi na zdenerwowaną, asystent zaczyna odpowiedź zdaniem uspok
 >
 > Asystent: W porządku, powiedz proszę jeszcze raz, w czym możemy Ci pomóc.
 
-**Dwie nieudane próby**
+### Dwie nieudane próby
 
 > Osoba: (szum)
 >
@@ -89,13 +92,13 @@ Gdy wypowiedź brzmi na zdenerwowaną, asystent zaczyna odpowiedź zdaniem uspok
 >
 > (V4 z polami rozpoznanymi do tej pory.)
 
-**Gość**
+### Gość
 
 > Osoba: Chcę zgłosić barierę.
 >
 > Asystent: Aby dodać barierę, zaloguj się na swoje konto.
 
-**Pytanie spoza zakresu**
+### Pytanie spoza zakresu
 
 > Osoba: Kiedy jest tramwaj na plac Grunwaldzki?
 >
