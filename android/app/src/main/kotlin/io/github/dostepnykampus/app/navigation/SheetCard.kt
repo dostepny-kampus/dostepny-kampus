@@ -6,8 +6,8 @@
 package io.github.dostepnykampus.app.navigation
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,17 +33,17 @@ internal data class SheetCard(
     val mode: CardMode,
     val onBack: () -> Unit,
     val onClose: () -> Unit,
-    val scroll: ScrollState,
+    val scroll: LazyStaggeredGridState,
     val onExpand: () -> Unit = {},
     val isRising: Boolean = false,
 )
 
 /**
  * Karta V2: `Direct`, gdy okno go wymaga albo V2 otwarto od razu na pełnym ekranie, inaczej tryb z rozwinięcia
- * arkusza; „Wstecz” jak wstecz telefonu, „Zamknij” zamyka V2. Przewijanie treści startuje od
- * [BuildingRoute.scroll], także gdy treść dochodzi po pierwszej klatce, i wraca na początek, gdy arkusz stanie niżej
- * niż na całym oknie. Karta schodząca
- * z ekranu zostawia nawigatorowi swoją wysokość i przewinięcie ([keepCard]).
+ * arkusza; „Wstecz” jak wstecz telefonu, „Zamknij” zamyka V2. Przewijanie treści startuje od grupy
+ * [BuildingRoute.scroll] z przesunięciem [BuildingRoute.scrollOffset], także gdy treść dochodzi po pierwszej
+ * klatce, i wraca na początek, gdy arkusz stanie niżej niż na całym oknie. Karta schodząca z ekranu zostawia
+ * nawigatorowi swoją wysokość i przewinięcie ([keepCard]).
  *
  * Wymagania: NFR-19, US2.8, US2.9, NFR-15
  */
@@ -57,9 +57,14 @@ internal fun AppNavigator.sheetCard(): SheetCard {
     val mode = if (isDirect) CardMode.Direct else sheet.cardMode(window.fit)
     val back = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
     val start = route?.scroll ?: 0
-    val scroll = rememberScrollState(initial = start)
-    LaunchedEffect(scroll) { scroll.scrollToOnceContentReaches(target = start) }
-    LaunchedEffect(layout.isFull) { if (!layout.isFull) scroll.animateScrollTo(0) }
+    val offset = route?.scrollOffset ?: 0
+    val scroll =
+        rememberLazyStaggeredGridState(
+            initialFirstVisibleItemIndex = start,
+            initialFirstVisibleItemScrollOffset = offset,
+        )
+    LaunchedEffect(scroll) { scroll.scrollToOnceContentReaches(item = start, offset = offset) }
+    LaunchedEffect(layout.isFull) { if (!layout.isFull) scroll.animateScrollToItem(0) }
     KeepCardOnLeave(route = route, isExpanded = layout.isExpanded, scroll = scroll)
     return SheetCard(
         mode = mode,
@@ -71,16 +76,37 @@ internal fun AppNavigator.sheetCard(): SheetCard {
     )
 }
 
-private suspend fun ScrollState.scrollToOnceContentReaches(target: Int) {
-    if (target == 0) return
-    snapshotFlow { isScrollInProgress || maxValue in target..<Int.MAX_VALUE }.first { it }
-    if (!isScrollInProgress && value < target) scrollTo(target)
+private suspend fun LazyStaggeredGridState.scrollToOnceContentReaches(item: Int, offset: Int) {
+    var isUserScroll = false
+    while (!isUserScroll && !isAt(item, offset)) {
+        val count =
+            snapshotFlow { if (isScrollInProgress) -1 else layoutInfo.totalItemsCount }.first { it == -1 || it > item }
+        isUserScroll = count == -1
+        if (!isUserScroll) {
+            scrollToItem(index = item, scrollOffset = offset)
+            if (!isAt(item, offset)) {
+                snapshotFlow { isScrollInProgress || layoutInfo.totalItemsCount != count }.first { it }
+                isUserScroll = isScrollInProgress
+            }
+        }
+    }
 }
 
+private fun LazyStaggeredGridState.isAt(item: Int, offset: Int): Boolean =
+    firstVisibleItemIndex == item && firstVisibleItemScrollOffset == offset
+
 @Composable
-private fun AppNavigator.KeepCardOnLeave(route: BuildingRoute?, isExpanded: Boolean, scroll: ScrollState) {
+private fun AppNavigator.KeepCardOnLeave(route: BuildingRoute?, isExpanded: Boolean, scroll: LazyStaggeredGridState) {
     val isExpandedNow by rememberUpdatedState(isExpanded)
     DisposableEffect(route) {
-        onDispose { route?.let { keepCard(it.copy(isExpanded = isExpandedNow, scroll = scroll.value)) } }
+        onDispose {
+            val kept =
+                route?.copy(
+                    isExpanded = isExpandedNow,
+                    scroll = scroll.firstVisibleItemIndex,
+                    scrollOffset = scroll.firstVisibleItemScrollOffset,
+                )
+            kept?.let { keepCard(it) }
+        }
     }
 }

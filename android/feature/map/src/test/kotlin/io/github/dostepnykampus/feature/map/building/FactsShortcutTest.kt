@@ -49,6 +49,7 @@ class FactsShortcutTest {
      * Scenariusz: przegladanie-mapy.feature: Karta budynku zaczyna się od skrótu faktów, potem wejścia i bariery
      */
     @Test
+    @Config(qualifiers = "w360dp-h1600dp")
     fun showsFactsBeforeGroups() {
         show(facts = facts(elevator = presence(), toilet = presence()))
 

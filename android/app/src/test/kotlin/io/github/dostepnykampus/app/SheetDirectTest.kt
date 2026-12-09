@@ -21,17 +21,21 @@ import androidx.compose.ui.test.WindowSize
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.dostepnykampus.app.navigation.sheet.isExpanded
+import io.github.dostepnykampus.feature.map.building.CARD_LIST_TAG
 import io.github.dostepnykampus.feature.map.navigation.BuildingRoute
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import org.junit.Assert.assertEquals
@@ -71,6 +75,7 @@ class SheetDirectTest {
     }
 
     private fun checkDirect(moment: String) {
+        compose.onNodeWithTag(CARD_LIST_TAG).performScrollToNode(hasText(SHOW_ON_MAP))
         compose.onNodeWithText(SHOW_ON_MAP).assertExists("„$SHOW_ON_MAP” na pełnym ekranie od razu: $moment")
         compose.onNodeWithContentDescription(EXPAND_HANDLE).assertDoesNotExist()
         compose.onNodeWithText("V1").assertDoesNotExist()
