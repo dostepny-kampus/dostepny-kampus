@@ -79,6 +79,7 @@ nav:
       - Pokrycie testami: _generated/pokrycie-testami.md
   - UX:
       - Scenariusz wywiadu: ux/scenariusz-wywiadu.md
+      - Scenariusz testu głosu: ux/scenariusz-testu-glosu.md
       - Persony: ux/persony.md
       - Mapy ścieżki: ux/journey.md
       - Analiza SWOT: ux/swot.md
