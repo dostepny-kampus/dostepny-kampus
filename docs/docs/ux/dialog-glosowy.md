@@ -1,6 +1,6 @@
 # Projekt dialogu głosowego
 
-Projekt rozmowy z asystentem głosowym: jak asystent zbiera dane, kiedy dopytuje, kiedy prosi o potwierdzenie i kiedy oddaje sprawę formularzowi V4. Dialog prowadzi serwer ([ADR-0018](../architektura/decyzje/0018-silnik-dialogu-na-serwerze.md)), a aplikacja nagrywa wypowiedź, pokazuje odpowiedź tekstem i wykonuje zwróconą czynność. Źródła: `US19.1`, `BR-8`, `NFR-27`, `NFR-42`, #1455.
+Projekt rozmowy z asystentem głosowym: jak asystent zbiera dane, kiedy dopytuje, kiedy prosi o potwierdzenie i kiedy oddaje sprawę formularzowi V4. Dialog prowadzi serwer ([ADR-0018](../architektura/decyzje/0018-silnik-dialogu-na-serwerze.md)), a aplikacja nagrywa wypowiedź, pokazuje odpowiedź tekstem i wykonuje zwróconą czynność. Źródła: `US19`, `BR-8`, `NFR-27`, `NFR-42`, #1455.
 
 ## Model dialogu
 
@@ -28,15 +28,18 @@ Zgłoszenie zawsze kończy się jawnym potwierdzeniem w V4 przed wysłaniem (`US
 
 ## Błąd rozpoznania
 
-Po pierwszej nieudanej turze asystent prosi o powtórzenie innymi słowami albo o wskazanie budynku na mapie. Po drugiej nieudanej turze przechodzi do formularza V4 z polami, które zdążył rozpoznać. Liczba prób to 2: trzecia prośba o powtórzenie wydłuża zgłoszenie bardziej niż wpisanie pól ręcznie, a osoba starsza po dwóch nieudanych próbach częściej rezygnuje niż próbuje dalej. Odpowiedź właściciela na pytanie z #1455 zmienia tylko tę liczbę.
+Po pierwszej nieudanej turze asystent prosi o powtórzenie innymi słowami albo o wskazanie budynku na mapie. Po drugiej nieudanej turze przechodzi do formularza V4 z polami, które zdążył rozpoznać. Liczba prób to 2 (`US19.5`): trzecia prośba o powtórzenie wydłuża zgłoszenie bardziej niż wpisanie pól ręcznie, a osoba starsza po dwóch nieudanych próbach częściej rezygnuje niż próbuje dalej. Tak samo działa serwer (`GroundingGate`).
 
 ## Polecenia globalne
 
 | Polecenie | Przykłady | Skutek |
 | --- | --- | --- |
 | Tak | „tak”, „zgadza się”, „potwierdzam”, „okej” | potwierdza propozycję |
-| Nie, anuluj | „nie”, „to nie to”, „źle”, „anuluj” | odrzuca propozycję; asystent prosi o powtórzenie, pola zostają |
+| Nie | „nie”, „to nie to”, „źle” | odrzuca propozycję; asystent wraca do pytania o grupę barier, zdjęcie i rozpoznane pola zostają (`US19.3`) |
+| Anuluj | „anuluj” | w każdym kroku kończy dialog bez wysłania zgłoszenia (`US19.4`) |
 | Pomoc | „pomoc”, „co umiesz” | otwiera pomoc asystenta |
+
+Serwer na `sprint/5` traktuje „anuluj” jak „nie” (`ConfirmationExtractor`), więc dialog trwa dalej; to rozbieżność z `US19.4` do poprawki w kodzie, projekt jej nie przejmuje.
 
 Zdania zaczynające się od „nie” i opisujące usterkę („nie działa winda”, „nie da się wjechać”) nie są odmową, tylko treścią zgłoszenia. „Powtórz” i „wróć” to przyciski ekranu dialogu, nie polecenia mowy: serwer ich nie rozpoznaje. „Powtórz” odtwarza ostatnią odpowiedź, „Wróć” zamyka arkusz bez zmian na ekranie. Ekran dialogu ma je od wersji z makiet hi-fi (#1510); do tego czasu arkusz zamyka się gestem albo przyciskiem systemowym.
 
