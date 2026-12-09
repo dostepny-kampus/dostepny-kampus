@@ -290,6 +290,24 @@ Czynność główna: wybór budynku.
 | Nagłówek „Który budynek?” i obrysowany „Zamknij” | NFR-53 |
 | Każdy budynek to wiersz budynku w ramce na pełną szerokość: znak budynku, „Budynek C-3”, strzałka i pod spodem nazwa z danych, gdy jest. Otwiera V2 na niskiej wysokości; mapa zachowuje się jak po dotknięciu konturu | US2, NFR-17, NFR-18, decyzja z 18.11.2026 |
 
+### V1: arkusz asystenta
+
+Arkusz rozmowy z asystentem opisują wymagania ekranów (#1508) i projekt dialogu (#1455). Dwa warianty układu pokazują tę samą rozmowę: asystent dopytuje o grupę barier. Wariant wybiera właściciel w komentarzu do #1509.
+
+![Makieta arkusza asystenta, wariant A: nagłówek Asystent i Zamknij, dymek osoby i dymek asystenta z pytaniem o barierę, podpowiedzi Schody, Drzwi, Winda, Inna bariera i Powtórz, pod nimi pogrubiony przycisk Mów z mikrofonem na całą szerokość, pole Napisz wiadomość z Wyślij i przycisk Nowa rozmowa](../../_generated/m-v1-asystent-a.svg)
+
+![Makieta arkusza asystenta, wariant B: nagłówek z Nowa rozmowa i Zamknij, te same dymki i Powtórz pod rozmową, podpowiedzi w jednym wierszu, na dole w jednym wierszu pole Napisz wiadomość, przycisk Mów z mikrofonem i Wyślij](../../_generated/m-v1-asystent-b.svg)
+
+| Cecha | Wariant A | Wariant B |
+| --- | --- | --- |
+| Przycisk „Mów” | na całą szerokość, łatwy do trafienia (NFR-19, NFR-53) | obok pola, mniejszy |
+| Miejsce na rozmowę | mniej, bo przycisk i pole zajmują dwa wiersze | więcej |
+| Czcionka 200% | przycisk i pole mieszczą się jeden pod drugim | wiersz z polem i dwoma przyciskami trzeba łamać |
+| Znajomość układu | jak przycisk aparatu na V4 | jak komunikator w telefonie |
+| Główna czynność | mowa | mowa i tekst na równi |
+
+Zespół proponuje wariant A, bo asystent ma pomagać osobom, którym trudno pisać i trafiać w małe przyciski.
+
 ### V1: panel „Teren na mapie”
 
 ![Makieta V1 z otwartym panelem Teren na mapie pod przyciskiem terenu: nagłówek z przyciskiem Zamknij i lista terenów z liczbą budynków i odległością; Kampus główny jest wybrany](../../_generated/m-v1-mapa-teren-panel.svg)
@@ -509,6 +527,12 @@ Czynność główna: „Zrób zdjęcie”.
 | --- | --- |
 | Błąd zapisu | „W telefonie brakuje miejsca, więc nie zapisaliśmy zdjęcia bariery…” i „Spróbuj ponownie”; zdjęcie i grupa zostają (NFR-5, NFR-7) |
 | Z wybranym wejściem | po „Zgłoś barierę przy wejściu” w arkuszu wejścia pod numerem kroku napis „Wejście: »nazwa wejścia«”. Cudzysłów stoi tylko przy nazwie z danych: wejście główne bez nazwy ma „Wejście: Wejście główne”. Przy wejściu bez nazwy w danych napis ma opis położenia: „Wejście: Wejście, od strony E-3, od południa”. Bez prośby o lokalizację i bez pytania o piętro (US4.6, BR-8) |
+
+### V4: krok 1 z przyciskiem głosu
+
+![Makieta V4, krok 1 z 3 z dwoma przyciskami: pogrubiony Zrób zdjęcie z ikoną aparatu i pod nim Opowiedz o barierze z ikoną mikrofonu](../../_generated/m-v4-krok-1-glos.svg)
+
+„Opowiedz o barierze” otwiera arkusz asystenta w trybie zgłoszenia. Asystent od razu pyta o grupę barier, a odpowiedź wypełnia krok 2. Zdjęcie i pozycja zostają z V4 (US19.1, BR-8).
 
 ### V4: krok 1 ze zdjęciem
 

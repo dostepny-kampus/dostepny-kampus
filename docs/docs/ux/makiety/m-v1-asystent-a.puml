@@ -1,0 +1,23 @@
+@startsalt
+' V1 Arkusz asystenta, wariant A: duży przycisk „Mów” na dole, pole tekstu pod nim (#1508, #1509).
+' Rozmowa w toku: asystent dopytuje o grupę barier; podpowiedzi to odpowiedzi do wyboru.
+!include _wspolne.iuml
+!include _odwiedzajacy.iuml
+$ekran_poczatek()
+{ <b>Asystent</b>$dk_spacje(14) | [Zamknij] }
+$ramka()
+$tekst("Ty: Chcę zgłosić barierę w C-13.")
+}
+$ramka()
+$tekst("Asystent: Jaka to bariera? Na przykład schody, drzwi albo winda.")
+}
+..
+{ [Schody] | [Drzwi] | [Winda] }
+{ [Inna bariera] | [Powtórz] }
+.
+$przycisk_glowny("Mów", "microphone")
+{ $dk_pole("Napisz wiadomość", 22) | [Wyślij] }
+[Nowa rozmowa]
+$pasek_dolny_konto()
+$ekran_koniec()
+@endsalt

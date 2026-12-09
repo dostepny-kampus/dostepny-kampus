@@ -1,0 +1,15 @@
+@startsalt
+' V4 Zgłoszenie szybkie, krok 1 z 3 z przyciskiem „Opowiedz o barierze” (#1508, #1509).
+' Przycisk otwiera arkusz asystenta w trybie zgłoszenia; zdjęcie i pozycja zostają z V4.
+!include _wspolne.iuml
+!include _odwiedzajacy.iuml
+$ekran_poczatek()
+$naglowek("Zgłoś barierę")
+$numer_kroku("Krok 1 z 3")
+.
+$tekst("Nie fotografuj twarzy ani tablic rejestracyjnych.")
+.
+$przycisk_glowny("Zrób zdjęcie", "camera-slr")
+$przycisk("Opowiedz o barierze", "microphone")
+$ekran_koniec()
+@endsalt
