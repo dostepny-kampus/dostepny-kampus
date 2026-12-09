@@ -624,7 +624,11 @@ Treść instrukcji jest w telefonie, więc ekran nie ma stanu braku sieci. Dost�
 
 ### Arkusz asystenta {#arkusz-asystenta}
 
-Arkusz rozmowy z asystentem głosowym i tekstowym nad V1, otwierany przyciskiem „Asystent” (TalkBack: „Otwórz asystenta głosowego”) i z V4. To arkusz, nie osobny ekran. Stoi tam, gdzie karta V2: od dołu, na cały ekran albo z boku w szerokim oknie. Zasłania pasek wyszukiwania jak karta V2 i zostawia pasek dolny. Przebieg rozmowy opisuje projekt dialogu głosowego (#1455).
+Arkusz rozmowy z asystentem głosowym i tekstowym nad V1, otwierany przyciskiem „Asystent” (TalkBack: „Otwórz asystenta głosowego”) i z V4. Przebieg rozmowy opisuje projekt dialogu głosowego (#1455).
+
+- To arkusz, nie osobny ekran.
+- Stoi tam, gdzie karta V2: od dołu, na cały ekran albo z boku w szerokim oknie.
+- Zasłania pasek wyszukiwania jak karta V2 i zostawia pasek dolny.
 
 | Pole | Treść |
 | --- | --- |
@@ -659,7 +663,12 @@ Arkusz rozmowy z asystentem głosowym i tekstowym nad V1, otwierany przyciskiem 
 
 Na V4 krok 1 ma przycisk „Opowiedz o barierze” z ikoną mikrofonu pod „Zrób zdjęcie”. Otwiera ten sam arkusz w trybie zgłoszenia: asystent od razu pyta o grupę barier, a odpowiedź wypełnia krok 2. Zdjęcie i pozycja zostają z V4 (US19.1, BR-8).
 
-TalkBack: asystent nie mówi syntezą, gdy działa czytnik. Odpowiedź trafia do regionu aktywnego, a czytnik czyta ją sam, bez dwóch głosów naraz. Mikrofon nie słucha, gdy mówi asystent albo czytnik (`NFR-18`, #1454). Przy czcionce 200% rozmowa przewija się, a przycisk mikrofonu, pole tekstu i podpowiedzi zostają przypięte na dole. Podpowiedzi przechodzą do kolejnych wierszy zamiast się przewijać w bok ([Duża czcionka](#duza-czcionka)). W niskim oknie arkusz stoi z boku jak karta V2 ([Niskie i szerokie okno](#niskie-okno)).
+- TalkBack: asystent nie mówi syntezą, gdy działa czytnik.
+- Odpowiedź trafia do regionu aktywnego, a czytnik czyta ją sam, bez dwóch głosów naraz.
+- Mikrofon nie słucha, gdy mówi asystent albo czytnik (`NFR-18`, #1454).
+- Przy czcionce 200% rozmowa przewija się, a przycisk mikrofonu, pole tekstu i podpowiedzi zostają przypięte na dole.
+- Podpowiedzi przechodzą do kolejnych wierszy zamiast się przewijać w bok ([Duża czcionka](#duza-czcionka)).
+- W niskim oknie arkusz stoi z boku jak karta V2 ([Niskie i szerokie okno](#niskie-okno)).
 
 ## Logowanie i konto
 
