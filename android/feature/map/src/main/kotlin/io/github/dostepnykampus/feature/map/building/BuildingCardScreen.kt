@@ -11,10 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -22,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,19 +26,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.dostepnykampus.core.designsystem.CeleDotyku
 import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.bar.BackHeader
-import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.PrimaryAction
-import io.github.dostepnykampus.core.designsystem.layout.CardColumns
 import io.github.dostepnykampus.core.designsystem.layout.HeaderedPane
-import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.status.OfflineLine
 import io.github.dostepnykampus.feature.map.R
-import io.github.dostepnykampus.feature.map.building.floor.FactsShortcut
-import io.github.dostepnykampus.feature.map.building.floor.FloorsGroup
-import io.github.dostepnykampus.feature.map.building.floor.LiftToiletGroup
 
 /** Znacznik kreski między górą karty a pełnym opisem. */
 internal const val DESCRIPTION_LINE_TAG = "kreska-opisu"
@@ -141,6 +130,21 @@ fun BuildingCardContent(
     val isFullScreen = mode != CardMode.Compact
     val isHeaderFixed = mode == CardMode.Expanded
     val top = @Composable { CardTop(symbol = symbol, card = card, mode = mode, isOnline = isOnline, onClose = onClose) }
+    val actions =
+        FactActions(
+            onShowOnMap = onShowOnMap,
+            onReport = onReport,
+            onShowEntrance = onShowEntrance,
+            onChangeMarking = onChangeMarking,
+            barriers = BarrierActions(onReportRemoval = onReportRemoval, onReplaceBarrier = onReplaceBarrier),
+            floors =
+                FloorActions(
+                    onShowPlan = onShowPlan,
+                    onShowSign = onShowSign,
+                    onShowRoom = onShowRoom,
+                    onMarkFloors = onMarkFloors,
+                ),
+        )
     Column(modifier.cardFrame(mode)) {
         val header =
             @Composable {
@@ -157,22 +161,7 @@ fun BuildingCardContent(
                     verticalArrangement = Arrangement.spacedBy(Odstepy.s),
                 ) {
                     if (!isHeaderFixed) top()
-                    FactsOrMissing(
-                        card = card,
-                        mode = mode,
-                        onShowOnMap = onShowOnMap,
-                        onReport = onReport,
-                        onShowEntrance = onShowEntrance,
-                        onReportRemoval = onReportRemoval,
-                        onReplaceBarrier = onReplaceBarrier,
-                        onRetry = onRetry,
-                        onShowPlan = onShowPlan,
-                        onShowSign = onShowSign,
-                        onShowRoom = onShowRoom,
-                        onMarkFloors = onMarkFloors,
-                        onChangeMarking = onChangeMarking,
-                        onExpand = onExpand,
-                    )
+                    FactsOrMissing(card = card, mode = mode, actions = actions, onRetry = onRetry, onExpand = onExpand)
                 }
                 ScrollLine(scroll)
             }
@@ -207,127 +196,10 @@ private fun CardTop(
 private fun Modifier.fixedTopPadding(): Modifier =
     padding(start = Odstepy.m, top = Odstepy.m, end = Odstepy.m, bottom = Odstepy.s)
 
+/** Kreska między górą karty a pełnym opisem. Wymagania: US2.8 */
 @Composable
-private fun FactsOrMissing(
-    card: BuildingCardUiState,
-    mode: CardMode,
-    onShowOnMap: () -> Unit,
-    onReport: () -> Unit,
-    onShowEntrance: (String) -> Unit,
-    onReportRemoval: ((String) -> Unit)?,
-    onReplaceBarrier: ((String) -> Unit)?,
-    onRetry: () -> Unit,
-    onShowPlan: (String) -> Unit,
-    onShowSign: (String, String) -> Unit,
-    onShowRoom: (String, String) -> Unit,
-    onMarkFloors: (() -> Unit)?,
-    onChangeMarking: ((String) -> Unit)?,
-    onExpand: () -> Unit,
-) {
-    val isFullScreen = mode != CardMode.Compact
-    if (card is BuildingCardUiState.Ready && isFullScreen) {
-        BuildingFacts(
-            card = card,
-            mode = mode,
-            onShowOnMap = onShowOnMap,
-            onReport = onReport,
-            onShowEntrance = onShowEntrance,
-            onReportRemoval = onReportRemoval,
-            onReplaceBarrier = onReplaceBarrier,
-            onShowPlan = onShowPlan,
-            onShowSign = onShowSign,
-            onShowRoom = onShowRoom,
-            onMarkFloors = onMarkFloors,
-            onChangeMarking = onChangeMarking,
-        )
-        return
-    }
-    ReadyActions(card = card, mode = mode, onShowEntrance = onShowEntrance, onShowOnMap = onShowOnMap)
-    if (card.hasEntrancesPeek(isFullScreen)) {
-        Column {
-            DescriptionLine()
-            EntrancesPeek(card = card, onExpand = onExpand)
-        }
-    }
-    if (card == BuildingCardUiState.Missing) MissingBuilding(onRetry = onRetry)
-}
-
-@Composable
-private fun DescriptionLine() =
+internal fun DescriptionLine() =
     HorizontalDivider(Modifier.testTag(DESCRIPTION_LINE_TAG), color = MaterialTheme.colorScheme.outlineVariant)
-
-@Composable
-private fun BuildingFacts(
-    card: BuildingCardUiState.Ready,
-    mode: CardMode,
-    onShowOnMap: () -> Unit,
-    onReport: () -> Unit,
-    onShowEntrance: (String) -> Unit,
-    onReportRemoval: ((String) -> Unit)?,
-    onReplaceBarrier: ((String) -> Unit)?,
-    onShowPlan: (String) -> Unit,
-    onShowSign: (String, String) -> Unit,
-    onShowRoom: (String, String) -> Unit,
-    onMarkFloors: (() -> Unit)?,
-    onChangeMarking: ((String) -> Unit)?,
-) {
-    val common = commonAssessment(card.entrances)
-    val liftToilet = remember { BringIntoViewRequester() }
-    val entrances =
-        @Composable {
-            Column(verticalArrangement = Arrangement.spacedBy(Odstepy.s)) {
-                ReadyActions(card = card, mode = mode, onShowEntrance = onShowEntrance, onShowOnMap = onShowOnMap)
-                Column {
-                    DescriptionLine()
-                    FactsShortcut(facts = card.floors, target = liftToilet)
-                    EntrancesGroup(
-                        card = card,
-                        withAssessment = common == null,
-                        onShowEntrance = onShowEntrance,
-                        onReport = onReport,
-                        onChangeMarking = onChangeMarking,
-                    )
-                }
-                common?.let { AssessmentLine(it) }
-            }
-        }
-    val barriers =
-        @Composable {
-            BarriersGroup(
-                card = card,
-                onReport = onReport,
-                onReportRemoval = onReportRemoval,
-                onReplaceBarrier = onReplaceBarrier,
-            )
-        }
-    val floors =
-        @Composable {
-            FloorsGroup(
-                facts = card.floors,
-                isBasic = card.isBasic,
-                onShowPlan = onShowPlan,
-                onShowSign = onShowSign,
-                onShowRoom = { floor, room -> onShowRoom(floor, room.room) },
-            )
-        }
-    CardColumns {
-        group(entrances)
-        group { EvacuationExits(card) }
-        group(barriers)
-        card.floors?.let { facts ->
-            group { LiftToiletGroup(facts = facts, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
-        }
-        group(floors)
-        onMarkFloors?.let { onMark -> group { MarkFloorsAction(onMark) } }
-    }
-}
-
-@Composable
-private fun MarkFloorsAction(onMark: () -> Unit) {
-    OutlinedAction(onClick = onMark, modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum)) {
-        Text(stringResource(R.string.karta_oznacz_pietra))
-    }
-}
 
 @Composable
 internal fun MissingBuilding(onRetry: () -> Unit) {
