@@ -2,11 +2,11 @@
 
 | Element | Ustalenie |
 | --- | --- |
-| Cel | Sprawdzić, czy osoba starsza zgłasza barierę głosem co najmniej tak dobrze jak dotykiem i kiedy asystent oddaje sprawę formularzowi V4 |
+| Cel | Sprawdzić, czy osoba starsza zgłasza barierę głosem co najmniej tak dobrze, jak dotykiem i kiedy asystent oddaje sprawę formularzowi V4 |
 | Metoda | test z myśleniem na głos, każdy uczestnik robi to samo zgłoszenie dwa razy: głosem i dotykiem |
 | Uczestnicy | co najmniej 5 osób w wieku 60+ z grupy Odwiedzającego (NFR-24, M-3); Zbierający nie biorą udziału |
 | Czas | ok. 30 minut na osobę |
-| Wynik | arkusz notatek, SUS dla obu sposobów, porównanie miar i wnioski do raportu #1495 |
+| Wynik | arkusz notatek, SUS dla obu sposobów, porównanie miar i wnioski do raportu z testu (issue 1495) |
 
 Test domyka epik głosu (#1450). Przebieg rozmowy opisuje projekt dialogu (#1455), arkusz asystenta (#1508) i historyjka US19 na stronie [Potrzeby i historyjki](../wymagania/potrzeby-i-historie.md). Przebieg testu jest taki sam jak w [teście etapu 7](../raporty/ux/etap-6.md#scenariusze-testu-z-uzytkownikami-etap-7), zmienia się tylko zadanie i miary.
 
@@ -23,7 +23,7 @@ Test domyka epik głosu (#1450). Przebieg rozmowy opisuje projekt dialogu (#1455
 
 ## Zadania
 
-Połowa uczestników zaczyna od głosu, połowa od dotyku (U1, U3, U5 głosem, U2, U4 dotykiem), żeby drugie podejście nie wygrywało tylko dlatego, że uczestnik zna już zadanie.
+Połowa uczestników zaczyna od głosu, połowa od dotyku: U1, U3 i U5 głosem, U2 i U4 dotykiem. Dzięki temu drugie podejście nie wygrywa tylko dlatego, że uczestnik zna już zadanie.
 
 | Zadanie | Sytuacja do odczytania | Kryterium sukcesu | Ścieżka wzorcowa | Wymaganie |
 | --- | --- | --- | --- | --- |
