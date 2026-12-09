@@ -16,12 +16,15 @@ import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.core.content.IntentCompat
 import androidx.work.Configuration
@@ -82,6 +85,7 @@ import io.github.dostepnykampus.core.model.submission.SubmissionKind
 import io.github.dostepnykampus.core.model.submission.SubmissionStatus
 import io.github.dostepnykampus.core.network.auth.AccessTokens
 import io.github.dostepnykampus.feature.capture.photo.photoDir
+import io.github.dostepnykampus.feature.map.building.CARD_LIST_TAG
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -104,6 +108,7 @@ import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.EmptyCoroutineContext
+import androidx.compose.ui.test.hasText as hasTextNode
 
 /**
  * Pełna droga zmiany i usunięcia przyjętej bariery w grafie Hilt na ekranach aplikacji.
@@ -411,9 +416,11 @@ class AcceptedBarrierPathTest {
 
     private fun expandBarriers() {
         compose.waitUntil(WAIT_MS) { hasText("Zamknij") }
-        if (!hasText("Bariery w budynku")) {
+        if (compose.onAllNodesWithTag(CARD_LIST_TAG).fetchSemanticsNodes().isEmpty()) {
             compose.onNodeWithContentDescription(EXPAND_HANDLE).performClick()
         }
+        compose.waitUntil(WAIT_MS) { compose.onAllNodesWithTag(CARD_LIST_TAG).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(CARD_LIST_TAG).performScrollToNode(hasTextNode("Bariery w budynku"))
         compose.waitUntil(WAIT_MS) { hasText("Bariery w budynku") }
     }
 

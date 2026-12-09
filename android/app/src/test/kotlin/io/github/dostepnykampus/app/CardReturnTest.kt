@@ -6,11 +6,12 @@
 package io.github.dostepnykampus.app
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import io.github.dostepnykampus.app.navigation.sheet.isExpanded
 import io.github.dostepnykampus.app.navigation.sheetCard
 import io.github.dostepnykampus.feature.map.navigation.MapRoute
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +37,8 @@ import org.robolectric.annotation.Config
 
 private const val SCROLLED_PX = 300
 private const val CARD = "Karta"
+private const val TALL_ITEMS = 20
+private val ITEM_HEIGHT = 300.dp
 private const val BACK = "Wstecz z arkusza"
 private const val BUILDING = "A-1"
 
@@ -51,7 +55,7 @@ class CardReturnTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var navigator: AppNavigator
-    private var scroll: ScrollState? = null
+    private var scroll: LazyStaggeredGridState? = null
     private var isCardTall by mutableStateOf(true)
 
     private fun open() {
@@ -66,8 +70,10 @@ class CardReturnTest {
                 } else {
                     val card = sheetCard()
                     scroll = card.scroll
-                    Column(modifier = Modifier.verticalScroll(card.scroll)) {
-                        Text(text = CARD, modifier = Modifier.requiredHeight(if (isCardTall) 3000.dp else 100.dp))
+                    LazyVerticalStaggeredGrid(columns = StaggeredGridCells.Fixed(1), state = card.scroll) {
+                        items(if (isCardTall) TALL_ITEMS else 1) {
+                            Text(text = "$CARD $it", modifier = Modifier.requiredHeight(ITEM_HEIGHT))
+                        }
                     }
                 }
             }
@@ -91,7 +97,8 @@ class CardReturnTest {
         compose.waitForIdle()
     }
 
-    private fun scrolled(): Int = compose.runOnIdle { checkNotNull(scroll).value }
+    private fun scrolled(): Pair<Int, Int> =
+        compose.runOnIdle { checkNotNull(scroll).run { firstVisibleItemIndex to firstVisibleItemScrollOffset } }
 
     /**
      * Wiersz: karta rozwinięta i przewinięta, arkusz w jej miejscu, „Wstecz” → karta jak przed arkuszem.
@@ -104,13 +111,15 @@ class CardReturnTest {
         open()
         expand()
         scrollCard()
+        val before = scrolled()
         replaceCardBySign()
 
         compose.onNodeWithText(BACK).performClick()
         compose.waitForIdle()
 
         compose.onNode(sheetHandle(isExpanded = true)).assertExists("karta rozwinięta po powrocie")
-        assertEquals("przewinięcie po powrocie", SCROLLED_PX, scrolled())
+        assertNotEquals("karta przewinięta przed arkuszem", 0 to 0, before)
+        assertEquals("przewinięcie po powrocie", before, scrolled())
     }
 
     /**
@@ -124,6 +133,7 @@ class CardReturnTest {
         open()
         expand()
         scrollCard()
+        val before = scrolled()
         replaceCardBySign()
         isCardTall = false
 
@@ -132,7 +142,7 @@ class CardReturnTest {
         isCardTall = true
         compose.waitForIdle()
 
-        assertEquals("przewinięcie po doczytaniu treści", SCROLLED_PX, scrolled())
+        assertEquals("przewinięcie po doczytaniu treści", before, scrolled())
     }
 
     /** Wiersz: karta niska, arkusz znaku w jej miejscu, „Wstecz” → karta niska. */
@@ -159,6 +169,6 @@ class CardReturnTest {
         compose.waitForIdle()
 
         compose.onNode(sheetHandle(isExpanded = false)).assertExists("karta niska po dotknięciu konturu")
-        assertEquals("karta od góry", 0, scrolled())
+        assertEquals("karta od góry", 0 to 0, scrolled())
     }
 }

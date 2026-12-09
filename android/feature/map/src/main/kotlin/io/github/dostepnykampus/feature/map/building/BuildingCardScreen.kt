@@ -5,13 +5,15 @@
  */
 package io.github.dostepnykampus.feature.map.building
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -36,6 +38,9 @@ import io.github.dostepnykampus.feature.map.R
 /** Znacznik kreski między górą karty a pełnym opisem. */
 internal const val DESCRIPTION_LINE_TAG = "kreska-opisu"
 internal const val SCROLL_LINE_TAG = "linia-przewiniecia"
+
+/** Znacznik leniwej listy pełnego opisu karty, np. do przewinięcia w testach do dalszej grupy. */
+const val CARD_LIST_TAG = "lista-karty"
 
 /**
  * V2 Karta budynku: nagłówek z symbolem i nazwą z danych (budynek bez nazwy ma sam symbol), który TalkBack czyta jako
@@ -125,7 +130,7 @@ fun BuildingCardContent(
     onMarkFloors: (() -> Unit)? = null,
     onChangeMarking: ((String) -> Unit)? = null,
     onExpand: () -> Unit = {},
-    scroll: ScrollState = rememberScrollState(),
+    scroll: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
 ) {
     val isFullScreen = mode != CardMode.Compact
     val isHeaderFixed = mode == CardMode.Expanded
@@ -153,24 +158,55 @@ fun BuildingCardContent(
             }
         HeaderedPane(header = header, modifier = Modifier.weight(1f, isFullScreen)) {
             Box(Modifier.weight(1f, isFullScreen)) {
-                Column(
-                    modifier =
-                        Modifier
-                            .verticalScroll(scroll)
-                            .cardPadding(isPeek = card.hasEntrancesPeek(isFullScreen), hasTop = !isHeaderFixed),
-                    verticalArrangement = Arrangement.spacedBy(Odstepy.s),
-                ) {
-                    if (!isHeaderFixed) top()
-                    FactsOrMissing(card = card, mode = mode, actions = actions, onRetry = onRetry, onExpand = onExpand)
+                if (isFullScreen) {
+                    val top = top.takeUnless { isHeaderFixed }
+                    CardList(
+                        card = card,
+                        mode = mode,
+                        actions = actions,
+                        onRetry = onRetry,
+                        scroll = scroll,
+                        content = top,
+                    )
+                } else {
+                    CompactCard(card = card, mode = mode, actions = actions, onRetry = onRetry, onExpand = onExpand) {
+                        top()
+                    }
                 }
-                ScrollLine(scroll)
             }
         }
     }
 }
 
 @Composable
-private fun BoxScope.ScrollLine(scroll: ScrollState) {
+private fun BoxScope.CompactCard(
+    card: BuildingCardUiState,
+    mode: CardMode,
+    actions: FactActions,
+    onRetry: () -> Unit,
+    onExpand: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val scroll = rememberScrollState()
+    Column(
+        modifier = Modifier.verticalScroll(scroll).cardPadding(isPeek = card.hasEntrancesPeek(isFullScreen = false)),
+        verticalArrangement = Arrangement.spacedBy(Odstepy.s),
+    ) {
+        content()
+        MissingOrActions(card = card, mode = mode, actions = actions, onRetry = onRetry)
+        if (card.hasEntrancesPeek(isFullScreen = false)) {
+            Column {
+                DescriptionLine()
+                EntrancesPeek(card = card, onExpand = onExpand)
+            }
+        }
+    }
+    ScrollLine(scroll)
+}
+
+/** Cienka linia u góry przewijanej treści [scroll], gdy treść jest przewinięta. Wymagania: US2.8 */
+@Composable
+internal fun BoxScope.ScrollLine(scroll: ScrollableState) {
     if (scroll.canScrollBackward) {
         HorizontalDivider(
             modifier = Modifier.align(Alignment.TopCenter).testTag(SCROLL_LINE_TAG),

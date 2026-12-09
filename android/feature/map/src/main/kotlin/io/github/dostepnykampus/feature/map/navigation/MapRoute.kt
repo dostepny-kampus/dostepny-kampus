@@ -59,8 +59,8 @@ sealed interface MapFocus {
 
 /**
  * V2 Karta budynku o symbolu [symbol]. [isDirect]: karta otwarta od razu na pełnym ekranie, bez
- * małej karty, bo budynek wybrano z listy przy TalkBack. [isExpanded] i [scroll] to wysokość rozwinięta
- * i przewinięcie treści w px, od których karta startuje.
+ * małej karty, bo budynek wybrano z listy przy TalkBack. [isExpanded] to wysokość rozwinięta, a [scroll]
+ * i [scrollOffset] to pierwsza widoczna grupa treści i jej przesunięcie w px, od których karta startuje.
  *
  * Wymagania: US2, US3.2, NFR-19, US2.8
  */
@@ -70,4 +70,5 @@ data class BuildingRoute(
     val isDirect: Boolean = false,
     val isExpanded: Boolean = false,
     val scroll: Int = 0,
+    val scrollOffset: Int = 0,
 ) : NavKey

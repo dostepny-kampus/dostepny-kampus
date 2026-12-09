@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -28,7 +26,6 @@ import io.github.dostepnykampus.core.designsystem.marking.MapSymbol
 import io.github.dostepnykampus.core.designsystem.marking.MapSymbolIcon
 import io.github.dostepnykampus.core.model.room.RoomCategory
 import io.github.dostepnykampus.feature.map.R
-import kotlinx.coroutines.launch
 
 internal const val FACT_ICON_TAG = "ikona-faktu"
 
@@ -72,21 +69,21 @@ private fun FactRow(title: String, text: String) {
 
 /**
  * Skrót faktów potwierdzonych danymi: chipy „Winda” i „Toaleta dostosowana” z faktów o piętrach [facts]. Chip stoi
- * tylko przy fakcie z danych; bez żadnego faktu skrótu nie ma. Dotknięcie chipu przewija do grupy z [target].
+ * tylko przy fakcie z danych; bez żadnego faktu skrótu nie ma. Dotknięcie chipu to [onShow]: przewinięcie do grupy.
  *
  * Wymagania: US2.3, US2.8, NFR-17
  */
 @Composable
-internal fun FactsShortcut(facts: FloorFacts?, target: BringIntoViewRequester) {
+internal fun FactsShortcut(facts: FloorFacts?, onShow: () -> Unit) {
     if (facts == null || (facts.elevator == null && facts.toilet == null)) return
-    val scope = rememberCoroutineScope()
-    val show: () -> Unit = { scope.launch { target.bringIntoView() } }
     FlowRow(
         modifier = Modifier.padding(top = Odstepy.s),
         horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
     ) {
-        if (facts.elevator != null) FactChip(stringResource(R.string.karta_winda), RoomCategory.ELEVATOR, show)
-        if (facts.toilet != null) FactChip(stringResource(R.string.karta_toaleta), RoomCategory.ACCESSIBLE_TOILET, show)
+        if (facts.elevator != null) FactChip(stringResource(R.string.karta_winda), RoomCategory.ELEVATOR, onShow)
+        if (facts.toilet != null) {
+            FactChip(stringResource(R.string.karta_toaleta), RoomCategory.ACCESSIBLE_TOILET, onShow)
+        }
     }
 }
 

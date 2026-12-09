@@ -6,10 +6,12 @@
 package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import io.github.dostepnykampus.core.designsystem.DostepnyKampusTheme
 import io.github.dostepnykampus.core.model.GeoPoint
 import io.github.dostepnykampus.core.model.building.Entrance
@@ -31,7 +33,8 @@ class CardMarkFloorsTest {
     fun opensFloorMarking() {
         var opened = 0
         show(onMarkFloors = { opened++ })
-        compose.onNodeWithText(BUTTON).performScrollTo().performClick()
+        compose.onNodeWithTag(CARD_LIST_TAG).performScrollToNode(hasText(BUTTON))
+        compose.onNodeWithText(BUTTON).performClick()
         assertEquals("otwarcia C5", 1, opened)
     }
 

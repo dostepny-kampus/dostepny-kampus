@@ -8,7 +8,6 @@ package io.github.dostepnykampus.feature.map.overlay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -66,8 +65,7 @@ class MapFocusRingTest {
     /** Ramka pojawia się nad chipem windy. Wymagania: NFR-15, NFR-16 */
     @Test
     fun drawsRingOnFactChip() {
-        val target = BringIntoViewRequester()
-        assertRingAboveFirstAction { FactsShortcut(facts = FACTS, target = target) }
+        assertRingAboveFirstAction { FactsShortcut(facts = FACTS, onShow = {}) }
     }
 
     private fun assertRingAboveFirstAction(content: @Composable () -> Unit) {

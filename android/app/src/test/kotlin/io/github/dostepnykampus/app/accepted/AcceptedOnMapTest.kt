@@ -7,13 +7,17 @@ package io.github.dostepnykampus.app.accepted
 
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import dagger.Module
 import dagger.Provides
@@ -40,6 +44,7 @@ import io.github.dostepnykampus.core.model.submission.BarrierType
 import io.github.dostepnykampus.core.model.submission.Severity
 import io.github.dostepnykampus.core.model.submission.SubmissionContent
 import io.github.dostepnykampus.core.model.submission.SubmissionKind
+import io.github.dostepnykampus.feature.map.building.CARD_LIST_TAG
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -149,6 +154,8 @@ class AcceptedOnMapTest {
         compose.onAllNodes(listedC13).onFirst().performClick()
         compose.waitUntil(WAIT_MS) { compose.onAllNodesWithText("Zamknij").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(EXPAND_HANDLE).performClick()
+        compose.waitUntil(WAIT_MS) { compose.onAllNodesWithTag(CARD_LIST_TAG).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(CARD_LIST_TAG).performScrollToNode(hasText(BARRIERS_GROUP))
         compose.waitUntil(WAIT_MS) { compose.onAllNodesWithText(BARRIERS_GROUP).fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
     }

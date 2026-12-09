@@ -6,7 +6,7 @@
 package io.github.dostepnykampus.feature.map.building
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -85,12 +85,12 @@ class CardDescriptionLineTest {
     /** Wiersz: V2, przewinięta treść karty: pod nagłówkiem z „Zamknij” cienka linia; bez przewinięcia jej nie ma. */
     @Test
     fun drawsLineOnlyWhenScrolled() {
-        val scroll = ScrollState(initial = 0)
+        val scroll = LazyStaggeredGridState()
         open(CardMode.Expanded, card = longCard(), scroll = scroll)
         compose.onAllNodesWithTag(SCROLL_LINE_TAG).assertCountEquals(0)
         compose.onNodeWithText("Wejście 8").performScrollTo()
         compose.waitForIdle()
-        assertTrue("treść się nie przewinęła", scroll.value > 0)
+        assertTrue("treść się nie przewinęła", scroll.canScrollBackward)
         val line = compose.onNodeWithTag(SCROLL_LINE_TAG).getUnclippedBoundsInRoot()
         val name = compose.onNodeWithText(NAME).getUnclippedBoundsInRoot()
         assertTrue("linia pod nagłówkiem: od ${line.top}, nazwa do ${name.bottom}", line.top >= name.bottom)
@@ -101,7 +101,7 @@ class CardDescriptionLineTest {
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun matchesScrolledMockup() {
-        val scroll = ScrollState(initial = 0)
+        val scroll = LazyStaggeredGridState()
         open(CardMode.Expanded, card = longCard(), scroll = scroll)
         compose.runOnIdle { scroll.dispatchRawDelta(SCROLLED_PX) }
         compose.onRoot().captureRoboImage()
@@ -133,7 +133,7 @@ class CardDescriptionLineTest {
     private fun open(
         mode: CardMode,
         card: BuildingCardUiState = BuildingCardUiState.Ready(symbol = "A-2", name = NAME, entrances = emptyList()),
-        scroll: ScrollState = ScrollState(initial = 0),
+        scroll: LazyStaggeredGridState = LazyStaggeredGridState(),
     ) {
         compose.setContent {
             DostepnyKampusTheme {
