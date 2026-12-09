@@ -269,7 +269,7 @@ Komunikaty sprawdzimy w drugiej rozmowie (pytanie 6.3) i w prototypie papierowym
 | V1, brak sieci przy pierwszym otwarciu | bez komunikatu: jedna linia „Bez internetu” bez daty nad mapą z konturami i wejściami | — | PW-4; decyzja 84 |
 | V1, brak mapy ulic | „Mapa ulic chwilowo się nie wczytuje. Budynki i bariery nadal możesz oglądać.” | — | — |
 | V1, brak sali | „Nie znaleźliśmy sali »X« w budynku A-1. Sprawdź numer albo otwórz opis budynku.” | wiersz „Budynek A-1” | decyzja 44 |
-| V1, sam numer sali | „Dopisz budynek do numeru sali. Na przykład: A-1 329.” | — | decyzja z 19.11.2026 |
+| V1, sam numer sali bez wyników | „Dopisz budynek do numeru sali. Na przykład: A-1 329.” | — | US18.1 |
 | V1, sala bez drogi | „Nie znaleźliśmy w danych wejścia i windy, którymi dotrzesz do tej sali bez schodów.” | wiersz „Budynek A-1” | decyzja 48 |
 | V1, arkusz wejścia z oznaczeniem „Brak danych” | „Nie mamy danych o dostępności tego wejścia.” | „Zgłoś barierę przy wejściu” | — |
 | V2, ładowanie zdjęcia | „Wczytujemy zdjęcie…” | — | PW-9 |

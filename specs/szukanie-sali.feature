@@ -27,10 +27,17 @@ Funkcja: Wyszukanie sali
     Oraz każdy wynik ma symbol budynku, numer sali, rodzaj pomieszczenia i piętro
 
   @US18.1 @aplikacja
-  Scenariusz: Sam numer sali bez budynku prosi o dopisanie budynku
+  Scenariusz: Sam numer sali pokazuje sale o tym numerze ze wszystkich budynków
+    Zakładając, że dane PWr mają salę 329 w budynkach A-1 i C-3
     Jeżeli Gość niezalogowany wpisze „329”
+    Wtedy wyniki pod polem to sala 329 w A-1 i sala 329 w C-3
+    Oraz każdy wynik ma symbol budynku, numer sali, rodzaj pomieszczenia i piętro
+
+  @US18.1 @aplikacja
+  Scenariusz: Sam numer sali bez wyników prosi o dopisanie budynku
+    Zakładając, że dane PWr nie mają sali 999 w żadnym budynku
+    Jeżeli Gość niezalogowany wpisze „999”
     Wtedy pod polem widzi „Dopisz budynek do numeru sali. Na przykład: A-1 329.”
-    Ale aplikacja nie szuka sali
 
   @US18.2 @BR-25 @aplikacja
   Szablon scenariusza: Kroki do sali podane tekstem bez rysowania trasy

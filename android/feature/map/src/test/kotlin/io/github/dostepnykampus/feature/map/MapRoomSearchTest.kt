@@ -91,15 +91,34 @@ class MapRoomSearchTest {
             assertEquals(listOf("329 A-1"), asked, "Model nie zapytał serwera o numer przed budynkiem")
         }
 
+    /**
+     * Wiersz: sam numer sali idzie do serwera, a sale ze wszystkich budynków są wynikiem bez prośby o budynek.
+     * Scenariusz: szukanie-sali.feature: Sam numer sali pokazuje sale o tym numerze ze wszystkich budynków
+     */
+    @Test
+    fun findsRoomsInAllBuildings() =
+        runTest(UnconfinedTestDispatcher()) {
+            listOf("329", " sala 329 ").forEach { query ->
+                val search = searched(scope = this, query = query, reply = ServerReply.Ok(listOf(FOUND)))
+
+                assertEquals(listOf(FOUND), search.rooms, "Sam numer sali „$query” nie dał sal z serwera")
+                assertFalse(search.isBuildingMissing, "Sale z serwera razem z prośbą o budynek dla „$query”")
+            }
+            assertEquals(listOf("329", "sala 329"), asked, "Model nie zapytał serwera o sam numer")
+        }
+
+    /**
+     * Wiersz: sam numer sali, którego serwer nie zna albo bez sieci, daje prośbę o dopisanie budynku.
+     * Scenariusz: szukanie-sali.feature: Sam numer sali bez wyników prosi o dopisanie budynku
+     */
     @Test
     fun asksForBuilding() =
         runTest(UnconfinedTestDispatcher()) {
-            listOf("329", " sala 329 ", "s. 2.21").forEach { query ->
-                val search = searched(scope = this, query = query, reply = ServerReply.Ok(listOf(FOUND)))
+            listOf(ServerReply.Ok(emptyList<FoundRoom>()), ServerReply.Offline).forEach { reply ->
+                val search = searched(scope = this, query = "s. 2.21", reply = reply)
 
-                assertTrue(search.isBuildingMissing, "Sam numer sali „$query” nie dał prośby o budynek")
+                assertTrue(search.isBuildingMissing, "Sam numer bez wyników nie dał prośby o budynek: $reply")
             }
-            assertEquals(emptyList<String>(), asked, "Model szukał sali bez budynku")
         }
 
     @Test

@@ -96,13 +96,13 @@ class RoomResultsTest {
     }
 
     /**
-     * Wiersz: V1, sam numer sali daje prośbę o budynek zamiast „Nie znaleźliśmy budynku”.
-     * Scenariusz: szukanie-sali.feature: Sam numer sali bez budynku prosi o dopisanie budynku
+     * Wiersz: V1, sam numer sali bez sal w danych daje prośbę o budynek zamiast „Nie znaleźliśmy budynku”.
+     * Scenariusz: szukanie-sali.feature: Sam numer sali bez wyników prosi o dopisanie budynku
      */
     @Test
     fun asksForBuildingSymbol() {
         compose.setContent { Search() }
-        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onNode(hasSetTextAction()).performTextInput("999")
         compose.onNodeWithText("Dopisz budynek do numeru sali. Na przykład: A-1 329.").assertExists()
         compose.onNodeWithText("Nie znaleźliśmy", substring = true).assertDoesNotExist()
     }
