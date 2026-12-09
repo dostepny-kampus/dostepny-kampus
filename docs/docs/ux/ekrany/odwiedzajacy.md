@@ -40,13 +40,21 @@ Obraz pokazuje po pięć pierwszych budynków każdego terenu. W aplikacji lista
 | --- | --- | --- |
 | [![Wyszukiwanie sali: w polu wpisano A-1 3, pod polem trzy wiersze sal budynku A-1 w kolejności z serwera: Sala 301 na 2 piętrze, Sala 314 pracownia komputerowa na 2 piętrze, Sala 329 sala wykładowa na 2 piętrze, każdy ze znakiem A-1](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny.webp) | [![Te same wyniki sal w motywie ciemnym](obrazy/m-v1-mapa-wyszukiwanie-sali-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-sali-ciemny.webp) | [![Te same wyniki sal przy czcionce 200%: przycisk Pokaż listę pod tytułem, w wierszach znak A-1 nad numerem sali](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-wyszukiwanie-sali-jasny-200.webp) |
 
-### V1: sam numer sali bez budynku
+### V1: sam numer sali `329`
+
+`m-v1-mapa-sala-numer` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-znaleziona-sala) · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US18.1, NFR-17, NFR-18
+
+| Jasny | Ciemny | Czcionka 200% |
+| --- | --- | --- |
+| [![Sam numer sali: w polu wpisano 329, pod polem cztery wiersze sal o tym numerze z różnych budynków: A-1 Sala 329 sala wykładowa na 2 piętrze, C-3 Sala 329 gabinet na 3 piętrze, C-6 Sala 329 laboratorium na 3 piętrze, L-1 Sala 329 gabinet na 3 piętrze, każdy ze znakiem swojego budynku](obrazy/m-v1-mapa-sala-numer-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-numer-jasny.webp) | [![Te same sale z kilku budynków w motywie ciemnym](obrazy/m-v1-mapa-sala-numer-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-numer-ciemny.webp) | [![Te same sale przy czcionce 200%: przycisk Pokaż listę pod tytułem, w kadrze dwie pierwsze sale, A-1 i C-3, ze znakiem budynku nad numerem sali, rodzaj i piętro w osobnych wierszach](obrazy/m-v1-mapa-sala-numer-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-numer-jasny-200.webp) |
+
+### V1: numeru sali nie ma w żadnym budynku
 
 `m-v1-mapa-sala-dopisz-budynek` · [makieta low-fi](../makiety/odwiedzajacy.md#v1-znaleziona-sala) · [wymagania V1](../wymagania-ekranow.md#v1-mapa-kampusu): US18.1, NFR-17
 
 | Jasny | Ciemny | Czcionka 200% |
 | --- | --- | --- |
-| [![Sam numer sali: w polu wpisano 329, pod polem zdanie Dopisz budynek do numeru sali. Na przykład: A-1 329., bez listy wyników](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny.webp) | [![To samo zdanie w motywie ciemnym](obrazy/m-v1-mapa-sala-dopisz-budynek-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-ciemny.webp) | [![To samo zdanie przy czcionce 200%: tytuł i przycisk Pokaż listę w osobnych wierszach](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny-200.webp) |
+| [![Numer bez sal: w polu wpisano 999, żaden budynek nie ma takiej sali, pod polem zdanie Dopisz budynek do numeru sali. Na przykład: A-1 329., bez listy wyników](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny.webp) | [![To samo zdanie w motywie ciemnym](obrazy/m-v1-mapa-sala-dopisz-budynek-ciemny.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-ciemny.webp) | [![To samo zdanie przy czcionce 200%: tytuł i przycisk Pokaż listę w osobnych wierszach](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny-200.webp){: width="240" loading="lazy" }](obrazy/m-v1-mapa-sala-dopisz-budynek-jasny-200.webp) |
 
 ### V1: sali nie ma w danych budynku
 

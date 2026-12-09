@@ -44,8 +44,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Wyniki sal pod polem szukaj V1 na salach testowych budynku „A-1” (nie dane PWr): serwer podaje sale, a sam
- * numer bez budynku daje prośbę o budynek.
+ * Wyniki sal pod polem szukaj V1 na salach testowych (nie dane PWr): serwer podaje sale budynku „A-1”, sam numer
+ * „329” daje sale o tym numerze z kilku budynków, a numer bez sal w żadnym budynku daje prośbę o budynek.
  *
  * Wymagania: US18.1, NFR-17, NFR-18
  */
@@ -93,6 +93,19 @@ class RoomResultsTest {
         compose.onNode(hasSetTextAction()).performTextInput("A-1 3")
         compose.onNodeWithContentDescription("Sala 314, budynek A-1, pracownia komputerowa, 2 piętro").performClick()
         assertEquals("Wybrana inna sala", listOf("314"), chosen.map { it.room.number })
+    }
+
+    /**
+     * Wiersz: V1, sam numer sali daje sale o tym numerze ze wszystkich budynków, każdą z symbolem budynku.
+     * Wymagania: US18.1, NFR-17
+     */
+    @Test
+    fun listsNumberInAllBuildings() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onNodeWithContentDescription("Sala 329, budynek A-1, sala wykładowa, 2 piętro").assertExists()
+        compose.onNodeWithContentDescription("Sala 329, budynek L-1, gabinet, 3 piętro").assertExists()
+        compose.onNodeWithText("Dopisz budynek", substring = true).assertDoesNotExist()
     }
 
     /**
@@ -161,11 +174,37 @@ class RoomResultsTest {
         compose.onRoot().captureRoboImage()
     }
 
+    /** Zrzut: sam numer sali z salami kilku budynków, motyw jasny. */
+    @Test
+    fun matchesNumberLightMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: sam numer sali z salami kilku budynków, motyw ciemny. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun matchesNumberDarkMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Zrzut: sam numer sali z salami kilku budynków, czcionka 200%. */
+    @Test
+    @Config(fontScale = 2f)
+    fun matchesNumberLargeFontMockup() {
+        compose.setContent { Search() }
+        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onRoot().captureRoboImage()
+    }
+
     /** Zrzut: prośba o dopisanie budynku, motyw jasny. */
     @Test
     fun matchesAskLightMockup() {
         compose.setContent { Search() }
-        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onNode(hasSetTextAction()).performTextInput("999")
         compose.onRoot().captureRoboImage()
     }
 
@@ -174,7 +213,7 @@ class RoomResultsTest {
     @Config(qualifiers = "+night")
     fun matchesAskDarkMockup() {
         compose.setContent { Search() }
-        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onNode(hasSetTextAction()).performTextInput("999")
         compose.onRoot().captureRoboImage()
     }
 
@@ -183,7 +222,7 @@ class RoomResultsTest {
     @Config(fontScale = 2f)
     fun matchesAskLargeFontMockup() {
         compose.setContent { Search() }
-        compose.onNode(hasSetTextAction()).performTextInput("329")
+        compose.onNode(hasSetTextAction()).performTextInput("999")
         compose.onRoot().captureRoboImage()
     }
 
@@ -246,12 +285,30 @@ class RoomResultsTest {
                 FoundRoom(building = "A-1", floor = SECOND, room = room(number = number, function = kind))
             }
 
+        val NUMBERED =
+            listOf(
+                Triple("A-1", SECOND, "Sala wykładowa"),
+                Triple("C-3", third("c3"), "Gabinet"),
+                Triple("C-6", third("c6"), "Laboratorium"),
+                Triple("L-1", third("l1"), "Gabinet"),
+            ).map { (building, floor, kind) ->
+                FoundRoom(building = building, floor = floor, room = room(number = "329", function = kind))
+            }
+
         val FoundRoom.number: String get() = room.number.orEmpty()
 
+        fun third(building: String): Floor = Floor(id = "$building-3", label = "3 piętro", order = 3)
+
         fun searchFor(query: String): BuildingSearch {
-            val isMissing = isRoomNumberOnly(query)
+            val numbered = NUMBERED.takeIf { query.trim() == "329" }.orEmpty()
+            val isMissing = isRoomNumberOnly(query) && numbered.isEmpty()
             val missing = MissingRoom(building = BUILDING_A1, number = "999").takeIf { query == "A-1 999" }
-            val rooms = if (isMissing || missing != null || query.isBlank()) emptyList() else ROOMS
+            val rooms =
+                when {
+                    numbered.isNotEmpty() -> numbered
+                    isMissing || missing != null || query.isBlank() -> emptyList()
+                    else -> ROOMS
+                }
             return BuildingSearch(
                 query = query,
                 buildings = emptyList(),
