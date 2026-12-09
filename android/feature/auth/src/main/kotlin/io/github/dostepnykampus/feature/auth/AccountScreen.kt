@@ -63,7 +63,12 @@ private val ClauseSections =
     )
 
 private val ClauseDataItems =
-    listOf(R.string.konto_klauzula_dane_konto, R.string.konto_klauzula_dane_role, R.string.konto_klauzula_dane_zdjecia)
+    listOf(
+        R.string.konto_klauzula_dane_konto,
+        R.string.konto_klauzula_dane_role,
+        R.string.konto_klauzula_dane_zdjecia,
+        R.string.konto_klauzula_dane_glos,
+    )
 
 /** Strona repozytorium projektu na GitHubie, cel odnośnika kontaktowego w klauzuli informacyjnej. */
 internal const val REPOSITORY_URL = "https://github.com/dostepny-kampus/dostepny-kampus"

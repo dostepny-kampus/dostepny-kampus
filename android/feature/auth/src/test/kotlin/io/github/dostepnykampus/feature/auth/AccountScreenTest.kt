@@ -128,6 +128,10 @@ class AccountScreenTest {
         assertEquals("odnośnik kontaktu w klauzuli", listOf(REPOSITORY_URL), urls)
         assertClauseDisplayed("Twoja zgoda (art. 6 ust. 1 lit. a RODO), wyrażona przy zakładaniu konta.")
         assertClauseDisplayed("Ta sama informacja jest na stronie zakładania konta.")
+        assertClauseDisplayed(
+            "nagrania głosu, gdy mówisz do asystenta: wysyłamy je na serwer projektu tylko po to, " +
+                "by zamienić je na tekst. Serwer ich nie zapisuje i nie przekazuje dalej.",
+        )
         compose.onNodeWithText("Wstecz").performClick()
         compose.onNodeWithText("Twoje role: Odwiedzający").assertIsDisplayed()
         compose.onNodeWithText("Informacja o danych osobowych").performScrollTo().performClick()
