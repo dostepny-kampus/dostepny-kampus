@@ -102,9 +102,13 @@ class CollectorMarkersViewModel
 
         init {
             viewModelScope.launch { serverMarkers.pull() }
+            viewModelScope.launch { pullMarkersAfterQueueSends() }
         }
 
-        /** Stan ekranu; zmienia się po każdym zapisie w kolejce telefonu i pobraniu z serwera. */
+        /**
+         * Stan ekranu; zmienia się po każdym zapisie w kolejce telefonu i pobraniu z serwera. Zmiana tego budynku,
+         * która zeszła z kolejki telefonu, jest już na serwerze, więc znaczniki z serwera pobierają się wtedy od nowa.
+         */
         val state: StateFlow<CollectorMarkersUiState> =
             combine(
                 flow = flow { emit(floors()) },
@@ -177,6 +181,15 @@ class CollectorMarkersViewModel
         private fun askedRow(): FloorRow? {
             val ready = state.value as? CollectorMarkersUiState.Ready
             return ready?.asking?.let { id -> ready.rows.firstOrNull { it.markerId == id && it.isMine } }
+        }
+
+        private suspend fun pullMarkersAfterQueueSends() {
+            var queued = emptySet<String>()
+            markers.pending().collect { pending ->
+                val now = pending.filter { it.buildingSymbol == symbol }.mapTo(mutableSetOf()) { it.markerId }
+                if (!now.containsAll(queued)) serverMarkers.pull()
+                queued = now
+            }
         }
 
         private suspend fun floors(): List<Floor> =

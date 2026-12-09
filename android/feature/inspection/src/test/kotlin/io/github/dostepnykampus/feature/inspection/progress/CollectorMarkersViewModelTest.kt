@@ -177,6 +177,23 @@ class CollectorMarkersViewModelTest {
             assertEquals(CollectorMarkersUiState.Ready(expected), viewModel.state.value, "znaczniki z serwera")
         }
 
+    /** Po wysyłce z kolejki piętro zostaje „Obejrzane” jako znacznik z serwera, bez ponownego wejścia. */
+    @Test
+    fun keepsMarkerAfterSend() {
+        val server = FakeServerMarkers()
+        val markers = FakeMarkers()
+        viewModelTest(FakePlans(stored = A1_FLOORS), markers = markers, server = server) { viewModel, _ ->
+            viewModel.mark(MarkerPlace.Floor("p0"))
+            runCurrent()
+            server.remote = listOf(SYNCED_OWN)
+            markers.send()
+            runCurrent()
+
+            val expected = listOf(GROUND.copy(markerId = "s-1", isPending = false, isMine = true), FIRST)
+            assertEquals(CollectorMarkersUiState.Ready(expected), viewModel.state.value, "znacznik po wysyłce")
+        }
+    }
+
     @Test
     fun reportsOffline() =
         viewModelTest(plans = FakePlans(stored = A1_FLOORS), online = flowOf(false)) { viewModel, _ ->
@@ -277,9 +294,15 @@ class CollectorMarkersViewModelTest {
 private class FakeServerMarkers(initial: List<InspectionMarker> = emptyList()) : ServerFloorMarkers {
     private val stored = MutableStateFlow(initial)
 
+    /** Znaczniki na serwerze, które telefon dostanie przy następnym [pull]. */
+    var remote: List<InspectionMarker> = initial
+
     override fun markers(buildingSymbol: String): Flow<List<InspectionMarker>> = stored
 
-    override suspend fun pull(): Boolean = true
+    override suspend fun pull(): Boolean {
+        stored.value = remote
+        return true
+    }
 }
 
 /** Kopia planów z piętrami w telefonie [stored] i piętrami, które daje pobranie z serwera [downloaded]. */
@@ -308,6 +331,11 @@ private class FakeMarkers(
     val revoked = mutableListOf<RevokedCall>()
 
     override fun pending(): Flow<List<PendingMarkerChange>> = queue
+
+    /** Udana wysyłka kolejki na serwer: kolejka pustoszeje. */
+    fun send() {
+        queue.value = emptyList()
+    }
 
     override suspend fun mark(buildingSymbol: String, floorId: String?): String {
         if (isSignedOut) throw NotSignedInException()
