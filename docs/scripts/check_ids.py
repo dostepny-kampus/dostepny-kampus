@@ -70,7 +70,7 @@ testu. Stan „ręcznie” ma scenariusz bez testu z tagiem `@demo`: sprawdza go
 funkcji. Pierwsza tabela liczy scenariusze osobno w każdej warstwie; scenariusz z dwiema warstwami jest w obu wierszach.
 
 Stronę tworzy budowa dokumentacji z bieżących scenariuszy i testów; nie ma jej w repozytorium. Lokalnie zapisuje ją
-też `python scripts/check_ids.py --matrix docs/wymagania/sledzenie.md`.
+też `python scripts/check_ids.py --matrix <plik poza repozytorium>`, np. do podglądu macierzy.
 
 """
 SCREEN_REF_HEADER = "Odwołanie"
@@ -1123,24 +1123,40 @@ def write_matrix(target: Path, blocks: dict[str, str]) -> None:
     target.write_text(updated_content(current, blocks), encoding="utf-8", newline="\n")
 
 
-def matrix_is_current(target: Path, blocks: dict[str, str]) -> bool:
-    """Zwraca True, gdy plik `target` istnieje i jego bloki są takie jak `blocks` (końce linii CRLF/LF bez znaczenia).
+def empty_blocks() -> dict[str, str]:
+    """Zwraca puste bloki strony śledzenia (same znaczniki) w kolejności BLOCK_NAMES.
+
+    Gwarantuje: w repozytorium strona ma tylko te znaczniki; treść wstawia budowa dokumentacji (fill_matrix), więc
+    dwa PR z nowymi scenariuszami nie zmieniają tych samych wierszy pliku (#3271).
+    """
+    return {name: "\n".join(block_markers(name)) + "\n" for name in BLOCK_NAMES}
+
+
+def fill_matrix(markdown: str, corpus: Corpus) -> str:
+    """Zwraca treść strony śledzenia z blokami wygenerowanymi z `corpus` w miejscu znaczników."""
+    return updated_content(markdown, render_blocks(corpus))
+
+
+def matrix_is_empty(target: Path) -> bool:
+    """Zwraca True, gdy plik `target` istnieje i ma wszystkie bloki macierzy puste (końce linii CRLF/LF bez znaczenia).
 
     Wyjątki: OSError przy błędzie odczytu.
     """
     if not target.is_file():
         return False
     current = target.read_text(encoding="utf-8")
-    return current == updated_content(current, blocks)
+    return current == updated_content(current, empty_blocks())
 
 
-def report_matrix_state(target: Path, stale: list[Path]) -> int:
-    """Wypisuje wynik kontroli aktualności macierzy w `target` i zwraca kod wyjścia: 0 aktualna, 1 nieaktualna."""
-    if not stale:
-        print(f"check_ids: macierz w {target} jest aktualna")
+def report_matrix_state(target: Path, filled: bool) -> int:
+    """Wypisuje wynik kontroli pustych bloków macierzy w `target` i zwraca kod wyjścia: 0 puste, 1 z treścią albo brak."""
+    if not filled:
+        print(f"check_ids: bloki macierzy w {target} są puste; treść tworzy budowa dokumentacji")
         return 0
-    names = ", ".join(str(path) for path in stale)
-    print(f"check_ids: BŁĄD: nieaktualne albo brak: {names}; odśwież: python scripts/check_ids.py --matrix {target}")
+    print(
+        f"check_ids: BŁĄD: {target} ma treść w blokach macierzy albo nie ma ich znaczników; tabele tworzy budowa "
+        f"dokumentacji. Wyczyść: python scripts/check_ids.py --clear-matrix {target}"
+    )
     return 1
 
 
@@ -1206,7 +1222,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--backend", type=Path, default=ROOT / "backend", help="katalog serwera z zestawami Cucumber")
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--matrix", type=Path, help="zapisz macierz N → US → AC → UC → scenariusz do pliku")
-    target.add_argument("--check-matrix", type=Path, help="tylko sprawdź, czy macierz w pliku jest aktualna")
+    target.add_argument("--check-matrix", type=Path, help="tylko sprawdź, czy bloki macierzy w pliku są puste")
+    target.add_argument("--clear-matrix", type=Path, help="zostaw w pliku puste bloki macierzy (same znaczniki)")
     parser.add_argument("--strict", action="store_true", help="kod wyjścia 1, gdy są błędy")
     parser.add_argument("--partial", action="store_true", help="błędy klas ID bez żadnej definicji jako uwagi")
     parser.add_argument("--release", action="store_true", help="na wydanie: scenariusz bez pełnego testu jest błędem")
@@ -1221,8 +1238,9 @@ def main(argv: list[str] | None = None) -> int:
     """Punkt wejścia. Zwraca 1 przy błędach w trybie --strict, 2 przy błędzie odczytu/zapisu, w pozostałych razach 0.
 
     Gwarantuje: --matrix zapisuje też stronę pokrycia testami (COVERAGE_PAGE w katalogu dokumentacji); strony nie ma
-    w repozytorium. Z --check-matrix tylko porównuje macierz z wygenerowaną z bieżących plików, bez raportu kontroli
-    ID; zwraca 0, gdy jest aktualna, 1, gdy jest nieaktualna albo jej brak, 2 przy błędzie odczytu. Z --baseline-rev
+    w repozytorium. Z --check-matrix tylko sprawdza, czy bloki macierzy w pliku są puste, bez raportu kontroli ID;
+    zwraca 0, gdy są puste, 1, gdy mają treść albo brak znaczników, 2 przy błędzie odczytu. Z --clear-matrix
+    zostawia w pliku puste bloki i kończy z 0. Tabele w blokach wstawia budowa dokumentacji (#3271). Z --baseline-rev
     liczy pokrycie z plików podanej rewizji (baseline_corpus), porównuje z nim stan każdego scenariusza
     (coverage_drops) i wymaga testu albo tagu zadania dla scenariuszy nowych i zmienionych względem niej
     (unplanned_scenarios); gdy rewizji nie da się odczytać, porównania nie ma.
@@ -1232,10 +1250,13 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     args = parse_args(argv)
     try:
-        corpus = collect(args.docs, args.specs, args.android, args.backend)
         if args.check_matrix:
-            stale = [] if matrix_is_current(args.check_matrix, render_blocks(corpus)) else [args.check_matrix]
-            return report_matrix_state(args.check_matrix, stale)
+            return report_matrix_state(args.check_matrix, not matrix_is_empty(args.check_matrix))
+        if args.clear_matrix:
+            write_matrix(args.clear_matrix, empty_blocks())
+            print(f"check_ids: puste bloki macierzy w {args.clear_matrix}")
+            return 0
+        corpus = collect(args.docs, args.specs, args.android, args.backend)
         if args.matrix:
             write_matrix(args.matrix, render_blocks(corpus))
             coverage = write_coverage(args.docs, corpus)

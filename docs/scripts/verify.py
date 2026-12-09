@@ -239,9 +239,9 @@ def step_check_ids(options: Options) -> StepResult:
 
 
 def step_matrix(options: Options) -> StepResult:
-    """Krok: aktualność macierzy śledzenia (scripts/check_ids.py --check-matrix docs/wymagania/sledzenie.md).
+    """Krok: puste bloki macierzy śledzenia (scripts/check_ids.py --check-matrix docs/wymagania/sledzenie.md).
 
-    Gwarantuje: macierz różna od wygenerowanej z bieżących dokumentów daje FAIL z poleceniem odświeżenia;
+    Gwarantuje: treść w blokach (tabele tworzy budowa dokumentacji, #3271) daje FAIL z poleceniem wyczyszczenia;
     brak strony daje SKIP w trybie --partial, a FAIL w pełnej kontroli; błąd odczytu daje FAIL z kodem wyjścia.
     """
     page = MATRIX_PAGE.relative_to(REPO).as_posix()
@@ -252,7 +252,7 @@ def step_matrix(options: Options) -> StepResult:
         return StepResult("matrix", PASS)
     if code != 1:
         return StepResult("matrix", FAIL, f"błąd odczytu, kod {code}")
-    return StepResult("matrix", FAIL, f"nieaktualna, odśwież: python scripts/check_ids.py --matrix {page}")
+    return StepResult("matrix", FAIL, f"bloki z treścią, wyczyść: python scripts/check_ids.py --clear-matrix {page}")
 
 
 def step_kontrast(options: Options) -> StepResult:

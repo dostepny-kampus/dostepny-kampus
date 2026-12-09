@@ -253,14 +253,23 @@ class CoverageTest(unittest.TestCase):
         self.assertIn("| `kampus.feature` | Bez testu | — | aplikacja | — | brak |", page.splitlines())
         self.assertNotIn("  |", page)
 
-    def test_check_matrix_does_not_need_the_coverage_page(self) -> None:
+    def test_check_matrix_accepts_only_empty_blocks(self) -> None:
         with tempfile.TemporaryDirectory() as docs, contextlib.redirect_stdout(io.StringIO()):
             args = ["--docs", docs, "--specs", str(DATA / "scenariusze"), "--android", str(DATA / "android-poprawne")]
             page, coverage = str(Path(docs) / "sledzenie.md"), Path(docs) / check_ids.COVERAGE_PAGE
             check_ids.main([*args, "--matrix", page])
             self.assertTrue(coverage.is_file())
-            coverage.unlink()
+            self.assertEqual(check_ids.main([*args, "--check-matrix", page]), 1)
+            self.assertEqual(check_ids.main([*args, "--clear-matrix", page]), 0)
             self.assertEqual(check_ids.main([*args, "--check-matrix", page]), 0)
+
+    def test_build_fills_empty_blocks_like_the_matrix_option(self) -> None:
+        corpus = check_ids.collect(DATA / "brak", DATA / "scenariusze", DATA / "android-poprawne")
+        page = "# Macierz\n\n" + "".join(check_ids.empty_blocks().values())
+        filled = check_ids.fill_matrix(page, corpus)
+        self.assertEqual(filled, check_ids.updated_content(page, check_ids.render_blocks(corpus)))
+        self.assertIn("| Element", filled)
+        self.assertEqual(check_ids.updated_content(filled, check_ids.empty_blocks()), page)
 
     def test_coverage_page_with_the_same_content_is_not_rewritten(self) -> None:
         with tempfile.TemporaryDirectory() as docs:
