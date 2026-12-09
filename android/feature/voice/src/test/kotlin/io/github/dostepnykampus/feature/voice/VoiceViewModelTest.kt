@@ -13,11 +13,17 @@ import io.github.dostepnykampus.core.model.dialogue.DialogueState
 import io.github.dostepnykampus.core.model.dialogue.DialogueTone
 import io.github.dostepnykampus.core.model.dialogue.DialogueTranscript
 import io.github.dostepnykampus.core.model.dialogue.DialogueTurn
+import io.github.dostepnykampus.feature.voice.speech.AudioClipPlayer
+import io.github.dostepnykampus.feature.voice.speech.DialogueTurnAudio
+import io.github.dostepnykampus.feature.voice.speech.SuspendingSpeechOutput
+import io.github.dostepnykampus.feature.voice.speech.VoiceRecorder
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
@@ -93,8 +99,52 @@ class VoiceViewModelTest {
             assertEquals(VoiceError.OFFLINE, vmOffline.uiState.value.error, "brak sieci daje OFFLINE")
         }
 
-    private fun viewModel(dialogue: VoiceDialogue, recorded: ShortArray = shortArrayOf(1, 2)): VoiceViewModel =
-        VoiceViewModel(dialogue = dialogue, recorder = { recorded })
+    @Test
+    fun waitsForSpeechBeforeStartingMicrophone() =
+        runTest(dispatcher) {
+            val spoken = CompletableDeferred<Boolean>()
+            var recordings = 0
+            val recorder = VoiceRecorder {
+                recordings++
+                shortArrayOf(1, 2)
+            }
+            val dialogue = FakeVoiceDialogue(turnReply = ServerReply.Ok(sampleTurn(DialogueAction.StayInSheet)))
+            val playback = audio(recorder) { spoken.await() }
+            val vm = VoiceViewModel(dialogue = dialogue, recorder = recorder, audio = playback)
+
+            vm.sendText("Sala 329")
+            runCurrent()
+            assertEquals(VoicePhase.SPEAKING, vm.uiState.value.phase)
+            vm.recordTurn()
+            runCurrent()
+            assertEquals(0, recordings)
+
+            spoken.complete(true)
+            advanceUntilIdle()
+            assertEquals(1, recordings)
+            assertEquals(VoicePhase.IDLE, vm.uiState.value.phase)
+        }
+
+    private fun viewModel(dialogue: VoiceDialogue, recorded: ShortArray = shortArrayOf(1, 2)): VoiceViewModel {
+        val recorder = VoiceRecorder { recorded }
+        return VoiceViewModel(dialogue = dialogue, recorder = recorder, audio = audio(recorder) { false })
+    }
+
+    private fun audio(recorder: VoiceRecorder, speak: suspend () -> Boolean): DialogueTurnAudio {
+        val clip =
+            object : AudioClipPlayer {
+                override suspend fun playWav(wavBytes: ByteArray): Boolean = false
+
+                override fun stop() = Unit
+            }
+        val tts =
+            object : SuspendingSpeechOutput {
+                override suspend fun speakAndAwait(text: String): Boolean = speak()
+
+                override fun stop() = Unit
+            }
+        return DialogueTurnAudio(reader = { false }, clipPlayer = clip, tts = tts, recorder = recorder)
+    }
 
     private fun sampleTurn(action: DialogueAction) =
         DialogueTurn(
