@@ -45,6 +45,11 @@ opisy w kodzie), mówi [AGENTS.md](AGENTS.md).
    `sprint-czerwony` dla gałęzi z nieudanymi zadaniami i PR scalonymi od ostatniego wyniku; kolejne porażki dopisują
    komentarz, a zielony wynik zamyka issue ([`kontrola-sprintu-wynik.sh`](.github/scripts/kontrola-sprintu-wynik.sh)).
 
+   **Historia sprintu** ([`historia-sprintu.yml`](.github/workflows/historia-sprintu.yml),
+   [`historia-sprintu.sh`](.github/scripts/historia-sprintu.sh)) po każdym wypchnięciu na `sprint/N` czerwieni się
+   na pustym commicie albo na numerze PR, który jest w historii od `main` drugi raz. Kolejka GitHub raz scaliła tę samą
+   grupę dwa razy (#1923); historię gałęzi przepisuje się tylko na polecenie właściciela.
+
    Historia pomiarów zapisuje tylko commity osiągalne z wybranej gałęzi `sprint/N` albo `main`.
    Wyniki pomiarów z innych gałęzi są dostępne w artefaktach
    ([`wydajnosc.yml`](.github/workflows/wydajnosc.yml), [`wydajnosc-cel.sh`](.github/scripts/wydajnosc-cel.sh)).

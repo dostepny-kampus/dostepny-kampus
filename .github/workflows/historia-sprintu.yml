@@ -1,0 +1,24 @@
+name: historia-sprintu
+
+# Każdy PR z kolejki jest w historii sprintu jeden raz (#1923): pusty commit albo powtórzony numer PR po wypchnięciu
+# na sprint/* daje czerwony przebieg na commicie. Historię przepisuje się tylko na polecenie właściciela.
+on:
+  push:
+    branches:
+      - 'sprint/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historia-sprintu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sprawdź puste i powtórzone commity od main
+        run: bash .github/scripts/historia-sprintu.sh origin/main..HEAD
