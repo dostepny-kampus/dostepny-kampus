@@ -1,0 +1,22 @@
+@startsalt
+' V1 Arkusz asystenta, wariant B: pole tekstu i przycisk „Mów” w jednym wierszu jak w komunikatorze (#1508, #1509).
+' Ta sama rozmowa co w wariancie A; więcej miejsca na rozmowę, mniejszy przycisk mikrofonu.
+!include _wspolne.iuml
+!include _odwiedzajacy.iuml
+$ekran_poczatek()
+{ <b>Asystent</b>$dk_spacje(4) | [Nowa rozmowa] | [Zamknij] }
+$ramka()
+$tekst("Ty: Chcę zgłosić barierę w C-13.")
+}
+$ramka()
+$tekst("Asystent: Jaka to bariera? Na przykład schody, drzwi albo winda.")
+}
+{ [Powtórz] }
+.
+.
+..
+{ [Schody] | [Drzwi] | [Winda] | [Inna] }
+{ $dk_pole("Napisz wiadomość", 16) | [<&microphone> <b>Mów</b>] | [Wyślij] }
+$pasek_dolny_konto()
+$ekran_koniec()
+@endsalt

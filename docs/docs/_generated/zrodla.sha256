@@ -56,6 +56,8 @@ e04eb298092df8af3b5691db9c72a068551a359665a3bbe831b5545ab418a638  ux/makiety/m-r
 9be0372ce768fc7deab285f4f936c92eb2f2cddb799526a1980276f3b40d3596  ux/makiety/m-r2-sprawdzenie-zgloszenia-wejscie.puml
 a3e446c44d0efba57d746f3b0fb17e07f16939b1fcf255cf9ca6ef3188b808bd  ux/makiety/m-r2-sprawdzenie-zgloszenia.puml
 6a71ff901a1334dd0a7c62379536c80b36ec993365c359dd6ab4f767dc1d1dd1  ux/makiety/m-r2-zaslanianie-zdjecia.puml
+df2b0f1074f1d258f027657e3a6a8e560b2fcc30102737fd02f0902719418895  ux/makiety/m-v1-asystent-a.puml
+ffb4495b942269ca678a8d03b560190dddd73bd6d9394fe26e04a5454d2391e6  ux/makiety/m-v1-asystent-b.puml
 fa978d6c438d88ae171f38df5c5fdb57191f3609648e284ba906713353bc0acb  ux/makiety/m-v1-mapa-bariera.puml
 42e386a55c3837ce73c9dd91925c902b06670be5a79748ca96e2094f314c6792  ux/makiety/m-v1-mapa-brak-sieci.puml
 962cd13d6ffd350c5efc7dbd6688b74b37b44a9a35b395b103cb460c4568cb57  ux/makiety/m-v1-mapa-ktory-budynek.puml
@@ -89,6 +91,7 @@ de19c8ef09c0343ee3ce5d1027add912268f7c70b62e6124f97fb55384a9f53c  ux/makiety/m-v
 5c88d14d3e6df58d1b0475b8aa882cbf4bbcb55abb11bf81129e523e9345074c  ux/makiety/m-v2-karta-budynku-zbierajacy.puml
 e1dc447f59b09aa7a8d48d5b87ddf89d9f965f12fd0ddea06515743ac8e5299b  ux/makiety/m-v2-karta-budynku.puml
 faada234eee353d8d84bcb170adb839c9e32ca8be9a1de0d2f4629e0213b8e6b  ux/makiety/m-v4-brak-pozycji.puml
+5dd55abbabde26d3a0b6c1109d6f9b995b76752773d183ab3012f09cdf7bd34a  ux/makiety/m-v4-krok-1-glos.puml
 71465de9c459a12d9dbb933c6f770d5baa48bf7183550febab21e87e56224929  ux/makiety/m-v4-krok-1-zdjecie.puml
 a2dc4d1dcbca3a492af0d12162ec9c8a703da0f8294b2a8dc3e197fdfa9a8e0b  ux/makiety/m-v4-krok-1.puml
 47c541a9173a5d9371676ff1e92cfb6457adbae5f5e4b8c560ab81ab111bd36e  ux/makiety/m-v4-krok-2-pietro.puml

@@ -95,7 +95,7 @@ Każda grupa ma własną stronę z makietami, tabelami „Element → AC/BR/NFR�
 
 ## Wszystkie makiety
 
-80 makiet ekranów i katalog fragmentów. Stan zwykły nie ma dopisku w nazwie pliku. Stany, które różnią się jednym napisem, opisuje tabela pod makietą na stronie grupy.
+83 makiety ekranów i katalog fragmentów. Stan zwykły nie ma dopisku w nazwie pliku. Stany, które różnią się jednym napisem, opisuje tabela pod makietą na stronie grupy.
 
 | Ekran | Stan | Makieta | Strona |
 | --- | --- | --- | --- |
@@ -108,6 +108,8 @@ Każda grupa ma własną stronę z makietami, tabelami „Element → AC/BR/NFR�
 | V1 | znaleziona sala | [`m-v1-mapa-sala`](../../_generated/m-v1-mapa-sala.svg) | [odwiedzający](odwiedzajacy.md) |
 | V1 | kroki po kolei | [`m-v1-mapa-sala-kroki`](../../_generated/m-v1-mapa-sala-kroki.svg) | [odwiedzający](odwiedzajacy.md) |
 | V1 | bariera na mapie | [`m-v1-mapa-bariera`](../../_generated/m-v1-mapa-bariera.svg) | [odwiedzający](odwiedzajacy.md) |
+| V1 | arkusz asystenta, wariant A | [`m-v1-asystent-a`](../../_generated/m-v1-asystent-a.svg) | [odwiedzający](odwiedzajacy.md) |
+| V1 | arkusz asystenta, wariant B | [`m-v1-asystent-b`](../../_generated/m-v1-asystent-b.svg) | [odwiedzający](odwiedzajacy.md) |
 | V1 | arkusz wejścia | [`m-v1-mapa-wejscie`](../../_generated/m-v1-mapa-wejscie.svg) | [odwiedzający](odwiedzajacy.md) |
 | V1 | panel „Teren na mapie” | [`m-v1-mapa-teren-panel`](../../_generated/m-v1-mapa-teren-panel.svg) | [odwiedzający](odwiedzajacy.md) |
 | V1 | granica terenu | [`m-v1-mapa-teren-granica`](../../_generated/m-v1-mapa-teren-granica.svg) | [odwiedzający](odwiedzajacy.md) |
@@ -124,6 +126,7 @@ Każda grupa ma własną stronę z makietami, tabelami „Element → AC/BR/NFR�
 | V2 | budynku nie ma w telefonie | [`m-v2-karta-budynku-brak-w-telefonie`](../../_generated/m-v2-karta-budynku-brak-w-telefonie.svg) | [odwiedzający](odwiedzajacy.md) |
 | V2 | Zbierający | [`m-v2-karta-budynku-zbierajacy`](../../_generated/m-v2-karta-budynku-zbierajacy.svg) | [odwiedzający](odwiedzajacy.md) |
 | V4 | krok 1 z 3 | [`m-v4-krok-1`](../../_generated/m-v4-krok-1.svg) | [odwiedzający](odwiedzajacy.md) |
+| V4 | krok 1 z przyciskiem głosu | [`m-v4-krok-1-glos`](../../_generated/m-v4-krok-1-glos.svg) | [odwiedzający](odwiedzajacy.md) |
 | V4 | krok 1 ze zdjęciem | [`m-v4-krok-1-zdjecie`](../../_generated/m-v4-krok-1-zdjecie.svg) | [odwiedzający](odwiedzajacy.md) |
 | V4 | krok 2 z 3 | [`m-v4-krok-2`](../../_generated/m-v4-krok-2.svg) | [odwiedzający](odwiedzajacy.md) |
 | V4 | krok 2, pytanie o piętro | [`m-v4-krok-2-pietro`](../../_generated/m-v4-krok-2-pietro.svg) | [odwiedzający](odwiedzajacy.md) |
