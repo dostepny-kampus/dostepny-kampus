@@ -8,8 +8,8 @@ package io.github.dostepnykampus.feature.map.building
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -124,9 +124,9 @@ internal fun ChoiceLink(building: Building, onClick: () -> Unit) {
     ) {
         BuildingLink(
             symbol = building.symbol,
-            modifier = Modifier.padding(Odstepy.m),
-            name = building.name,
             onClick = onClick,
+            name = building.name,
+            contentPadding = PaddingValues(Odstepy.m),
         )
     }
 }

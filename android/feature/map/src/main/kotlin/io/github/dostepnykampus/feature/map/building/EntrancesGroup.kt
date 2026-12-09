@@ -11,20 +11,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,12 +35,12 @@ import io.github.dostepnykampus.core.designsystem.Odstepy
 import io.github.dostepnykampus.core.designsystem.Typografia
 import io.github.dostepnykampus.core.designsystem.card.GroupContainer
 import io.github.dostepnykampus.core.designsystem.card.GroupItemDivider
+import io.github.dostepnykampus.core.designsystem.card.NavigationRow
 import io.github.dostepnykampus.core.designsystem.card.OutlinedAction
 import io.github.dostepnykampus.core.designsystem.card.TextAction
 import io.github.dostepnykampus.core.designsystem.card.itemActionName
 import io.github.dostepnykampus.core.designsystem.card.spokenName
 import io.github.dostepnykampus.core.designsystem.focus.focusRing
-import io.github.dostepnykampus.core.designsystem.icon.pathIcon
 import io.github.dostepnykampus.core.designsystem.marking.AssessmentLine
 import io.github.dostepnykampus.core.designsystem.marking.MarkingSign
 import io.github.dostepnykampus.core.model.building.EntranceMarking
@@ -55,9 +52,6 @@ import java.util.Locale
 private val NEXT_LINE_PEEK_HEIGHT = 24.dp
 
 private val PolishPlurals: PluralRules = PluralRules.forLocale(Locale.forLanguageTag("pl"))
-
-private val ChevronRight: ImageVector =
-    pathIcon(path = "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z", name = "ChevronRight", autoMirror = true)
 
 /** Czy pod treścią karty wystaje nagłówek „Wejścia”: tylko na niskiej karcie ([isFullScreen] fałsz) z budynkiem. */
 internal fun BuildingCardUiState.hasEntrancesPeek(isFullScreen: Boolean): Boolean =
@@ -233,19 +227,11 @@ private fun NamelessEntrances(count: Int, onReport: (() -> Unit)?) {
 @Composable
 internal fun EntranceRow(listed: OrderedEntrance, withAssessment: Boolean, onShowEntrance: ((String) -> Unit)?) {
     val action = stringResource(R.string.wizyta_pokaz)
-    val touch =
-        onShowEntrance?.let { show ->
-            Modifier
-                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
-                .clickable(onClickLabel = action, role = Role.Button) { show(listed.entrance.id) }
-        } ?: Modifier.semantics(mergeDescendants = true) {}
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = CeleDotyku.minimum).then(touch),
-        horizontalArrangement = Arrangement.spacedBy(Odstepy.s),
-        verticalAlignment = Alignment.CenterVertically,
+    NavigationRow(
+        onClick = onShowEntrance?.let { show -> { show(listed.entrance.id) } },
+        onClickLabel = action,
     ) {
-        EntranceFacts(listed = listed, withAssessment = withAssessment, modifier = Modifier.weight(1f))
-        if (onShowEntrance != null) Icon(imageVector = ChevronRight, contentDescription = null)
+        EntranceFacts(listed = listed, withAssessment = withAssessment, modifier = Modifier.fillMaxWidth())
     }
 }
 
