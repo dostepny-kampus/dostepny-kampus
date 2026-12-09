@@ -82,7 +82,8 @@ class MapFrame internal constructor(
     internal fun restLimits(): MapLimits? = limits.takeIf { isMeasured }
 
     /** Udostępnia widokowi stan potwierdzenia planu [state] przy tej samej geometrii mapy. */
-    internal fun withPlanRender(state: PlanRenderState?): MapFrame = MapFrame(limits = limits, basemap = basemap, isMeasured = isMeasured, planRender = state)
+    internal fun withPlanRender(state: PlanRenderState?): MapFrame =
+        MapFrame(limits = limits, basemap = basemap, isMeasured = isMeasured, planRender = state)
 }
 
 /**

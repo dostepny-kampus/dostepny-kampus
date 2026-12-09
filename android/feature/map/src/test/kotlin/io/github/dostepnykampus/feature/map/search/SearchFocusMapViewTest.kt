@@ -22,8 +22,8 @@ class SearchFocusMapViewTest {
                 override val hasPlanFrameObserver: Boolean = true
             }
 
-        assertTrue(observed.closingSearchFirst(SearchFocus(NO_FOCUS)).hasPlanFrameObserver)
-        assertFalse(PLAIN.closingSearchFirst(SearchFocus(NO_FOCUS)).hasPlanFrameObserver)
+        assertTrue(observed.closingSearchFirst(SearchFocus(NO_FOCUS)).hasPlanFrameObserver, "owinięty widok potwierdza klatkę")
+        assertFalse(PLAIN.closingSearchFirst(SearchFocus(NO_FOCUS)).hasPlanFrameObserver, "zwykły widok nie potwierdza klatki")
     }
 
     private companion object {

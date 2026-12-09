@@ -14,13 +14,13 @@ class PlanRenderStateTest {
     fun waitsForSelectedBuilding() {
         val state = PlanRenderState()
 
-        assertTrue(state.isPending(SIGN_PLAN))
+        assertTrue(state.isPending(SIGN_PLAN), "przed klatką plan czeka")
         state.rendered("A-2")
-        assertTrue(state.isPending(SIGN_PLAN))
+        assertTrue(state.isPending(SIGN_PLAN), "klatka innego budynku nie kończy czekania")
 
         state.rendered(SIGN_PLAN.building)
-        assertFalse(state.isPending(SIGN_PLAN))
-        assertFalse(state.isPending(SIGN_PLAN.copy(floor = "f1")))
+        assertFalse(state.isPending(SIGN_PLAN), "klatka tego budynku kończy czekanie")
+        assertFalse(state.isPending(SIGN_PLAN.copy(floor = "f1")), "zmiana piętra nie wymaga nowej klatki")
     }
 
     @Test
@@ -30,7 +30,7 @@ class PlanRenderStateTest {
 
         state.reset()
 
-        assertTrue(state.isPending(SIGN_PLAN))
+        assertTrue(state.isPending(SIGN_PLAN), "po zmianie stylu plan znowu czeka")
     }
 
     @Test
@@ -39,6 +39,6 @@ class PlanRenderStateTest {
         val rooms = SIGN_PLAN.rooms.getValue(SIGN_PLAN.floor).copy(rooms = emptyList())
         val plan = SIGN_PLAN.copy(rooms = SIGN_PLAN.rooms + (SIGN_PLAN.floor to rooms))
 
-        assertFalse(state.isPending(plan))
+        assertFalse(state.isPending(plan), "puste piętro nie czeka na klatkę")
     }
 }
