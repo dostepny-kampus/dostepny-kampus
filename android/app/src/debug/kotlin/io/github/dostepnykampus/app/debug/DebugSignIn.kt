@@ -9,6 +9,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.github.dostepnykampus.core.data.BuildConfig
 import io.github.dostepnykampus.core.data.account.AccountSession
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -100,11 +101,11 @@ class DebugSignIn(
     }
 }
 
-/** Logowanie debug w grafie Hilt, z adresem realmu deweloperskiego z `infra/` widzianym z emulatora. */
+/** Logowanie debug w grafie Hilt, z adresem realmu deweloperskiego z `infra/` z `BuildConfig.LOGIN_REALM_URL`. */
 @Module
 @InstallIn(SingletonComponent::class)
 object DebugSignInModule {
-    private const val TOKEN_URL = "http://10.0.2.2:8180/realms/dostepny-kampus/protocol/openid-connect/token"
+    private const val TOKEN_URL = "${BuildConfig.LOGIN_REALM_URL}protocol/openid-connect/token"
 
     /** Logowanie z tą samą [AccountSession] co reszta aplikacji. */
     @Provides

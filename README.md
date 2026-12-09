@@ -30,6 +30,14 @@ cd android
 
 `assembleDebug` buduje plik APK w `android/app/build/outputs/apk/debug/`. `installDebug` instaluje go na uruchomionym emulatorze albo telefonie z włączonym debugowaniem USB. `check` uruchamia testy, lintery i próg pokrycia Kover. Można też otworzyć katalog `android/` w Android Studio i uruchomić konfigurację `app`.
 
+Wersja debug łączy się z `10.0.2.2`, czyli z komputerem widzianym z emulatora. Telefon podłączony przez `adb` (kabel albo debugowanie bezprzewodowe) widzi serwer z `infra/` pod `localhost` po przekierowaniu portów:
+
+```sh
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:8180 tcp:8180
+./gradlew installDebug -Pdk.debugHost=localhost
+```
+
 Wersja debug łączy się z serwerem na komputerze gospodarza (`http://10.0.2.2:8080/` z emulatora). Od Androida 17 (API 37) to sieć lokalna, do której aplikacja potrzebuje uprawnienia „Dostęp do sieci lokalnej”. Bez niego każde żądanie kończy się po 3 s błędem sieci. Po każdej instalacji:
 
 ```sh
