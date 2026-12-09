@@ -21,8 +21,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -310,16 +314,37 @@ private fun BuildingFacts(
                 onShowRoom = { floor, room -> onShowRoom(floor, room.room) },
             )
         }
-    CardColumns {
-        group(entrances)
-        group { EvacuationExits(card) }
-        group(barriers)
-        card.floors?.let { facts ->
-            group { LiftToiletGroup(facts = facts, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
+    val groups =
+        buildList<@Composable () -> Unit> {
+            add(entrances)
+            add { EvacuationExits(card) }
+            add(barriers)
+            card.floors?.let { facts ->
+                add { LiftToiletGroup(facts = facts, modifier = Modifier.bringIntoViewRequester(liftToilet)) }
+            }
+            add(floors)
+            onMarkFloors?.let { onMark -> add { MarkFloorsAction(onMark) } }
         }
-        group(floors)
-        onMarkFloors?.let { onMark -> group { MarkFloorsAction(onMark) } }
+    val composed = rememberComposedGroups(groups.size)
+    CardColumns { groups.take(composed).forEach { group(it) } }
+}
+
+/**
+ * Liczba grup z [total], które karta składa w tej klatce: pierwsza od razu, każda następna o klatkę później, aż do
+ * [total]. Kolejność i miejsce grup nie zależą od tej liczby.
+ *
+ * Wymagania: NFR-56, N9
+ */
+@Composable
+private fun rememberComposedGroups(total: Int): Int {
+    var composed by remember { mutableIntStateOf(1) }
+    LaunchedEffect(total) {
+        while (composed < total) {
+            withFrameNanos {}
+            composed += 1
+        }
     }
+    return composed.coerceAtMost(total)
 }
 
 @Composable
