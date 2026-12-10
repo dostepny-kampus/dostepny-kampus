@@ -61,11 +61,12 @@ internal object ReversingCipher : LoginCipher {
     override fun open(sealed: ByteArray): ByteArray = sealed.reversedArray()
 }
 
-/** Sesja z zapisem w [file] i odświeżeniem [refresher]. */
+/** Sesja z zapisem w [file], odświeżeniem [refresher] i zakończeniem sesji usługi [ending]. */
 internal fun sessionOf(
     tokens: AccessTokens = AccessTokens(),
     file: File = File.createTempFile("logowanie", null).apply { delete() },
     refresher: LoginRefresh = LoginRefresh { Renewal.Rejected },
+    ending: LoginEnd = LoginEnd {},
     work: CoroutineContext = Dispatchers.Unconfined,
     onLogin: () -> Unit = {},
 ): AccountSession =
@@ -73,6 +74,7 @@ internal fun sessionOf(
         tokens = tokens,
         vault = LoginVault(file, ReversingCipher),
         refresher = refresher,
+        ending = ending,
         work = work,
         queue =
             object : QueueHandover {

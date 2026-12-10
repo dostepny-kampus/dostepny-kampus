@@ -41,6 +41,7 @@ public class AccountSession
         private val tokens: AccessTokens,
         private val vault: LoginVault,
         private val refresher: LoginRefresh,
+        private val ending: LoginEnd,
         private val work: CoroutineContext,
         private val queue: QueueHandover,
     ) : RoleProvider {
@@ -101,13 +102,17 @@ public class AccountSession
             return true
         }
 
-        /** Wylogowuje: usuwa token i zapisane logowanie, wraca do Gościa. */
+        /** Wylogowuje: usuwa token i zapisane logowanie, wraca do Gościa i kończy sesję w Usłudze logowania. */
         override fun signOut() {
             renewal.getAndSet(null)?.cancel()
             tokens.signOut()
             state.value = Account.Guest
             expired.value = false
-            scope.launch { vault.clear() }
+            scope.launch {
+                val login = vault.read()
+                vault.clear()
+                login?.let { ending.end(it) }
+            }
         }
 
         private suspend fun keep(login: AuthState): Boolean {

@@ -9,6 +9,7 @@ import io.github.dostepnykampus.core.model.Account
 import io.github.dostepnykampus.core.model.StaffRole
 import io.github.dostepnykampus.core.network.auth.AccessTokens
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -122,6 +123,30 @@ class SavedLoginTest {
             session.signOut()
             assertFalse("zapis po wylogowaniu", file.exists())
             assertEquals("konto po ponownym uruchomieniu", Account.Guest, sessionOf(file = file).account.value)
+        }
+
+    /** Wylogowanie kończy też sesję w Usłudze logowania tokenem odświeżania z zapisu. Wymagania: US14.1 */
+    @Test
+    fun endsServiceSessionOnSignOut() =
+        runTest {
+            val work = UnconfinedTestDispatcher(testScheduler)
+            val ended = mutableListOf<String?>()
+            val session = sessionOf(file = file, work = work, ending = LoginEnd { ended += it.refreshToken })
+            session.signIn(loginWith(jwt("COLLECTOR"), hourLater))
+            session.signOut()
+            assertEquals("zakończone sesje", listOf(REFRESH_TOKEN), ended)
+        }
+
+    /** Wylogowanie nie czeka na Usługę logowania: konto wraca do Gościa, a zapis znika od razu. */
+    @Test
+    fun signsOutWithoutWaitingForService() =
+        runTest {
+            val work = UnconfinedTestDispatcher(testScheduler)
+            val session = sessionOf(file = file, work = work, ending = LoginEnd { awaitCancellation() })
+            session.signIn(loginWith(jwt("COLLECTOR"), hourLater))
+            session.signOut()
+            assertEquals("konto po wylogowaniu", Account.Guest, session.account.value)
+            assertFalse("zapis po wylogowaniu", file.exists())
         }
 
     private companion object {
