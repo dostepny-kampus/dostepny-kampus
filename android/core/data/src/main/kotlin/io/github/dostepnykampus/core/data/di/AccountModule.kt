@@ -18,9 +18,11 @@ import io.github.dostepnykampus.core.data.account.AppAuthRefresh
 import io.github.dostepnykampus.core.data.account.BrowserSignIn
 import io.github.dostepnykampus.core.data.account.KeystoreCipher
 import io.github.dostepnykampus.core.data.account.LoginCipher
+import io.github.dostepnykampus.core.data.account.LoginEnd
 import io.github.dostepnykampus.core.data.account.LoginRefresh
 import io.github.dostepnykampus.core.data.account.LoginVault
 import io.github.dostepnykampus.core.data.account.QueueHandover
+import io.github.dostepnykampus.core.data.account.RealmLoginEnd
 import io.github.dostepnykampus.core.data.account.RoleProvider
 import io.github.dostepnykampus.core.data.submission.sync.SubmissionQueue
 import io.github.dostepnykampus.core.database.QueueOwnershipDao
@@ -49,6 +51,10 @@ internal interface AccountModule {
     @Binds
     fun refresh(appAuth: AppAuthRefresh): LoginRefresh
 
+    /** Wylogowanie kończy sesję w Usłudze logowania. Wymagania: US14.1 */
+    @Binds
+    fun end(realm: RealmLoginEnd): LoginEnd
+
     companion object {
         /** Zapis logowania w katalogu bez kopii zapasowej. Wymagania: US14.4, NFR-35 */
         @Provides
@@ -76,9 +82,17 @@ internal interface AccountModule {
             tokens: AccessTokens,
             vault: LoginVault,
             refresher: LoginRefresh,
+            ending: LoginEnd,
             @IoContext work: CoroutineContext,
             queue: QueueHandover,
         ): AccountSession =
-            AccountSession(tokens = tokens, vault = vault, refresher = refresher, work = work, queue = queue)
+            AccountSession(
+                tokens = tokens,
+                vault = vault,
+                refresher = refresher,
+                ending = ending,
+                work = work,
+                queue = queue,
+            )
     }
 }
