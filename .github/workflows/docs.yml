@@ -267,7 +267,7 @@ jobs:
           }
           zbuduj main mkdocs.yml "$STRONA"
           zbuduj sprint mkdocs-sprint.yml "${STRONA}/sprint"
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: ${{ runner.temp }}/strona
 
